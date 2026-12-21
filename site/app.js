@@ -132,7 +132,7 @@ function evRow(e) {
   const best = e.values.slice().sort((x, y) => y.ev - x.ev)[0];
   const badge = best ? `<span class="badge">${evTxt(best.ev)}</span>` : e.lowData ? `<span class="badge mute">pocos datos</span>` : "";
   return `<div class="ev ${S.sel === e.id ? "sel" : ""}" data-id="${e.id}" role="button" tabindex="0">
-    <div class="ev-time num">${hhmm(e.when)}<br>${dayLabel(e.when) === "Hoy" ? "" : esc(dayLabel(e.when))}</div>
+    <div class="ev-time num">${e.raw?.time_tbd ? '<span title="Hora por confirmar">¿?</span>' : hhmm(e.when)}<br>${dayLabel(e.when) === "Hoy" ? "" : esc(dayLabel(e.when))}</div>
     <div class="ev-teams">
       <div class="ev-team">${logo(e.homeLogo, e.home)}<span>${esc(e.home)}</span><span class="p num">${pct(h, 0)}</span></div>
       <div class="ev-team">${logo(e.awayLogo, e.away)}<span>${esc(e.away)}</span><span class="p num">${pct(a, 0)}</span></div>
@@ -192,7 +192,7 @@ function renderDetail(e) {
       <div class="d-score">
         <div class="d-team">${logo(e.homeLogo, e.home)}${esc(e.home)}</div>
         <div class="d-mid"><div class="d-proj num">${e.proj[0]} – ${e.proj[1]}<small>${e.projLabel}</small></div>
-          <div class="d-when">${esc(dayLabel(e.when))} · ${hhmm(e.when)}</div></div>
+          <div class="d-when">${esc(dayLabel(e.when))} · ${e.raw?.time_tbd ? "hora por confirmar" : hhmm(e.when)}</div></div>
         <div class="d-team">${logo(e.awayLogo, e.away)}${esc(e.away)}</div>
       </div>
       <div class="big-bar"><div class="pbar"><i class="h" style="width:${h * 100}%"></i><i class="d" style="width:${d * 100}%"></i><i class="a" style="width:${a * 100}%"></i></div>
@@ -921,7 +921,7 @@ function renderSide() {
   renderSlip();
   const meta = S.data.meta;
   if (meta) $("#updated").textContent = `Actualizado ${dayLabel(meta.updated).toLowerCase()} a las ${hhmm(meta.updated)}${meta.errors?.length ? " · hubo errores en la última actualización" : ""}${meta.coverage?.length ? ` · ⚠ ${meta.coverage.length} partidos programados sin modelo` : ""}`;
-  if (meta?.coverage?.length) $("#updated").title = "Partidos que ESPN tiene programados en ligas seguidas y que la página no muestra:\n" + meta.coverage.join("\n");
+  if (meta?.coverage?.length) $("#updated").title = "Partidos programados en ligas seguidas que la página no muestra (ESPN, TheSportsDB o Wikipedia):\n" + meta.coverage.join("\n");
 }
 
 S.dailyMode = "all";

@@ -138,6 +138,14 @@ class Results:
         import espn_soccer as E
         from odds_api import _sim
         div, when = ids.get("div"), _t(ids["when"])
+        if str(div).startswith("wiki."):  # copas leídas de Wikipedia
+            import wikicups
+            rows = self._get(div, lambda: wikicups.update([div[5:]])[div[5:]]) or []
+            for r in rows:
+                if r["done"] and abs((_t(r["date"]) - when).total_seconds()) <= 48 * 3600 \
+                        and _sim(ids["home"], r["home"]) >= 0.9 and _sim(ids["away"], r["away"]) >= 0.9:
+                    return {"done": True, "hs": r["hg"], "as": r["ag"], "stats": {}}
+            return None
         if str(div).startswith("sdb."):  # ligas de TheSportsDB (solo goles)
             import sportsdb
             for r in self._get(div, lambda: sportsdb.load(div[4:])) or []:

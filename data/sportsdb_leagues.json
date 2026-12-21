@@ -1430,6 +1430,22 @@
 "season": "2026-2027",
 "gender": "Male",
 "cup": "0"
+},
+{
+"id": "4960",
+"name": "Turkish Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4339",
+"name": "Turkish Super Lig",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
 }
 ]
 }

@@ -4,6 +4,7 @@ Mismo formato que football.run()["matches"]; las copas y torneos de selecciones 
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -141,7 +142,7 @@ def run_sportsdb(active: list[str]) -> list[dict]:
         if len(hist) < MIN_GAMES:
             print(f"TheSportsDB {pais} {nombre}: solo {len(hist)} partidos, no se modela")
             continue
-        hist["dt"] = pd.to_datetime(hist["date"], utc=True).dt.tz_localize(None)
+        hist["dt"] = pd.to_datetime(hist["date"], utc=True, format="ISO8601").dt.tz_localize(None)
         gf = fit_goals(hist, today)
         for r in up:
             home, away = r["home"], r["away"]
@@ -162,4 +163,64 @@ def run_sportsdb(active: list[str]) -> list[dict]:
                 "mkt": {}, "picks": [], "player_shots": None, "source": "TheSportsDB", "low_data": games < 8,
             })
     print(f"TheSportsDB: {len(out)} partidos próximos modelados")
+    return out
+
+
+# ------------------------------------------------------------------ copas desde Wikipedia
+def wiki_active(cups: dict) -> list[str]:
+    now = datetime.now(timezone.utc)
+    return [k for k, rows in cups.items() if any(not r["done"] and now - timedelta(hours=2) <= datetime.fromisoformat(r["date"])
+                                                  <= now + timedelta(days=10) for r in rows)]
+
+
+def run_wikicups(cups: dict) -> list[dict]:
+    """Copas de Wikipedia: los nombres de Wikipedia se pasan a los de TheSportsDB (ligas de apoyo) y se ajusta Poisson
+    con Dixon-Coles sobre liga + copa. Un equipo sin partidos suficientes (p. ej. de 3.ª división) no se modela."""
+    import sportsdb as SDB
+    import wikicups as W
+    from odds_api import _sim
+    now = datetime.now(timezone.utc)
+    today = pd.Timestamp(now.date())
+    lo, hi = now - timedelta(hours=2), now + timedelta(days=3)
+    out = []
+    for k, rows in cups.items():
+        pais, nombre, _, _, sup = W.CUPS[k]
+        up = [r for r in rows if not r["done"] and lo <= datetime.fromisoformat(r["date"]) <= hi]
+        if not up:
+            continue
+        league = [r for x in sup for r in SDB.load(x) if r["done"]]
+        names = sorted({r["home"] for r in league} | {r["away"] for r in league})
+        cache = {}
+
+        def canon(n):
+            if n not in cache:
+                strip = lambda t: re.sub(r"\b(FC|F\.C\.|FK|NK|HNK|GNK|SK|AC|CF|CD|SC|Club|A\.F\.C\.)\b", "", t).strip()  # noqa: E731
+                sc = sorted(((max(_sim(n, t), _sim(strip(n), strip(t))), t) for t in names), reverse=True)
+                cache[n] = sc[0][1] if sc and sc[0][0] >= 0.8 else n
+            return cache[n]
+        cup = [{**r, "home": canon(r["home"]), "away": canon(r["away"])} for r in rows if r["done"]]
+        hist = pd.DataFrame(league + cup)
+        if len(hist) < MIN_GAMES:
+            print(f"Wikipedia {pais} {nombre}: pocos partidos de liga ({len(league)}), no se modela")
+            continue
+        hist["dt"] = pd.to_datetime(hist["date"], utc=True, format="ISO8601").dt.tz_localize(None)
+        gf = fit_goals(hist[["home", "away", "hg", "ag", "dt"]], today)
+        for r in up:
+            home, away = canon(r["home"]), canon(r["away"])
+            if gf["games"].get(home, 0) < 5 or gf["games"].get(away, 0) < 5:
+                continue
+            i, j = gf["idx"][home], gf["idx"][away]
+            lh = float(np.exp(gf["mu"] + gf["home"] + gf["att"][i] + gf["def"][j]))
+            la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
+            gm = goal_markets(score_matrix(lh, la))
+            games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
+            out.append({
+                "div": f"wiki.{k}", "country": pais, "league": nombre,
+                "kickoff": datetime.fromisoformat(r["date"]).astimezone(ECUADOR).isoformat(), "time_tbd": r["time_tbd"],
+                "home": r["home"], "away": r["away"], "home_logo": None, "away_logo": None,
+                "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": {},
+                "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
+                "mkt": {}, "picks": [], "player_shots": None, "source": "Wikipedia", "low_data": games < 8,
+            })
+    print(f"Copas de Wikipedia: {len(out)} partidos próximos modelados")
     return out

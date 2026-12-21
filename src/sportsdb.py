@@ -68,7 +68,7 @@ def _row(e: dict) -> dict:
             "round": e.get("intRound"), "home_logo": e.get("strHomeTeamBadge"), "away_logo": e.get("strAwayTeamBadge")}
 
 
-CUP_ROUNDS = list(range(1, 11)) + [16, 32, 64, 125, 150, 160, 170, 180, 200, 500]
+CUP_ROUNDS = list(range(0, 11)) + [16, 32, 64, 125, 150, 160, 170, 180, 200, 500]
 
 
 def update_league(lid: str, current: str, max_round: int = 50, cup: bool = False) -> list[dict]:
@@ -76,30 +76,47 @@ def update_league(lid: str, current: str, max_round: int = 50, cup: bool = False
     DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
     rows = []
+    today = now.date().isoformat()
     for season in _seasons(current):
         f = DIR / f"{lid}_{season}.json"
         cache = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-        empty = 0
-        for r in (CUP_ROUNDS if cup else range(1, max_round + 1)):
-            k = str(r)
-            have = cache.get(k)
-            if have is not None and all(x["done"] for x in have) and have:
-                empty = 0
-                continue
-            # jornadas lejanas en el futuro: basta con pedirlas cuando se acerquen
-            if have and min(datetime.fromisoformat(x["date"]) for x in have) > now + timedelta(days=10):
-                continue
-            j = _get("eventsround.php", {"id": lid, "r": r, "s": season})
-            ev = [_row(e) for e in (j or {}).get("events") or [] if e.get("strHomeTeam")]
-            if j is None:
-                break
-            cache[k] = ev
-            empty = empty + 1 if not ev else 0
-            if empty >= 3 and not cup:
-                break
-        cache = {k: v for k, v in cache.items() if v}
-        f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        empties = cache.pop("_empty", {})   # jornadas vacías: se vuelven a mirar como mucho una vez al día
+        complete = cache.pop("_complete", False)
+        if not complete:
+            empty = 0
+            for r in (CUP_ROUNDS if cup else range(1, max_round + 1)):
+                k = str(r)
+                have = cache.get(k)
+                if have and all(x["done"] or datetime.fromisoformat(x["date"]) < now - timedelta(days=4) for x in have):
+                    empty = 0
+                    continue
+                if not have and empties.get(k) == today:
+                    empty += 1
+                    if empty >= 3 and not cup:
+                        break
+                    continue
+                # jornadas lejanas en el futuro: basta con pedirlas cuando se acerquen
+                if have and min(datetime.fromisoformat(x["date"]) for x in have) > now + timedelta(days=10):
+                    continue
+                j = _get("eventsround.php", {"id": lid, "r": r, "s": season})
+                if j is None:
+                    break
+                ev = [_row(e) for e in j.get("events") or [] if e.get("strHomeTeam")]
+                if ev:
+                    cache[k] = ev
+                    empties.pop(k, None)
+                    empty = 0
+                else:
+                    empties[k] = today
+                    empty += 1
+                    if empty >= 3 and not cup:
+                        break
+            # temporada pasada sin partidos pendientes de los últimos 30 días: no se vuelve a pedir
+            if season != current and cache and not any(not x["done"] and datetime.fromisoformat(x["date"]) > now - timedelta(days=30)
+                                                       for v in cache.values() for x in v):
+                complete = True
         rows += [x for v in cache.values() for x in v]
+        f.write_text(json.dumps({**cache, "_empty": empties, "_complete": complete}, ensure_ascii=False), encoding="utf-8")
     return rows
 
 
@@ -156,7 +173,7 @@ TARGETS = {
     "5193": ("Rusia", "Copa de Rusia", ["4355"]), "5636": ("Ecuador", "Copa Ecuador", ["4686", "4957"]),
     "5499": ("Paraguay", "Copa Paraguay", ["4687", "4900"]), "5526": ("Uruguay", "Copa AUF Uruguay", ["4432", "5072"]),
     "5525": ("China", "FA Cup", ["4359", "4628"]), "5858": ("Chile", "Copa de la Liga", ["4627"]),
-    "5650": ("Arabia Saudita", "Supercopa", ["4668"]), "5744": ("Chipre", "Copa", ["4630"]),
+    "5650": ("Arabia Saudita", "Supercopa", ["4668"]), "4960": ("Turquía", "Copa", ["4339", "4676"]), "5744": ("Chipre", "Copa", ["4630"]),
 }
 STATE = DIR / "state.json"
 ACTIVE_DAYS = 10
@@ -178,7 +195,7 @@ def _season_of(lid: str) -> str | None:
     return l.get("strCurrentSeason")
 
 
-def update(budget_s: int = 600) -> list[str]:
+def update(budget_s: int = 600, extra_sync: list[str] = ()) -> list[str]:
     """Una vez al día mira cuándo juega cada liga; descarga solo las que tienen partidos en los próximos 10 días
     (y su liga de apoyo). Para cuando se acaba el tiempo y sigue en la próxima corrida. Devuelve los ids activos."""
     t0, now = time.time(), datetime.now(timezone.utc)
@@ -202,13 +219,14 @@ def update(budget_s: int = 600) -> list[str]:
         return any(not r["done"] and now - timedelta(days=4) <= datetime.fromisoformat(r["date"]) <= now for r in load(lid))
     active = [lid for lid in TARGETS if ((st.get(lid) or {}).get("next")
               and datetime.fromisoformat(st[lid]["next"]) <= now + timedelta(days=ACTIVE_DAYS)) or pending(lid)]
-    for lid in active:
-        for x in [lid] + TARGETS[lid][2]:
+    for lid in active + ["_extra"]:
+        for x in ([lid] + TARGETS[lid][2]) if lid in TARGETS else list(extra_sync):
             if time.time() - t0 > budget_s:
                 print("TheSportsDB: tiempo agotado, sigue en la próxima actualización")
                 break
             s = st.setdefault(x, {})
-            if s.get("synced") and (now - datetime.fromisoformat(s["synced"])).total_seconds() < 3 * 3600:
+            every = 6 if x == lid else 24   # la competencia que juega cada 6 h; sus ligas de apoyo una vez al día
+            if s.get("synced") and (now - datetime.fromisoformat(s["synced"])).total_seconds() < every * 3600:
                 continue
             season = _season_of(x)
             if not season:
@@ -223,7 +241,9 @@ def update(budget_s: int = 600) -> list[str]:
 def load(lid: str) -> list[dict]:
     out = {}
     for f in DIR.glob(f"{lid}_*.json"):
-        for v in json.loads(f.read_text(encoding="utf-8")).values():
+        for k, v in json.loads(f.read_text(encoding="utf-8")).items():
+            if k.startswith("_"):
+                continue
             for x in v:
                 out[x["id"]] = x
     return list(out.values())

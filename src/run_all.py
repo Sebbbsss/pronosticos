@@ -167,9 +167,19 @@ def coverage_check(fut) -> list[str]:
                     continue
                 if not any(abs((t - k).total_seconds()) < 6 * 3600 and _sim(r["home"], h) >= 0.9 for h, a, k in shown):
                     out.append(f"{pais} {nombre} · {t.astimezone(timezone(timedelta(hours=-5))):%d/%m %H:%M} · {r['home']} vs {r['away']}")
+        import wikicups
+        for k, rows in wikicups.update().items():
+            pais, nombre = wikicups.CUPS[k][:2]
+            for r in rows:
+                t = datetime.fromisoformat(r["date"])
+                if r["done"] or not (now + timedelta(minutes=15) <= t <= now + timedelta(days=3)):
+                    continue
+                if not any(abs((t - kk).total_seconds()) < 12 * 3600 and _sim(r["home"], h) >= 0.9 for h, a, kk in shown):
+                    out.append(f"{pais} {nombre} · {t.astimezone(timezone(timedelta(hours=-5))):%d/%m} · {r['home']} vs {r['away']}"
+                               " (equipo sin historial suficiente)")
     except Exception as e:
-        print("Aviso cobertura TheSportsDB:", e)
-    print(f"Cobertura: {len(out)} partidos programados en ESPN que no salen en la página")
+        print("Aviso cobertura TheSportsDB/Wikipedia:", e)
+    print(f"Cobertura: {len(out)} partidos programados que no salen en la página")
     for x in out[:40]:
         print("   ", x)
     return out
@@ -197,8 +207,12 @@ def main() -> None:
             espn_soccer.update()
             espn_extra = espn_model.run()
             try:  # ligas que ni football-data ni ESPN cubren
-                import sportsdb
-                espn_extra += espn_model.run_sportsdb(sportsdb.update(budget_s=480))
+                import sportsdb, wikicups
+                cups = wikicups.update()
+                act = espn_model.wiki_active(cups)
+                sup = [x for k in act for x in wikicups.CUPS[k][4]]
+                espn_extra += espn_model.run_sportsdb(sportsdb.update(budget_s=480, extra_sync=sup))
+                espn_extra += espn_model.run_wikicups({k: cups[k] for k in act})
             except Exception:
                 errors.append("TheSportsDB: " + traceback.format_exc(limit=3))
                 print(errors[-1])
