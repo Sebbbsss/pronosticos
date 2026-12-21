@@ -327,7 +327,10 @@ def run() -> dict:
         if len(df) < 60:
             continue
         goal_fits[div] = fit_goals(df, today)
-        stat_fits[div] = {k: fit_counts(df, s[0], s[1], today) for k, s in MATCH_STATS.items()}
+        import premium_rates
+        teams = sorted(set(df["home"]) | set(df["away"]))
+        stat_fits[div] = {k: fit_counts(df, s[0], s[1], today) or premium_rates.fit(div, k, teams)
+                          for k, s in MATCH_STATS.items()}
     matches = []
     cutoff = (datetime.now(ECUADOR) - pd.Timedelta(hours=2)).isoformat()
     for r in fixtures:
@@ -352,6 +355,12 @@ def run() -> dict:
                 if s:
                     stats[k] = s
         picks, mkt = market_picks(r, gm, home, away)
+        try:
+            import player_shots
+            pshots = player_shots.project(div, home, away, stat_fits[div].get("shots"), stat_fits[div].get("sot"))
+        except Exception as e:  # nunca romper el pipeline por esto
+            print("Aviso tiros por jugador:", e)
+            pshots = None
         country, league = (MAIN.get(div) or NEW.get(div))
         low_data = min(gf["games"].get(home, 0), gf["games"].get(away, 0)) < 8
         matches.append({
@@ -359,7 +368,7 @@ def run() -> dict:
             "home": home, "away": away, "referee": r.get("Referee") if isinstance(r.get("Referee"), str) else None,
             "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": stats,
             "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
-            "mkt": mkt, "picks": picks, "low_data": low_data,
+            "mkt": mkt, "picks": picks, "low_data": low_data, "player_shots": pshots,
         })
     matches.sort(key=lambda m: m["kickoff"])
     print(f"Fútbol: {len(goal_fits)} ligas modeladas, {len(matches)} partidos próximos")

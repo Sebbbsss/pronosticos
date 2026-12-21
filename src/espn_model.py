@@ -1,0 +1,122 @@
+"""Modelos para las competencias que vienen de ESPN (las que football-data no cubre).
+
+Mismo formato que football.run()["matches"]; las copas y torneos de selecciones se ajustan en grupo (POOLS).
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+import pandas as pd
+
+import espn_soccer as E
+import premium_rates
+from common import ECUADOR, devig, ev, fair_odds, r3
+from football import MATCH_STATS, fit_counts, fit_goals, goal_markets, score_matrix, stat_markets
+
+MIN_GAMES = 30
+
+
+def _frame(slugs: list[str]) -> pd.DataFrame:
+    rows = [r for s in slugs for r in E.load(s) if r.get("done") and r.get("hg") is not None]
+    if not rows:
+        return pd.DataFrame()
+    df = pd.DataFrame(rows).drop_duplicates("id")
+    df["dt"] = pd.to_datetime(df["date"], utc=True).dt.tz_localize(None)
+    df["Referee"] = ""
+    ren = {"h_corners": "HC", "a_corners": "AC", "h_sot": "HST", "a_sot": "AST", "h_shots": "HS", "a_shots": "AS",
+           "h_fouls": "HF", "a_fouls": "AF"}
+    for a, b in ren.items():
+        df[b] = pd.to_numeric(df[a], errors="coerce") if a in df else np.nan
+    if "h_yellow" in df:
+        df["HCARDS"] = pd.to_numeric(df["h_yellow"], errors="coerce") + pd.to_numeric(df["h_red"], errors="coerce")
+        df["ACARDS"] = pd.to_numeric(df["a_yellow"], errors="coerce") + pd.to_numeric(df["a_red"], errors="coerce")
+    else:
+        df["HCARDS"] = df["ACARDS"] = np.nan
+    return df
+
+
+def _picks(gm: dict, odds: dict, home: str, away: str) -> tuple[list, dict]:
+    """Mismo formato que football.market_picks (cuotas DraftKings vía ESPN)."""
+    mkt, picks = {}, []
+    book = odds.get("book", "DraftKings")
+    trio = [odds.get("1"), odds.get("X"), odds.get("2")]
+    if all(trio):
+        mkt["ref"] = book
+        mkt["p"] = [r3(x) for x in devig(trio)]
+        mkt["best_1x2"] = trio
+        for lab, key, odd, mp in zip(("1 " + home, "X", "2 " + away), ("1", "X", "2"), trio, mkt["p"]):
+            picks.append({"market": "1X2", "pick": lab, "prob": gm[key], "odds": odd, "mkt_prob": mp,
+                          "ev": r3(ev(gm[key], odd)), "book": book})
+    line, ov, un = odds.get("line"), odds.get("over"), odds.get("under")
+    key = f"o{line}"
+    if line and ov and un and key in gm:
+        mp = devig([ov, un])
+        for lab, p, o, m in ((f"Más de {line}", gm[key], ov, mp[0]), (f"Menos de {line}", 1 - gm[key], un, mp[1])):
+            picks.append({"market": "Goles", "pick": lab, "prob": r3(p), "odds": o, "mkt_prob": r3(m),
+                          "ev": r3(ev(p, o)), "book": book})
+    return picks, mkt
+
+
+def run() -> list[dict]:
+    now = datetime.now(timezone.utc)
+    today = pd.Timestamp(now.date())
+    lo = (now - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M")
+    hi = (now + timedelta(days=3)).strftime("%Y-%m-%dT%H:%M")
+    by_slug = {}
+    for (pais, nombre), slug in E.SLUGS.items():
+        by_slug.setdefault(slug, (pais, nombre))
+    fits_cache: dict[tuple, dict] = {}
+    out = []
+    for slug, (pais, nombre) in by_slug.items():
+        upcoming = [r for r in E.load(slug) if r.get("state") == "pre" and lo <= r["date"][:16] <= hi]
+        if not upcoming:
+            continue
+        pool = tuple(E.pool_of(slug))
+        if pool not in fits_cache:
+            hist = _frame(list(pool))
+            if len(hist) < MIN_GAMES:
+                fits_cache[pool] = None
+            else:
+                teams = sorted(set(hist["home"]) | set(hist["away"]))
+                stat = {}
+                for k, spec in MATCH_STATS.items():
+                    sub = hist.dropna(subset=[spec[0], spec[1]])
+                    f = fit_counts(sub, spec[0], spec[1], today) if len(sub) >= MIN_GAMES else None
+                    stat[k] = f or premium_rates.fit(slug, k, teams)
+                fits_cache[pool] = {"goals": fit_goals(hist, today), "stats": stat}
+        fits = fits_cache[pool]
+        if not fits:
+            continue
+        gf = fits["goals"]
+        for r in upcoming:
+            home, away = r["home"], r["away"]
+            if home not in gf["idx"] or away not in gf["idx"]:
+                continue
+            i, j = gf["idx"][home], gf["idx"][away]
+            neutral = slug in ("fifa.world", "uefa.euro", "conmebol.america", "concacaf.gold", "caf.nations",
+                               "fifa.cwc", "uefa.super_cup", "fifa.intercontinental_cup", "esp.super_cup", "ita.super_cup")
+            ha = 0.0 if neutral else gf["home"]
+            lh = float(np.exp(gf["mu"] + ha + gf["att"][i] + gf["def"][j]))
+            la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
+            gm = goal_markets(score_matrix(lh, la))
+            stats = {}
+            for k, spec in MATCH_STATS.items():
+                f = fits["stats"].get(k)
+                if f:
+                    s = stat_markets(f, home, away, spec, None)
+                    if s:
+                        stats[k] = s
+            picks, mkt = _picks(gm, r.get("odds") or {}, home, away)
+            games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
+            out.append({
+                "div": slug, "country": pais, "league": nombre,
+                "kickoff": datetime.fromisoformat(r["date"].replace("Z", "+00:00")).astimezone(ECUADOR).isoformat(),
+                "home": home, "away": away, "home_logo": r.get("home_logo"), "away_logo": r.get("away_logo"),
+                "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": stats,
+                "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
+                "mkt": mkt, "picks": picks, "player_shots": None, "source": "ESPN",
+                "low_data": games < 8,
+            })
+    print(f"ESPN fútbol: {len(out)} partidos próximos modelados")
+    return out

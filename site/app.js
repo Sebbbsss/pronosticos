@@ -140,7 +140,7 @@ function select(id, scroll = true) {
 // ---------- detalle ----------
 function renderDetail(e) {
   const [h, d, a] = e.p;
-  const tabs = e.sport === "nba" ? ["Mercados", "Jugadores", "Value"] : ["Mercados", "Estadísticas", "Value"];
+  const tabs = e.sport === "nba" ? ["Mercados", "Jugadores", "Value"] : ["Mercados", "Estadísticas", "Jugadores", "Value"];
   $("#detail").innerHTML = `
     <button class="ghost back" id="back">← Volver</button>
     <div class="d-head">
@@ -157,7 +157,7 @@ function renderDetail(e) {
     <div class="tabs" role="tablist">${tabs.map((t, i) => `<button data-t="${i}" class="${i ? "" : "on"}">${t}</button>`).join("")}</div>
     <div class="d-body" id="d-body"></div>`;
   $("#back").onclick = () => document.body.classList.remove("show-detail");
-  const views = e.sport === "nba" ? [nbaMarkets, nbaPlayers, valueTab] : [futMarkets, futStats, valueTab];
+  const views = e.sport === "nba" ? [nbaMarkets, nbaPlayers, valueTab] : [futMarkets, futStats, futPlayers, valueTab];
   $$(".tabs button").forEach((b) => (b.onclick = () => {
     $$(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
     views[+b.dataset.t]($("#d-body"), e);
@@ -257,6 +257,28 @@ function futStats(body, e) {
   }));
 }
 
+function futPlayers(body, e, stat = "shots") {
+  const ps = e.raw.player_shots;
+  if (!ps) { body.innerHTML = `<div class="empty">Todavía no hay datos por jugador para esta liga. Por ahora: Premier, LaLiga, Serie A, Bundesliga y Ligue 1.</div>`; return; }
+  const lab = { shots: "Tiros", sot: "Tiros al arco" };
+  const rows = ["home", "away"].flatMap((side) => (ps[side]?.players || []).map((p) => ({ ...p, side: side === "home" ? e.home : e.away })))
+    .sort((a, b) => b[stat].mean - a[stat].mean);
+  const ref = stat === "shots" ? 1.5 : 0.5;
+  body.innerHTML = `<div class="chips">${Object.keys(lab).map((k) => `<button data-s="${k}" class="${k === stat ? "on" : ""}">${lab[k]}</button>`).join("")}</div>
+    <div class="scroll"><table><tr><th>Jugador</th><th>Equipo</th><th class="r">Min</th><th class="r">Proy.</th><th class="r">Más de 0.5</th><th class="r">Más de 1.5</th><th class="r">Más de 2.5</th><th>Últimos 5</th></tr>
+    ${rows.map((p, i) => { const st = p[stat], l5 = stat === "shots" ? p.l5_shots : p.l5_sot;
+      return `<tr class="click" data-i="${i}"><td>${esc(p.name)} <span class="note">${esc(p.pos || "")}</span></td><td>${esc(p.side)}</td><td class="r">${p.min}</td><td class="r"><b>${st.mean}</b></td>
+      <td class="r">${pct(nbOver(st.mean, st.disp, 0.5), 0)}</td><td class="r">${pct(nbOver(st.mean, st.disp, 1.5), 0)}</td><td class="r">${pct(nbOver(st.mean, st.disp, 2.5), 0)}</td>
+      <td class="l10">${l5.map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>
+    <p class="note">Tiros por 90 minutos ponderados por recencia × minutos recientes × lo que concede el rival. En verde, los partidos en que superó ${ref}. Toca un jugador para probar la línea y la cuota de tu casa.</p>`;
+  $$(".chips button", body).forEach((b) => (b.onclick = () => futPlayers(body, e, b.dataset.s)));
+  $$("tr.click", body).forEach((tr) => (tr.onclick = () => {
+    const p = rows[+tr.dataset.i], st = p[stat];
+    lineCalc({ title: `${p.name} · ${lab[stat]}`, sub: `${p.side} · ${p.min} min recientes · media proyectada ${st.mean}`, line: ref,
+      l10: stat === "shots" ? p.l5_shots : p.l5_sot, over: (L) => nbOver(st.mean, st.disp, L) });
+  }));
+}
+
 // ---------- modal / calculadoras ----------
 function openModal(html, ready) { $("#modal-body").innerHTML = html; $("#modal").classList.remove("hidden"); ready && ready($("#modal-body")); }
 $("#modal-x").onclick = () => $("#modal").classList.add("hidden");
@@ -274,7 +296,7 @@ function lineForm(el, { line, sub, over, l10 }) {
     const e = (p, o) => (o > 1 ? ` · EV <b class="${evCls(p * o - 1)}">${evTxt(p * o - 1)}</b>` : "");
     let h = `<div class="kv"><span>Más de ${L}</span><span class="num">${pct(pO)} · cuota justa ${fair(pO)}${e(pO, oo)}</span></div>
              <div class="kv"><span>Menos de ${L}</span><span class="num">${pct(pU)} · cuota justa ${fair(pU)}${e(pU, ou)}</span></div>`;
-    if (l10) h += `<div class="kv"><span>Últimos 10 (${l10.filter((v) => v > L).length}/10)</span><span class="l10">${l10.map((v) => `<span class="${v > L ? "hit" : ""}">${v}</span>`).join("")}</span></div>`;
+    if (l10) h += `<div class="kv"><span>Últimos ${l10.length} (${l10.filter((v) => v > L).length}/${l10.length})</span><span class="l10">${l10.map((v) => `<span class="${v > L ? "hit" : ""}">${v}</span>`).join("")}</span></div>`;
     $("#f-r", el).innerHTML = h;
   };
   $$("input", el).forEach((i) => i.addEventListener("input", upd));

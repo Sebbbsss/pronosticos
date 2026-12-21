@@ -72,6 +72,14 @@ def main() -> None:
     try:
         import football
         fut = football.run()
+        try:  # competencias que football-data no cubre (copas, LigaPro, Libertadores, Champions...)
+            import espn_soccer, espn_model
+            espn_soccer.update()
+            extra = espn_model.run()
+            fut["matches"] = sorted(fut["matches"] + extra, key=lambda m: m["kickoff"])
+        except Exception:
+            errors.append("ESPN fútbol: " + traceback.format_exc(limit=3))
+            print(errors[-1])
         write_json(SITE_DATA / "futbol.json", fut)
     except Exception:
         errors.append("Fútbol: " + traceback.format_exc(limit=3))
