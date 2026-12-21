@@ -178,3 +178,17 @@ select { width: auto; }
   .detail-pane > * { animation: in .16s ease-out; }
   @keyframes in { from { opacity: 0; transform: translateY(4px); } }
 }
+
+.odd.addable { cursor: pointer; } .odd.addable:hover { border-color: var(--accent); }
+.slip-sum { padding: 10px 14px; display: grid; gap: 6px; }
+.slip-sum input { width: 90px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); border-radius: var(--r-sm); padding: 4px 6px; text-align: right; }
+.rm { cursor: pointer; color: var(--muted); } .rm:hover { color: var(--text); }
+a.add { cursor: pointer; color: var(--accent); white-space: nowrap; }
+.panel.flash { box-shadow: 0 0 0 2px var(--accent); transition: box-shadow .2s; }
+.vrow .m + .m { margin-top: 2px; }
+td.wrap { white-space: normal; min-width: 190px; }
+.btn-sm { justify-self: start; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px 10px; cursor: pointer; }
+.slip-fab { position: fixed; right: 16px; bottom: 16px; z-index: 30; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 600; box-shadow: 0 6px 20px #0006; cursor: pointer; }
+.slip-fab.hidden { display: none; }
+.slip-fab.flash { transform: scale(1.06); }
+@media (min-width: 1241px) { .slip-fab { display: none; } }

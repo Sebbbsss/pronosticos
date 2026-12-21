@@ -40,8 +40,17 @@ def _blend(a, b, w):
     return a
 
 
+MAT_N = 9  # marcadores 0..8 por equipo para el Bet Builder
+
+
+def _mat(M) -> list:
+    return [[round(float(v), 5) for v in row[:MAT_N]] for row in M[:MAT_N]]
+
+
 def football(fut: dict | None, weight_of) -> None:
     for m in (fut or {}).get("matches", []):
+        model_M = score_matrix(m["xg_home"], m["xg_away"])
+        m["matrix"] = _mat(model_M)
         p = (m.get("mkt") or {}).get("p")
         if not p or not all(p):
             m["fair_src"] = "modelo"
@@ -52,11 +61,13 @@ def football(fut: dict | None, weight_of) -> None:
         if not (0.1 <= lh <= 4.5 and 0.1 <= la <= 4.5):
             m["fair_src"] = "modelo"
             continue
-        gm = goal_markets(score_matrix(lh, la))
+        mk_M = score_matrix(lh, la)
+        gm = goal_markets(mk_M)
         w = weight_of({"sport": "Fútbol", "div": m.get("div"), "market": "1X2"})
         final = _blend(m["goals"], gm, w)
         final["top_scores"] = m["goals"]["top_scores"]
         m["goals_final"] = final
+        m["matrix"] = _mat(w * model_M + (1 - w) * mk_M)
         m["xg_market"] = [round(lh, 2), round(la, 2)]
         m["fair_src"] = f"mercado {m['mkt'].get('ref', '')} + modelo {round(w * 100)}%"
 
@@ -83,3 +94,35 @@ def nba(nba: dict | None, weight: float) -> None:
             if pk["market"] == "Total" and pk["pick"].startswith("Más") and mdl.get("p_over_mkt") is not None:
                 out["p_over_mkt"] = r3(weight * mdl["p_over_mkt"] + (1 - weight) * pk["mkt_prob"])
         mdl["final"] = out
+
+
+def parlays(value: list[dict], max_legs: int = 3, top: int = 6) -> list[dict]:
+    """Combinadas cortas (2-3 partidos distintos) con picks de value. Partidos distintos ~ independientes.
+    Si todas las patas son de la misma casa, la cuota combinada es real; si no, se da la cuota mínima para buscarla."""
+    from itertools import combinations
+    legs = [p for p in value if not p.get("warning") and p.get("prob") and p.get("odds")][:14]
+    out = []
+    for k in range(2, max_legs + 1):
+        for combo in combinations(legs, k):
+            if len({c["event"] for c in combo}) < k:
+                continue
+            prob = float(np.prod([c["prob"] for c in combo]))
+            if prob < 0.12:
+                continue
+            odds = float(np.prod([c["odds"] for c in combo]))
+            books = {c.get("book") for c in combo}
+            out.append({"legs": [{k2: c.get(k2) for k2 in ("sport", "event", "pick", "market", "odds", "book", "prob", "when")}
+                                 for c in combo],
+                        "prob": r3(prob), "odds": round(odds, 2), "same_book": len(books) == 1 and None not in books,
+                        "ev": r3(prob * odds - 1), "min_odds": round((1 + MIN_EV) / prob, 2)})
+    out.sort(key=lambda x: -x["ev"])
+    seen, res = set(), []
+    for x in out:  # no repetir la misma pata en todas
+        key = tuple(sorted(l["event"] + l["pick"] for l in x["legs"]))
+        if key in seen:
+            continue
+        seen.add(key)
+        res.append(x)
+        if len(res) >= top:
+            break
+    return res

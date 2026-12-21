@@ -153,7 +153,14 @@ def main() -> None:
     except Exception:
         errors.append("Cuota mínima: " + traceback.format_exc(limit=3))
         print(errors[-1])
-    write_json(SITE_DATA / "picks.json", {"value": best_picks(nba, fut), "arbs": arbitrages(nba, fut),
+    value = best_picks(nba, fut)
+    try:
+        import fair
+        combos = fair.parlays(value)
+    except Exception:
+        combos = []
+        errors.append("Combinadas: " + traceback.format_exc(limit=3))
+    write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "arbs": arbitrages(nba, fut),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT, "football_weights": WEIGHTS}})
     write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors})
