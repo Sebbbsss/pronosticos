@@ -4,6 +4,9 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pct = (p, d = 1) => (p == null ? "—" : (p * 100).toFixed(d) + "%");
 const fair = (p) => (p > 0 ? (1 / p).toFixed(2) : "—");
+const MIN_EV = 0.03;
+const minOdd = (p) => (p > 0 && p < 1 ? ((1 + MIN_EV) / p).toFixed(2) : "—");
+const minNote = (src) => `<p class="note legend"><b>mín</b> = cuota desde la que hay value (EV ≥ ${MIN_EV * 100}%). Si Ecuabet u otra casa paga eso o más, conviene; si paga menos, no. Probabilidad: ${esc(src)}.</p>`;
 const evTxt = (e) => (e == null ? "—" : (e > 0 ? "+" : "") + (e * 100).toFixed(1) + "%");
 const evCls = (e) => (e == null ? "" : e > 0 ? "pos" : "neg");
 const TZ = "America/Guayaquil";
@@ -51,13 +54,13 @@ function buildEvents() {
     ev.push({
       id: "nba-" + g.event_id, sport: "nba", comp: "NBA", compSub: "Estados Unidos", compIco: "NBA", when: g.date,
       home: g.home_name, away: g.away_name, homeLogo: nbaLogo(g.home), awayLogo: nbaLogo(g.away),
-      p: [m.p_home, 0, m.p_away], ph: m.p_home, pa: m.p_away,
+      p: [m.final?.p_home ?? m.p_home, 0, 1 - (m.final?.p_home ?? m.p_home)], ph: m.final?.p_home ?? m.p_home, pa: 1 - (m.final?.p_home ?? m.p_home),
       proj: [Math.round(m.pts_home), Math.round(m.pts_away)], projLabel: "puntos proyectados",
       values: (m.picks || []).filter((p) => p.ev > 0.03), raw: g,
     });
   }
   for (const [i, x] of (S.data.futbol?.matches || []).entries()) {
-    const g = x.goals;
+    const g = x.goals_final || x.goals;
     ev.push({
       id: `fut-${i}`, sport: "futbol", comp: x.league, compSub: x.country, compIco: initials(x.league).slice(0, 2), when: x.kickoff,
       home: x.home, away: x.away, p: [g["1"], g.X, g["2"]], ph: g["1"], pa: g["2"], pd: g.X,
@@ -165,7 +168,7 @@ function renderDetail(e) {
   views[0]($("#d-body"), e);
 }
 
-const odd = (k, p, extra = "", attrs = "") => `<div class="odd ${attrs}"><span class="k">${esc(k)}</span><span class="v num">${pct(p)}<small>${fair(p)}</small>${extra}</span></div>`;
+const odd = (k, p, extra = "", attrs = "") => `<div class="odd ${attrs}" title="Cuota justa ${fair(p)} · mínima para value ${minOdd(p)}"><span class="k">${esc(k)}</span><span class="v num">${pct(p)}<small class="min">mín ${minOdd(p)}</small>${extra}</span></div>`;
 const block = (title, inner, action = "") => `<div class="mkt"><div class="mkt-h"><span>${title}</span>${action}</div><div class="odds">${inner}</div></div>`;
 
 function valueTab(body, e) {
@@ -173,17 +176,19 @@ function valueTab(body, e) {
   if (!picks.length) { body.innerHTML = `<div class="empty">Todavía no hay cuotas de referencia para este partido.</div>`; return; }
   body.innerHTML = `<div class="scroll"><table><tr><th>Mercado</th><th>Pick</th><th class="r">Modelo</th><th class="r">Mercado</th><th class="r">Cuota ref.</th><th class="r">EV modelo</th></tr>
     ${picks.map((p) => `<tr><td>${esc(p.market)}</td><td>${esc(p.pick)}</td><td class="r">${pct(p.prob)}</td><td class="r">${pct(p.mkt_prob)}</td><td class="r">${p.odds}${p.book ? `<span class="note"> ${esc(p.book)}</span>` : ""}</td><td class="r ${evCls(p.ev)}">${evTxt(p.ev)}</td></tr>`).join("")}</table></div>
-    <p class="note">El EV de esta tabla es solo del modelo. El listado de Value mezcla 35% modelo y 65% mercado, que es más prudente. Compara siempre con la cuota de tu casa.</p>`;
+    <p class="note">El EV de esta tabla es solo del modelo. El listado de Value usa el peso calibrado por backtest. Para tu casa, mira la cuota «mín» en Mercados.</p>`;
 }
 
 // --- NBA
 function nbaMarkets(body, e) {
-  const g = e.raw, m = g.model, mk = g.mkt || {};
+  const g = e.raw, m = g.model, mk = g.mkt || {}, f = m.final || {};
   const H = g.home, A = g.away;
-  let html = block("Ganador", odd(`Gana ${H}`, m.p_home) + odd(`Gana ${A}`, m.p_away));
-  if (mk.home_line != null) html += block("Hándicap", odd(`${H} ${mk.home_line > 0 ? "+" : ""}${mk.home_line}`, m.p_home_cover) + odd(`${A} ${-mk.home_line > 0 ? "+" : ""}${-mk.home_line}`, 1 - m.p_home_cover),
+  const ph = f.p_home ?? m.p_home, pc = f.p_home_cover ?? m.p_home_cover, po = f.p_over_mkt ?? m.p_over_mkt;
+  let html = minNote(f.p_home != null ? "20% modelo + 80% mercado sin margen" : "solo modelo");
+  html += block("Ganador", odd(`Gana ${H}`, ph) + odd(`Gana ${A}`, 1 - ph));
+  if (mk.home_line != null) html += block("Hándicap", odd(`${H} ${mk.home_line > 0 ? "+" : ""}${mk.home_line}`, pc) + odd(`${A} ${-mk.home_line > 0 ? "+" : ""}${-mk.home_line}`, 1 - pc),
     `<a data-calc="margin">Otra línea</a>`);
-  if (mk.total) html += block(`Total de puntos · proyección ${m.total}`, odd(`Más de ${mk.total}`, m.p_over_mkt) + odd(`Menos de ${mk.total}`, 1 - m.p_over_mkt), `<a data-calc="total">Otra línea</a>`);
+  if (mk.total) html += block(`Total de puntos · proyección ${m.total}`, odd(`Más de ${mk.total}`, po) + odd(`Menos de ${mk.total}`, 1 - po), `<a data-calc="total">Otra línea</a>`);
   else html += block(`Total de puntos · proyección ${m.total}`, `<div class="odd clickable" data-calc="total"><span class="k">Calcular una línea</span><span class="v">›</span></div>`);
   if (m.h1) html += block(`Primera mitad · ${A} ${m.h1.pts_away} – ${m.h1.pts_home} ${H}`,
     odd(`Gana ${H}`, m.h1.p_home) + odd("Empate", m.h1.p_tie) + odd(`Gana ${A}`, m.h1.p_away), `<a data-calc="h1">Total 1ª mitad</a>`);
@@ -226,11 +231,12 @@ function nbaPlayers(body, e, stat = "pts") {
 
 // --- Fútbol
 function futMarkets(body, e) {
-  const x = e.raw, g = x.goals, H = x.home, A = x.away;
-  let html = block("Resultado final", odd("1 · " + H, g["1"]) + odd("X · Empate", g.X) + odd("2 · " + A, g["2"]));
+  const x = e.raw, g = x.goals_final || x.goals, H = x.home, A = x.away;
+  let html = minNote(x.goals_final ? `${x.fair_src} (goles que implica el mercado: ${x.xg_market.join(" – ")})` : "solo modelo, sin cuotas de referencia: tómala con cautela");
+  html += block("Resultado final", odd("1 · " + H, g["1"]) + odd("X · Empate", g.X) + odd("2 · " + A, g["2"]));
   html += block("Doble oportunidad", odd("1X", g["1X"]) + odd("X2", g.X2) + odd("12", g["12"]));
   html += block("Marca", odd(`Marca ${H}`, g.home_scores) + odd(`Marca ${A} (fuera)`, g.away_scores) + odd("Ambos marcan", g.btts) + odd(`${H} 2+ goles`, g.home_o15) + odd(`${A} 2+ goles`, g.away_o15));
-  html += block("Goles totales", ["0.5", "1.5", "2.5", "3.5", "4.5"].map((l) => odd(`Más de ${l}`, g["o" + l])).join(""));
+  html += block("Goles totales", ["0.5", "1.5", "2.5", "3.5", "4.5"].map((l) => odd(`Más de ${l}`, g["o" + l]) + odd(`Menos de ${l}`, 1 - g["o" + l])).join(""));
   html += block(`Hándicap asiático · ${esc(H)}`, Object.entries(g.ah_home).map(([k, v]) => odd(`${H} ${k}`, v.win, v.push ? `<small>dev. ${pct(v.push, 0)}</small>` : "")).join(""));
   html += block("Marcadores más probables", g.top_scores.map((s) => odd(s.s, s.p)).join(""));
   if (x.mkt?.p) html += `<p class="note">Mercado sin margen (${esc(x.mkt.ref)}): ${x.mkt.p.map((p) => pct(p, 0)).join(" / ")}</p>`;
@@ -241,9 +247,9 @@ function futStats(body, e) {
   const x = e.raw, H = x.home, A = x.away;
   const keys = Object.keys(x.stats);
   if (!keys.length) { body.innerHTML = `<div class="empty">Esta liga no publica córners, tarjetas ni tiros en la fuente gratuita. Llegarán con la API de estadísticas.</div>`; return; }
-  body.innerHTML = keys.map((k) => {
+  body.innerHTML = minNote("modelo calibrado con backtest (no hay mercado de referencia)") + keys.map((k) => {
     const s = x.stats[k];
-    const rows = (obj, who) => Object.entries(obj).map(([l, p]) => odd(`${who} más de ${l}`, p)).join("");
+    const rows = (obj, who) => Object.entries(obj).map(([l, p]) => odd(`${who} más de ${l}`, p) + odd(`${who} menos de ${l}`, 1 - p)).join("");
     return `<div class="mkt"><div class="mkt-h"><span>${s.label} · esperado ${H} ${s.home_mean} – ${s.away_mean} ${A} (total ${s.total_mean})${s.ref_factor ? ` · árbitro ×${s.ref_factor}` : ""}</span><a data-k="${k}">Otra línea</a></div>
       <div class="odds">${rows(s.total, "Total")}</div><div class="odds" style="margin-top:6px">${rows(s.home, H)}${rows(s.away, A)}</div></div>`;
   }).join("");
@@ -294,8 +300,8 @@ function lineForm(el, { line, sub, over, l10 }) {
     const L = parseFloat($("#f-l", el).value), pO = over(L), pU = 1 - pO;
     const oo = parseFloat($("#f-o", el).value), ou = parseFloat($("#f-u", el).value);
     const e = (p, o) => (o > 1 ? ` · EV <b class="${evCls(p * o - 1)}">${evTxt(p * o - 1)}</b>` : "");
-    let h = `<div class="kv"><span>Más de ${L}</span><span class="num">${pct(pO)} · cuota justa ${fair(pO)}${e(pO, oo)}</span></div>
-             <div class="kv"><span>Menos de ${L}</span><span class="num">${pct(pU)} · cuota justa ${fair(pU)}${e(pU, ou)}</span></div>`;
+    let h = `<div class="kv"><span>Más de ${L}</span><span class="num">${pct(pO)} · cuota justa ${fair(pO)} · <b>mín ${minOdd(pO)}</b>${e(pO, oo)}</span></div>
+             <div class="kv"><span>Menos de ${L}</span><span class="num">${pct(pU)} · cuota justa ${fair(pU)} · <b>mín ${minOdd(pU)}</b>${e(pU, ou)}</span></div>`;
     if (l10) h += `<div class="kv"><span>Últimos ${l10.length} (${l10.filter((v) => v > L).length}/${l10.length})</span><span class="l10">${l10.map((v) => `<span class="${v > L ? "hit" : ""}">${v}</span>`).join("")}</span></div>`;
     $("#f-r", el).innerHTML = h;
   };

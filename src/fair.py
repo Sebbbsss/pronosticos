@@ -1,0 +1,85 @@
+"""Probabilidad final por mercado (la que se usa para la cuota mínima).
+
+Fútbol: del 1X2 sin margen (y el más/menos si hay) se despejan los goles esperados que implica el mercado; con ellos
+se arma la matriz de marcadores del mercado y de ahí TODOS los mercados de goles. Luego se mezcla con el modelo
+según el peso calibrado por backtest para esa liga.
+NBA: mezcla modelo/mercado en ganador, hándicap y total.
+Córners, tarjetas, tiros y jugadores: solo modelo (calibrado), porque no hay mercado de referencia.
+"""
+from __future__ import annotations
+
+import numpy as np
+from scipy.optimize import minimize
+
+from common import devig, r3
+from football import goal_markets, score_matrix
+
+MIN_EV = 0.03
+
+
+def _implied_lambdas(p1: float, p2: float, pover: float | None, guess: tuple[float, float]):
+    def loss(x):
+        lh, la = np.exp(x)
+        g = goal_markets(score_matrix(lh, la))
+        e = (g["1"] - p1) ** 2 + (g["2"] - p2) ** 2
+        if pover is not None:
+            e += (g["o2.5"] - pover) ** 2
+        else:  # sin cuota de goles: el total lo ancla el modelo
+            e += 0.05 * (np.log(lh + la) - np.log(sum(guess))) ** 2
+        return e
+    res = minimize(loss, np.log(guess), method="Nelder-Mead", options={"xatol": 1e-4, "fatol": 1e-9, "maxiter": 400})
+    return tuple(np.exp(res.x))
+
+
+def _blend(a, b, w):
+    """Mezcla recursiva de dos estructuras de probabilidades con la misma forma."""
+    if isinstance(a, dict):
+        return {k: _blend(a[k], b[k], w) for k in a if k in b}
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return r3(w * a + (1 - w) * b)
+    return a
+
+
+def football(fut: dict | None, weight_of) -> None:
+    for m in (fut or {}).get("matches", []):
+        p = (m.get("mkt") or {}).get("p")
+        if not p or not all(p):
+            m["fair_src"] = "modelo"
+            continue
+        pover = next((x.get("mkt_prob") for x in m.get("picks", [])
+                      if x["market"] == "Goles" and x["pick"] == "Más de 2.5" and x.get("mkt_prob")), None)
+        lh, la = _implied_lambdas(p[0], p[2], pover, (max(m["xg_home"], 0.2), max(m["xg_away"], 0.2)))
+        if not (0.1 <= lh <= 4.5 and 0.1 <= la <= 4.5):
+            m["fair_src"] = "modelo"
+            continue
+        gm = goal_markets(score_matrix(lh, la))
+        w = weight_of({"sport": "Fútbol", "div": m.get("div"), "market": "1X2"})
+        final = _blend(m["goals"], gm, w)
+        final["top_scores"] = m["goals"]["top_scores"]
+        m["goals_final"] = final
+        m["xg_market"] = [round(lh, 2), round(la, 2)]
+        m["fair_src"] = f"mercado {m['mkt'].get('ref', '')} + modelo {round(w * 100)}%"
+
+
+def nba(nba: dict | None, weight: float) -> None:
+    for g in (nba or {}).get("games", []):
+        mdl, mk = g.get("model") or {}, g.get("mkt") or {}
+        if not mdl:
+            continue
+        out = {}
+        best = mdl.get("best_ml")
+        ph, _ = devig([mk.get("home_ml"), mk.get("away_ml")])
+        for pk in mdl.get("picks", []):  # mkt_prob de Pinnacle si The Odds API lo trajo
+            if pk["market"] == "Ganador" and pk.get("mkt_prob") is not None and best:
+                if pk["pick"] in (g["home"], g.get("home_name")):
+                    ph = pk["mkt_prob"]
+        if ph is not None and mdl.get("p_home") is not None:
+            out["p_home"] = r3(weight * mdl["p_home"] + (1 - weight) * ph)
+        for pk in mdl.get("picks", []):
+            if pk.get("mkt_prob") is None:
+                continue
+            if pk["market"] == "Hándicap" and pk["pick"].startswith(g["home"] + " ") and mdl.get("p_home_cover") is not None:
+                out["p_home_cover"] = r3(weight * mdl["p_home_cover"] + (1 - weight) * pk["mkt_prob"])
+            if pk["market"] == "Total" and pk["pick"].startswith("Más") and mdl.get("p_over_mkt") is not None:
+                out["p_over_mkt"] = r3(weight * mdl["p_over_mkt"] + (1 - weight) * pk["mkt_prob"])
+        mdl["final"] = out

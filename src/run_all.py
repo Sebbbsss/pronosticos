@@ -141,6 +141,18 @@ def main() -> None:
     except Exception:
         errors.append("The Odds API: " + traceback.format_exc(limit=3))
         print(errors[-1])
+    try:  # probabilidad final y cuota mínima por mercado
+        import fair
+        fair.football(fut, weight_for)
+        fair.nba(nba, MODEL_WEIGHT)
+        if nba:
+            write_json(SITE_DATA / "nba.json", nba)
+        if fut:
+            fut["min_ev"] = MIN_EV
+            write_json(SITE_DATA / "futbol.json", fut)
+    except Exception:
+        errors.append("Cuota mínima: " + traceback.format_exc(limit=3))
+        print(errors[-1])
     write_json(SITE_DATA / "picks.json", {"value": best_picks(nba, fut), "arbs": arbitrages(nba, fut),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT, "football_weights": WEIGHTS}})

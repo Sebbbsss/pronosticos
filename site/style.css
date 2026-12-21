@@ -114,6 +114,8 @@ button { font: inherit; color: inherit; }
 .odd .k { color: var(--text-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .odd .v { font-weight: 600; white-space: nowrap; }
 .odd .v small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.odd .v small.min { color: var(--text-2); font-weight: 600; }
+.note.legend { margin: 0 0 10px; }
 .odd.clickable { cursor: pointer; } .odd.clickable:hover { border-color: var(--line); }
 
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
