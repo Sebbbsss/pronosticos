@@ -3,9 +3,10 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pct = (p, d = 1) => (p == null ? "—" : (p * 100).toFixed(d) + "%");
-const fair = (p) => (p > 0 ? (1 / p).toFixed(2) : "—");
+// push: probabilidad de que devuelvan la apuesta (hándicaps enteros)
+const fair = (p, push = 0) => (p > 0 ? ((1 - push) / p).toFixed(2) : "—");
 const MIN_EV = 0.03;
-const minOdd = (p) => (p > 0 && p < 1 ? ((1 + MIN_EV) / p).toFixed(2) : "—");
+const minOdd = (p, push = 0) => (p > 0 && p < 1 ? ((1 + MIN_EV - push) / p).toFixed(2) : "—");
 const minNote = (src) => `<p class="note legend"><b>mín</b> = cuota desde la que hay value (EV ≥ ${MIN_EV * 100}%). Si Ecuabet u otra casa paga eso o más, conviene; si paga menos, no. Probabilidad: ${esc(src)}.</p>`;
 const evTxt = (e) => (e == null ? "—" : (e > 0 ? "+" : "") + (e * 100).toFixed(1) + "%");
 const evCls = (e) => (e == null ? "" : e > 0 ? "pos" : "neg");
@@ -204,12 +205,74 @@ function renderDetail(e) {
   const views = conf.map((x) => x[1]);
   $$(".tabs button").forEach((b) => (b.onclick = () => {
     $$(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-    views[+b.dataset.t]($("#d-body"), e);
+    views[+b.dataset.t]($("#d-body"), e); houseBar($("#d-body"), e);
   }));
-  views[0]($("#d-body"), e);
+  views[0]($("#d-body"), e); houseBar($("#d-body"), e);
 }
 
-const odd = (k, p, extra = "", attrs = "", leg = "") => `<div style="--p:${Math.max(0, Math.min(1, p || 0)) * 100}%" class="odd pb ${p >= 0.7 ? "hi " : ""}${attrs}${leg && p > 0 && p < 1 ? " addable" : ""}" title="Cuota justa ${fair(p)} · mínima para value ${minOdd(p)}${leg ? " · toca para agregar a tu combinada" : ""}"${leg ? ` data-leg="${esc(leg)}" data-lp="${p}" data-lk="${esc(k)}"` : ""}><span class="k">${esc(k)}</span><span class="v num">${pct(p)}<small class="min">mín ${minOdd(p)}</small>${extra}</span></div>`;
+// ---------- cuota de tu casa en cada mercado (se guarda solo en este navegador) ----------
+const HOUSES = ["Ecuabet", "Betano", "Doradobet", "Bet593", "1xBet", "Stake", "Forbet", "Astrobet", "Databet"];
+const MAX_SANE_EV = 0.15; // por encima casi siempre es otro mercado, otra línea o una baja que el modelo no ve
+const loadHouse = () => localStorage.getItem("lj_house") ?? HOUSES[0]; // "" = oculto
+const loadHouseOdds = () => { try { return JSON.parse(localStorage.getItem("lj_odds") || "{}") || {}; } catch { return {}; } };
+// { evKey: { when, o: { "mercado|pick": { casa: [cuota, momento] } } } }; se descartan los partidos de hace más de 2 días
+function saveHouseOdd(e, cell, mine) {
+  const k = evKey(e.vkey, e.when);
+  const all = Object.fromEntries(Object.entries(loadHouseOdds()).filter(([, x]) => Date.parse(x.when) > Date.now() - 2 * 864e5));
+  all[k] = { when: e.when, o: { ...all[k]?.o, [cell]: mine } };
+  localStorage.setItem("lj_odds", JSON.stringify(all));
+}
+// acepta coma o punto; null si no es una cuota decimal válida
+const parseOdd = (t) => { const o = /^\d+([.,]\d*)?$/.test(t.trim()) ? parseFloat(t.trim().replace(",", ".")) : NaN; return o > 1 && o <= 1000 ? o : null; };
+function houseVerdict(p, push, o, soft) {
+  const ev = p * o + push - 1;
+  if (ev > MAX_SANE_EV) return { ev, cls: "warn", txt: "muy alta: revisa mercado y línea" };
+  if (o >= parseFloat(minOdd(p, push))) return { ev, cls: "pos", txt: soft ? "conviene según el modelo" : "conviene" };
+  return ev > 0 ? { ev, cls: "warn", txt: "muy justa" } : { ev, cls: "neg", txt: "no conviene" };
+}
+function houseBar(body, e) {
+  const cells = $$(".odd.pb[data-p]", body).filter((c) => +c.dataset.p > 0 && +c.dataset.p < 1);
+  if (!cells.length) return;
+  const house = loadHouse(), legend = $(".legend", body), saved = loadHouseOdds()[evKey(e.vkey, e.when)]?.o || {};
+  const bar = document.createElement("div");
+  bar.className = "hb-bar";
+  bar.innerHTML = `<label>Comparar con <select aria-label="Casa de apuestas">${HOUSES.map((h) => `<option${h === house ? " selected" : ""}>${h}</option>`).join("")}<option value=""${house ? "" : " selected"}>No comparar</option></select></label>
+    ${house ? `<span class="note">Escribe la cuota de ${esc(house)} en cada mercado y te digo si conviene.</span>` : ""}`;
+  $("select", bar).onchange = (x) => { localStorage.setItem("lj_house", x.target.value); $(".tabs button.on").click(); };
+  if (legend) legend.after(bar); else body.prepend(bar);
+  if (!house) return;
+  const softAll = /solo modelo|modelo calibrado/.test(legend?.textContent || "");
+  cells.forEach((c) => {
+    const p = +c.dataset.p, push = +c.dataset.push || 0, label = $(".k", c).textContent;
+    const title = ($(".mkt-h span", c.closest(".mkt"))?.textContent || "").split(" · ")[0].replace(/^[^\p{L}]+/u, "").trim();
+    const key = `${title}|${label}`, soft = softAll || /modelo|mitad|reglamentario/i.test(title);
+    const row = document.createElement("div");
+    row.className = "hb";
+    row.innerHTML = `<input type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="${esc(house)}" aria-label="Cuota de ${esc(house)}: ${esc(title)}, ${esc(label)}"><span class="hb-r"></span>`;
+    const inp = $("input", row), out = $(".hb-r", row);
+    let mine = { ...saved[key] };
+    if (mine[house]) inp.value = mine[house][0];
+    const show = () => {
+      const o = parseOdd(inp.value);
+      if (!o) { out.innerHTML = inp.value.trim() ? `<span class="note">ej. 1.85</span>` : ""; return; }
+      const v = houseVerdict(p, push, o, soft), h = Math.floor((Date.now() - (mine[house]?.[1] || Date.now())) / 36e5);
+      const best = Object.entries(mine).filter(([k, x]) => k !== house && x[0] > o).sort((a, b) => b[1][0] - a[1][0])[0];
+      out.innerHTML = `<b class="${v.cls}">${evTxt(v.ev)}</b> <span class="${v.cls}">${v.txt}</span>${h >= 3 ? ` <span class="note">puesta hace ${h} h</span>` : ""}${best ? ` <span class="note">${esc(best[0])} paga más: ${best[1][0]}</span>` : ""} <a class="hb-bet" title="Guardar en Mis apuestas">💾 La aposté</a>`;
+      $(".hb-bet", out).onclick = () => betDialog([{ evKey: evKey(e.vkey, e.when), event: e.label, label: `${label} (${title})`, spec: c.dataset.leg ? specFor(c.dataset.leg, label, e) : null, when: e.when }], p, o, house);
+    };
+    inp.oninput = () => {
+      const o = parseOdd(inp.value);
+      const others = Object.fromEntries(Object.entries(mine).filter(([k]) => k !== house));
+      mine = o ? { ...others, [house]: [o, Date.now()] } : others;
+      saveHouseOdd(e, key, mine);
+      show();
+    };
+    show();
+    c.append(row);
+  });
+}
+
+const odd = (k, p, extra = "", attrs = "", leg = "", push = 0) => `<div data-p="${p ?? ""}" data-push="${push || 0}" style="--p:${Math.max(0, Math.min(1, p || 0)) * 100}%" class="odd pb ${p >= 0.7 ? "hi " : ""}${attrs}${leg && p > 0 && p < 1 ? " addable" : ""}" title="Cuota justa ${fair(p, push)} · mínima para value ${minOdd(p, push)}${leg ? " · toca para agregar a tu combinada" : ""}"${leg ? ` data-leg="${esc(leg)}" data-lp="${p}" data-lk="${esc(k)}"` : ""}><span class="k">${esc(k)}</span><span class="v num">${pct(p)}<small class="min">mín ${minOdd(p, push)}</small>${extra}</span></div>`;
 // barra comparativa a dos lados (jugador/equipo A vs B); el mejor valor se resalta
 function cmpRow(lab, a, b, isPct, lowGood) {
   const f = (v) => (v == null ? "—" : isPct ? pct(v, 0) : v);
@@ -409,7 +472,7 @@ function futMarkets(body, e) {
   html += block("Doble oportunidad", odd("1X", g["1X"], "", "", "g:1X") + odd("X2", g.X2, "", "", "g:X2") + odd("12", g["12"], "", "", "g:12"));
   html += block("Marca", odd(`Marca ${H}`, g.home_scores, "", "", "g:hs") + odd(`Marca ${A} (fuera)`, g.away_scores, "", "", "g:as") + odd("Ambos marcan", g.btts, "", "", "g:btts") + odd("No marcan ambos", 1 - g.btts, "", "", "g:nbtts") + odd(`${H} 2+ goles`, g.home_o15, "", "", "g:h2") + odd(`${A} 2+ goles`, g.away_o15, "", "", "g:a2"));
   html += block("Goles totales", ["0.5", "1.5", "2.5", "3.5", "4.5"].map((l) => odd(`Más de ${l}`, g["o" + l], "", "", "g:o" + l) + odd(`Menos de ${l}`, 1 - g["o" + l], "", "", "g:u" + l)).join(""));
-  html += block(`Hándicap asiático · ${esc(H)}`, Object.entries(g.ah_home).map(([k, v]) => odd(`${H} ${k}`, v.win, v.push ? `<small>dev. ${pct(v.push, 0)}</small>` : "")).join(""));
+  html += block(`Hándicap asiático · ${esc(H)}`, Object.entries(g.ah_home).map(([k, v]) => odd(`${H} ${k}`, v.win, v.push ? `<small>dev. ${pct(v.push, 0)}</small>` : "", "", "", v.push)).join(""));
   html += block("Marcadores más probables", g.top_scores.map((s) => odd(s.s, s.p, "", "", "g:cs:" + s.s)).join(""));
   if (x.mkt?.p) html += `<p class="note">Mercado sin margen (${esc(x.mkt.ref)}): ${x.mkt.p.map((p) => pct(p, 0)).join(" / ")}</p>`;
   body.innerHTML = html;
@@ -615,7 +678,7 @@ function addLeg(ev, key, label, p, spec) {
 }
 document.addEventListener("click", (ev) => {
   const o = ev.target.closest(".odd[data-leg]");
-  if (!o || !o.closest("#detail")) return;
+  if (!o || !o.closest("#detail") || ev.target.closest(".hb")) return; // escribir la cuota no agrega a la combinada
   const e = S.events.find((x) => x.id === S.sel);
   if (e) addLeg(e, o.dataset.leg, o.dataset.lk, o.dataset.lp);
 });
@@ -803,12 +866,12 @@ function evalSpec(sp, r) {
 }
 const loadBets = () => { try { return JSON.parse(localStorage.getItem("lj_bets") || "[]"); } catch { return []; } };
 const saveBets = (b) => localStorage.setItem("lj_bets", JSON.stringify(b));
-function betDialog(legs, prob, odds) {
+function betDialog(legs, prob, odds, house) {
   openModal(`<h3>💾 La aposté</h3>
     <div class="note" style="margin:6px 0 10px">${legs.map((l) => `• <b>${esc(l.label)}</b> <span class="note">${esc(l.event || "")}</span>`).join("<br>")}</div>
     <div class="kv"><span>Probabilidad del modelo</span><span class="num">${pct(prob)}</span></div>
     <label class="kv"><span>Cuota que te dio tu casa</span><input id="bet-odds" type="number" step="0.01" min="1.01" value="${odds || ""}" inputmode="decimal"></label>
-    <label class="kv"><span>Casa</span><input id="bet-book" type="text" placeholder="ej. Ecuabet" value="${esc(localStorage.getItem("lj_book") || "")}"></label>
+    <label class="kv"><span>Casa</span><input id="bet-book" type="text" placeholder="ej. Ecuabet" value="${esc(house || localStorage.getItem("lj_book") || "")}"></label>
     <label class="kv"><span>Unidades</span><input id="bet-units" type="number" step="0.5" min="0.5" value="1"></label>
     <p class="note">Se guarda solo en este navegador (no se publica). Se liquida sola cuando terminan los partidos; lo que no se pueda (p. ej. sets exactos) lo marcas tú en «Mis apuestas».</p>
     <button class="btn-sm btn-bet" id="bet-save">Guardar</button>`, (el) => {
@@ -855,17 +918,48 @@ $("#open-bets").onclick = async () => {
   const ST = { pending: "⏳ pendiente", won: "✅ ganada", lost: "❌ perdida", void: "➖ nula" };
   openModal(`<div class="prose"><h3>Mis apuestas</h3>
     <div class="kv"><span>Liquidadas</span><span>${done.length} · ${won} ganadas (${done.length ? pct(won / done.length, 0) : "—"}; el modelo esperaba ${done.length ? pct(exp / done.length, 0) : "—"})</span></div>
-    <div class="kv"><span>Resultado</span><span class="${evCls(pnl)}"><b>${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} u</b> · ROI ${units ? evTxt(pnl / units) : "—"}</span></div>
+    ${stakeInput().replace("Monto por apuesta", "Valor de 1 unidad")}
+    <div class="kv"><span>Resultado</span><span class="${evCls(pnl)}"><b>${money(pnl)}</b> (${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} u) · ROI ${units ? evTxt(pnl / units) : "—"}</span></div>
     ${Object.keys(byBook).length > 1 ? `<h4>Por casa</h4>${Object.entries(byBook).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span class="num">${v[0]} apuestas · <span class="${evCls(v[2])}">${v[2] >= 0 ? "+" : ""}${v[2].toFixed(2)} u</span></span></div>`).join("")}` : ""}
     <div class="hist-list">${b.length ? b.map((x, i) => `<div class="vrow"><div class="t"><span>${esc(x.created.slice(0, 10))} · cuota ${x.odds}${x.book ? " · " + esc(x.book) : ""} · ${x.units} u</span><span>${ST[x.status]}${x.status === "won" || x.status === "lost" ? ` <b class="${evCls(betProfit(x))}">${betProfit(x) >= 0 ? "+" : ""}${betProfit(x).toFixed(2)}</b>` : ""}</span></div>
       ${x.legs.map((l) => `<div class="m"><span>${l.result ? { won: "✅", lost: "❌", void: "➖" }[l.result] : l.spec ? "⏳" : "✋"} <b>${esc(l.label)}</b> <span class="note">${esc(l.event || "")}</span></span></div>`).join("")}
       <div class="row-btns">${x.status === "pending" ? `<button class="btn-sm" data-mk="${i}:won">Ganada</button><button class="btn-sm" data-mk="${i}:lost">Perdida</button><button class="btn-sm" data-mk="${i}:void">Nula</button>` : `<button class="btn-sm" data-mk="${i}:pending">Reabrir</button>`}<button class="btn-sm" data-del="${i}">Borrar</button></div></div>`).join("") : `<div class="empty">Todavía no guardaste apuestas. Usa «💾 La aposté» en un pick, en la combinada del día o en Mi combinada.</div>`}</div>
     <p class="note">✋ = esta pata no se puede liquidar sola (márcala tú). Se guarda solo en este navegador: si borras los datos del navegador o cambias de equipo, se pierde. <a id="bets-export">Descargar copia</a></p></div>`, (el) => {
+    bindStake(el);
     $$("[data-mk]", el).forEach((btn) => (btn.onclick = () => { const [i, st] = btn.dataset.mk.split(":"); const bb = loadBets(); bb[+i].status = st; if (st === "pending") bb[+i].legs.forEach((l) => delete l.result); saveBets(bb); $("#open-bets").click(); }));
     $$("[data-del]", el).forEach((btn) => (btn.onclick = () => { if (!confirm("¿Borrar esta apuesta?")) return; const bb = loadBets(); bb.splice(+btn.dataset.del, 1); saveBets(bb); $("#open-bets").click(); }));
     $("#bets-export", el).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([localStorage.getItem("lj_bets") || "[]"], { type: "application/json" })); a.download = "mis_apuestas.json"; a.click(); };
   });
 };
+
+// ---------- monto por apuesta (editable, guardado solo en este navegador) ----------
+const loadStake = () => { const v = parseFloat(localStorage.getItem("lj_stake")); return v > 0 ? v : 10; };
+const parseStake = (t) => { const v = /^\d+([.,]\d*)?$/.test(t.trim()) ? parseFloat(t.trim().replace(",", ".")) : NaN; return v > 0 && v <= 100000 ? v : null; };
+const usd = (v, sign = true) => { const r = Math.round(v * 100) / 100 || 0; return `${r < 0 ? "−" : sign && r > 0 ? "+" : ""}$${Math.abs(r).toFixed(2)}`; };
+// importe en dólares que se recalcula al cambiar el monto: u = unidades
+const money = (u, sign = true) => `<span class="num ${sign ? evCls(u || null) : ""}" data-usd="${u}" data-sg="${sign ? 1 : ""}">${usd(u * loadStake(), sign)}</span>`;
+const stakeInput = () => `<label class="kv stake"><span>Monto por apuesta</span><span>$ <input type="text" class="stake-in" inputmode="decimal" autocomplete="off" maxlength="9" value="${loadStake()}"></span></label>`;
+function bindStake(el) {
+  const inp = $(".stake-in", el);
+  inp.oninput = () => {
+    const v = parseStake(inp.value);
+    if (!v) return;
+    localStorage.setItem("lj_stake", v);
+    $$("[data-usd]", el).forEach((x) => (x.textContent = usd(+x.dataset.usd * v, !!x.dataset.sg)));
+  };
+  inp.onblur = () => { inp.value = loadStake(); };
+}
+// resultado de cada día a partir de la curva acumulada [día, tipo, unidades acumuladas]
+function byDay(curve) {
+  const days = [];
+  curve.forEach(([d, , acc], i) => {
+    const u = acc - (i ? curve[i - 1][2] : 0);
+    if (days.at(-1)?.d !== d) days.push({ d, n: 0, u: 0, acc: 0 });
+    const x = days.at(-1);
+    x.n++; x.u += u; x.acc = acc;
+  });
+  return days.reverse();
+}
 
 // ---------- historial ----------
 const KIND = { simple: "Picks de value (simples)", sugerida: "Combinadas sugeridas", dia_cuotas: "Combinada del día · con cuotas", dia_todos: "Combinada del día · todos los mercados", dia_varios: "Combinada de varios días" };
@@ -897,14 +991,18 @@ $("#open-hist").onclick = async () => {
   const h = await fetch("data/history.json?" + Date.now()).then((r) => r.json()).catch(() => null);
   if (!h) return openModal("<p>Aún no hay historial.</p>");
   const tk = await fetch("data/tracking.json?" + Date.now()).then((r) => r.json()).catch(() => null);
-  const u = (x) => (x == null ? "—" : `${x > 0 ? "+" : ""}${x.toFixed(2)}`);
-  const row = (name, a) => `<tr><td>${esc(name)}</td><td class="r">${a.n}</td><td class="r">${a.hit == null ? "—" : pct(a.hit, 0)}<span class="note"> / ${a.expected_hit == null ? "—" : pct(a.expected_hit, 0)}</span></td><td class="r ${evCls(a.units)}">${u(a.units)}</td><td class="r ${evCls(a.roi)}">${a.roi == null ? "—" : evTxt(a.roi)}</td><td class="r">${a.pending}</td></tr>`;
-  const tbl = (obj, names) => `<div class="scroll"><table><tr><th></th><th class="r">Liquid.</th><th class="r">Acierto / esperado</th><th class="r">Unidades</th><th class="r">ROI</th><th class="r">Pend.</th></tr>
+  const row = (name, a) => `<tr><td>${esc(name)}</td><td class="r">${a.n}</td><td class="r">${a.hit == null ? "—" : pct(a.hit, 0)}<span class="note"> / ${a.expected_hit == null ? "—" : pct(a.expected_hit, 0)}</span></td><td class="r">${a.n ? money(a.units) : "—"}</td><td class="r ${evCls(a.roi)}">${a.roi == null ? "—" : evTxt(a.roi)}</td><td class="r">${a.pending}</td></tr>`;
+  const tbl = (obj, names) => `<div class="scroll"><table><tr><th></th><th class="r">Liquid.</th><th class="r">Acierto / esperado</th><th class="r">Resultado</th><th class="r">ROI</th><th class="r">Pend.</th></tr>
     ${Object.entries(obj).filter(([, a]) => a.n || a.pending).map(([k, a]) => row(names ? names[k] || k : k, a)).join("")}</table></div>`;
   openModal(`<div class="prose"><h3>Historial</h3>
-  <p class="note">Cada pick de value y cada combinada se registran al publicarse (con su cuota de ese momento) y se liquidan solos con los resultados. Apuesta plana de 1 unidad. La combinada del día queda fija con su primera publicación del día. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima.</p>
-  <div class="kv"><span>Total liquidadas</span><span>${h.total.n} · ${h.total.won} ganadas · <b class="${evCls(h.total.units)}">${u(h.total.units)} u</b> · ${h.total.pending} pendientes</span></div>
+  <p class="note">Cada pick de value y cada combinada se registran al publicarse (con su cuota de ese momento) y se liquidan solos con los resultados. Siempre el mismo monto en cada una. La combinada del día queda fija con su primera publicación del día. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima.</p>
+  ${stakeInput()}
+  <div class="kv"><span>Total liquidadas</span><span>${h.total.n} · ${h.total.won} ganadas · ${h.total.pending} pendientes</span></div>
+  <div class="kv"><span>Habrías apostado</span>${money(h.total.n, false)}</div>
+  <div class="kv"><span>Irías ganando o perdiendo</span><b>${money(h.total.units)}</b></div>
+  <p class="note">Es una simulación: supone que jugaste todos los registros, incluidas las combinadas, a la cuota publicada. Lo que apuestas de verdad está en «Mis apuestas». El monto se guarda solo en este navegador.</p>
   ${curveSvg(h.curve)}
+  ${h.curve.length ? `<h4>Día a día</h4><div class="scroll"><table><tr><th>Día</th><th class="r">Liquid.</th><th class="r">Resultado</th><th class="r">Acumulado</th></tr>${byDay(h.curve).slice(0, 31).map((x) => `<tr><td>${esc(x.d)}</td><td class="r">${x.n}</td><td class="r">${money(x.u)}</td><td class="r">${money(x.acc)}</td></tr>`).join("")}</table></div>` : ""}
   <h4>Por tipo</h4>${tbl(h.by_kind, KIND)}
   ${h.by_consensus ? `<h4>Picks simples: doble confirmación vs solo Pinnacle</h4>${tbl(h.by_consensus)}` : ""}
   <h4>Picks simples por deporte</h4>${tbl(h.by_sport)}
@@ -912,10 +1010,10 @@ $("#open-hist").onclick = async () => {
   ${trackingBlock(tk)}
   <h4>Últimos registros</h4>
   <div class="hist-list">${h.recent.slice(0, 80).map((e) => `<div class="vrow"><div class="t"><span>${esc(e.day)} · ${esc(KIND[e.kind] || e.kind)}${e.warning ? ' <span class="warn">⚠</span>' : ""}</span>
-      <span class="${e.status === "won" ? "pos" : e.status === "lost" ? "neg" : ""}">${e.status === "pending" ? "pendiente" : e.status === "void" ? "nula" : u(e.profit) + " u"}</span></div>
+      <span class="${e.status === "won" ? "pos" : e.status === "lost" ? "neg" : ""}">${e.status === "pending" ? "pendiente" : e.status === "void" ? "nula" : money(e.profit)}</span></div>
       ${e.legs.map((l) => `<div class="m"><span>${l.result ? RES[l.result] : "⏳"} <b>${esc(l.pick)}</b> <span class="note">${esc(l.market)} · ${esc(l.event)}</span></span><span class="num">${l.odds ?? ""}</span></div>`).join("")}
       <div class="m"><span class="note">prob. ${pct(e.prob, 0)}</span><span class="num">cuota ${e.odds}${e.odds_assumed ? " (mín)" : ""}</span></div></div>`).join("")}</div>
-  <p class="note">«Acierto / esperado»: lo que ganó contra lo que el modelo esperaba. Si el acierto queda por debajo del esperado durante muchas semanas, el modelo está optimista. Con menos de ~100 apuestas los números son casi solo suerte.</p></div>`);
+  <p class="note">«Acierto / esperado»: lo que ganó contra lo que el modelo esperaba. Si el acierto queda por debajo del esperado durante muchas semanas, el modelo está optimista. Con menos de ~100 apuestas los números son casi solo suerte.</p></div>`, bindStake);
 };
 
 // ---------- lateral ----------
@@ -1007,6 +1105,7 @@ function setSport(s) {
 }
 $$("#sports button[data-sport]").forEach((b) => (b.onclick = () => { S.sel = null; setSport(b.dataset.sport); }));
 $$("#day-seg button").forEach((b) => (b.onclick = () => { S.day = b.dataset.day; $$("#day-seg button").forEach((x) => x.classList.toggle("on", x === b)); renderList(); }));
+$$(".mnav [data-open]").forEach((b) => (b.onclick = () => $("#" + b.dataset.open).click()));
 $("#only-value").onchange = (e) => { S.onlyValue = e.target.checked; renderList(); };
 
 /* ---------- aviso de datos viejos ---------- */

@@ -297,7 +297,7 @@ def summary(h: dict) -> dict:
     curve, acc = [], 0.0
     for e in sorted((e for e in es if e["status"] in ("won", "lost")), key=lambda e: e["settled"]):
         acc += e["profit"]
-        curve.append([e["settled"][:10], e["kind"], round(acc, 2)])
+        curve.append([(datetime.fromisoformat(e["settled"]) - timedelta(hours=5)).strftime("%Y-%m-%d"), e["kind"], round(acc, 2)])
     recent = sorted(es, key=lambda e: e["created"], reverse=True)[:120]
     slim = [{k: e.get(k) for k in ("kind", "created", "day", "odds", "prob", "min_odds", "status", "profit", "odds_assumed", "warning")}
             | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "result", "when")} for l in e["legs"]]}
