@@ -335,10 +335,34 @@ $("#open-calc").onclick = () => openModal(`
 
 $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona</h3>
   <h4>Fútbol: goles</h4><p>Cada equipo tiene una fuerza de ataque y de defensa, calculada con más peso en los partidos recientes y mezclando goles con xG cuando existe. Un modelo Poisson con corrección Dixon-Coles da la probabilidad de cada marcador, y de ahí salen todos los mercados de goles.</p>
-  <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición. Las tarjetas incluyen el factor del árbitro.</p>
+  <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas incluyen el factor del árbitro.</p>
   <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Los props de jugador son minutos proyectados × producción por minuto × lo que concede el rival.</p>
-  <h4>Value</h4><p>La probabilidad final mezcla 35% modelo y 65% mercado sin margen, porque el mercado ya sabe de lesiones y rotaciones. Un pick aparece si su valor esperado supera el 3%. Si modelo y mercado discrepan mucho, verás un aviso.</p>
+  <h4>Value</h4><p>La probabilidad final mezcla modelo y mercado sin margen (Pinnacle). En fútbol el peso del modelo sale del backtest de cada liga, y hoy es casi 0 porque el mercado predice mejor el 1X2 y los goles; en la NBA es 20%. En la práctica el value aparece cuando una casa paga más que la cuota justa del mercado. Un pick aparece si su valor esperado supera el 3%. Si modelo y mercado discrepan mucho, verás un aviso.</p>
   <p class="note">Herramienta estadística personal. Ningún modelo garantiza resultados, y combinar muchas selecciones multiplica el riesgo.</p></div>`);
+
+$("#open-bt").onclick = async () => {
+  const b = await fetch("data/backtest.json?" + Date.now()).then((r) => r.json()).catch(() => null);
+  if (!b) return openModal("<p>Aún no hay backtest.</p>");
+  const f3 = (x) => (x == null ? "—" : x.toFixed(3));
+  const roi = (x) => (x?.roi == null ? "—" : `${(x.roi * 100).toFixed(1)}% (${x.bets} apuestas)`);
+  const lab = { corners: "Córners", cards: "Tarjetas", sot: "Tiros al arco" };
+  openModal(`<div class="prose"><h3>Rendimiento (backtest)</h3>
+  <p class="note">Cada partido pasado se predijo solo con datos anteriores a él. ${b.n.toLocaleString("es")} partidos de 1X2. Menor log-loss = mejor predicción.</p>
+  <h4>1X2: modelo vs mercado</h4>
+  <div class="kv"><span>Modelo</span><span>${f3(b.total.ll_model)}</span></div>
+  <div class="kv"><span>Mercado (apertura, sin margen)</span><span>${f3(b.total.ll_open)}</span></div>
+  <div class="kv"><span>Mercado (cierre)</span><span>${f3(b.total.ll_close)}</span></div>
+  <h4>Apostando value 1X2 (ROI)</h4>
+  <div class="kv"><span>Modelo 35% + mercado, cuota promedio</span><span>${roi(b.strategy.modelo_35_prom)}</span></div>
+  <div class="kv"><span>Solo mercado, cuota promedio</span><span>${roi(b.strategy.mercado_prom)}</span></div>
+  <div class="kv"><span>Solo mercado, mejor cuota entre casas</span><span>${roi(b.strategy.mercado_mejor)}</span></div>
+  <h4>Estadísticas (vs promedio de la liga)</h4>
+  ${Object.entries(b.stats).map(([k, v]) => `<div class="kv"><span>${lab[k] || k} más de ${v.line}</span><span>modelo ${f3(v.ll_best)} · liga ${f3(v.ll_base)}</span></div>`).join("")}
+  <h4>Por liga (1X2)</h4>
+  <div class="scroll"><table><tr><th>Liga</th><th class="r">Partidos</th><th class="r">Modelo</th><th class="r">Mercado</th><th class="r">Peso</th></tr>
+  ${b.leagues.map((l) => `<tr><td>${esc(l.name)}</td><td class="r">${l.n}</td><td class="r">${f3(l.ll_model)}</td><td class="r">${f3(l.ll_market)}</td><td class="r">${Math.round(l.weight * 100)}%</td></tr>`).join("")}</table></div>
+  <p class="note">Actualizado ${esc(b.updated.slice(0, 16).replace("T", " "))}</p></div>`);
+};
 
 // ---------- lateral ----------
 function renderSide() {

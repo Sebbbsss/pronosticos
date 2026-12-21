@@ -3,12 +3,30 @@ from __future__ import annotations
 
 import traceback
 
-from common import SITE_DATA, now_ec, write_json
+import json
+
+from common import CONFIG, SITE_DATA, now_ec, write_json
 
 MIN_EV = 0.03         # valor esperado mínimo para destacar un pick
 MAX_GAP = 0.12        # si modelo y mercado difieren más que esto, probablemente falta info (lesión, rotación)
 MIN_PROB = 0.25
-MODEL_WEIGHT = 0.35   # peso del modelo vs mercado; subirá cuando el backtest demuestre ventaja
+# Peso del modelo frente al mercado. Fútbol: calibrado por liga con src/backtest.py (config/model_weights.json);
+# en casi todas las ligas el mercado (Pinnacle) predice mejor, así que el peso óptimo es ~0.
+# NBA y ligas de ESPN aún sin backtest contra cuotas: peso prudente.
+MODEL_WEIGHT = 0.2
+DEFAULT_FOOTBALL_WEIGHT = 0.1
+try:
+    WEIGHTS = json.loads((CONFIG / "model_weights.json").read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    WEIGHTS = {}
+
+
+def weight_for(p: dict) -> float:
+    if p["sport"] == "NBA":
+        return MODEL_WEIGHT
+    w = WEIGHTS.get(p.get("div") or "", {})
+    v = w.get("ou") if p.get("market") == "Goles" else w.get("1x2")
+    return DEFAULT_FOOTBALL_WEIGHT if v is None else float(v)
 
 
 def best_picks(nba: dict | None, fut: dict | None) -> list[dict]:
@@ -19,7 +37,7 @@ def best_picks(nba: dict | None, fut: dict | None) -> list[dict]:
     for m in (fut or {}).get("matches", []):
         for p in m.get("picks", []):
             out.append({"sport": "Fútbol", "event": f"{m['home']} vs {m['away']}", "league": m["league"],
-                        "when": m["kickoff"], "low_data": m["low_data"], **p})
+                        "div": m.get("div"), "when": m["kickoff"], "low_data": m["low_data"], **p})
     good = []
     for p in out:
         if p.get("ev") is None or p.get("low_data"):
@@ -30,8 +48,10 @@ def best_picks(nba: dict | None, fut: dict | None) -> list[dict]:
             ev_mkt = p["mkt_prob"] * p["odds"] - 1
             if ev_mkt > 0.15:
                 continue  # cuota fuera de mercado: casi siempre un dato erróneo o desactualizado
-            p["prob"] = round(MODEL_WEIGHT * p["prob"] + (1 - MODEL_WEIGHT) * p["mkt_prob"], 3)
-            p["ev"] = round(MODEL_WEIGHT * p["ev_model"] + (1 - MODEL_WEIGHT) * ev_mkt, 3)
+            w = weight_for(p)
+            p["weight"] = w
+            p["prob"] = round(w * p["prob"] + (1 - w) * p["mkt_prob"], 3)
+            p["ev"] = round(w * p["ev_model"] + (1 - w) * ev_mkt, 3)
             if abs(p["prob_model"] - p["mkt_prob"]) > MAX_GAP:
                 p["warning"] = "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
         else:
@@ -62,6 +82,26 @@ def arbitrages(nba: dict | None, fut: dict | None) -> list[dict]:
     return out
 
 
+def log_nba_odds(nba: dict) -> None:
+    """Guarda las cuotas de cada corrida (la última antes del partido = cierre) para el backtest de la NBA."""
+    import csv
+    from common import DATA
+    f = DATA / "nba" / "odds_log.csv"
+    cols = ["event_id", "logged", "date", "home", "away", "home_ml", "away_ml", "home_line", "home_line_odds",
+            "away_line_odds", "total", "over_odds", "under_odds", "model_p_home", "model_margin", "model_total"]
+    new = not f.exists()
+    with f.open("a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+        if new:
+            w.writeheader()
+        for g in nba.get("games", []):
+            m, mdl = g.get("mkt") or {}, g.get("model") or {}
+            w.writerow({"event_id": g.get("event_id"), "logged": now_ec().isoformat(timespec="minutes"),
+                        "date": g.get("date"), "home": g.get("home"), "away": g.get("away"), **m,
+                        "model_p_home": mdl.get("p_home"), "model_margin": mdl.get("margin"),
+                        "model_total": mdl.get("total")})
+
+
 def main() -> None:
     errors = []
     nba = fut = None
@@ -71,6 +111,7 @@ def main() -> None:
         nba = nba_model.run(games, players, nba_data.upcoming(2), nba_data.injuries(), now_ec().date())
         write_json(SITE_DATA / "nba.json", nba)
         print(f"NBA: {len(nba['games'])} partidos próximos modelados")
+        log_nba_odds(nba)
     except Exception:
         errors.append("NBA: " + traceback.format_exc(limit=3))
         print(errors[-1])
@@ -102,7 +143,7 @@ def main() -> None:
         print(errors[-1])
     write_json(SITE_DATA / "picks.json", {"value": best_picks(nba, fut), "arbs": arbitrages(nba, fut),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
-                                                     "model_weight": MODEL_WEIGHT}})
+                                                     "model_weight": MODEL_WEIGHT, "football_weights": WEIGHTS}})
     write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors})
     if errors and nba is None and fut is None:
         raise SystemExit(1)

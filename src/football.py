@@ -27,6 +27,10 @@ XI = 0.0019          # decaimiento por día (vida media ~1 año)
 RHO = -0.08          # corrección Dixon-Coles típica
 XG_WEIGHT = 0.6      # peso del xG frente a goles reales cuando hay xG
 MAX_G = 10
+# Calibrado con backtest walk-forward (src/backtest.py, ~16.600 partidos): sin esto el modelo de córners/tarjetas
+# era demasiado confiado y perdía contra el simple promedio de la liga.
+STAT_SHRINK = {"corners": 0.25, "cards": 0.5, "sot": 0.5, "shots": 0.5, "fouls": 0.5}
+STAT_DISP_MULT = {"cards": 1.25}
 
 # División football-data -> (país, nombre como en tus ligas fijadas)
 MAIN = {
@@ -247,11 +251,14 @@ def stat_markets(fit: dict, home: str, away: str, spec, referee=None) -> dict | 
     fh, fa = fit["f"].get(home), fit["f"].get(away)
     if not fh or not fa:
         return None
-    mh = fit["Lh"] * fh["for_h"] * fa["ag_a"]
-    ma = fit["La"] * fa["for_a"] * fh["ag_h"]
+    key = next((k for k, v in MATCH_STATS.items() if v[2] == spec[2]), None)
+    sh = STAT_SHRINK.get(key, 0.5)
+    mh = fit["Lh"] + sh * (fit["Lh"] * fh["for_h"] * fa["ag_a"] - fit["Lh"])
+    ma = fit["La"] + sh * (fit["La"] * fa["for_a"] * fh["ag_h"] - fit["La"])
     rf = fit["ref"].get(referee, 1.0) if referee and isinstance(referee, str) else 1.0
     mh, ma = mh * rf, ma * rf
-    dh, da = fit["disp_h"], fit["disp_a"]
+    dm = STAT_DISP_MULT.get(key, 1.0)
+    dh, da = fit["disp_h"] * dm, fit["disp_a"] * dm
     mt = mh + ma
     dt = (mh * dh + ma * da) / mt
     _, _, label, tot_lines, team_lines = spec
