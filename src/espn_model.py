@@ -19,6 +19,7 @@ from football import MATCH_STATS, fit_counts, fit_goals, goal_markets, score_mat
 MIN_GAMES = 30
 CALIB = json.loads((CONFIG / "small_calib.json").read_text(encoding="utf-8"))
 FAM_1X2 = ("1", "X", "2", "1X", "X2", "12")
+FAM_TEAM = ("home_scores", "away_scores", "home_o15", "away_o15")   # goles de un equipo: corrección más suave
 
 
 def base_markets(hist: pd.DataFrame) -> dict:
@@ -41,14 +42,18 @@ def calibrate(gm: dict, base: dict, games: int) -> dict:
     """Encoge las probabilidades hacia la frecuencia real de la competencia (backtest_small.py): sin cuotas de
     referencia el modelo de goles se pasa de seguro, sobre todo en goles totales y con equipos de pocos partidos."""
     b = next(x for x in CALIB["buckets"] if x["min"] <= games < x["max"])
-    a1, a2 = b["a_1x2"], b["a_ou"]
+    a1, a2, a3 = b["a_1x2"], b["a_ou"], b["a_team"]
     out = dict(gm)
     for k, v in gm.items():
         if k in base and not isinstance(v, (dict, list)):
-            a = a1 if k in FAM_1X2 else a2
+            a = a1 if k in FAM_1X2 else a3 if k in FAM_TEAM else a2
             out[k] = r3((1 - a) * v + a * base[k])
     out["ah_home"] = {k: {s: r3((1 - a1) * v[s] + a1 * base["ah"][k][s]) for s in v} if k in base["ah"] else v
                       for k, v in gm["ah_home"].items()}
+    # pesos distintos: que nada quede imposible (p. ej. ambos marcan más probable que marque uno de los dos)
+    out["o0.5"] = max(out["o0.5"], out["home_scores"], out["away_scores"])
+    out["o1.5"] = max(out["o1.5"], out["home_o15"], out["away_o15"])
+    out["btts"] = min(out["btts"], out["home_scores"], out["away_scores"])
     out["calibrated"] = True
     return out
 

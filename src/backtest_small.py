@@ -17,10 +17,16 @@ from scipy.optimize import minimize_scalar
 import espn_soccer as E
 import sportsdb as SDB
 from common import CONFIG
-from espn_model import _frame
+from espn_model import _frame, base_markets
 from football import fit_goals, goal_markets, score_matrix
 
 DAYS, STEP = 400, 14
+# Mercados de goles que se corrigen en la página (espn_model.calibrate), con su resultado real
+GOALS = {"o0.5": lambda h, a: h + a > 0.5, "o1.5": lambda h, a: h + a > 1.5, "o2.5": lambda h, a: h + a > 2.5,
+         "o3.5": lambda h, a: h + a > 3.5, "o4.5": lambda h, a: h + a > 4.5, "btts": lambda h, a: h > 0 and a > 0,
+         "home_scores": lambda h, a: h > 0, "away_scores": lambda h, a: a > 0,
+         "home_o15": lambda h, a: h > 1.5, "away_o15": lambda h, a: a > 1.5}
+TEAM = ("home_scores", "away_scores", "home_o15", "away_o15")   # goles de un equipo: peso propio (a_team)
 BUCKETS = [(0, 8), (8, 20), (20, 10 ** 6)]
 
 
@@ -67,6 +73,7 @@ def collect():
             res = np.sign(hist["hg"] - hist["ag"])
             base = [float((res == 1).mean()), float((res == 0).mean()), float((res == -1).mean()),
                     float(((hist["hg"] + hist["ag"]) > 2.5).mean())]
+            bm = base_markets(hist)
             for _, r in chunk.iterrows():
                 if r["home"] not in gf["idx"] or r["away"] not in gf["idx"]:
                     continue
@@ -78,20 +85,33 @@ def collect():
                 out.append({"comp": name, "p1": g["1"], "pX": g["X"], "p2": g["2"], "po": g["o2.5"],
                             "b1": base[0], "bX": base[1], "b2": base[2], "bo": base[3], "y": y,
                             "over": int(r["hg"] + r["ag"] > 2.5),
+                            **{f"m_{k}": g[k] for k in GOALS}, **{f"b_{k}": bm[k] for k in GOALS},
+                            **{f"y_{k}": int(f(r["hg"], r["ag"])) for k, f in GOALS.items()},
                             "games": min(gf["games"].get(r["home"], 0), gf["games"].get(r["away"], 0))})
         print(f"{name:40} {len(out) - n0:5} predicciones", flush=True)
     return pd.DataFrame(out)
 
 
-def ll_1x2(d, a):
+def ll_1x2(d, a, rows=False):
     P = (1 - a) * d[["p1", "pX", "p2"]].to_numpy() + a * d[["b1", "bX", "b2"]].to_numpy()
-    return float(-np.log(np.clip(P[np.arange(len(d)), d["y"].to_numpy()], 1e-4, 1)).mean())
+    v = -np.log(np.clip(P[np.arange(len(d)), d["y"].to_numpy()], 1e-4, 1))
+    return v if rows else float(v.mean())
 
 
-def ll_ou(d, a):
+def ll_ou(d, a, rows=False):
     p = (1 - a) * d["po"].to_numpy() + a * d["bo"].to_numpy()
     o = d["over"].to_numpy()
-    return float(-np.mean(o * np.log(np.clip(p, 1e-4, 1)) + (1 - o) * np.log(np.clip(1 - p, 1e-4, 1))))
+    v = -(o * np.log(np.clip(p, 1e-4, 1)) + (1 - o) * np.log(np.clip(1 - p, 1e-4, 1)))
+    return v if rows else float(v.mean())
+
+
+def ll_team(d, a, rows=False):
+    """Media de los cuatro mercados de goles por equipo."""
+    v = np.zeros(len(d))
+    for k in TEAM:
+        p = np.clip((1 - a) * d["m_" + k].to_numpy() + a * d["b_" + k].to_numpy(), 1e-4, 1 - 1e-4)
+        v -= np.where(d["y_" + k].to_numpy() == 1, np.log(p), np.log(1 - p)) / len(TEAM)
+    return v if rows else float(v.mean())
 
 
 def fit(d):
@@ -99,11 +119,13 @@ def fit(d):
     for lo, hi in BUCKETS:
         s = d[(d["games"] >= lo) & (d["games"] < hi)]
         if len(s) < 100:
-            res["buckets"].append({"min": lo, "max": hi, "a_1x2": 0.3, "a_ou": 0.3, "n": len(s)})
+            res["buckets"].append({"min": lo, "max": hi, "a_1x2": 0.3, "a_ou": 0.3, "a_team": 0.3, "n": len(s)})
             continue
         a1 = minimize_scalar(lambda a: ll_1x2(s, a), bounds=(0, 1), method="bounded").x
         a2 = minimize_scalar(lambda a: ll_ou(s, a), bounds=(0, 1), method="bounded").x
-        res["buckets"].append({"min": lo, "max": hi, "a_1x2": round(a1, 3), "a_ou": round(a2, 3), "n": len(s),
+        a3 = minimize_scalar(lambda a: ll_team(s, a), bounds=(0, 1), method="bounded").x
+        res["buckets"].append({"min": lo, "max": hi, "a_1x2": round(a1, 3), "a_ou": round(a2, 3),
+                               "a_team": round(a3, 3), "n": len(s),
                                "ll_model": round(ll_1x2(s, 0), 4), "ll_cal": round(ll_1x2(s, a1), 4),
                                "ll_base": round(ll_1x2(s, 1), 4),
                                "ou_model": round(ll_ou(s, 0), 4), "ou_cal": round(ll_ou(s, a2), 4)})
@@ -121,7 +143,7 @@ def cv_gain(s, ll, key_n=5):
         if tr.empty or te.empty:
             continue
         a = minimize_scalar(lambda a: ll(tr, a), bounds=(0, 1), method="bounded").x
-        gains += [ll(te.iloc[[i]], 0) - ll(te.iloc[[i]], a) for i in range(len(te))]
+        gains += list(ll(te, 0, rows=True) - ll(te, a, rows=True))
     g = np.array(gains)
     se = g.std() / np.sqrt(len(g))
     return float(g.mean()), float(g.mean() - 1.96 * se)
@@ -133,7 +155,7 @@ def keep_useful(res, d):
         s = d[(d["games"] >= b["min"]) & (d["games"] < b["max"])]
         if len(s) < 100:
             continue
-        for key, ll in (("a_1x2", ll_1x2), ("a_ou", ll_ou)):
+        for key, ll in (("a_1x2", ll_1x2), ("a_ou", ll_ou), ("a_team", ll_team)):
             m, lo = cv_gain(s, ll)
             b[key + "_cv"] = [round(m, 5), round(lo, 5)]
             if lo <= 0:
