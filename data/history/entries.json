@@ -1074,16 +1074,19 @@
 "home": "TOR",
 "away": "WSH",
 "when": "2026-12-21T19:00Z"
-}
+},
+"result": "won"
 }
 ],
 "odds": 2.86,
 "prob": 0.362,
 "min_odds": 2.85,
-"status": "pending",
+"status": "won",
 "ev": 0.037,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": 1.86,
+"settled": "2026-12-21T22:00+00:00"
 },
 "c0e80c6a20f1": {
 "kind": "sugerida",
@@ -1131,7 +1134,8 @@
 "home": "TOR",
 "away": "WSH",
 "when": "2026-12-21T19:00Z"
-}
+},
+"result": "won"
 }
 ],
 "odds": 9.44,
@@ -1165,7 +1169,8 @@
 "home": "TOR",
 "away": "WSH",
 "when": "2026-12-21T19:00Z"
-}
+},
+"result": "won"
 },
 {
 "sport": "Fútbol",
@@ -1223,7 +1228,8 @@
 "home": "TOR",
 "away": "WSH",
 "when": "2026-12-21T19:00Z"
-}
+},
+"result": "won"
 },
 {
 "sport": "Fútbol",
