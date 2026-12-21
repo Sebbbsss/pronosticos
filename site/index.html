@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pronósticos estadísticos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">📊 Pronósticos <span>estadísticos</span></div>
+  <nav id="tabs">
+    <button data-tab="picks" class="on">Value</button>
+    <button data-tab="nba">NBA</button>
+    <button data-tab="futbol">Fútbol</button>
+    <button data-tab="calc">Calculadoras</button>
+    <button data-tab="info">Cómo funciona</button>
+  </nav>
+  <div id="updated" class="muted"></div>
+</header>
+
+<main>
+  <section id="picks" class="tab on">
+    <h2>Mejores value del día</h2>
+    <p class="muted">Probabilidad final = 35% modelo + 65% mercado sin margen. Solo se listan picks con valor esperado ≥ 3%.
+      Las cuotas son de referencia (DraftKings / casas europeas): <b>compara siempre con tu casa</b> usando las calculadoras.</p>
+    <div id="picks-list"></div>
+    <h2>Arbitrajes detectados</h2>
+    <div id="arbs-list"></div>
+  </section>
+
+  <section id="nba" class="tab">
+    <div id="nba-info" class="muted"></div>
+    <div id="nba-games"></div>
+  </section>
+
+  <section id="futbol" class="tab">
+    <div class="filters">
+      <select id="fut-league"><option value="">Todas las ligas</option></select>
+    </div>
+    <div id="fut-matches"></div>
+  </section>
+
+  <section id="calc" class="tab">
+    <div class="card">
+      <h3>Value: ¿la cuota de mi casa paga?</h3>
+      <label>Probabilidad (%) <input id="v-prob" type="number" step="0.1" value="55"></label>
+      <label>Cuota de tu casa <input id="v-odds" type="number" step="0.01" value="1.95"></label>
+      <div id="v-out" class="out"></div>
+    </div>
+    <div class="card">
+      <h3>Arbitraje entre casas</h3>
+      <p class="muted">Pon la mejor cuota de cada resultado (de casas distintas). Deja el 3º vacío si el mercado es de 2 resultados.</p>
+      <label>Cuota A <input id="a1" type="number" step="0.01" value="2.10"></label>
+      <label>Cuota B <input id="a2" type="number" step="0.01" value="2.05"></label>
+      <label>Cuota C <input id="a3" type="number" step="0.01"></label>
+      <label>Total a repartir <input id="a-total" type="number" step="1" value="100"></label>
+      <div id="a-out" class="out"></div>
+    </div>
+  </section>
+
+  <section id="info" class="tab">
+    <div class="card prose">
+      <h3>Modelos</h3>
+      <p><b>Fútbol (goles):</b> Poisson con fuerza de ataque y defensa por equipo, ponderada por recencia (vida media ≈ 1 año),
+        mezclando goles reales con xG cuando existe, más corrección Dixon-Coles para 0-0, 1-0, 0-1, 1-1. De la matriz de marcadores salen
+        1X2, doble oportunidad, marca local/visitante, más/menos, ambos marcan, hándicap asiático y goles por equipo.</p>
+      <p><b>Fútbol (córners, tarjetas, tiros, tiros al arco, faltas):</b> lo que genera cada equipo de local o de visitante × lo que concede el rival
+        en su condición, factor árbitro en tarjetas, distribución binomial negativa.</p>
+      <p><b>NBA (equipos):</b> regresión ridge de puntos (ataque, defensa, localía, back-to-back) para partido y primera mitad.
+        Diferencia y total ~ normal con la desviación real de los residuos.</p>
+      <p><b>NBA (jugadores):</b> minutos proyectados × producción por minuto reciente × lo que concede el rival en esa estadística.
+        Binomial negativa con la variabilidad propia del jugador. Se excluyen jugadores marcados "Out".</p>
+      <h3>Cómo leer la página</h3>
+      <ul>
+        <li><b>Prob.</b>: probabilidad estimada. <b>Cuota justa</b> = 1 / prob. Si tu casa paga más que la cuota justa, hay value.</li>
+        <li><b>L75 / L85</b>: línea alternativa más alta que el jugador supera con 75% / 85% de probabilidad.</li>
+        <li><b>Últimos 10</b>: valores reales de sus últimos 10 partidos (verde = supera la línea elegida).</li>
+        <li>Combinar muchas patas multiplica el riesgo: 10 patas de 85% ≈ 20% de acertar todas.</li>
+      </ul>
+      <p class="muted">Herramienta estadística personal. Ningún modelo garantiza resultados.</p>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="modal-box"><button id="modal-x">✕</button><div id="modal-body"></div></div></div>
+<script src="app.js"></script>
+</body>
+</html>

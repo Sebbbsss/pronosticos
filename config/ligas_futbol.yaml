@@ -1,0 +1,197 @@
+# Competencias de fútbol = "Ligas fijadas" de Flashscore.es (capturas del 20/12/2026)
+# prioridad: 1 = modelo completo (goles, córners, tarjetas, tiros, jugadores)
+#            2 = goles, 1X2, BTTS, hándicap (+ córners/tarjetas si la API trae estadísticas)
+#            3 = solo goles/1X2 (pocos datos o copas con rotaciones)
+# api_football_id: se completa automáticamente al cruzar con API-Football.
+# "confirmar: true" = el nombre salía cortado en la captura.
+
+competencias:
+  # ---------- Europa: ligas ----------
+  - {pais: Alemania, nombre: Bundesliga, tipo: liga, prioridad: 1}
+  - {pais: Alemania, nombre: 2. Bundesliga, tipo: liga, prioridad: 2}
+  - {pais: Alemania, nombre: DFB-Pokal, tipo: copa, prioridad: 2}
+  - {pais: Austria, nombre: Bundesliga, tipo: liga, prioridad: 2}
+  - {pais: Austria, nombre: ÖFB Cup, tipo: copa, prioridad: 3}
+  - {pais: Bélgica, nombre: Jupiler Pro League, tipo: liga, prioridad: 2}
+  - {pais: Bélgica, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Bélgica, nombre: Supercopa, tipo: copa, prioridad: 3}
+  - {pais: Bulgaria, nombre: efbet League, tipo: liga, prioridad: 3}
+  - {pais: Bulgaria, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Bulgaria, nombre: Supercopa, tipo: copa, prioridad: 3}
+  - {pais: Chipre, nombre: Cyprus League, tipo: liga, prioridad: 3}
+  - {pais: Croacia, nombre: HNL, tipo: liga, prioridad: 3}
+  - {pais: Croacia, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Dinamarca, nombre: Superliga, tipo: liga, prioridad: 2}
+  - {pais: Dinamarca, nombre: 1.ª División, tipo: liga, prioridad: 3}
+  - {pais: Dinamarca, nombre: Betano Pokalen, tipo: copa, prioridad: 3}
+  - {pais: Escocia, nombre: Premiership, tipo: liga, prioridad: 2}
+  - {pais: Escocia, nombre: Scottish Cup, tipo: copa, prioridad: 3}
+  - {pais: Escocia, nombre: League Cup, tipo: copa, prioridad: 3}
+  - {pais: Eslovaquia, nombre: Nike liga, tipo: liga, prioridad: 3}
+  - {pais: Eslovaquia, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Eslovenia, nombre: Prva Liga, tipo: liga, prioridad: 3}
+  - {pais: España, nombre: LaLiga EA Sports, tipo: liga, prioridad: 1}
+  - {pais: España, nombre: LaLiga Hypermotion, tipo: liga, prioridad: 2}
+  - {pais: España, nombre: Copa del Rey, tipo: copa, prioridad: 2}
+  - {pais: España, nombre: Supercopa, tipo: copa, prioridad: 2}
+  - {pais: Estonia, nombre: Meistriliiga, tipo: liga, prioridad: 3}
+  - {pais: Finlandia, nombre: Jalkapalloliiga, tipo: liga, prioridad: 3}
+  - {pais: Finlandia, nombre: Ykkosliiga, tipo: liga, prioridad: 3}
+  - {pais: Finlandia, nombre: Ykkonen, tipo: liga, prioridad: 3}
+  - {pais: Francia, nombre: Ligue 1, tipo: liga, prioridad: 1}
+  - {pais: Francia, nombre: Ligue 2, tipo: liga, prioridad: 2}
+  - {pais: Francia, nombre: Copa de Francia, tipo: copa, prioridad: 2}
+  - {pais: Francia, nombre: Supercopa, tipo: copa, prioridad: 3}
+  - {pais: Grecia, nombre: Superliga, tipo: liga, prioridad: 2}
+  - {pais: Grecia, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Hungría, nombre: NB I., tipo: liga, prioridad: 3}
+  - {pais: Hungría, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Inglaterra, nombre: Premier League, tipo: liga, prioridad: 1}
+  - {pais: Inglaterra, nombre: Championship, tipo: liga, prioridad: 1}
+  - {pais: Inglaterra, nombre: League One, tipo: liga, prioridad: 2}
+  - {pais: Inglaterra, nombre: FA Cup, tipo: copa, prioridad: 2}
+  - {pais: Inglaterra, nombre: EFL Cup, tipo: copa, prioridad: 2}
+  - {pais: Inglaterra, nombre: EFL Trophy, tipo: copa, prioridad: 3}
+  - {pais: Irlanda, nombre: Premier Division, tipo: liga, prioridad: 3}
+  - {pais: Irlanda, nombre: FAI Cup, tipo: copa, prioridad: 3}
+  - {pais: Islandia, nombre: Besta deild karla, tipo: liga, prioridad: 3}
+  - {pais: Israel, nombre: Ligat ha'Al, tipo: liga, prioridad: 3}
+  - {pais: Israel, nombre: State Cup, tipo: copa, prioridad: 3}
+  - {pais: Israel, nombre: Toto Cup, tipo: copa, prioridad: 3}
+  - {pais: Italia, nombre: Serie A, tipo: liga, prioridad: 1}
+  - {pais: Italia, nombre: Serie B, tipo: liga, prioridad: 2}
+  - {pais: Italia, nombre: Copa Italia, tipo: copa, prioridad: 2}
+  - {pais: Italia, nombre: Supercopa, tipo: copa, prioridad: 2}
+  - {pais: Kazajistán, nombre: Premier League, tipo: liga, prioridad: 3}
+  - {pais: Letonia, nombre: Virsliga, tipo: liga, prioridad: 3}
+  - {pais: Letonia, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Lituania, nombre: TOPLYGA, tipo: liga, prioridad: 3}
+  - {pais: Moldavia, nombre: Super Liga, tipo: liga, prioridad: 3}
+  - {pais: Noruega, nombre: Eliteserien, tipo: liga, prioridad: 2}
+  - {pais: Noruega, nombre: OBOS-ligaen, tipo: liga, prioridad: 3}
+  - {pais: Noruega, nombre: NM Cup, tipo: copa, prioridad: 3}
+  - {pais: Países Bajos, nombre: Eredivisie, tipo: liga, prioridad: 1}
+  - {pais: Países Bajos, nombre: Keuken Kampioen Divisie, tipo: liga, prioridad: 2}
+  - {pais: Países Bajos, nombre: KNVB Beker, tipo: copa, prioridad: 3}
+  - {pais: Polonia, nombre: Ekstraklasa, tipo: liga, prioridad: 2}
+  - {pais: Polonia, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Portugal, nombre: Liga Portugal, tipo: liga, prioridad: 1}
+  - {pais: Portugal, nombre: Taça de Portugal, tipo: copa, prioridad: 2}
+  - {pais: Portugal, nombre: Taça da Liga, tipo: copa, prioridad: 3}
+  - {pais: República Checa, nombre: Chance Liga, tipo: liga, prioridad: 2}
+  - {pais: República Checa, nombre: MOL Cup, tipo: copa, prioridad: 3}
+  - {pais: Rumanía, nombre: Superliga, tipo: liga, prioridad: 3}
+  - {pais: Rusia, nombre: Premier League, tipo: liga, prioridad: 2}
+  - {pais: Rusia, nombre: Copa de Rusia, tipo: copa, prioridad: 3}
+  - {pais: Serbia, nombre: Super Liga, tipo: liga, prioridad: 3}
+  - {pais: Serbia, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Suecia, nombre: Allsvenskan, tipo: liga, prioridad: 2}
+  - {pais: Suecia, nombre: Superettan, tipo: liga, prioridad: 3}
+  - {pais: Suecia, nombre: Svenska Cupen, tipo: copa, prioridad: 3}
+  - {pais: Suiza, nombre: Super League, tipo: liga, prioridad: 2}
+  - {pais: Suiza, nombre: Challenge League, tipo: liga, prioridad: 3}
+  - {pais: Suiza, nombre: Swiss Cup, tipo: copa, prioridad: 3}
+  - {pais: Turquía, nombre: Süper Lig, tipo: liga, prioridad: 1}
+  - {pais: Turquía, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Ucrania, nombre: Premier League, tipo: liga, prioridad: 3}
+
+  # ---------- Sudamérica ----------
+  - {pais: Argentina, nombre: Liga Profesional, tipo: liga, prioridad: 1}
+  - {pais: Argentina, nombre: Copa de la Liga Profesional, tipo: copa, prioridad: 2}
+  - {pais: Argentina, nombre: Copa Argentina, tipo: copa, prioridad: 2}
+  - {pais: Bolivia, nombre: División Profesional, tipo: liga, prioridad: 3}
+  - {pais: Bolivia, nombre: Copa Paceña, tipo: copa, prioridad: 3}
+  - {pais: Brasil, nombre: Serie A, tipo: liga, prioridad: 1}
+  - {pais: Brasil, nombre: Brasileirao Serie B, tipo: liga, prioridad: 2}
+  - {pais: Brasil, nombre: Copa do Brasil, tipo: copa, prioridad: 2}
+  - {pais: Chile, nombre: Liga de Primera, tipo: liga, prioridad: 2}
+  - {pais: Chile, nombre: Copa Chile, tipo: copa, prioridad: 3}
+  - {pais: Chile, nombre: Copa de la Liga, tipo: copa, prioridad: 3}
+  - {pais: Colombia, nombre: Primera A, tipo: liga, prioridad: 2}
+  - {pais: Colombia, nombre: Primera B, tipo: liga, prioridad: 3}
+  - {pais: Colombia, nombre: Copa Colombia, tipo: copa, prioridad: 3}
+  - {pais: Ecuador, nombre: Liga Pro, tipo: liga, prioridad: 1}
+  - {pais: Ecuador, nombre: Serie B, tipo: liga, prioridad: 3}
+  - {pais: Ecuador, nombre: Copa Ecuador, tipo: copa, prioridad: 2}
+  - {pais: Paraguay, nombre: Copa de Primera, tipo: liga, prioridad: 2}
+  - {pais: Paraguay, nombre: Copa Paraguay, tipo: copa, prioridad: 3}
+  - {pais: Perú, nombre: Liga 1, tipo: liga, prioridad: 2}
+  - {pais: Uruguay, nombre: Liga AUF Uruguaya, tipo: liga, prioridad: 2}
+  - {pais: Uruguay, nombre: Copa AUF Uruguay, tipo: copa, prioridad: 3}
+  - {pais: Venezuela, nombre: Liga FUTVE, tipo: liga, prioridad: 3}
+
+  # ---------- Norte / Centroamérica ----------
+  - {pais: Canadá, nombre: Canadian Premier League, tipo: liga, prioridad: 3}
+  - {pais: Canadá, nombre: Championship, tipo: copa, prioridad: 3}
+  - {pais: Costa Rica, nombre: Primera División, tipo: liga, prioridad: 3}
+  - {pais: Costa Rica, nombre: Copa Costa Rica, tipo: copa, prioridad: 3}
+  - {pais: Estados Unidos, nombre: MLS, tipo: liga, prioridad: 1}
+  - {pais: Estados Unidos, nombre: USL Championship, tipo: liga, prioridad: 3}
+  - {pais: Estados Unidos, nombre: US Open Cup, tipo: copa, prioridad: 3}
+  - {pais: México, nombre: Liga MX, tipo: liga, prioridad: 1}
+  - {pais: México, nombre: Liga de Expansión MX, tipo: liga, prioridad: 3}
+  - {pais: México, nombre: Copa MX, tipo: copa, prioridad: 3}
+  - {pais: México, nombre: Copa por México, tipo: copa, prioridad: 3}
+  - {pais: México, nombre: Campeón de Campeones, tipo: copa, prioridad: 3}
+  - {pais: México, nombre: Liga MX Femenil, tipo: liga, prioridad: 3}
+  - {pais: Nicaragua, nombre: Liga Primera, tipo: liga, prioridad: 3}
+
+  # ---------- Asia / Oceanía / África ----------
+  - {pais: Arabia Saudita, nombre: Saudi Professional League, tipo: liga, prioridad: 2}
+  - {pais: Arabia Saudita, nombre: King Cup, tipo: copa, prioridad: 3}
+  - {pais: Arabia Saudita, nombre: Supercopa, tipo: copa, prioridad: 3}
+  - {pais: Australia, nombre: A-League, tipo: liga, prioridad: 2}
+  - {pais: China, nombre: Superliga, tipo: liga, prioridad: 3}
+  - {pais: China, nombre: FA Cup, tipo: copa, prioridad: 3}
+  - {pais: Corea del Sur, nombre: K League 1, tipo: liga, prioridad: 2}
+  - {pais: Corea del Sur, nombre: Copa, tipo: copa, prioridad: 3}
+  - {pais: Egipto, nombre: Premier League, tipo: liga, prioridad: 3}
+  - {pais: Egipto, nombre: League Cup, tipo: copa, prioridad: 3}
+  - {pais: Emiratos Árabes, nombre: UAE League, tipo: liga, prioridad: 3}
+  - {pais: Japón, nombre: J1 League, tipo: liga, prioridad: 2}
+  - {pais: Japón, nombre: J.League Cup, tipo: copa, prioridad: 3}
+  - {pais: Qatar, nombre: QSL, tipo: liga, prioridad: 3}
+  - {pais: Qatar, nombre: QSL Cup, tipo: copa, prioridad: 3}
+  - {pais: Qatar, nombre: Emir Cup, tipo: copa, prioridad: 3}
+  - {pais: Sudáfrica, nombre: Betway Premiership, tipo: liga, prioridad: 3}
+
+  # ---------- Internacionales: clubes ----------
+  - {pais: Europa, nombre: Champions League, tipo: internacional, prioridad: 1}
+  - {pais: Europa, nombre: Europa League, tipo: internacional, prioridad: 1}
+  - {pais: Europa, nombre: Conference League, tipo: internacional, prioridad: 2}
+  - {pais: Europa, nombre: Supercopa UEFA, tipo: internacional, prioridad: 2}
+  - {pais: Europa, nombre: Champions League Femenina, tipo: internacional, prioridad: 3, confirmar: true}
+  - {pais: Sudamérica, nombre: Copa Libertadores, tipo: internacional, prioridad: 1}
+  - {pais: Sudamérica, nombre: Copa Sudamericana, tipo: internacional, prioridad: 1}
+  - {pais: Sudamérica, nombre: Recopa Sudamericana, tipo: internacional, prioridad: 2}
+  - {pais: Sudamérica, nombre: Serie Rio de la Plata, tipo: internacional, prioridad: 3}
+  - {pais: Norteamérica, nombre: CONCACAF Champions Cup, tipo: internacional, prioridad: 2}
+  - {pais: Norteamérica, nombre: CONCACAF Central American Cup, tipo: internacional, prioridad: 3, confirmar: true}
+  - {pais: Norteamérica, nombre: Campeones Cup, tipo: internacional, prioridad: 3}
+  - {pais: Norteamérica, nombre: Leagues Cup, tipo: internacional, prioridad: 2}
+  - {pais: Norteamérica, nombre: CONCACAF Champions Cup Femenina, tipo: internacional, prioridad: 3, confirmar: true}
+  - {pais: África, nombre: Liga de Campeones CAF, tipo: internacional, prioridad: 3}
+  - {pais: Asia, nombre: AFC Champions League, tipo: internacional, prioridad: 3, confirmar: true}
+  - {pais: Mundo, nombre: Mundial de Clubes, tipo: internacional, prioridad: 2}
+  - {pais: Mundo, nombre: Copa Intercontinental, tipo: internacional, prioridad: 2}
+
+  # ---------- Internacionales: selecciones ----------
+  - {pais: Mundo, nombre: Campeonato del Mundo, tipo: selecciones, prioridad: 1, confirmar: true}
+  - {pais: Mundo, nombre: Juegos Olímpicos, tipo: selecciones, prioridad: 3}
+  - {pais: Mundo, nombre: Juegos Olímpicos Femenino, tipo: selecciones, prioridad: 3, confirmar: true}
+  - {pais: Mundo, nombre: FIFA Series, tipo: selecciones, prioridad: 3}
+  - {pais: Mundo, nombre: Amistosos Internacionales, tipo: selecciones, prioridad: 3}
+  - {pais: Europa, nombre: Eurocopa, tipo: selecciones, prioridad: 1}
+  - {pais: Europa, nombre: UEFA Nations League, tipo: selecciones, prioridad: 2}
+  - {pais: Europa, nombre: Eliminatorias Mundial UEFA, tipo: selecciones, prioridad: 2, confirmar: true}
+  - {pais: Europa, nombre: Eurocopa Femenina, tipo: selecciones, prioridad: 3}
+  - {pais: Europa, nombre: UEFA Nations League Femenina, tipo: selecciones, prioridad: 3, confirmar: true}
+  - {pais: Sudamérica, nombre: Copa América, tipo: selecciones, prioridad: 1}
+  - {pais: Sudamérica, nombre: Eliminatorias Mundial CONMEBOL, tipo: selecciones, prioridad: 1, confirmar: true}
+  - {pais: Norteamérica, nombre: Copa Oro, tipo: selecciones, prioridad: 2}
+  - {pais: Norteamérica, nombre: CONCACAF Nations League, tipo: selecciones, prioridad: 2}
+  - {pais: Norteamérica, nombre: Eliminatorias Mundial CONCACAF, tipo: selecciones, prioridad: 2, confirmar: true}
+  - {pais: África, nombre: Copa de África de Naciones, tipo: selecciones, prioridad: 2}
+  - {pais: África, nombre: Eliminatorias Mundial CAF, tipo: selecciones, prioridad: 3, confirmar: true}
+  - {pais: Asia, nombre: Eliminatorias Mundial AFC, tipo: selecciones, prioridad: 3, confirmar: true}
+  - {pais: Oceanía, nombre: Eliminatorias Mundial OFC, tipo: selecciones, prioridad: 3, confirmar: true}

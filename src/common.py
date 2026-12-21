@@ -1,0 +1,77 @@
+"""Utilidades compartidas: rutas, HTTP con reintentos y matemática de cuotas."""
+from __future__ import annotations
+
+import json
+import time
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+SITE_DATA = ROOT / "site" / "data"
+CONFIG = ROOT / "config"
+
+ECUADOR = timezone(timedelta(hours=-5))
+
+_session = requests.Session()
+_session.headers["User-Agent"] = "Mozilla/5.0 (pronosticos-estadisticos)"
+
+
+def get(url: str, params: dict | None = None, tries: int = 4, timeout: int = 30) -> requests.Response:
+    last = None
+    for i in range(tries):
+        try:
+            r = _session.get(url, params=params, timeout=timeout)
+            if r.status_code == 200:
+                return r
+            last = RuntimeError(f"HTTP {r.status_code} {url}")
+        except requests.RequestException as e:  # red caída, timeout
+            last = e
+        time.sleep(1.5 * (i + 1))
+    raise last  # type: ignore[misc]
+
+
+def now_ec() -> datetime:
+    return datetime.now(ECUADOR)
+
+
+def write_json(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"), default=float), encoding="utf-8")
+
+
+# ---------- cuotas ----------
+def american_to_decimal(a) -> float | None:
+    try:
+        a = float(a)
+    except (TypeError, ValueError):
+        return None
+    if a == 0:
+        return None
+    return round(1 + (a / 100 if a > 0 else 100 / -a), 3)
+
+
+def devig(odds: list[float | None]) -> list[float | None]:
+    """Probabilidades sin margen (método proporcional)."""
+    if not odds or any(o is None or o <= 1 for o in odds):
+        return [None] * len(odds)
+    inv = [1 / o for o in odds]
+    s = sum(inv)
+    return [x / s for x in inv]
+
+
+def ev(prob: float | None, odds: float | None) -> float | None:
+    """Valor esperado por unidad apostada."""
+    if prob is None or odds is None or odds <= 1:
+        return None
+    return prob * odds - 1
+
+
+def fair_odds(prob: float) -> float | None:
+    return round(1 / prob, 2) if prob and prob > 0 else None
+
+
+def r3(x):
+    return None if x is None else round(float(x), 3)
