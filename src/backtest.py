@@ -108,12 +108,12 @@ def run_league(div: str) -> dict | None:
                 if not fit or pd.isna(r.get(hc)) or pd.isna(r.get(ac)):
                     continue
                 sm = F.stat_markets(fit, r["home"], r["away"], F.MATCH_STATS[k],
-                                    r.get("Referee") if k == "cards" else None)
+                                    r.get("Referee") if k == "cards" else None, fav=abs(gm["1"] - gm["2"]))
                 if not sm:
                     continue
                 base_m = fit["Lh"] + fit["La"]
                 if k == "cards":
-                    s0 = F.stat_markets(fit, r["home"], r["away"], F.MATCH_STATS[k], None)
+                    s0 = F.stat_markets(fit, r["home"], r["away"], F.MATCH_STATS[k], None, fav=abs(gm["1"] - gm["2"]))
                     extra["cards_mod_noref"] = s0["total_mean"]
                     extra["cards_disp_noref"] = s0["total_disp"]
                 extra.update({f"{k}_act": float(r[hc] + r[ac]), f"{k}_mod": sm["total_mean"], f"{k}_base": base_m, f"{k}_disp": sm["total_disp"],

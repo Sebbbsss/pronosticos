@@ -110,6 +110,38 @@ def fit(d):
     return res
 
 
+def cv_gain(s, ll, key_n=5):
+    """Mejora fuera de muestra (competencias no usadas en el ajuste): media e intervalo del 95%."""
+    comps = np.array(sorted(s["comp"].unique()))
+    np.random.default_rng(0).shuffle(comps)
+    gains = []
+    for k in range(key_n):
+        t = s["comp"].isin(comps[k::key_n])
+        tr, te = s[~t], s[t]
+        if tr.empty or te.empty:
+            continue
+        a = minimize_scalar(lambda a: ll(tr, a), bounds=(0, 1), method="bounded").x
+        gains += [ll(te.iloc[[i]], 0) - ll(te.iloc[[i]], a) for i in range(len(te))]
+    g = np.array(gains)
+    se = g.std() / np.sqrt(len(g))
+    return float(g.mean()), float(g.mean() - 1.96 * se)
+
+
+def keep_useful(res, d):
+    """La corrección solo se usa donde mejora con claridad fuera de muestra; si no, a = 0."""
+    for b in res["buckets"]:
+        s = d[(d["games"] >= b["min"]) & (d["games"] < b["max"])]
+        if len(s) < 100:
+            continue
+        for key, ll in (("a_1x2", ll_1x2), ("a_ou", ll_ou)):
+            m, lo = cv_gain(s, ll)
+            b[key + "_cv"] = [round(m, 5), round(lo, 5)]
+            if lo <= 0:
+                b[key] = 0.0
+        b["ou_base"] = round(ll_ou(s, 1), 4)
+    return res
+
+
 def reliability(d, a_of):
     """Probabilidad prometida vs frecuencia real (todas las selecciones 1/X/2), antes y después de calibrar."""
     rows = []
@@ -144,7 +176,7 @@ if __name__ == "__main__":
         if len(s):
             print(f"Mitad B {b['min']}-{b['max']}: modelo {ll_1x2(s, 0):.4f} → calibrado {ll_1x2(s, b['a_1x2']):.4f}  "
                   f"O/U {ll_ou(s, 0):.4f} → {ll_ou(s, b['a_ou']):.4f} (n={len(s)})")
-    full = fit(d)
+    full = keep_useful(fit(d), d)
     a_of = lambda g: next(b["a_1x2"] for b in full["buckets"] if b["min"] <= g < b["max"])  # noqa: E731
     for row in reliability(d, a_of):
         print(row)
