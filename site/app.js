@@ -404,7 +404,7 @@ function nbaPlayers(body, e, stat) {
 // --- Fútbol
 function futMarkets(body, e) {
   const x = e.raw, g = x.goals_final || x.goals, H = x.home, A = x.away;
-  let html = minNote(x.goals_final ? `${x.fair_src} (goles que implica el mercado: ${x.xg_market.join(" – ")})` : "solo modelo, sin cuotas de referencia: tómala con cautela");
+  let html = minNote(x.goals_final ? `${x.fair_src} (goles que implica el mercado: ${x.xg_market.join(" – ")})` : (x.goals?.calibrated ? "solo modelo, sin cuotas de referencia; probabilidades acercadas a la media de la competencia según el backtest (el modelo solo se pasaba de seguro)" : "solo modelo, sin cuotas de referencia: tómala con cautela"));
   html += block("Resultado final", odd("1 · " + H, g["1"], "", "", "g:1") + odd("X · Empate", g.X, "", "", "g:X") + odd("2 · " + A, g["2"], "", "", "g:2"));
   html += block("Doble oportunidad", odd("1X", g["1X"], "", "", "g:1X") + odd("X2", g.X2, "", "", "g:X2") + odd("12", g["12"], "", "", "g:12"));
   html += block("Marca", odd(`Marca ${H}`, g.home_scores, "", "", "g:hs") + odd(`Marca ${A} (fuera)`, g.away_scores, "", "", "g:as") + odd("Ambos marcan", g.btts, "", "", "g:btts") + odd("No marcan ambos", 1 - g.btts, "", "", "g:nbtts") + odd(`${H} 2+ goles`, g.home_o15, "", "", "g:h2") + odd(`${A} 2+ goles`, g.away_o15, "", "", "g:a2"));
@@ -710,14 +710,14 @@ $("#open-calc").onclick = () => openModal(`
 
 $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona</h3>
   <h4>Fútbol: goles</h4><p>Cada equipo tiene una fuerza de ataque y de defensa, calculada con más peso en los partidos recientes y mezclando goles con xG cuando existe. Un modelo Poisson con corrección Dixon-Coles da la probabilidad de cada marcador, y de ahí salen todos los mercados de goles.</p>
-  <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas incluyen el factor del árbitro.</p>
+  <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas bajan en partidos muy desparejos (unas 9% menos en el cuarto más desigual, según el backtest). El árbitro se probó y no mejoró la predicción, así que no se usa.</p>
   <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Los props de jugador son minutos proyectados × producción por minuto × lo que concede el rival.</p>
   <h4>NFL, NHL y MLB</h4><p>Regresión de ataque, defensa y localía con más peso en lo reciente (parámetros elegidos por backtest). NFL usa distribución normal; NHL goles Poisson y MLB carreras binomial negativa, con prórroga o entradas extra si empatan. MLB no ve al lanzador abridor y NFL no ve lesiones: el mercado pesa 80–90%.</p>
   <h4>Props de NFL y NHL</h4><p>Boxscores de cada partido de la temporada: promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y TD se acercan al promedio de la liga porque son eventos raros. Calibrado con los últimos 45 días: cuando el modelo dice 75%, pasa entre 72% y 78%.</p>
   <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–88% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada ≈ 1.45–1.60. Como esos mercados no tienen cuota en los datos, se juegan solo si tu casa paga la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana.</p>
   <h4>Titulares y lesiones</h4><p>MLB: el lanzador abridor probable ajusta las carreras del rival según su nivel frente a los abridores habituales de su equipo. NHL: igual con el portero titular. NFL: si el QB titular figura fuera, −3 puntos. NBA: cada jugador de rotación fuera resta puntos según su producción. El peso del modelo en cada deporte sale del backtest contra la cuota de cierre (ver Rendimiento).</p>
   <h4>Tenis</h4><p>Elo general y por superficie con todos los partidos ATP y WTA desde 2023 (acierta mejor que el azar: log-loss 0.63 contra 0.69). Solo se muestran Grand Slams, Masters / WTA 1000 y Finales. De la probabilidad del partido salen el resultado en sets, el total de sets y el hándicap de sets.</p>
-  <h4>Value</h4><p>La probabilidad final mezcla modelo y mercado sin margen (Pinnacle). En fútbol el peso del modelo sale del backtest de cada liga, y hoy es casi 0 porque el mercado predice mejor el 1X2 y los goles; en la NBA es 20%. En la práctica el value aparece cuando una casa paga más que la cuota justa del mercado. Un pick aparece si su valor esperado supera el 3%. Si modelo y mercado discrepan mucho, verás un aviso.</p>
+  <h4>Value</h4><p>La probabilidad final mezcla modelo y mercado sin margen (Pinnacle). En fútbol el peso del modelo sale del backtest de cada liga, y hoy es casi 0 porque el mercado predice mejor el 1X2 y los goles; en la NBA también es 0 (backtest de dos temporadas: el mercado gana con claridad). En la práctica el value aparece cuando una casa paga más que la cuota justa del mercado. Un pick aparece si su valor esperado supera el 3%. Si modelo y mercado discrepan mucho, verás un aviso.</p>
   <p class="note">Herramienta estadística personal. Ningún modelo garantiza resultados, y combinar muchas selecciones multiplica el riesgo.</p></div>`);
 
 $("#open-bt").onclick = async () => {
@@ -746,7 +746,7 @@ $("#open-bt").onclick = async () => {
   ${usBt ? `<h4>NBA, NFL, NHL y MLB contra la cuota de cierre</h4>
   <div class="scroll"><table><tr><th>Deporte</th><th class="r">Partidos</th><th class="r">Modelo</th><th class="r">Mercado</th><th class="r">Peso óptimo</th><th class="r">Totales mod./merc.</th></tr>
   ${Object.entries(usBt.sports).filter(([, v]) => v.n).map(([k, v]) => `<tr><td>${k.toUpperCase()}${v.ll_model_base != null && Math.abs(v.ll_model_base - v.ll_model) > 1e-4 ? `<br><span class="note">sin titular ${f3(v.ll_model_base)}</span>` : ""}</td><td class="r">${v.n}</td><td class="r">${f3(v.ll_model)}</td><td class="r">${f3(v.ll_market)}</td><td class="r">${Math.round(v.weight_ml * 100)}%</td><td class="r">${f3(v.ll_tot_model)} / ${f3(v.ll_tot_market)}</td></tr>`).join("")}</table></div>` : ""}
-  ${usBt ? `<p class="note">El peso óptimo se aplica solo con 150 partidos o más; con menos (hoy NBA) se usa 20% hasta juntar datos. Menor log-loss = mejor; el mercado (DraftKings al cierre) sigue ganando en todos.</p>` : ""}
+  ${usBt ? `<p class="note">El peso óptimo se aplica solo con 150 partidos o más (la NBA usa dos temporadas). Menor log-loss = mejor; el mercado (DraftKings al cierre) sigue ganando en todos.</p>` : ""}
   ${clv ? `<h4>Valor de cierre (CLV) de los picks publicados</h4>
   <div class="kv"><span>Picks ya cerrados</span><span>${clv.n}${clv.pending ? ` · ${clv.pending} pendientes` : ""}</span></div>
   ${clv.n ? `<div class="kv"><span>CLV medio</span><span class="${evCls(clv.mean)}">${evTxt(clv.mean)}</span></div><div class="kv"><span>Le ganan a la cuota de cierre</span><span>${pct(clv.pos, 0)}</span></div>` : ""}
@@ -878,9 +878,25 @@ function curveSvg(curve) {
   return `<svg viewBox="0 0 ${W} ${H}" class="curve" role="img" aria-label="Unidades acumuladas">
     <line x1="10" x2="${W - 10}" y1="${Y(0)}" y2="${Y(0)}" class="zero"/><polyline points="${pts}" class="${ys.at(-1) >= 0 ? "up" : "down"}"/></svg>`;
 }
+function trackingBlock(tk) {
+  if (!tk) return "";
+  const intro = `<h4>Seguimiento del modelo en todos los partidos</h4><p class="note">Además de los picks, cada partido publicado guarda la última probabilidad del modelo antes de empezar y se compara con lo que pasó. Si el modelo dice 60%, debería salir más o menos 6 de cada 10. «Log-loss»: error de la probabilidad (más bajo = mejor); si el mercado lo tiene más bajo, ese mercado conviene mirarlo con la cuota, no con el modelo.</p>`;
+  if (!tk.markets?.length) return intro + `<p class="note">Aún sin partidos terminados (${tk.pending} en seguimiento). Se llena solo en los próximos días.</p>`;
+  const rel = tk.reliability?.length ? `<div class="rel">${tk.reliability.map((b) => `<div class="rel-row"><span class="note">${b.bin}</span>
+      <span class="rel-bar"><i style="width:${(b.pred * 100).toFixed(0)}%" class="p"></i><i style="width:${(b.real * 100).toFixed(0)}%" class="r"></i></span>
+      <span class="num">${pct(b.pred, 0)} → ${pct(b.real, 0)} <span class="note">(${b.n})</span></span></div>`).join("")}
+      <p class="note"><i class="lg p"></i> prometido · <i class="lg r"></i> real</p></div>` : "";
+  const rows = tk.markets.filter((m) => m.n >= 5).map((m) => {
+    const vs = m.ll_market == null ? "—" : `${m.ll_model_m.toFixed(3)} vs <b class="${m.ll_model_m <= m.ll_market ? "pos" : "neg"}">${m.ll_market.toFixed(3)}</b>`;
+    return `<tr><td>${esc(m.sport)}</td><td>${esc(m.market)}</td><td class="r">${m.n}</td><td class="r">${pct(m.pred, 0)} / ${pct(m.real, 0)}</td><td class="r">${m.ll_model.toFixed(3)}</td><td class="r">${vs}</td></tr>`;
+  }).join("");
+  return intro + rel + `<div class="scroll"><table><tr><th>Deporte</th><th>Mercado</th><th class="r">n</th><th class="r">Prometido / real</th><th class="r">Log-loss</th><th class="r">Modelo vs mercado</th></tr>${rows}</table></div>
+    <p class="note">${tk.n_events} partidos liquidados · ${tk.pending} pendientes. Con menos de ~200 casos por fila las diferencias son ruido.</p>`;
+}
 $("#open-hist").onclick = async () => {
   const h = await fetch("data/history.json?" + Date.now()).then((r) => r.json()).catch(() => null);
   if (!h) return openModal("<p>Aún no hay historial.</p>");
+  const tk = await fetch("data/tracking.json?" + Date.now()).then((r) => r.json()).catch(() => null);
   const u = (x) => (x == null ? "—" : `${x > 0 ? "+" : ""}${x.toFixed(2)}`);
   const row = (name, a) => `<tr><td>${esc(name)}</td><td class="r">${a.n}</td><td class="r">${a.hit == null ? "—" : pct(a.hit, 0)}<span class="note"> / ${a.expected_hit == null ? "—" : pct(a.expected_hit, 0)}</span></td><td class="r ${evCls(a.units)}">${u(a.units)}</td><td class="r ${evCls(a.roi)}">${a.roi == null ? "—" : evTxt(a.roi)}</td><td class="r">${a.pending}</td></tr>`;
   const tbl = (obj, names) => `<div class="scroll"><table><tr><th></th><th class="r">Liquid.</th><th class="r">Acierto / esperado</th><th class="r">Unidades</th><th class="r">ROI</th><th class="r">Pend.</th></tr>
@@ -893,6 +909,7 @@ $("#open-hist").onclick = async () => {
   ${h.by_consensus ? `<h4>Picks simples: doble confirmación vs solo Pinnacle</h4>${tbl(h.by_consensus)}` : ""}
   <h4>Picks simples por deporte</h4>${tbl(h.by_sport)}
   <h4>Picks simples por mercado</h4>${tbl(h.by_market)}
+  ${trackingBlock(tk)}
   <h4>Últimos registros</h4>
   <div class="hist-list">${h.recent.slice(0, 80).map((e) => `<div class="vrow"><div class="t"><span>${esc(e.day)} · ${esc(KIND[e.kind] || e.kind)}${e.warning ? ' <span class="warn">⚠</span>' : ""}</span>
       <span class="${e.status === "won" ? "pos" : e.status === "lost" ? "neg" : ""}">${e.status === "pending" ? "pendiente" : e.status === "void" ? "nula" : u(e.profit) + " u"}</span></div>

@@ -228,3 +228,12 @@ svg.curve polyline { fill: none; stroke-width: 2; } svg.curve .up { stroke: #34c
 .xi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; }
 ol.xi { margin: 4px 0 0; padding-left: 18px; color: var(--text-2); } ol.xi li { padding: 1px 0; }
 tr.bench td { opacity: .5; }
+
+.rel{margin:6px 0 10px}
+.rel-row{display:grid;grid-template-columns:64px 1fr 110px;gap:8px;align-items:center;font-size:12px;margin:2px 0}
+.rel-bar{position:relative;height:12px;background:var(--bg2, rgba(127,127,127,.12));border-radius:6px;overflow:hidden}
+.rel-bar i{position:absolute;left:0;height:6px;border-radius:3px}
+.rel-bar i.p,.lg.p{background:#6b7cff}
+.rel-bar i.r,.lg.r{background:#f0b43c}
+.rel-bar i.p{top:0}.rel-bar i.r{bottom:0}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle}

@@ -314,6 +314,7 @@ def main() -> None:
         import history
         dd = history.run(value, combos, dd)
         history.track_events(nba, fut, extra, ten)
+        history.track_model(nba, fut, extra, ten)
     except Exception:
         errors.append("Historial: " + traceback.format_exc(limit=3))
         print(errors[-1])

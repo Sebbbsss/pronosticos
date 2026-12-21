@@ -42,6 +42,9 @@ def predictions(sport: str) -> list[dict]:
     if sport == "nba":
         import nba_model as N
         games = pd.read_csv(DATA / "nba" / "games.csv")
+        prev = DATA / "nba" / "games_prev.csv"   # temporada anterior (src/nba_prev.py), solo para el backtest
+        if prev.exists():
+            games = pd.concat([pd.read_csv(prev), games]).drop_duplicates("event_id")
         games["date"] = games["date"].astype(str)
         games = N._b2b(games)
         played = set(zip(pd.concat([games["home"], games["away"]]), pd.concat([games["date"], games["date"]])))

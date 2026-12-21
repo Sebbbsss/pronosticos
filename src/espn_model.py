@@ -4,6 +4,7 @@ Mismo formato que football.run()["matches"]; las copas y torneos de selecciones 
 """
 from __future__ import annotations
 
+import json
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -12,10 +13,44 @@ import pandas as pd
 
 import espn_soccer as E
 import premium_rates
-from common import ECUADOR, devig, ev, fair_odds, r3, devig_1x2
+from common import CONFIG, ECUADOR, devig, ev, fair_odds, r3, devig_1x2
 from football import MATCH_STATS, fit_counts, fit_goals, goal_markets, score_matrix, stat_markets
 
 MIN_GAMES = 30
+CALIB = json.loads((CONFIG / "small_calib.json").read_text(encoding="utf-8"))
+FAM_1X2 = ("1", "X", "2", "1X", "X2", "12")
+
+
+def base_markets(hist: pd.DataFrame) -> dict:
+    """Frecuencias reales de la competencia (últimos 2 años) para los mismos mercados que goal_markets."""
+    h = hist[hist["dt"] > hist["dt"].max() - pd.Timedelta(days=730)]
+    H, A = h["hg"].to_numpy(float), h["ag"].to_numpy(float)
+    T, D = H + A, H - A
+    b = {"1": (D > 0).mean(), "X": (D == 0).mean(), "2": (D < 0).mean(), "home_scores": (H >= 1).mean(),
+         "away_scores": (A >= 1).mean(), "btts": ((H >= 1) & (A >= 1)).mean(), "home_o15": (H >= 2).mean(),
+         "away_o15": (A >= 2).mean()}
+    b.update({"1X": b["1"] + b["X"], "X2": b["X"] + b["2"], "12": b["1"] + b["2"]})
+    for line in (0.5, 1.5, 2.5, 3.5, 4.5):
+        b[f"o{line}"] = (T > line).mean()
+    b["ah"] = {k: {"win": ((D + float(k)) > 0).mean(), "push": ((D + float(k)) == 0).mean(),
+                   "lose": ((D + float(k)) < 0).mean()} for k in ("-2.5", "-1.5", "-1", "-0.5", "+0", "+0.5", "+1", "+1.5", "+2.5")}
+    return {k: (float(v) if not isinstance(v, dict) else v) for k, v in b.items()}
+
+
+def calibrate(gm: dict, base: dict, games: int) -> dict:
+    """Encoge las probabilidades hacia la frecuencia real de la competencia (backtest_small.py): sin cuotas de
+    referencia el modelo de goles se pasa de seguro, sobre todo en goles totales y con equipos de pocos partidos."""
+    b = next(x for x in CALIB["buckets"] if x["min"] <= games < x["max"])
+    a1, a2 = b["a_1x2"], b["a_ou"]
+    out = dict(gm)
+    for k, v in gm.items():
+        if k in base and not isinstance(v, (dict, list)):
+            a = a1 if k in FAM_1X2 else a2
+            out[k] = r3((1 - a) * v + a * base[k])
+    out["ah_home"] = {k: {s: r3((1 - a1) * v[s] + a1 * base["ah"][k][s]) for s in v} if k in base["ah"] else v
+                      for k, v in gm["ah_home"].items()}
+    out["calibrated"] = True
+    return out
 
 
 def _frame(slugs: list[str]) -> pd.DataFrame:
@@ -85,7 +120,7 @@ def run() -> list[dict]:
                     sub = hist.dropna(subset=[spec[0], spec[1]])
                     f = fit_counts(sub, spec[0], spec[1], today) if len(sub) >= MIN_GAMES else None
                     stat[k] = f or premium_rates.fit(slug, k, teams)
-                fits_cache[pool] = {"goals": fit_goals(hist, today), "stats": stat}
+                fits_cache[pool] = {"goals": fit_goals(hist, today), "stats": stat, "base": base_markets(hist)}
         fits = fits_cache[pool]
         if not fits:
             continue
@@ -100,16 +135,16 @@ def run() -> list[dict]:
             ha = 0.0 if neutral else gf["home"]
             lh = float(np.exp(gf["mu"] + ha + gf["att"][i] + gf["def"][j]))
             la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
-            gm = goal_markets(score_matrix(lh, la))
+            games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
+            gm = calibrate(goal_markets(score_matrix(lh, la)), fits["base"], games)
             stats = {}
             for k, spec in MATCH_STATS.items():
                 f = fits["stats"].get(k)
                 if f:
-                    s = stat_markets(f, home, away, spec, None)
+                    s = stat_markets(f, home, away, spec, None, fav=abs(gm["1"] - gm["2"]))
                     if s:
                         stats[k] = s
             picks, mkt = _picks(gm, r.get("odds") or {}, home, away)
-            games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
             out.append({
                 "div": slug, "country": pais, "league": nombre,
                 "kickoff": datetime.fromisoformat(r["date"].replace("Z", "+00:00")).astimezone(ECUADOR).isoformat(),
@@ -144,6 +179,7 @@ def run_sportsdb(active: list[str]) -> list[dict]:
             continue
         hist["dt"] = pd.to_datetime(hist["date"], utc=True, format="ISO8601").dt.tz_localize(None)
         gf = fit_goals(hist, today)
+        base = base_markets(hist)
         for r in up:
             home, away = r["home"], r["away"]
             if home not in gf["idx"] or away not in gf["idx"]:
@@ -152,8 +188,8 @@ def run_sportsdb(active: list[str]) -> list[dict]:
             ha = 0.0 if "Supercopa" in nombre else gf["home"]
             lh = float(np.exp(gf["mu"] + ha + gf["att"][i] + gf["def"][j]))
             la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
-            gm = goal_markets(score_matrix(lh, la))
             games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
+            gm = calibrate(goal_markets(score_matrix(lh, la)), base, games)
             out.append({
                 "div": f"sdb.{lid}", "country": pais, "league": nombre,
                 "kickoff": datetime.fromisoformat(r["date"]).astimezone(ECUADOR).isoformat(),
@@ -205,6 +241,7 @@ def run_wikicups(cups: dict) -> list[dict]:
             continue
         hist["dt"] = pd.to_datetime(hist["date"], utc=True, format="ISO8601").dt.tz_localize(None)
         gf = fit_goals(hist[["home", "away", "hg", "ag", "dt"]], today)
+        base = base_markets(hist)
         for r in up:
             home, away = canon(r["home"]), canon(r["away"])
             if gf["games"].get(home, 0) < 5 or gf["games"].get(away, 0) < 5:
@@ -212,8 +249,8 @@ def run_wikicups(cups: dict) -> list[dict]:
             i, j = gf["idx"][home], gf["idx"][away]
             lh = float(np.exp(gf["mu"] + gf["home"] + gf["att"][i] + gf["def"][j]))
             la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
-            gm = goal_markets(score_matrix(lh, la))
             games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
+            gm = calibrate(goal_markets(score_matrix(lh, la)), base, games)
             out.append({
                 "div": f"wiki.{k}", "country": pais, "league": nombre,
                 "kickoff": datetime.fromisoformat(r["date"]).astimezone(ECUADOR).isoformat(), "time_tbd": r["time_tbd"],

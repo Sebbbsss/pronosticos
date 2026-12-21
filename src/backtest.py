@@ -112,6 +112,10 @@ def run_league(div: str) -> dict | None:
                 if not sm:
                     continue
                 base_m = fit["Lh"] + fit["La"]
+                if k == "cards":
+                    s0 = F.stat_markets(fit, r["home"], r["away"], F.MATCH_STATS[k], None)
+                    extra["cards_mod_noref"] = s0["total_mean"]
+                    extra["cards_disp_noref"] = s0["total_disp"]
                 extra.update({f"{k}_act": float(r[hc] + r[ac]), f"{k}_mod": sm["total_mean"], f"{k}_base": base_m, f"{k}_disp": sm["total_disp"],
                               f"{k}_pmod": F.nb_over(sm["total_mean"], sm["total_disp"], line),
                               f"{k}_pbase": F.nb_over(base_m, sm["total_disp"], line)})

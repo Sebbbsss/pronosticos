@@ -5,7 +5,7 @@ cuando existe) + corrección Dixon-Coles para marcadores bajos. De la matriz de 
 doble oportunidad, marca local/visita, más/menos, ambos marcan, hándicap y goles por equipo.
 
 Córners, tarjetas, tiros y tiros a puerta: modelo multiplicativo por equipo según localía
-(lo que genera de local/visita x lo que concede el rival de visita/local), factor árbitro en tarjetas,
+(lo que genera de local/visita x lo que concede el rival de visita/local), tarjetas ajustadas por lo desparejo del partido (el árbitro no aportó en el backtest),
 distribución binomial negativa.
 """
 from __future__ import annotations
@@ -253,7 +253,12 @@ def nb_over(mean: float, disp: float, line: float) -> float:
     return float(1 - nbinom.cdf(k, r, r / (r + mean)))
 
 
-def stat_markets(fit: dict, home: str, away: str, spec, referee=None) -> dict | None:
+# Tarjetas: un partido desparejo tiene menos (backtest de 16.6k partidos, estable en las dos mitades de ligas:
+# ~9% menos en el cuartil más desigual). fav = |P(local) − P(visitante)|; media 0.263.
+CARDS_FAV_COEF, FAV_MEAN = -0.25, 0.263
+
+
+def stat_markets(fit: dict, home: str, away: str, spec, referee=None, fav: float | None = None) -> dict | None:
     fh, fa = fit["f"].get(home), fit["f"].get(away)
     if not fh or not fa:
         return None
@@ -263,6 +268,9 @@ def stat_markets(fit: dict, home: str, away: str, spec, referee=None) -> dict | 
     ma = fit["La"] + sh * (fit["La"] * fa["for_a"] * fh["ag_h"] - fit["La"])
     rf = fit["ref"].get(referee, 1.0) if referee and isinstance(referee, str) else 1.0
     mh, ma = mh * rf, ma * rf
+    if key == "cards" and fav is not None:
+        k_f = float(np.exp(CARDS_FAV_COEF * (fav - FAV_MEAN)))
+        mh, ma = mh * k_f, ma * k_f
     dm = STAT_DISP_MULT.get(key, 1.0)
     dh, da = fit["disp_h"] * dm, fit["disp_a"] * dm
     mt = mh + ma
@@ -444,7 +452,7 @@ def run() -> dict:
         for k, spec in MATCH_STATS.items():
             fit = stat_fits[div].get(k)
             if fit:
-                s = stat_markets(fit, home, away, spec, r.get("Referee") if k == "cards" else None)
+                s = stat_markets(fit, home, away, spec, None, fav=abs(gm["1"] - gm["2"]))
                 if s:
                     stats[k] = s
         picks, mkt = market_picks(r, gm, home, away)

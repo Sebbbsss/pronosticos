@@ -362,3 +362,128 @@ def track_events(nba, fut, extra, ten) -> None:
     out = {k: e["res"] for k, e in ev.items() if "res" in e}
     (SITE_DATA / "results.json").write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "results": out}, ensure_ascii=False), encoding="utf-8")
     print(f"Resultados públicos: {len(out)} de {len(ev)} partidos seguidos")
+
+
+# ------------------------------------------------------------------ seguimiento del modelo en TODOS los partidos
+TRACK = DATA / "history" / "tracking.json"
+
+
+def _pk(picks, market, pick):
+    return next((p.get("mkt_prob") for p in picks or [] if p.get("market") == market and p.get("pick") == pick), None)
+
+
+def _preds(nba, fut, extra, ten) -> dict:
+    """Probabilidad del modelo (y del mercado sin margen cuando la hay) de cada partido publicado."""
+    out = {}
+    for m in (fut or {}).get("matches", []):
+        g, mk, st = m["goals"], m.get("mkt") or {}, m.get("stats") or {}
+        mp = mk.get("p") or [None] * 3
+        pr = {"1": [g["1"], mp[0]], "X": [g["X"], mp[1]], "2": [g["2"], mp[2]],
+              "Más de 2.5 goles": [g["o2.5"], _pk(m.get("picks"), "Goles", "Más de 2.5")], "Ambos marcan": [g["btts"], None]}
+        if (st.get("corners") or {}).get("total", {}).get("9.5") is not None:
+            pr["Más de 9.5 córners"] = [st["corners"]["total"]["9.5"], None]
+        if (st.get("cards") or {}).get("total", {}).get("4.5") is not None:
+            pr["Más de 4.5 tarjetas"] = [st["cards"]["total"]["4.5"], None]
+        src = m.get("source") or "football-data"
+        out[_ek(f"Fútbol|{m['home']} vs {m['away']}", m["kickoff"])] = {"sport": "Fútbol", "src": src, "when": m["kickoff"], "pred": pr}
+    teams = [("NBA", nba)] + [((d or {}).get("label", sp.upper()), d) for sp, d in (extra or {}).items()]
+    for lab, d in teams:
+        for g in (d or {}).get("games", []):
+            md, mk = g.get("model") or {}, g.get("mkt") or {}
+            if md.get("p_home") is None:
+                continue
+            pm = None
+            if mk.get("home_ml") and mk.get("away_ml"):
+                a, b = 1 / mk["home_ml"], 1 / mk["away_ml"]
+                pm = round(a / (a + b), 3)
+            pr = {"Gana el local": [md["p_home"], md.get("mkt_p_home", pm)]}
+            if md.get("p_over_mkt") is not None and mk.get("total"):
+                po = None
+                if mk.get("over_odds") and mk.get("under_odds"):
+                    a, b = 1 / mk["over_odds"], 1 / mk["under_odds"]
+                    po = round(a / (a + b), 3)
+                pr["Más de la línea de total"] = [md["p_over_mkt"], po]
+            out[_ek(f"{lab}|{g['away']} @ {g['home']}", g["date"])] = {"sport": lab, "when": g["date"], "pred": pr,
+                                                                        "line": mk.get("total")}
+    for m in (ten or {}).get("matches", []):
+        p1 = (m.get("model") or {}).get("p1")
+        if p1 is not None:
+            out[_ek(f"Tenis|{m['p1']} vs {m['p2']}", m["date"])] = {"sport": "Tenis", "when": m["date"],
+                                                                     "pred": {"Gana el jugador 1": [p1, _pk(m.get("picks"), "Ganador", m["p1"])]}}
+    return out
+
+
+def _outcome(rec, name, res):
+    if rec["sport"] == "Tenis":
+        return None if res.get("ret") or res.get("winner") is None else int(res["winner"] == 0)
+    hs, as_ = res.get("hs"), res.get("as")
+    if hs is None or as_ is None:
+        return None
+    if name in ("1", "X", "2"):
+        return int({"1": hs > as_, "X": hs == as_, "2": hs < as_}[name])
+    if name == "Más de 2.5 goles":
+        return int(hs + as_ > 2.5)
+    if name == "Ambos marcan":
+        return int(hs > 0 and as_ > 0)
+    if name in ("Más de 9.5 córners", "Más de 4.5 tarjetas"):
+        h, a = (res.get("stats") or {}).get("corners" if "córners" in name else "cards", (None, None))
+        return None if h is None or a is None else int(h + a > (9.5 if "córners" in name else 4.5))
+    if name == "Gana el local":
+        return None if hs == as_ else int(hs > as_)
+    if name == "Más de la línea de total":
+        ln = rec.get("line")
+        return None if ln is None or hs + as_ == ln else int(hs + as_ > ln)
+    return None
+
+
+def track_model(nba, fut, extra, ten) -> None:
+    """Guarda la última predicción antes de cada partido y la compara con el resultado: ¿el 60% del modelo sale el 60%
+    de las veces? ¿predice mejor o peor que el mercado? Usa todos los partidos, no solo los picks, así que en pocos
+    días hay cientos de casos (con los picks solos harían falta meses)."""
+    import math
+    tr = json.loads(TRACK.read_text(encoding="utf-8")) if TRACK.exists() else {}
+    now = datetime.now(timezone.utc)
+    for k, r in _preds(nba, fut, extra, ten).items():
+        if _t(r["when"]) > now and "y" not in tr.get(k, {}):
+            r["pred"] = {n: [None if x is None else round(float(x), 3) for x in v] for n, v in r["pred"].items()}
+            tr[k] = r
+    ev = json.loads(EVENTS.read_text(encoding="utf-8")) if EVENTS.exists() else {}
+    for k, r in tr.items():
+        if "y" in r or k not in ev or "res" not in ev[k]:
+            continue
+        r["y"] = {n: _outcome(r, n, ev[k]["res"]) for n in r["pred"]}
+    tr = {k: r for k, r in tr.items() if "y" in r or _t(r["when"]) + VOID_AFTER > now}
+    TRACK.write_text(json.dumps(tr, ensure_ascii=False), encoding="utf-8")
+
+    def ll(p, y):
+        p = min(max(p, 1e-3), 1 - 1e-3)
+        return -math.log(p if y else 1 - p)
+    groups: dict = {}
+    allp = []
+    for r in tr.values():
+        for n, (pm, pk) in r["pred"].items():
+            y = (r.get("y") or {}).get(n)
+            if y is None:
+                continue
+            sport = r["sport"] if r["sport"] != "Fútbol" else ("Fútbol (sin cuotas)" if r.get("src") in ("TheSportsDB", "Wikipedia") else "Fútbol")
+            groups.setdefault((sport, n), []).append((pm, pk, y))
+            allp.append((pm, y))
+    rows = []
+    for (sport, n), v in sorted(groups.items()):
+        wm = [x for x in v if x[1] is not None]
+        rows.append({"sport": sport, "market": n, "n": len(v), "pred": round(sum(x[0] for x in v) / len(v), 3),
+                     "real": round(sum(x[2] for x in v) / len(v), 3),
+                     "ll_model": round(sum(ll(x[0], x[2]) for x in v) / len(v), 4),
+                     "n_mkt": len(wm),
+                     "ll_model_m": round(sum(ll(x[0], x[2]) for x in wm) / len(wm), 4) if wm else None,
+                     "ll_market": round(sum(ll(x[1], x[2]) for x in wm) / len(wm), 4) if wm else None})
+    rel = []
+    for lo in [i / 10 for i in range(10)]:
+        b = [(p, y) for p, y in allp if lo <= p < lo + 0.1]
+        if len(b) >= 10:
+            rel.append({"bin": f"{int(lo * 100)}-{int(lo * 100) + 10}%", "n": len(b), "pred": round(sum(p for p, _ in b) / len(b), 3),
+                        "real": round(sum(y for _, y in b) / len(b), 3)})
+    (SITE_DATA / "tracking.json").write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "n_events": sum("y" in r for r in tr.values()),
+                                                         "pending": sum("y" not in r for r in tr.values()), "markets": rows, "reliability": rel},
+                                                        ensure_ascii=False), encoding="utf-8")
+    print(f"Seguimiento del modelo: {sum('y' in r for r in tr.values())} partidos liquidados, {len(allp)} predicciones")
