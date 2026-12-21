@@ -15,6 +15,20 @@ CONFIG = ROOT / "config"
 
 ECUADOR = timezone(timedelta(hours=-5))
 
+
+def env(name: str) -> str | None:
+    """Lee una clave de las variables de entorno (GitHub Secrets) o del archivo .env local."""
+    import os
+    if os.environ.get(name):
+        return os.environ[name]
+    f = ROOT / ".env"
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() == name and v.strip():
+                return v.strip().strip('"').strip("'")
+    return None
+
 _session = requests.Session()
 _session.headers["User-Agent"] = "Mozilla/5.0 (pronosticos-estadisticos)"
 
