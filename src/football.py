@@ -25,7 +25,8 @@ FD = "https://www.football-data.co.uk"
 SEASONS = ["2526", "2627"]
 XI = 0.0019          # decaimiento por día (vida media ~1 año)
 RHO = -0.08          # corrección Dixon-Coles típica
-XG_WEIGHT = 0.6      # peso del xG frente a goles reales cuando hay xG
+XG_WEIGHT = 0.5      # peso del xG frente a goles reales (backtest 16.6k: 1X2 1.0105 -> 1.0067, O/U 0.6887 -> 0.6821)
+XG_PER_SOT = 0.333   # xG aproximado = 0.333 por tiro al arco (regresión en 41k actuaciones; los desviados ~0)
 MAX_G = 10
 # Calibrado con backtest walk-forward (src/backtest.py, ~16.600 partidos): sin esto el modelo de córners/tarjetas
 # era demasiado confiado y perdía contra el simple promedio de la liga.
@@ -92,6 +93,9 @@ def load_results() -> dict[str, pd.DataFrame]:
             continue
         df = pd.concat(parts, ignore_index=True).rename(columns={"HomeTeam": "home", "AwayTeam": "away",
                                                                   "FTHG": "hg", "FTAG": "ag"}).copy()
+        if "HST" in df and "AST" in df:  # football-data no trae xG: aproximación por tiros al arco
+            df["HxG"] = XG_PER_SOT * pd.to_numeric(df["HST"], errors="coerce")
+            df["AxG"] = XG_PER_SOT * pd.to_numeric(df["AST"], errors="coerce")
         df["HCARDS"] = df.get("HY", np.nan) + df.get("HR", 0).fillna(0)
         df["ACARDS"] = df.get("AY", np.nan) + df.get("AR", 0).fillna(0)
         out[div] = df
