@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
+
+import requests
 
 from common import DATA
 from history import DIV_ESPN
@@ -16,7 +19,7 @@ ALIAS = {"Ath Bilbao": "Athletic Club", "Ath Madrid": "Atlético Madrid", "Socie
          "M'gladbach": "Borussia Mönchengladbach", "Ein Frankfurt": "Eintracht Frankfurt", "Leverkusen": "Bayer Leverkusen",
          "FC Koln": "FC Cologne", "Paris SG": "Paris Saint-Germain", "Inter": "Internazionale", "Milan": "AC Milan",
          "Sp Lisbon": "Sporting CP", "Sp Braga": "Braga", "Univ. Craiova": "Universitatea Craiova", "Otelul": "Otelul Galati",
-         "PSV Eindhoven": "PSV Eindhoven", "Celta B": "Celta Vigo B"}
+         "PSV Eindhoven": "PSV Eindhoven", "Celta B": "RC Celta Fortuna"}
 
 
 def _index():
@@ -37,10 +40,33 @@ def _index():
     return idx
 
 
+TEAMS = DATA / "logos_teams.json"
+INTL = ("uefa.", "fifa.", "conmebol.", "concacaf.", "club.friendly")
+RESERVE = re.compile(r"\b(B|II|U-?\d{2}|Sub-?\d{2}|W|Women|Femenil|Reserves?)\b", re.I)
+
+
+def _league_teams(slug, cache):
+    """Lista oficial de equipos de la liga en ESPN (con escudo); se guarda para no repetir."""
+    if slug not in cache:
+        try:
+            j = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams", timeout=30).json()
+            cache[slug] = {t["team"]["displayName"]: (t["team"].get("logos") or [{}])[0].get("href")
+                           for t in j["sports"][0]["leagues"][0]["teams"] if t["team"].get("logos")}
+        except Exception:
+            cache[slug] = {}
+    return cache[slug]
+
+
+def _ok_suffix(a, b):
+    """Un equipo B / sub-21 / femenino solo toma el escudo de otro igual (y al revés)."""
+    return {x.upper() for x in RESERVE.findall(a)} == {x.upper() for x in RESERVE.findall(b)}
+
+
 def attach(fut: dict | None) -> int:
     if not fut:
         return 0
     cache = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
+    teams = json.loads(TEAMS.read_text(encoding="utf-8")) if TEAMS.exists() else {}
     idx, n = None, 0
     for m in fut.get("matches", []):
         for s in ("home", "away"):
@@ -49,17 +75,20 @@ def attach(fut: dict | None) -> int:
             name, key = ALIAS.get(m[s], m[s]), f"{m.get('div')}|{m[s]}"
             if key not in cache:
                 idx = idx if idx is not None else _index()
-                pools = [idx.get(DIV_ESPN.get(m.get("div"), ""), {})] + list(idx.values())
-                best, sc = None, 0.0
-                for pool in pools:
-                    for t, url in pool.items():
-                        v = _sim(name, t)
-                        if v > sc:
-                            best, sc = url, v
-                    if sc >= 0.85:
+                slug = DIV_ESPN.get(m.get("div"), m.get("div") or "")
+                country = slug.split(".")[0]
+                pools = [(_league_teams(slug, teams), 0.8), (idx.get(slug, {}), 0.8)]
+                pools += [(pool, 0.85) for sl, pool in idx.items() if sl.split(".")[0] == country and sl != slug]
+                pools += [(pool, 0.92) for sl, pool in idx.items() if sl.startswith(INTL)]
+                best = None
+                for pool, thr in pools:
+                    sc, url = max(((_sim(name, t), u) for t, u in pool.items() if _ok_suffix(name, t)), default=(0, None))
+                    if sc >= thr:
+                        best = url
                         break
-                cache[key] = best if sc >= 0.75 else None
+                cache[key] = best
             m[f"{s}_logo"] = cache[key]
             n += bool(cache[key])
     FILE.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    TEAMS.write_text(json.dumps(teams, ensure_ascii=False), encoding="utf-8")
     return n
