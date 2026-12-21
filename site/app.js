@@ -1009,11 +1009,48 @@ $$("#sports button[data-sport]").forEach((b) => (b.onclick = () => { S.sel = nul
 $$("#day-seg button").forEach((b) => (b.onclick = () => { S.day = b.dataset.day; $$("#day-seg button").forEach((x) => x.classList.toggle("on", x === b)); renderList(); }));
 $("#only-value").onchange = (e) => { S.onlyValue = e.target.checked; renderList(); };
 
+/* ---------- aviso de datos viejos ---------- */
+const STALE_MIN = 120;
+// loaded: datos que muestra esta pestaña; published: los últimos que hay en el servidor (o null si no se pudo mirar)
+function staleState(loaded, published, now) {
+  const age = Math.floor((now - Date.parse(loaded)) / 60000);
+  if (!(age >= STALE_MIN)) return null;
+  if (published && Date.parse(published) > Date.parse(loaded)) return { kind: "reload", age };
+  // El reloj descansa de 00:00 a 06:00 de Ecuador (UTC-5) y su primera vuelta puede llegar hasta pasadas las 07:00
+  const ec = new Date(now - 5 * 3600000), min = ec.getUTCHours() * 60 + ec.getUTCMinutes();
+  return { kind: min < 435 && age < 9 * 60 ? "night" : "stale", age };
+}
+const ageTxt = (m) => (m < 1440 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${Math.floor(m / 1440)} día${m >= 2880 ? "s" : ""}`);
+function renderStale(published = null, now = Date.now()) {
+  const box = $("#stale"), loaded = S.data.meta?.updated;
+  const st = loaded ? staleState(loaded, published, now) : null;
+  box.classList.toggle("hidden", !st);
+  if (!st) { box.innerHTML = ""; return; }
+  const txt = {
+    reload: "Ya hay datos más nuevos: recarga la página para verlos.",
+    night: "De madrugada la página no se actualiza; vuelve a hacerlo entre las 6:00 y las 7:15 (hora de Ecuador). Las cuotas pueden haber cambiado.",
+    stale: "La actualización automática va con retraso. Las cuotas y las alineaciones pueden haber cambiado: compruébalas en tu casa antes de apostar.",
+  }[st.kind];
+  box.innerHTML = `<span><b>Datos de hace ${ageTxt(st.age)}.</b> ${txt}</span><button class="ghost" style="display:inline-block">Recargar</button>`;
+  $("button", box).onclick = () => location.reload();
+}
+async function checkStale() {
+  renderStale();
+  if ($("#stale").classList.contains("hidden")) return;
+  try {
+    const r = await fetch("data/meta.json", { cache: "no-store" });
+    if (r.ok) renderStale((await r.json()).updated);
+  } catch { /* sin conexión: queda el aviso normal */ }
+}
+setInterval(checkStale, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkStale(); });
+
 (async () => {
   const names = ["meta", "picks", "nba", "futbol", "nfl", "nhl", "mlb", "tenis"];
   const got = await Promise.all(names.map(load));
   S.data = Object.fromEntries(names.map((n, i) => [n, got[i]]));
   buildEvents();
   renderSide();
+  checkStale();
   if (!S.events.some((e) => e.values.length)) setSport("futbol"); else setSport("value");
 })();
