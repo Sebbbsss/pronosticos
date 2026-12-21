@@ -219,3 +219,12 @@ svg.curve polyline { fill: none; stroke-width: 2; } svg.curve .up { stroke: #34c
 .cmp-bar i { display: block; height: 100%; } .cmp-bar .h { background: var(--home, #6e78ff); } .cmp-bar .a { background: var(--away, #e3b341); }
 .daily-seg button { font-size: 12px; padding: 6px 4px; }
 .comp-ico img.flag { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; display: block; }
+.badge-ok { color: #34c77b; font-weight: 700; font-size: 11px; border: 1px solid #34c77b66; border-radius: 4px; padding: 0 3px; }
+.row-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.btn-bet { background: #34c77b22; border-color: #34c77b66; }
+.bet-mini { cursor: pointer; margin-left: 4px; opacity: .75; } .bet-mini:hover { opacity: 1; }
+.modal input[type=number], .modal input[type=text] { width: 120px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #34c77b; color: #0b0d12; font-weight: 600; padding: 8px 14px; border-radius: 8px; z-index: 99; }
+.xi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; }
+ol.xi { margin: 4px 0 0; padding-left: 18px; color: var(--text-2); } ol.xi li { padding: 1px 0; }
+tr.bench td { opacity: .5; }

@@ -115,7 +115,7 @@ def run() -> list[dict]:
                 "home": home, "away": away, "home_logo": r.get("home_logo"), "away_logo": r.get("away_logo"),
                 "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": stats,
                 "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
-                "mkt": mkt, "picks": picks, "player_shots": None, "source": "ESPN",
+                "mkt": mkt, "picks": picks, "player_shots": None, "source": "ESPN", "espn_id": r.get("id"),
                 "low_data": games < 8,
             })
     print(f"ESPN fútbol: {len(out)} partidos próximos modelados")

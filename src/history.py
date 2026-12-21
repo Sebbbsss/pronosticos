@@ -66,7 +66,7 @@ def record(h: dict, value: list, parlays: list) -> None:
         i = _id("simple", [p])
         if i not in h:
             h[i] = _entry("simple", [p], p["odds"], p["prob"], round(1.03 / p["prob"], 2),
-                          {"ev": p.get("ev"), "warning": p.get("warning")})
+                          {"ev": p.get("ev"), "warning": p.get("warning"), "consensus": bool(p.get("consensus"))})
     for c in parlays or []:
         legs = c["legs"]
         if any(not l.get("spec") for l in legs) or any(_t(l["when"]) <= now for l in legs):
@@ -274,6 +274,9 @@ def summary(h: dict) -> dict:
     by_kind = {k: agg([e for e in es if e["kind"] == k]) for k in ("simple", "sugerida", "dia_cuotas", "dia_todos", "dia_varios")}
     sports = sorted({e["legs"][0]["sport"] for e in es if e["kind"] == "simple"})
     by_sport = {s: agg([e for e in es if e["kind"] == "simple" and e["legs"][0]["sport"] == s]) for s in sports}
+    simple = [e for e in es if e["kind"] == "simple"]
+    by_cons = {"Con doble confirmación ✓✓": agg([e for e in simple if e.get("consensus")]),
+               "Solo vs Pinnacle": agg([e for e in simple if not e.get("consensus")])}
     markets = sorted({e["legs"][0]["market"] for e in es if e["kind"] == "simple"})
     by_market = {m: agg([e for e in es if e["kind"] == "simple" and e["legs"][0]["market"] == m]) for m in markets}
     curve, acc = [], 0.0
@@ -285,7 +288,7 @@ def summary(h: dict) -> dict:
             | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "result", "when")} for l in e["legs"]]}
             for e in recent]
     return {"updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "total": agg(es), "by_kind": by_kind,
-            "by_sport": by_sport, "by_market": by_market, "curve": curve, "recent": slim}
+            "by_sport": by_sport, "by_market": by_market, "by_consensus": by_cons, "curve": curve, "recent": slim}
 
 
 def run(value, parlays, dd):
@@ -298,3 +301,49 @@ def run(value, parlays, dd):
     (SITE_DATA / "history.json").write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")
     print(f"Historial: {len(h)} registros, {n} liquidados ahora, {s['total']['pending']} pendientes")
     return dd
+
+
+# ------------------------------------------------------------------ resultados públicos (para «La aposté»)
+EVENTS = DATA / "history" / "events.json"
+KEEP_DAYS = 21
+
+
+def _ek(vkey, when):
+    return f"{vkey}|{str(when)[:16]}"
+
+
+def track_events(nba, fut, extra, ten) -> None:
+    """Guarda cada partido publicado (clave = la misma que usa la página) con lo necesario para buscar su resultado."""
+    ev = json.loads(EVENTS.read_text(encoding="utf-8")) if EVENTS.exists() else {}
+    for g in (nba or {}).get("games", []):
+        ev.setdefault(_ek(f"NBA|{g['away']} @ {g['home']}", g["date"]), {"sport": "NBA", "when": g["date"], "ids": {"eid": g["event_id"]}})
+    for sp, d in (extra or {}).items():
+        lab = (d or {}).get("label", sp.upper())
+        for g in (d or {}).get("games", []):
+            ev.setdefault(_ek(f"{lab}|{g['away']} @ {g['home']}", g["date"]), {"sport": lab, "when": g["date"], "ids": {"eid": g["event_id"]}})
+    for m in (fut or {}).get("matches", []):
+        ev.setdefault(_ek(f"Fútbol|{m['home']} vs {m['away']}", m["kickoff"]),
+                      {"sport": "Fútbol", "when": m["kickoff"], "ids": {"div": m.get("div"), "home": m["home"], "away": m["away"], "when": m["kickoff"]}})
+    for m in (ten or {}).get("matches", []):
+        ev.setdefault(_ek(f"Tenis|{m['p1']} vs {m['p2']}", m["date"]), {"sport": "Tenis", "when": m["date"], "ids": {"eid": m["id"], "tour": m["tour"]}})
+    now = datetime.now(timezone.utc)
+    R = Results()
+    for k, e in ev.items():
+        if "res" in e or _t(e["when"]) + timedelta(hours=3) > now or _t(e["when"]) + VOID_AFTER < now:
+            continue
+        r = None
+        if e["sport"] == "Fútbol":
+            r = R.football(e["ids"])
+        elif e["sport"] == "Tenis":
+            m = R.tennis(e["ids"].get("tour", "atp"), e["ids"]["eid"])
+            r = m and {"winner": m["winner"], "ret": bool(m.get("ret"))}
+        else:
+            r = R.team(e["sport"], e["ids"]["eid"])
+        if r:
+            e["res"] = {k2: v for k2, v in r.items() if k2 != "done"}
+    ev = {k: e for k, e in ev.items() if _t(e["when"]) > now - timedelta(days=KEEP_DAYS)}
+    EVENTS.parent.mkdir(parents=True, exist_ok=True)
+    EVENTS.write_text(json.dumps(ev, ensure_ascii=False), encoding="utf-8")
+    out = {k: e["res"] for k, e in ev.items() if "res" in e}
+    (SITE_DATA / "results.json").write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "results": out}, ensure_ascii=False), encoding="utf-8")
+    print(f"Resultados públicos: {len(out)} de {len(ev)} partidos seguidos")

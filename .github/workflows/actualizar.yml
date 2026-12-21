@@ -2,12 +2,10 @@ name: Actualizar pronósticos
 
 on:
   schedule:
-    # Horas en UTC (Ecuador = UTC-5): 07:00, 12:00, 16:00, 18:30 y 21:30 de Ecuador
-    - cron: "0 12 * * *"
-    - cron: "0 17 * * *"
-    - cron: "0 21 * * *"
-    - cron: "30 23 * * *"
-    - cron: "30 2 * * *"
+    # Cada hora entre las 06:00 y las 23:00 de Ecuador (UTC-5): alineaciones confirmadas ~1 h antes,
+    # cuotas más frescas y liquidación del historial. Corre en ~1.5 min; las cuotas tienen presupuesto diario.
+    - cron: "5 11-23 * * *"
+    - cron: "5 0-4 * * *"
   workflow_dispatch: {}   # botón para correrlo a mano desde GitHub
   push:
     branches: [main]

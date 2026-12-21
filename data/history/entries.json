@@ -565,5 +565,415 @@
 "score": 0.747225
 },
 "odds_assumed": true
+},
+"e08fe79cd9b0": {
+"kind": "simple",
+"created": "2026-12-21T13:49+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Chelsea vs Aston Villa",
+"league": "Premier League",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "Goles",
+"pick": "Más de 3.5",
+"odds": 2.46,
+"book": "1xBet",
+"prob": 0.421,
+"mkt_prob": 0.401,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 3.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Chelsea",
+"away": "Aston Villa",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 2.46,
+"prob": 0.421,
+"min_odds": 2.45,
+"status": "pending",
+"ev": 0.037,
+"warning": null,
+"consensus": false
+},
+"743214fc12d4": {
+"kind": "simple",
+"created": "2026-12-21T13:49+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Ath Bilbao vs Betis",
+"league": "LaLiga EA Sports",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "1X2",
+"pick": "1 Ath Bilbao",
+"odds": 2.01,
+"book": "1xBet",
+"prob": 0.515,
+"mkt_prob": 0.515,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "SP1",
+"home": "Ath Bilbao",
+"away": "Betis",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 2.01,
+"prob": 0.515,
+"min_odds": 2.0,
+"status": "pending",
+"ev": 0.035,
+"warning": null,
+"consensus": true
+},
+"6e5417d51f9f": {
+"kind": "sugerida",
+"created": "2026-12-21T13:49+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "CHI @ MIA",
+"when": "2026-12-22T00:30Z",
+"market": "Ganador",
+"pick": "CHI",
+"odds": 3.75,
+"book": "Unibet (SE)",
+"prob": 0.303,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910163",
+"home": "MIA",
+"away": "CHI",
+"when": "2026-12-22T00:30Z"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Chelsea vs Aston Villa",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "Goles",
+"pick": "Más de 3.5",
+"odds": 2.46,
+"book": "1xBet",
+"prob": 0.421,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 3.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Chelsea",
+"away": "Aston Villa",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 9.22,
+"prob": 0.128,
+"min_odds": 8.07,
+"status": "pending",
+"ev": 0.177
+},
+"440bd158c708": {
+"kind": "sugerida",
+"created": "2026-12-21T13:49+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "CHI @ MIA",
+"when": "2026-12-22T00:30Z",
+"market": "Ganador",
+"pick": "CHI",
+"odds": 3.75,
+"book": "Unibet (SE)",
+"prob": 0.303,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910163",
+"home": "MIA",
+"away": "CHI",
+"when": "2026-12-22T00:30Z"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Ath Bilbao vs Betis",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "1X2",
+"pick": "1 Ath Bilbao",
+"odds": 2.01,
+"book": "1xBet",
+"prob": 0.515,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "SP1",
+"home": "Ath Bilbao",
+"away": "Betis",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 7.54,
+"prob": 0.156,
+"min_odds": 6.6,
+"status": "pending",
+"ev": 0.176
+},
+"0843e45f4650": {
+"kind": "sugerida",
+"created": "2026-12-21T13:49+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "POR @ BKN",
+"when": "2026-12-22T00:30Z",
+"market": "Ganador",
+"pick": "BKN",
+"odds": 3.3,
+"book": "Everygame",
+"prob": 0.334,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910162",
+"home": "BKN",
+"away": "POR",
+"when": "2026-12-22T00:30Z"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Chelsea vs Aston Villa",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "Goles",
+"pick": "Más de 3.5",
+"odds": 2.46,
+"book": "1xBet",
+"prob": 0.421,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 3.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Chelsea",
+"away": "Aston Villa",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 8.12,
+"prob": 0.141,
+"min_odds": 7.33,
+"status": "pending",
+"ev": 0.142
+},
+"10a201a5a490": {
+"kind": "sugerida",
+"created": "2026-12-21T13:49+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "POR @ BKN",
+"when": "2026-12-22T00:30Z",
+"market": "Ganador",
+"pick": "BKN",
+"odds": 3.3,
+"book": "Everygame",
+"prob": 0.334,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910162",
+"home": "BKN",
+"away": "POR",
+"when": "2026-12-22T00:30Z"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Ath Bilbao vs Betis",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "1X2",
+"pick": "1 Ath Bilbao",
+"odds": 2.01,
+"book": "1xBet",
+"prob": 0.515,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "SP1",
+"home": "Ath Bilbao",
+"away": "Betis",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 6.63,
+"prob": 0.172,
+"min_odds": 5.99,
+"status": "pending",
+"ev": 0.141
+},
+"c511e1dded18": {
+"kind": "sugerida",
+"created": "2026-12-21T13:49+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "PHX @ MIN",
+"when": "2026-12-22T01:00Z",
+"market": "Ganador",
+"pick": "PHX",
+"odds": 4.1,
+"book": "Unibet (SE)",
+"prob": 0.257,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910164",
+"home": "MIN",
+"away": "PHX",
+"when": "2026-12-22T01:00Z"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Ath Bilbao vs Betis",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "1X2",
+"pick": "1 Ath Bilbao",
+"odds": 2.01,
+"book": "1xBet",
+"prob": 0.515,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "SP1",
+"home": "Ath Bilbao",
+"away": "Betis",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 8.24,
+"prob": 0.132,
+"min_odds": 7.78,
+"status": "pending",
+"ev": 0.091
+},
+"57f4381dddf2": {
+"kind": "sugerida",
+"created": "2026-12-21T13:49+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Chelsea vs Aston Villa",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "Goles",
+"pick": "Más de 3.5",
+"odds": 2.46,
+"book": "1xBet",
+"prob": 0.421,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 3.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Chelsea",
+"away": "Aston Villa",
+"when": "2026-12-21T15:00:00-05:00"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Ath Bilbao vs Betis",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "1X2",
+"pick": "1 Ath Bilbao",
+"odds": 2.01,
+"book": "1xBet",
+"prob": 0.515,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "SP1",
+"home": "Ath Bilbao",
+"away": "Betis",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 4.94,
+"prob": 0.217,
+"min_odds": 4.75,
+"status": "pending",
+"ev": 0.072
 }
 }

@@ -1,7 +1,7 @@
 """Tenis (ATP y WTA) desde ESPN: Elo general + Elo por superficie, solo para mostrar Grand Slams, Masters 1000,
 WTA 1000 y Finales (la historia usa todos los torneos del circuito para medir el nivel).
 
-Elo estilo FiveThirtyEight: K = 250 / (partidos + 5)^0.4; probabilidad = 50% Elo general + 50% Elo de superficie.
+Elo estilo FiveThirtyEight: K = 250 / (partidos + 5)^0.4; probabilidad = Elo general + Elo de superficie (ATP 50%, WTA 30%).
 De la probabilidad de partido (al mejor de 3) se despeja la de ganar un set; con ella salen resultado en sets,
 total de sets y hándicap de sets, también al mejor de 5 (Grand Slams masculinos).
 """
@@ -167,14 +167,18 @@ def _sets(m):
         return 2
 
 
-def p_match_elo(R, RS, a, b, s, fat=(0, 0), k=None):
+# Peso del Elo de superficie (backtest último año): ATP 0.5 (0.6277), WTA 0.3 (0.6234 vs 0.6253 con 0.5)
+SURF_W = {"atp": 0.5, "wta": 0.3}
+
+
+def p_match_elo(R, RS, a, b, s, fat=(0, 0), k=None, sw=0.5):
     k = FAT_ELO if k is None else k
     ra, rb = R.get(a, 1500) - k * fat[0], R.get(b, 1500) - k * fat[1]
     sa = RS.get((a, s), R.get(a, 1500)) - k * fat[0]
     sb = RS.get((b, s), R.get(b, 1500)) - k * fat[1]
     p1 = 1 / (1 + 10 ** ((rb - ra) / 400))
     p2 = 1 / (1 + 10 ** ((sb - sa) / 400))
-    return 0.5 * p1 + 0.5 * p2
+    return (1 - sw) * p1 + sw * p2
 
 
 def bo3(p):
@@ -229,7 +233,7 @@ def run() -> dict:
             s = surface(m["event"])
             a, b = m["pid"]
             fat = (sets_recent(hist, a, t), sets_recent(hist, b, t))
-            pm = p_match_elo(R, RS, a, b, s, fat)
+            pm = p_match_elo(R, RS, a, b, s, fat, sw=SURF_W.get(tour, 0.5))
             bo = 5 if (tour == "atp" and m["major"]) else 3
             mk = set_markets(pm, bo)
             out.append({"id": m["id"], "tour": tour.upper(), "event": m["event"], "round": m["round"], "date": m["date"],

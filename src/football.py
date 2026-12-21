@@ -23,7 +23,7 @@ from common import ECUADOR, get, ev, devig, fair_odds, r3, devig_1x2
 
 FD = "https://www.football-data.co.uk"
 SEASONS = ["2526", "2627"]
-XI = 0.0019          # decaimiento por día (vida media ~1 año)
+XI = 0.003           # decaimiento por día (vida media ~8 meses; backtest 1X2 1.00673 -> 1.00655 vs 0.0019)
 RHO = -0.08          # corrección Dixon-Coles típica
 XG_WEIGHT = 0.5      # peso del xG frente a goles reales (backtest 16.6k: 1X2 1.0105 -> 1.0067, O/U 0.6887 -> 0.6821)
 XG_PER_SOT = 0.333   # xG aproximado = 0.333 por tiro al arco (regresión en 41k actuaciones; los desviados ~0)

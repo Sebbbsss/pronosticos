@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-from common import DATA, devig, ev, r3, env
+from common import DATA, devig, ev, r3, env, devig_1x2
 
 BASE = "https://api.the-odds-api.com/v4"
 DIR = DATA / "odds"
@@ -25,6 +25,7 @@ REFRESH_H = 6  # se vuelve a pedir un deporte cada 6 h si el presupuesto diario 
 SHARP = ("pinnacle", "betfair_ex_eu", "matchbook")
 EXCHANGES = {"betfair_ex_eu", "betfair_ex_uk", "matchbook", "smarkets", "betfair"}  # cobran comisión: solo referencia
 MAX_EDGE = 0.08
+CONS_ALPHA = 0.03
 # Casas que liquidan el hockey con prórroga y penales incluidos (mercado de EE. UU.) + las sharp
 OT_BOOKS = {"pinnacle", "betonlineag", "mybookieag", "betanysports", "gtbets", "everygame", "lowvig", "bovada",
             "betus", "draftkings", "fanduel", "betmgm", "williamhill_us", "betrivers", "matchbook", "betfair_ex_eu"}
@@ -158,23 +159,28 @@ def _collect(e: dict, market: str, point=None) -> dict:
     return out
 
 
-def _summary(groups: list[list]) -> tuple[list, list, list | None, str]:
+def _summary(groups: list[list]) -> tuple[list, list, list | None, str, list]:
     """Mejor cuota por resultado + prob. sin margen de la casa sharp (o del promedio)."""
     ref_p, ref = None, "Promedio"
     for sk in SHARP:
         prices = [next((p for p, _, k in g if k == sk), None) for g in groups]
         if all(prices):
-            ref_p, ref = devig(prices), {"pinnacle": "Pinnacle", "betfair_ex_eu": "Betfair", "matchbook": "Matchbook"}[sk]
+            ref_p, ref = (devig_1x2(prices) if len(prices) == 3 else devig(prices)), {"pinnacle": "Pinnacle", "betfair_ex_eu": "Betfair", "matchbook": "Matchbook"}[sk]
             break
     if ref_p is None:
         avg = [sum(p for p, _, _ in g) / len(g) for g in groups]
-        ref_p = devig(avg)
+        ref_p = devig_1x2(avg) if len(avg) == 3 else devig(avg)
     books_only = [[x for x in g if x[2] not in EXCHANGES] or g for g in groups]
     # Una cuota más de 8% por encima de la justa casi nunca es value: es otra regla de liquidación
     # (p. ej. hockey en tiempo reglamentario en casas europeas) o una cuota vieja. No cuenta como mejor cuota.
     sane = [[x for x in g if x[0] * rp - 1 <= MAX_EDGE] or [min(g)] for g, rp in zip(books_only, ref_p)]
     best = [max(g) for g in sane]
-    return [b[0] for b in best], [b[1] for b in best], ref_p, ref
+    # Consenso (Kaunitz, Zhong y Kreiner 2017): la mejor cuota supera la del promedio de casas con 3 puntos menos de
+    # probabilidad. Backtest football-data (cuotas previas al cierre): EV>3% vs Pinnacle solo -> 3734 apuestas,
+    # ROI +5.1%, CLV +5.1%; EV>3% Y consenso -> 300 apuestas, ROI +15.8%, CLV +7.9%, positivo los 4 años.
+    avg = [sum(x[0] for x in g) / len(g) for g in books_only]
+    cons = [len(g) >= 4 and b[0] > 1 / max(1 / a - CONS_ALPHA, 1e-6) for g, a, b in zip(books_only, avg, best)]
+    return [b[0] for b in best], [b[1] for b in best], ref_p, ref, cons
 
 
 def enrich_football(fut: dict | None) -> int:
@@ -188,24 +194,24 @@ def enrich_football(fut: dict | None) -> int:
         g = _collect(e, "h2h")
         names = [e["home_team"], "Draw", e["away_team"]]
         if all(g.get(x) for x in names):
-            odds, books, p, ref = _summary([g[x] for x in names])
+            odds, books, p, ref, cons = _summary([g[x] for x in names])
             m["mkt"].update({"ref": ref, "p": [r3(x) for x in p], "best_1x2": odds, "best_books": books,
                              "n_books": len(e.get("bookmakers", []))})
             m["picks"] = [x for x in m["picks"] if x["market"] != "1X2"]
             gm = m["goals"]
-            for lab, key, o, b, mp in zip(("1 " + m["home"], "X", "2 " + m["away"]), ("1", "X", "2"), odds, books, p):
+            for lab, key, o, b, mp, c in zip(("1 " + m["home"], "X", "2 " + m["away"]), ("1", "X", "2"), odds, books, p, cons):
                 m["picks"].append({"market": "1X2", "pick": lab, "prob": gm[key], "odds": o, "book": b,
-                                   "mkt_prob": r3(mp), "ev": r3(ev(gm[key], o))})
+                                   "mkt_prob": r3(mp), "ev": r3(ev(gm[key], o)), "consensus": c})
         for line in (2.5, 1.5, 3.5):
             t = _collect(e, "totals", line)
             if t.get("Over") and t.get("Under") and f"o{line}" in m["goals"]:
-                odds, books, p, ref = _summary([t["Over"], t["Under"]])
+                odds, books, p, ref, cons = _summary([t["Over"], t["Under"]])
                 po = m["goals"][f"o{line}"]
                 m["picks"] = [x for x in m["picks"] if not (x["market"] == "Goles" and str(line) in x["pick"])]
-                for lab, pr, o, b, mp in ((f"Más de {line}", po, odds[0], books[0], p[0]),
-                                          (f"Menos de {line}", 1 - po, odds[1], books[1], p[1])):
+                for lab, pr, o, b, mp, c in ((f"Más de {line}", po, odds[0], books[0], p[0], cons[0]),
+                                             (f"Menos de {line}", 1 - po, odds[1], books[1], p[1], cons[1])):
                     m["picks"].append({"market": "Goles", "pick": lab, "prob": r3(pr), "odds": o, "book": b,
-                                       "mkt_prob": r3(mp), "ev": r3(ev(pr, o))})
+                                       "mkt_prob": r3(mp), "ev": r3(ev(pr, o)), "consensus": c})
     return n
 
 
@@ -225,10 +231,10 @@ def enrich_tennis(ten: dict | None) -> int:
         if not (h.get(a) and h.get(b)):
             continue
         n += 1
-        odds, books, p, ref = _summary([h[a], h[b]])
+        odds, books, p, ref, cons = _summary([h[a], h[b]])
         m["mkt"] = {"ref": ref, "p": [r3(x) for x in p], "best": odds, "books": books, "n_books": len(e.get("bookmakers", []))}
-        m["picks"] = [{"market": "Ganador", "pick": name, "prob": pr, "odds": o, "book": bk, "mkt_prob": r3(mp), "ev": r3(ev(pr, o))}
-                      for name, pr, o, bk, mp in zip((m["p1"], m["p2"]), (m["model"]["p1"], m["model"]["p2"]), odds, books, p)]
+        m["picks"] = [{"market": "Ganador", "pick": name, "prob": pr, "odds": o, "book": bk, "mkt_prob": r3(mp), "ev": r3(ev(pr, o)), "consensus": c}
+                      for name, pr, o, bk, mp, c in zip((m["p1"], m["p2"]), (m["model"]["p1"], m["model"]["p2"]), odds, books, p, cons)]
     return n
 
 
@@ -244,20 +250,20 @@ def enrich_nba(nba: dict | None, sport_key: str = "basketball_nba") -> int:
         n += 1
         h = _collect(e, "h2h")
         if h.get(e["home_team"]) and h.get(e["away_team"]):
-            odds, books, p, ref = _summary([h[e["home_team"]], h[e["away_team"]]])
+            odds, books, p, ref, cons = _summary([h[e["home_team"]], h[e["away_team"]]])
             for x in mdl["picks"]:
                 if x["market"] == "Ganador":
                     i = 0 if x["pick"] in (g["home"], g.get("home_name")) else 1
-                    x.update({"odds": odds[i], "book": books[i], "mkt_prob": r3(p[i]), "ev": r3(ev(x["prob"], odds[i]))})
+                    x.update({"odds": odds[i], "book": books[i], "mkt_prob": r3(p[i]), "ev": r3(ev(x["prob"], odds[i])), "consensus": cons[i]})
             mdl["best_ml"] = {"odds": odds, "books": books}
         for x in mdl["picks"]:
             if x["market"] == "Total":
                 line = float(x["pick"].split()[-1])
                 t = _collect(e, "totals", line)
                 if t.get("Over") and t.get("Under"):
-                    odds, books, p, _ = _summary([t["Over"], t["Under"]])
+                    odds, books, p, _, cons = _summary([t["Over"], t["Under"]])
                     i = 0 if x["pick"].startswith("Más") else 1
-                    x.update({"odds": odds[i], "book": books[i], "mkt_prob": r3(p[i]), "ev": r3(ev(x["prob"], odds[i]))})
+                    x.update({"odds": odds[i], "book": books[i], "mkt_prob": r3(p[i]), "ev": r3(ev(x["prob"], odds[i])), "consensus": cons[i]})
             elif x["market"] == "Hándicap":
                 team, pt = x["pick"].rsplit(" ", 1)
                 is_home = team in (g["home"], g.get("home_name"))
@@ -266,6 +272,6 @@ def enrich_nba(nba: dict | None, sport_key: str = "basketball_nba") -> int:
                 s = _collect(e, "spreads")
                 a, b = s.get(f"{name}|{float(pt)}"), s.get(f"{other}|{-float(pt)}")
                 if a and b:
-                    odds, books, p, _ = _summary([a, b])
-                    x.update({"odds": odds[0], "book": books[0], "mkt_prob": r3(p[0]), "ev": r3(ev(x["prob"], odds[0]))})
+                    odds, books, p, _, cons = _summary([a, b])
+                    x.update({"odds": odds[0], "book": books[0], "mkt_prob": r3(p[0]), "ev": r3(ev(x["prob"], odds[0])), "consensus": cons[0]})
     return n

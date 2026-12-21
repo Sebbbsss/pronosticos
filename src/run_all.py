@@ -156,6 +156,8 @@ def main() -> None:
             fut["matches"] = sorted(fut["matches"] + espn_extra, key=lambda m: m["kickoff"])
             import logos
             print("Escudos de fútbol:", logos.attach(fut))
+            import lineups
+            lineups.attach(fut)
         except Exception:
             errors.append("ESPN fútbol: " + traceback.format_exc(limit=3))
             print(errors[-1])
@@ -247,6 +249,7 @@ def main() -> None:
     try:
         import history
         dd = history.run(value, combos, dd)
+        history.track_events(nba, fut, extra, ten)
     except Exception:
         errors.append("Historial: " + traceback.format_exc(limit=3))
         print(errors[-1])
