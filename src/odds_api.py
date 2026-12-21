@@ -23,6 +23,11 @@ REGION = "eu"
 RESERVE = 15
 SHARP = ("pinnacle", "betfair_ex_eu", "matchbook")
 EXCHANGES = {"betfair_ex_eu", "betfair_ex_uk", "matchbook", "smarkets", "betfair"}  # cobran comisión: solo referencia
+MAX_EDGE = 0.08
+# Casas que liquidan el hockey con prórroga y penales incluidos (mercado de EE. UU.) + las sharp
+OT_BOOKS = {"pinnacle", "betonlineag", "mybookieag", "betanysports", "gtbets", "everygame", "lowvig", "bovada",
+            "betus", "draftkings", "fanduel", "betmgm", "williamhill_us", "betrivers", "matchbook", "betfair_ex_eu"}
+PRIORITY = {"basketball_nba": 0, "americanfootball_nfl": 1, "icehockey_nhl": 2, "baseball_mlb": 3}
 SKIP = {"soccer_germany_liga3", "soccer_germany_bundesliga_women", "soccer_england_league2"}
 
 
@@ -53,7 +58,7 @@ def update() -> None:
     days_left = calendar.monthrange(now.year, now.month)[1] - now.day + 1
     budget = max(0, (remaining - RESERVE) // days_left - st["spent"].get(today, 0))
     keys = [s["key"] for s in sports if s["active"] and not s.get("has_outrights")
-            and (s["key"] == "basketball_nba" or s["group"] == "Soccer") and s["key"] not in SKIP]
+            and (s["key"] in PRIORITY or s["group"] in ("Soccer", "Tennis")) and s["key"] not in SKIP]
     # eventos próximos (gratis) para decidir qué vale la pena pedir
     cand = []
     horizon = (now + timedelta(hours=36)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -64,11 +69,11 @@ def update() -> None:
         evs, _ = _get(f"/sports/{k}/events", commenceTimeTo=horizon)
         n = len(evs or [])
         if n:
-            cand.append((0 if k == "basketball_nba" else 1, -n, k))
+            cand.append((PRIORITY.get(k, 5 if k.startswith("tennis") else 9), -n, k))
     cand.sort()
     spent = 0
     for _, _, k in cand:
-        markets = "h2h,spreads,totals" if k.startswith("basketball") else "h2h,totals"
+        markets = ("h2h,spreads,totals" if k in PRIORITY else "h2h" if k.startswith("tennis") else "h2h,totals")
         cost = len(markets.split(","))
         if spent + cost > budget:
             continue
@@ -135,7 +140,10 @@ def find(evts: list[dict], home: str, away: str, when: str) -> dict | None:
 def _collect(e: dict, market: str, point=None) -> dict:
     """{outcome_name: [(price, bookmaker_title, bookmaker_key)]}"""
     out: dict[str, list] = {}
+    hockey = e.get("sport_key", "").startswith("icehockey")
     for b in e.get("bookmakers", []):
+        if hockey and b["key"] not in OT_BOOKS:
+            continue  # casas europeas: hockey en tiempo reglamentario, otro mercado
         for m in b.get("markets", []):
             if m["key"] != market:
                 continue
@@ -149,8 +157,6 @@ def _collect(e: dict, market: str, point=None) -> dict:
 
 def _summary(groups: list[list]) -> tuple[list, list, list | None, str]:
     """Mejor cuota por resultado + prob. sin margen de la casa sharp (o del promedio)."""
-    books_only = [[x for x in g if x[2] not in EXCHANGES] or g for g in groups]
-    best = [max(g) for g in books_only]
     ref_p, ref = None, "Promedio"
     for sk in SHARP:
         prices = [next((p for p, _, k in g if k == sk), None) for g in groups]
@@ -160,6 +166,11 @@ def _summary(groups: list[list]) -> tuple[list, list, list | None, str]:
     if ref_p is None:
         avg = [sum(p for p, _, _ in g) / len(g) for g in groups]
         ref_p = devig(avg)
+    books_only = [[x for x in g if x[2] not in EXCHANGES] or g for g in groups]
+    # Una cuota más de 8% por encima de la justa casi nunca es value: es otra regla de liquidación
+    # (p. ej. hockey en tiempo reglamentario en casas europeas) o una cuota vieja. No cuenta como mejor cuota.
+    sane = [[x for x in g if x[0] * rp - 1 <= MAX_EDGE] or [min(g)] for g, rp in zip(books_only, ref_p)]
+    best = [max(g) for g in sane]
     return [b[0] for b in best], [b[1] for b in best], ref_p, ref
 
 
@@ -196,8 +207,32 @@ def enrich_football(fut: dict | None) -> int:
     return n
 
 
-def enrich_nba(nba: dict | None) -> int:
-    evts = _events()
+def enrich_tennis(ten: dict | None) -> int:
+    """Ganador del partido: mejor cuota entre casas + probabilidad sin margen de Pinnacle."""
+    evts = [e for e in _events() if e.get("sport_key", "").startswith("tennis")]
+    n = 0
+    for m in (ten or {}).get("matches", []):
+        e = find(evts, m["p1"], m["p2"], m["date"])
+        flip = False
+        if not e:
+            e, flip = find(evts, m["p2"], m["p1"], m["date"]), True
+        if not e:
+            continue
+        h = _collect(e, "h2h")
+        a, b = (e["away_team"], e["home_team"]) if flip else (e["home_team"], e["away_team"])
+        if not (h.get(a) and h.get(b)):
+            continue
+        n += 1
+        odds, books, p, ref = _summary([h[a], h[b]])
+        m["mkt"] = {"ref": ref, "p": [r3(x) for x in p], "best": odds, "books": books, "n_books": len(e.get("bookmakers", []))}
+        m["picks"] = [{"market": "Ganador", "pick": name, "prob": pr, "odds": o, "book": bk, "mkt_prob": r3(mp), "ev": r3(ev(pr, o))}
+                      for name, pr, o, bk, mp in zip((m["p1"], m["p2"]), (m["model"]["p1"], m["model"]["p2"]), odds, books, p)]
+    return n
+
+
+def enrich_nba(nba: dict | None, sport_key: str = "basketball_nba") -> int:
+    """Sirve para cualquier deporte de equipos con ganador / hándicap / total (NBA, NFL, NHL, MLB)."""
+    evts = [e for e in _events() if e.get("sport_key") == sport_key]
     n = 0
     for g in (nba or {}).get("games", []):
         e = find(evts, g.get("home_name") or g["home"], g.get("away_name") or g["away"], g["date"])

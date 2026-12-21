@@ -14,6 +14,10 @@ MIN_PROB = 0.25
 # en casi todas las ligas el mercado (Pinnacle) predice mejor, así que el peso óptimo es ~0.
 # NBA y ligas de ESPN aún sin backtest contra cuotas: peso prudente.
 MODEL_WEIGHT = 0.2
+# NFL/NHL/MLB/tenis: modelos sin backtest contra cuotas (MLB ni siquiera ve al lanzador abridor): peso bajo.
+SPORT_WEIGHT = {"NBA": MODEL_WEIGHT, "NFL": 0.2, "NHL": 0.15, "MLB": 0.1, "Tenis": 0.2}
+US = ("nfl", "nhl", "mlb")
+KEYS = {"nfl": "americanfootball_nfl", "nhl": "icehockey_nhl", "mlb": "baseball_mlb"}
 DEFAULT_FOOTBALL_WEIGHT = 0.1
 try:
     WEIGHTS = json.loads((CONFIG / "model_weights.json").read_text(encoding="utf-8"))
@@ -22,18 +26,23 @@ except (OSError, ValueError):
 
 
 def weight_for(p: dict) -> float:
-    if p["sport"] == "NBA":
-        return MODEL_WEIGHT
+    if p["sport"] in SPORT_WEIGHT:
+        return SPORT_WEIGHT[p["sport"]]
     w = WEIGHTS.get(p.get("div") or "", {})
     v = w.get("ou") if p.get("market") == "Goles" else w.get("1x2")
     return DEFAULT_FOOTBALL_WEIGHT if v is None else float(v)
 
 
-def best_picks(nba: dict | None, fut: dict | None) -> list[dict]:
+def best_picks(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: dict | None = None) -> list[dict]:
     out = []
-    for g in (nba or {}).get("games", []):
-        for p in g["model"].get("picks", []):
-            out.append({"sport": "NBA", "event": f"{g['away']} @ {g['home']}", "when": g["date"], **p})
+    for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
+        for g in (data or {}).get("games", []):
+            for p in g["model"].get("picks", []):
+                out.append({"sport": lab, "event": f"{g['away']} @ {g['home']}", "when": g["date"], "low_data": g.get("low_data"), **p})
+    for m in (ten or {}).get("matches", []):
+        for p in m.get("picks", []):
+            out.append({"sport": "Tenis", "event": f"{m['p1']} vs {m['p2']}", "league": m["event"], "when": m["date"],
+                        "low_data": m.get("low_data"), **p})
     for m in (fut or {}).get("matches", []):
         for p in m.get("picks", []):
             out.append({"sport": "Fútbol", "event": f"{m['home']} vs {m['away']}", "league": m["league"],
@@ -63,15 +72,19 @@ def best_picks(nba: dict | None, fut: dict | None) -> list[dict]:
     return good[:60]
 
 
-def arbitrages(nba: dict | None, fut: dict | None) -> list[dict]:
+def arbitrages(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: dict | None = None) -> list[dict]:
     """Arbitraje con la mejor cuota de cada resultado entre casas distintas."""
     cands = []
     for m in (fut or {}).get("matches", []):
         mk = m.get("mkt", {})
         cands.append((f"{m['home']} vs {m['away']}", m["league"], m["kickoff"], "1X2", mk.get("best_1x2"), mk.get("best_books")))
-    for g in (nba or {}).get("games", []):
-        bm = (g.get("model") or {}).get("best_ml") or {}
-        cands.append((f"{g['away']} @ {g['home']}", "NBA", g["date"], "Ganador", bm.get("odds"), bm.get("books")))
+    for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
+        for g in (data or {}).get("games", []):
+            bm = (g.get("model") or {}).get("best_ml") or {}
+            cands.append((f"{g['away']} @ {g['home']}", lab, g["date"], "Ganador", bm.get("odds"), bm.get("books")))
+    for m in (ten or {}).get("matches", []):
+        mk = m.get("mkt") or {}
+        cands.append((f"{m['p1']} vs {m['p2']}", m["event"], m["date"], "Ganador", mk.get("best"), mk.get("books")))
     out = []
     for event, league, when, market, best, books in cands:
         if best and len(best) >= 2 and all(best):
@@ -121,8 +134,8 @@ def main() -> None:
         try:  # competencias que football-data no cubre (copas, LigaPro, Libertadores, Champions...)
             import espn_soccer, espn_model
             espn_soccer.update()
-            extra = espn_model.run()
-            fut["matches"] = sorted(fut["matches"] + extra, key=lambda m: m["kickoff"])
+            espn_extra = espn_model.run()
+            fut["matches"] = sorted(fut["matches"] + espn_extra, key=lambda m: m["kickoff"])
         except Exception:
             errors.append("ESPN fútbol: " + traceback.format_exc(limit=3))
             print(errors[-1])
@@ -130,10 +143,25 @@ def main() -> None:
     except Exception:
         errors.append("Fútbol: " + traceback.format_exc(limit=3))
         print(errors[-1])
+    extra, ten = {}, None
+    for sp in US:  # NFL, NHL, MLB (ESPN)
+        try:
+            import us_sports
+            extra[sp] = us_sports.run(sp)
+        except Exception:
+            errors.append(f"{sp.upper()}: " + traceback.format_exc(limit=3))
+            print(errors[-1])
+    try:
+        import tennis
+        ten = tennis.run()
+    except Exception:
+        errors.append("Tenis: " + traceback.format_exc(limit=3))
+        print(errors[-1])
     try:  # mejores cuotas entre casas (The Odds API)
         import odds_api
         odds_api.update()
         print(f"The Odds API: {odds_api.enrich_nba(nba)} NBA y {odds_api.enrich_football(fut)} fútbol con cuotas de varias casas")
+        print("The Odds API:", {k: odds_api.enrich_nba(v, KEYS[k]) for k, v in extra.items()}, "tenis", odds_api.enrich_tennis(ten))
         if nba:
             write_json(SITE_DATA / "nba.json", nba)
         if fut:
@@ -145,6 +173,9 @@ def main() -> None:
         import fair
         fair.football(fut, weight_for)
         fair.nba(nba, MODEL_WEIGHT)
+        for k, v in extra.items():
+            fair.nba(v, SPORT_WEIGHT[k.upper()])
+        fair.tennis(ten, SPORT_WEIGHT["Tenis"])
         if nba:
             write_json(SITE_DATA / "nba.json", nba)
         if fut:
@@ -153,16 +184,21 @@ def main() -> None:
     except Exception:
         errors.append("Cuota mínima: " + traceback.format_exc(limit=3))
         print(errors[-1])
-    value = best_picks(nba, fut)
+    for k, v in extra.items():
+        write_json(SITE_DATA / f"{k}.json", v)
+    if ten:
+        write_json(SITE_DATA / "tenis.json", ten)
+    value = best_picks(nba, fut, extra, ten)
     try:
         import fair
         combos = fair.parlays(value)
     except Exception:
         combos = []
         errors.append("Combinadas: " + traceback.format_exc(limit=3))
-    write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "arbs": arbitrages(nba, fut),
+    write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "arbs": arbitrages(nba, fut, extra, ten),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
-                                                     "model_weight": MODEL_WEIGHT, "football_weights": WEIGHTS}})
+                                                     "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT,
+                                                     "football_weights": WEIGHTS}})
     write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors})
     if errors and nba is None and fut is None:
         raise SystemExit(1)

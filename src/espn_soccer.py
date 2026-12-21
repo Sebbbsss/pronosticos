@@ -194,7 +194,16 @@ def _update_slug(slug: str) -> tuple[str, int, int]:
         data["fetched"][d] = datetime.now(timezone.utc).isoformat(timespec="minutes")
     data["league_name"] = sb["leagues"][0].get("name")
     DIR.mkdir(parents=True, exist_ok=True)
-    (DIR / f"{slug}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    txt = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    for i in range(4):  # en Windows el archivo puede quedar bloqueado un instante
+        try:
+            (DIR / f"{slug}.json").write_text(txt, encoding="utf-8")
+            break
+        except OSError:
+            if i == 3:
+                raise
+            import time
+            time.sleep(1 + i)
     return slug, calls, len(data["events"])
 
 

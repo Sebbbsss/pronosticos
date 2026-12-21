@@ -96,6 +96,17 @@ def nba(nba: dict | None, weight: float) -> None:
         mdl["final"] = out
 
 
+def tennis(ten: dict | None, weight: float) -> None:
+    import tennis as T
+    for m in (ten or {}).get("matches", []):
+        mp = (m.get("mkt") or {}).get("p")
+        if mp:
+            p1 = weight * m["model"]["p1"] + (1 - weight) * mp[0]
+            m["final"] = {**T.set_markets(p1, m["best_of"], actual=True), "src": f"{round(weight * 100)}% modelo + mercado sin margen ({m['mkt']['ref']})"}
+        else:
+            m["final"] = {**m["model"], "src": "solo modelo (Elo)"}
+
+
 def parlays(value: list[dict], max_legs: int = 3, top: int = 6) -> list[dict]:
     """Combinadas cortas (2-3 partidos distintos) con picks de value. Partidos distintos ~ independientes.
     Si todas las patas son de la misma casa, la cuota combinada es real; si no, se da la cuota mínima para buscarla."""
