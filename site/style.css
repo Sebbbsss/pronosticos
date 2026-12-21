@@ -192,3 +192,8 @@ td.wrap { white-space: normal; min-width: 190px; }
 .slip-fab.hidden { display: none; }
 .slip-fab.flash { transform: scale(1.06); }
 @media (min-width: 1241px) { .slip-fab { display: none; } }
+.vrow.daily .m { align-items: flex-start; }
+.vrow .m .num { text-align: right; }
+details.alt { padding: 4px 14px; } details.alt summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
+#side-daily .note { padding: 0 14px; }
+#side-daily .vrow .note, #side-daily .vrow .m .note { padding: 0; }

@@ -203,7 +203,6 @@ def enrich_football(fut: dict | None) -> int:
                                           (f"Menos de {line}", 1 - po, odds[1], books[1], p[1])):
                     m["picks"].append({"market": "Goles", "pick": lab, "prob": r3(pr), "odds": o, "book": b,
                                        "mkt_prob": r3(mp), "ev": r3(ev(pr, o))})
-                break
     return n
 
 

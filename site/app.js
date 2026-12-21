@@ -173,7 +173,7 @@ function renderDetail(e) {
   const VIEWS = { nba: [["Mercados", nbaMarkets], ["Jugadores", nbaPlayers], ["Value", valueTab]],
     futbol: [["Mercados", futMarkets], ["Bet Builder", futBuilder], ["Estadísticas", futStats], ["Jugadores", futPlayers], ["Value", valueTab]],
     tenis: [["Mercados", tenMarkets], ["Value", valueTab]] };
-  const conf = VIEWS[e.sport] || [["Mercados", usMarkets], ["Value", valueTab]];
+  const conf = VIEWS[e.sport] || (e.raw.players ? [["Mercados", usMarkets], ["Jugadores", nbaPlayers], ["Value", valueTab]] : [["Mercados", usMarkets], ["Value", valueTab]]);
   const tabs = conf.map((x) => x[0]);
   const isT = e.sport === "tenis";
   $("#detail").innerHTML = `
@@ -324,22 +324,30 @@ function tenMarkets(body, e) {
   body.innerHTML = html;
 }
 
+const PROPS_NOTE = {
+  nfl: " Juegan los que estuvieron en el último partido de su equipo y no figuran Out / IR. «Anota TD»: mira la columna «Proy.» (TD esperados) y toca el jugador; la línea 0.5 es «anota en cualquier momento». Revisa el parte de lesiones antes del partido.",
+  nhl: " Los porteros solo cuentan si son titulares (se confirma poco antes del partido). Revisa las líneas de tu casa: muchos props de hockey se liquidan incluyendo la prórroga.",
+};
 const NBA_STATS = ["pts", "reb", "ast", "fg3m", "pra", "pr", "pa", "ra", "stl", "blk"];
-function nbaPlayers(body, e, stat = "pts") {
-  const g = e.raw, labels = S.data.nba.stat_labels;
-  const rows = [...g.players.home.map((p) => ({ ...p, side: g.home })), ...g.players.away.map((p) => ({ ...p, side: g.away }))]
-    .filter((p) => p.stats[stat]).sort((a, b) => b.stats[stat].mean - a.stats[stat].mean);
-  body.innerHTML = `<div class="chips">${NBA_STATS.map((s) => `<button data-s="${s}" class="${s === stat ? "on" : ""}">${labels[s]}</button>`).join("")}</div>
-    <div class="scroll"><table><tr><th>Jugador</th><th>Eq.</th><th class="r">Min</th><th class="r">Proy.</th><th class="r">L85</th><th class="r">L75</th><th class="r">Mediana</th><th>Últimos 10</th></tr>
+function nbaPlayers(body, e, stat) {
+  const g = e.raw, labels = S.data[e.sport].stat_labels;
+  const all = [...g.players.home.map((p) => ({ ...p, side: g.home })), ...g.players.away.map((p) => ({ ...p, side: g.away }))];
+  const list = e.sport === "nba" ? NBA_STATS : Object.keys(labels).filter((s) => all.some((p) => p.stats[s]));
+  stat = stat || list[0];
+  if (!stat) { body.innerHTML = `<div class="empty">Sin jugadores proyectados para este partido.</div>`; return; }
+  const rows = all.filter((p) => p.stats[stat]).sort((a, b) => b.stats[stat].mean - a.stats[stat].mean);
+  const minLab = e.sport === "nfl" ? "PJ" : "Min";
+  body.innerHTML = `<div class="chips">${list.map((s) => `<button data-s="${s}" class="${s === stat ? "on" : ""}">${labels[s]}</button>`).join("")}</div>
+    <div class="scroll"><table><tr><th>Jugador</th><th>Eq.</th><th class="r">${minLab}</th><th class="r">Proy.</th><th class="r">L85</th><th class="r">L75</th><th class="r">Mediana</th><th>Últimos 10</th></tr>
     ${rows.map((p, i) => { const st = p.stats[stat], ref = st.l75 ?? st.l50 ?? 0.5;
       return `<tr class="click" data-i="${i}"><td>${esc(p.player)}${p.status ? ` <span class="badge warn">${esc(p.status)}</span>` : ""}</td><td>${p.side}</td>
-      <td class="r">${p.min}</td><td class="r"><b>${st.mean}</b></td><td class="r">${st.l85 ?? "—"}</td><td class="r">${st.l75 ?? "—"}</td><td class="r">${st.l50 ?? "—"}</td>
+      <td class="r">${e.sport === "nfl" ? p.games : p.min ?? "—"}</td><td class="r"><b>${st.mean}</b></td><td class="r">${st.l85 ?? "—"}</td><td class="r">${st.l75 ?? "—"}</td><td class="r">${st.l50 ?? "—"}</td>
       <td class="l10">${st.l10.map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>
-    <p class="note">L85 y L75 son las líneas más altas que supera con 85% y 75% de probabilidad. En verde, los partidos en que superó L75. Toca un jugador para probar la línea y la cuota de tu casa.</p>`;
+    <p class="note">L85 y L75 son las líneas más altas que supera con 85% y 75% de probabilidad. En verde, los partidos en que superó L75. Toca un jugador para probar la línea y la cuota de tu casa.${e.sport === "nba" ? "" : PROPS_NOTE[e.sport]}</p>`;
   $$(".chips button", body).forEach((b) => (b.onclick = () => nbaPlayers(body, e, b.dataset.s)));
   $$("tr.click", body).forEach((tr) => (tr.onclick = () => {
     const p = rows[+tr.dataset.i], st = p.stats[stat];
-    lineCalc({ title: `${p.player} · ${labels[stat]}`, sub: `Contra ${p.opp} · ${p.min} min proyectados · media ${st.mean}`, line: st.l50 ?? 0.5, l10: st.l10,
+    lineCalc({ title: `${p.player} · ${labels[stat]}`, sub: `Contra ${p.opp} · ${p.min != null && e.sport !== "nfl" ? p.min + " min · " : ""}media ${st.mean}`, line: st.l50 ?? 0.5, l10: st.l10,
       over: (L) => nbOver(st.mean, st.disp, L) });
   }));
 }
@@ -578,6 +586,8 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas incluyen el factor del árbitro.</p>
   <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Los props de jugador son minutos proyectados × producción por minuto × lo que concede el rival.</p>
   <h4>NFL, NHL y MLB</h4><p>Regresión de ataque, defensa y localía con más peso en lo reciente (parámetros elegidos por backtest). NFL usa distribución normal; NHL goles Poisson y MLB carreras binomial negativa, con prórroga o entradas extra si empatan. MLB no ve al lanzador abridor y NFL no ve lesiones: el mercado pesa 80–90%.</p>
+  <h4>Props de NFL y NHL</h4><p>Boxscores de cada partido de la temporada: promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y TD se acercan al promedio de la liga porque son eventos raros. Calibrado con los últimos 45 días: cuando el modelo dice 75%, pasa entre 72% y 78%.</p>
+  <h4>Combinada del día</h4><p>Dos selecciones de cuota máxima 1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos. Si no hay dos que cumplan, no se arma. A cuotas así casi siempre la casa paga menos que la cuota justa: mira la «mín» antes de jugarla.</p>
   <h4>Tenis</h4><p>Elo general y por superficie con todos los partidos ATP y WTA desde 2023 (acierta mejor que el azar: log-loss 0.63 contra 0.69). Solo se muestran Grand Slams, Masters / WTA 1000 y Finales. De la probabilidad del partido salen el resultado en sets, el total de sets y el hándicap de sets.</p>
   <h4>Value</h4><p>La probabilidad final mezcla modelo y mercado sin margen (Pinnacle). En fútbol el peso del modelo sale del backtest de cada liga, y hoy es casi 0 porque el mercado predice mejor el 1X2 y los goles; en la NBA es 20%. En la práctica el value aparece cuando una casa paga más que la cuota justa del mercado. Un pick aparece si su valor esperado supera el 3%. Si modelo y mercado discrepan mucho, verás un aviso.</p>
   <p class="note">Herramienta estadística personal. Ningún modelo garantiza resultados, y combinar muchas selecciones multiplica el riesgo.</p></div>`);
@@ -617,6 +627,7 @@ function renderSide() {
   $$("#side-value .vrow").forEach((r) => (r.onclick = () => { const e = findEv(p.value[+r.dataset.i]); if (e) { setSport(e.sport); select(e.id); } }));
   $("#side-arbs").innerHTML = p?.arbs?.length ? p.arbs.map((x) => `<div class="vrow"><div class="t"><span>${esc(x.event)}</span><span class="pos">+${pct(x.margin, 2)}</span></div><div class="m"><span>${x.odds.map((o, i) => `${o}${x.books?.[i] ? ` ${esc(x.books[i])}` : ""}`).join(" / ")}</span><span>${x.stakes_pct.join(" / ")}%</span></div></div>`).join("")
     : `<div class="empty">Sin arbitrajes en las cuotas de referencia. Para tus casas usa la calculadora.</div>`;
+  renderDaily(p?.daily);
   $("#side-parlays").innerHTML = p?.parlays?.length ? p.parlays.map((c) => `<div class="vrow"><div class="t"><span>${c.legs.length} partidos · prob. ${pct(c.prob)}</span><span class="pos">${evTxt(c.ev)}</span></div>
       ${c.legs.map((l) => `<div class="m"><span><b>${esc(l.pick)}</b> <span class="note">${esc(l.event)}</span></span><span class="num">${l.odds}${l.book ? ` <span class="note">${esc(l.book)}</span>` : ""}</span></div>`).join("")}
       <div class="m"><span class="note">${c.same_book ? `Cuota combinada ${c.odds}` : `Casas distintas: búscala en una sola casa`}</span><span class="num">mín ${c.min_odds}</span></div></div>`).join("")
@@ -624,6 +635,33 @@ function renderSide() {
   renderSlip();
   const meta = S.data.meta;
   if (meta) $("#updated").textContent = `Actualizado ${dayLabel(meta.updated).toLowerCase()} a las ${hhmm(meta.updated)}${meta.errors?.length ? " · hubo errores en la última actualización" : ""}`;
+}
+
+function renderDaily(d) {
+  const box = $("#side-daily");
+  if (!box) return;
+  const legRow = (l, extra = "") => `<div class="m"><span><span class="note">${esc(l.sport)}</span> <b>${esc(l.pick)}</b> <span class="note">${esc(l.market)} · ${esc(l.event)} · ${hhmm(l.when)}</span>${extra}</span>
+      <span class="num">${l.odds}${l.book ? ` <span class="note">${esc(l.book)}</span>` : ""}<br><span class="note">prob. ${pct(l.prob, 0)} · mín ${minOdd(l.prob)}</span></span></div>`;
+  if (!d) { box.innerHTML = `<div class="empty">Sin datos todavía.</div>`; return; }
+  const r = d.rules;
+  const rules = `<p class="note">Reglas: cada pata con cuota de ${r.min_odd} a ${r.max_odd}, modelo y mercado de acuerdo (ambos ≥ ${pct(r.min_prob, 0)} y a menos de ${Math.round(r.max_diff * 100)} puntos), sin avisos y en las próximas 36 h.</p>`;
+  if (d.best) {
+    const b = d.best;
+    box.innerHTML = `<div class="vrow daily"><div class="t"><span>Cuota ${b.odds} · prob. ${pct(b.prob)}</span><span class="${evCls(b.ev)}">${evTxt(b.ev)}</span></div>
+      ${b.legs.map((l) => legRow(l)).join("")}
+      <div class="m"><span class="note">${b.ev >= 0 ? "Con value a estas cuotas." : "Sin value: la casa cobra margen. Juégala solo si tu casa paga la mínima o más."}${b.same_book ? "" : " Las mejores cuotas están en casas distintas: búscala entera en una sola."}</span>
+      <span class="num">mín <b class="pos">${b.min_odds}</b></span></div>
+      <button class="btn-sm" id="daily-add">Pasar a Mi combinada</button></div>
+      ${d.alternatives?.length ? `<details class="alt"><summary>Otras ${d.alternatives.length} opciones</summary>${d.alternatives.map((a) => `<div class="vrow"><div class="t"><span>Cuota ${a.odds} · prob. ${pct(a.prob)}</span><span>mín ${a.min_odds}</span></div>${a.legs.map((l) => legRow(l)).join("")}</div>`).join("")}</details>` : ""}${rules}`;
+    $("#daily-add").onclick = () => b.legs.forEach((l) => {
+      const ev = S.events.find((e) => e.vkey === `${l.sport}|${l.event}`);
+      if (ev) addLeg(ev, `d:${l.market}:${l.pick}`, `${l.pick} (${l.market})`, l.prob);
+    });
+  } else {
+    box.innerHTML = `<div class="empty" style="text-align:left">Hoy no hay dos selecciones que cumplan las reglas, así que no hay combinada del día. Mejor no forzarla.</div>
+      ${d.legs?.length ? `<div class="vrow"><div class="t"><span>Califican (${d.legs.length})</span></div>${d.legs.map((l) => legRow(l)).join("")}</div>` : ""}
+      ${d.near?.length ? `<div class="vrow"><div class="t"><span>Casi califican</span></div>${d.near.map((l) => legRow(l, `<br><span class="warn">${esc(l.why)}</span>`)).join("")}</div>` : ""}${rules}`;
+  }
 }
 
 // ---------- navegación ----------

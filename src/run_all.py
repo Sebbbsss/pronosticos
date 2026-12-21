@@ -34,6 +34,14 @@ def weight_for(p: dict) -> float:
 
 
 def best_picks(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: dict | None = None) -> list[dict]:
+    good = [p for p in blended(nba, fut, extra, ten)
+            if not p.get("low_data") and not p.get("outlier") and p["ev"] >= MIN_EV and p["prob"] >= MIN_PROB]
+    good.sort(key=lambda p: -p["ev"])
+    return good[:60]
+
+
+def blended(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: dict | None = None) -> list[dict]:
+    """Todos los picks con cuota, con la probabilidad final (modelo + mercado sin margen)."""
     out = []
     for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
         for g in (data or {}).get("games", []):
@@ -49,14 +57,14 @@ def best_picks(nba: dict | None, fut: dict | None, extra: dict | None = None, te
                         "div": m.get("div"), "when": m["kickoff"], "low_data": m["low_data"], **p})
     good = []
     for p in out:
-        if p.get("ev") is None or p.get("low_data"):
+        if p.get("ev") is None:
             continue
         # Mezcla modelo + mercado sin margen (el mercado ya incluye lesiones y noticias que el modelo no ve).
         p["prob_model"], p["ev_model"] = p["prob"], p["ev"]
         if p.get("mkt_prob") is not None:
             ev_mkt = p["mkt_prob"] * p["odds"] - 1
             if ev_mkt > 0.15:
-                continue  # cuota fuera de mercado: casi siempre un dato erróneo o desactualizado
+                p["outlier"] = True  # cuota fuera de mercado: casi siempre un dato erróneo o desactualizado
             w = weight_for(p)
             p["weight"] = w
             p["prob"] = round(w * p["prob"] + (1 - w) * p["mkt_prob"], 3)
@@ -65,11 +73,8 @@ def best_picks(nba: dict | None, fut: dict | None, extra: dict | None = None, te
                 p["warning"] = "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
         else:
             p["warning"] = "Sin referencia de mercado: solo modelo"
-        if p["ev"] < MIN_EV or p["prob"] < MIN_PROB:
-            continue
         good.append(p)
-    good.sort(key=lambda p: -p["ev"])
-    return good[:60]
+    return good
 
 
 def arbitrages(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: dict | None = None) -> list[dict]:
@@ -148,6 +153,14 @@ def main() -> None:
         try:
             import us_sports
             extra[sp] = us_sports.run(sp)
+            if sp in ("nfl", "nhl"):
+                try:
+                    import props
+                    box = props.update(sp, list(us_sports.load(sp)["games"].values()))
+                    print(f"Props {sp.upper()}: {props.attach(sp, extra[sp], box)} jugadores proyectados")
+                except Exception:
+                    errors.append(f"Props {sp.upper()}: " + traceback.format_exc(limit=3))
+                    print(errors[-1])
         except Exception:
             errors.append(f"{sp.upper()}: " + traceback.format_exc(limit=3))
             print(errors[-1])
@@ -195,7 +208,13 @@ def main() -> None:
     except Exception:
         combos = []
         errors.append("Combinadas: " + traceback.format_exc(limit=3))
-    write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "arbs": arbitrages(nba, fut, extra, ten),
+    try:
+        import daily
+        dd = daily.double(blended(nba, fut, extra, ten))
+    except Exception:
+        dd = None
+        errors.append("Combinada del día: " + traceback.format_exc(limit=3))
+    write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "daily": dd, "arbs": arbitrages(nba, fut, extra, ten),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT,
                                                      "football_weights": WEIGHTS}})
