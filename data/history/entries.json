@@ -1,0 +1,354 @@
+{
+"d74298a1adee": {
+"kind": "simple",
+"created": "2026-12-21T12:28+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "DEN @ LAC",
+"when": "2026-12-22T03:30Z",
+"market": "Ganador",
+"pick": "LAC",
+"odds": 3.69,
+"prob": 0.301,
+"mkt_prob": 0.26,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910168",
+"home": "LAC",
+"away": "DEN",
+"when": "2026-12-22T03:30Z"
+}
+}
+],
+"odds": 3.69,
+"prob": 0.301,
+"min_odds": 3.42,
+"status": "pending",
+"ev": 0.111,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+},
+"86fe7a16c947": {
+"kind": "simple",
+"created": "2026-12-21T12:28+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "CHI @ MIA",
+"when": "2026-12-22T00:30Z",
+"market": "Ganador",
+"pick": "CHI",
+"odds": 3.65,
+"book": "Unibet (SE)",
+"prob": 0.303,
+"mkt_prob": 0.28,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910163",
+"home": "MIA",
+"away": "CHI",
+"when": "2026-12-22T00:30Z"
+}
+}
+],
+"odds": 3.65,
+"prob": 0.303,
+"min_odds": 3.4,
+"status": "pending",
+"ev": 0.105,
+"warning": null
+},
+"544a334e5b60": {
+"kind": "simple",
+"created": "2026-12-21T12:28+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Internazionale vs Lazio",
+"league": "Supercopa",
+"when": "2026-12-22T15:00:00-05:00",
+"market": "1X2",
+"pick": "2 Lazio",
+"odds": 4.2,
+"book": "DraftKings",
+"prob": 0.253,
+"mkt_prob": 0.227,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "ita.super_cup",
+"home": "Internazionale",
+"away": "Lazio",
+"when": "2026-12-22T15:00:00-05:00"
+}
+}
+],
+"odds": 4.2,
+"prob": 0.253,
+"min_odds": 4.07,
+"status": "pending",
+"ev": 0.064,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+},
+"0435eaf969aa": {
+"kind": "simple",
+"created": "2026-12-21T12:28+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "PHI @ CHA",
+"when": "2026-12-22T00:00Z",
+"market": "Ganador",
+"pick": "CHA",
+"odds": 2.05,
+"book": "1xBet",
+"prob": 0.512,
+"mkt_prob": 0.486,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910159",
+"home": "CHA",
+"away": "PHI",
+"when": "2026-12-22T00:00Z"
+}
+}
+],
+"odds": 2.05,
+"prob": 0.512,
+"min_odds": 2.01,
+"status": "pending",
+"ev": 0.049,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+},
+"7d7fc6fe3a33": {
+"kind": "simple",
+"created": "2026-12-21T12:28+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NFL",
+"event": "NE @ KC",
+"when": "2026-12-22T01:15Z",
+"market": "Hándicap",
+"pick": "NE +10.5",
+"odds": 1.96,
+"book": "Pinnacle",
+"prob": 0.532,
+"mkt_prob": 0.497,
+"spec": {
+"t": "spread",
+"side": "away",
+"line": 10.5
+},
+"ids": {
+"sport": "NFL",
+"eid": "401873139",
+"home": "KC",
+"away": "NE",
+"when": "2026-12-22T01:15Z"
+}
+}
+],
+"odds": 1.96,
+"prob": 0.532,
+"min_odds": 1.94,
+"status": "pending",
+"ev": 0.044,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+},
+"58012434f0c4": {
+"kind": "simple",
+"created": "2026-12-21T12:28+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "PHX @ MIN",
+"when": "2026-12-22T01:00Z",
+"market": "Ganador",
+"pick": "PHX",
+"odds": 3.85,
+"book": "1xBet",
+"prob": 0.27,
+"mkt_prob": 0.267,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910164",
+"home": "MIN",
+"away": "PHX",
+"when": "2026-12-22T01:00Z"
+}
+}
+],
+"odds": 3.85,
+"prob": 0.27,
+"min_odds": 3.81,
+"status": "pending",
+"ev": 0.04,
+"warning": null
+},
+"5a3b9c21a07d": {
+"kind": "simple",
+"created": "2026-12-21T12:28+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "DEN @ LAC",
+"when": "2026-12-22T03:30Z",
+"market": "Hándicap",
+"pick": "LAC +8.5",
+"odds": 1.952,
+"prob": 0.531,
+"mkt_prob": 0.489,
+"spec": {
+"t": "spread",
+"side": "home",
+"line": 8.5
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910168",
+"home": "LAC",
+"away": "DEN",
+"when": "2026-12-22T03:30Z"
+}
+}
+],
+"odds": 1.952,
+"prob": 0.531,
+"min_odds": 1.94,
+"status": "pending",
+"ev": 0.037,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+},
+"a11df8e6928e": {
+"kind": "dia_todos",
+"created": "2026-12-21T12:28+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Ath Bilbao vs Betis",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Ath Bilbao",
+"prob": 0.832,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-21T15:00:00-05:00",
+"div": "SP1",
+"home": "Ath Bilbao",
+"away": "Betis"
+},
+"src": "mercado + modelo"
+},
+{
+"sport": "Fútbol",
+"event": "Notts County vs Blackpool",
+"when": "2026-12-22T14:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Notts County",
+"prob": 0.825,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T14:00:00-05:00",
+"div": "eng.trophy",
+"home": "Notts County",
+"away": "Blackpool"
+},
+"src": "mercado + modelo"
+}
+],
+"odds": 1.5,
+"prob": 0.686,
+"min_odds": 1.5,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Ath Bilbao vs Betis",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Ath Bilbao",
+"prob": 0.832,
+"fair": 1.2,
+"min_odds": 1.24,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-21T15:00:00-05:00",
+"div": "SP1",
+"home": "Ath Bilbao",
+"away": "Betis"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Notts County vs Blackpool",
+"when": "2026-12-22T14:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Notts County",
+"prob": 0.825,
+"fair": 1.21,
+"min_odds": 1.25,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T14:00:00-05:00",
+"div": "eng.trophy",
+"home": "Notts County",
+"away": "Blackpool"
+}
+}
+],
+"prob": 0.686,
+"fair": 1.46,
+"min_odds": 1.5,
+"score": 0.7464
+},
+"odds_assumed": true
+}
+}

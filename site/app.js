@@ -644,6 +644,39 @@ $("#open-bt").onclick = async () => {
   <p class="note">Actualizado ${esc(b.updated.slice(0, 16).replace("T", " "))}</p></div>`);
 };
 
+// ---------- historial ----------
+const KIND = { simple: "Picks de value (simples)", sugerida: "Combinadas sugeridas", dia_cuotas: "Combinada del día · con cuotas", dia_todos: "Combinada del día · todos los mercados" };
+const RES = { won: "✅", lost: "❌", void: "➖" };
+function curveSvg(curve) {
+  if (curve.length < 2) return "";
+  const W = 560, H = 140, ys = curve.map((c) => c[2]), mn = Math.min(0, ...ys), mx = Math.max(0, ...ys), rg = mx - mn || 1;
+  const X = (i) => (i / (curve.length - 1)) * (W - 20) + 10, Y = (v) => H - 10 - ((v - mn) / rg) * (H - 20);
+  const pts = curve.map((c, i) => `${X(i).toFixed(1)},${Y(c[2]).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" class="curve" role="img" aria-label="Unidades acumuladas">
+    <line x1="10" x2="${W - 10}" y1="${Y(0)}" y2="${Y(0)}" class="zero"/><polyline points="${pts}" class="${ys.at(-1) >= 0 ? "up" : "down"}"/></svg>`;
+}
+$("#open-hist").onclick = async () => {
+  const h = await fetch("data/history.json?" + Date.now()).then((r) => r.json()).catch(() => null);
+  if (!h) return openModal("<p>Aún no hay historial.</p>");
+  const u = (x) => (x == null ? "—" : `${x > 0 ? "+" : ""}${x.toFixed(2)}`);
+  const row = (name, a) => `<tr><td>${esc(name)}</td><td class="r">${a.n}</td><td class="r">${a.hit == null ? "—" : pct(a.hit, 0)}<span class="note"> / ${a.expected_hit == null ? "—" : pct(a.expected_hit, 0)}</span></td><td class="r ${evCls(a.units)}">${u(a.units)}</td><td class="r ${evCls(a.roi)}">${a.roi == null ? "—" : evTxt(a.roi)}</td><td class="r">${a.pending}</td></tr>`;
+  const tbl = (obj, names) => `<div class="scroll"><table><tr><th></th><th class="r">Liquid.</th><th class="r">Acierto / esperado</th><th class="r">Unidades</th><th class="r">ROI</th><th class="r">Pend.</th></tr>
+    ${Object.entries(obj).filter(([, a]) => a.n || a.pending).map(([k, a]) => row(names ? names[k] || k : k, a)).join("")}</table></div>`;
+  openModal(`<div class="prose"><h3>Historial</h3>
+  <p class="note">Cada pick de value y cada combinada se registran al publicarse (con su cuota de ese momento) y se liquidan solos con los resultados. Apuesta plana de 1 unidad. La combinada del día queda fija con su primera publicación del día. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima.</p>
+  <div class="kv"><span>Total liquidadas</span><span>${h.total.n} · ${h.total.won} ganadas · <b class="${evCls(h.total.units)}">${u(h.total.units)} u</b> · ${h.total.pending} pendientes</span></div>
+  ${curveSvg(h.curve)}
+  <h4>Por tipo</h4>${tbl(h.by_kind, KIND)}
+  <h4>Picks simples por deporte</h4>${tbl(h.by_sport)}
+  <h4>Picks simples por mercado</h4>${tbl(h.by_market)}
+  <h4>Últimos registros</h4>
+  <div class="hist-list">${h.recent.slice(0, 80).map((e) => `<div class="vrow"><div class="t"><span>${esc(e.day)} · ${esc(KIND[e.kind] || e.kind)}${e.warning ? ' <span class="warn">⚠</span>' : ""}</span>
+      <span class="${e.status === "won" ? "pos" : e.status === "lost" ? "neg" : ""}">${e.status === "pending" ? "pendiente" : e.status === "void" ? "nula" : u(e.profit) + " u"}</span></div>
+      ${e.legs.map((l) => `<div class="m"><span>${l.result ? RES[l.result] : "⏳"} <b>${esc(l.pick)}</b> <span class="note">${esc(l.market)} · ${esc(l.event)}</span></span><span class="num">${l.odds ?? ""}</span></div>`).join("")}
+      <div class="m"><span class="note">prob. ${pct(e.prob, 0)}</span><span class="num">cuota ${e.odds}${e.odds_assumed ? " (mín)" : ""}</span></div></div>`).join("")}</div>
+  <p class="note">«Acierto / esperado»: lo que ganó contra lo que el modelo esperaba. Si el acierto queda por debajo del esperado durante muchas semanas, el modelo está optimista. Con menos de ~100 apuestas los números son casi solo suerte.</p></div>`);
+};
+
 // ---------- lateral ----------
 function renderSide() {
   const p = S.data.picks;
@@ -679,7 +712,7 @@ function renderDaily(d) {
   const rules = `<p class="note">Reglas: cada pata con cuota de ${r.min_odd} a ${r.max_odd}, modelo y mercado de acuerdo (ambos ≥ ${pct(r.min_prob, 0)} y a menos de ${Math.round(r.max_diff * 100)} puntos), sin avisos y en las próximas 36 h.</p>`;
   if (d.best) {
     const b = d.best;
-    box.innerHTML = tabs + `<div class="vrow daily"><div class="t"><span>Cuota ${b.odds} · prob. ${pct(b.prob)}</span><span class="${evCls(b.ev)}">${evTxt(b.ev)}</span></div>
+    box.innerHTML = tabs + (b.locked ? `<p class="note">Fijada hoy a las ${hhmm(b.locked)}; se liquida sola (ver Historial).</p>` : "") + `<div class="vrow daily"><div class="t"><span>Cuota ${b.odds} · prob. ${pct(b.prob)}</span><span class="${evCls(b.ev)}">${evTxt(b.ev)}</span></div>
       ${b.legs.map((l) => legRow(l)).join("")}
       <div class="m"><span class="note">${b.ev >= 0 ? "Con value a estas cuotas." : "Sin value: la casa cobra margen. Juégala solo si tu casa paga la mínima o más."}${b.same_book ? "" : " Las mejores cuotas están en casas distintas: búscala entera en una sola."}</span>
       <span class="num">mín <b class="pos">${b.min_odds}</b></span></div>
@@ -704,7 +737,7 @@ function renderDailyAll(box, a, tabs) {
   const combo = (c, main) => `<div class="vrow daily"><div class="t"><span>Prob. ${pct(c.prob)} · cuota justa ${c.fair}</span><span>mín <b class="pos">${c.min_odds}</b></span></div>
       ${c.legs.map(row).join("")}${main ? `<button class="btn-sm" id="daily-add2">Pasar a Mi combinada</button>` : ""}</div>`;
   const r = a.rules;
-  box.innerHTML = tabs + (a.best ? combo(a.best, true) +
+  box.innerHTML = tabs + (a.best?.locked ? `<p class="note">Fijada hoy a las ${hhmm(a.best.locked)}; se liquida sola (ver Historial).</p>` : "") + (a.best ? combo(a.best, true) +
       (a.alternatives?.length ? `<details class="alt"><summary>Otras ${a.alternatives.length} opciones</summary>${a.alternatives.map((c) => combo(c)).join("")}</details>` : "")
     : `<div class="empty">Hoy no hay pares que cumplan.</div>`) +
     `<p class="note">${a.candidates} selecciones candidatas de todos los mercados (goles, doble oportunidad, córners, tarjetas, tiros al arco, ganador y props de NFL/NHL) con probabilidad de ${pct(r.p_lo, 0)} a ${pct(r.p_hi, 0)}; un partido por pata. Aquí no hay cuota real: <b>la juegas solo si tu casa paga la «mín» o más</b> (por pata y combinada). «mercado + modelo» = respaldada por Pinnacle; «solo modelo» o «backtest» = modelo calibrado sin cuota de mercado.</p>`;

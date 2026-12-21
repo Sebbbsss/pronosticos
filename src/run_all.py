@@ -55,19 +55,23 @@ def blended(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: 
     for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
         for g in (data or {}).get("games", []):
             for p in g["model"].get("picks", []):
-                out.append({"sport": lab, "event": f"{g['away']} @ {g['home']}", "when": g["date"], "low_data": g.get("low_data"), **p})
+                out.append({"sport": lab, "event": f"{g['away']} @ {g['home']}", "when": g["date"], "low_data": g.get("low_data"),
+                            "eid": g.get("event_id"), "home": g["home"], "away": g["away"], **p})
     for m in (ten or {}).get("matches", []):
         for p in m.get("picks", []):
             out.append({"sport": "Tenis", "event": f"{m['p1']} vs {m['p2']}", "league": m["event"], "when": m["date"],
-                        "low_data": m.get("low_data"), **p})
+                        "low_data": m.get("low_data"), "eid": m["id"], "tour": m["tour"], "p1": m["p1"], "p2": m["p2"], **p})
     for m in (fut or {}).get("matches", []):
         for p in m.get("picks", []):
             out.append({"sport": "Fútbol", "event": f"{m['home']} vs {m['away']}", "league": m["league"],
-                        "div": m.get("div"), "when": m["kickoff"], "low_data": m["low_data"], **p})
+                        "div": m.get("div"), "when": m["kickoff"], "low_data": m["low_data"],
+                        "home": m["home"], "away": m["away"], **p})
+    import specs
     good = []
     for p in out:
         if p.get("ev") is None:
             continue
+        p["spec"], p["ids"] = specs.spec_of(p), specs.ids_of(p)
         # Mezcla modelo + mercado sin margen (el mercado ya incluye lesiones y noticias que el modelo no ve).
         p["prob_model"], p["ev_model"] = p["prob"], p["ev"]
         if p.get("mkt_prob") is not None:
@@ -235,6 +239,12 @@ def main() -> None:
     except Exception:
         dd = None
         errors.append("Combinada del día: " + traceback.format_exc(limit=3))
+    try:
+        import history
+        dd = history.run(value, combos, dd)
+    except Exception:
+        errors.append("Historial: " + traceback.format_exc(limit=3))
+        print(errors[-1])
     write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "daily": dd, "arbs": arbitrages(nba, fut, extra, ten),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT, "total_weights": TOTAL_WEIGHT,

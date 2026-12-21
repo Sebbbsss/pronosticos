@@ -200,3 +200,8 @@ details.alt { padding: 4px 14px; } details.alt summary { cursor: pointer; color:
 .daily-seg { display: flex; gap: 4px; margin: 10px 14px 4px; }
 .daily-seg button { flex: 1; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); border-radius: 999px; padding: 5px 8px; cursor: pointer; font-size: 12px; }
 .daily-seg button.on { background: var(--text); color: #15171c; }
+svg.curve { width: 100%; height: auto; margin: 8px 0; }
+svg.curve .zero { stroke: var(--line); stroke-dasharray: 3 3; }
+svg.curve polyline { fill: none; stroke-width: 2; } svg.curve .up { stroke: #34c77b; } svg.curve .down { stroke: #e5534b; }
+.neg { color: #e5534b; }
+.hist-list .vrow { cursor: default; }

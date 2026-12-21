@@ -123,7 +123,7 @@ def parlays(value: list[dict], max_legs: int = 3, top: int = 6) -> list[dict]:
                 continue
             odds = float(np.prod([c["odds"] for c in combo]))
             books = {c.get("book") for c in combo}
-            out.append({"legs": [{k2: c.get(k2) for k2 in ("sport", "event", "pick", "market", "odds", "book", "prob", "when")}
+            out.append({"legs": [{k2: c.get(k2) for k2 in ("sport", "event", "pick", "market", "odds", "book", "prob", "when", "spec", "ids")}
                                  for c in combo],
                         "prob": r3(prob), "odds": round(odds, 2), "same_book": len(books) == 1 and None not in books,
                         "ev": r3(prob * odds - 1), "min_odds": round((1 + MIN_EV) / prob, 2)})

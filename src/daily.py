@@ -81,7 +81,7 @@ def _leg(p):
     return {"sport": p["sport"], "event": p["event"], "league": p.get("league"), "when": p["when"], "market": p["market"],
             "pick": p["pick"], "odds": p["odds"], "book": p.get("book"), "prob": p["prob"],
             "prob_model": p.get("prob_model"), "mkt_prob": p["mkt_prob"], "fair": round(1 / p["prob"], 2),
-            "ev": round(p["prob"] * p["odds"] - 1, 3)}
+            "ev": round(p["prob"] * p["odds"] - 1, 3), "spec": p.get("spec"), "ids": p.get("ids")}
 
 
 # ------------------------------------------------------------------ todos los mercados del modelo
@@ -99,9 +99,10 @@ def _in_window(when, now):
     return now + timedelta(minutes=15) <= t <= now + timedelta(hours=36)
 
 
-def _cand(sport, event, when, market, pick, p, src, tier):
+def _cand(sport, event, when, market, pick, p, src, tier, spec=None, ids=None):
     return {"sport": sport, "event": event, "when": str(when), "market": market, "pick": pick, "prob": round(p, 3),
-            "fair": round(1 / p, 2), "min_odds": round(1.03 / p, 2), "src": src, "tier": tier}
+            "fair": round(1 / p, 2), "min_odds": round(1.03 / p, 2), "src": src, "tier": tier, "spec": spec,
+            "ids": {"sport": sport, "when": str(when), **(ids or {})}}
 
 
 def all_legs(nba, fut, extra) -> list[dict]:
@@ -118,10 +119,17 @@ def all_legs(nba, fut, extra) -> list[dict]:
         src = "mercado + modelo" if tier == 1 else "solo modelo"
         vals = {k: g.get(k) for k in ("1X", "X2", "12", "1", "2", "home_scores", "away_scores", "o0.5", "o1.5")}
         vals.update({"u2.5": 1 - g["o2.5"], "u3.5": 1 - g["o3.5"], "u4.5": 1 - g["o4.5"], "nbtts": 1 - g["btts"]})
+        fids = {"div": m.get("div"), "home": m["home"], "away": m["away"]}
         for k, p in vals.items():
             if p is not None and P_LO <= p <= P_HI:
                 lab = GOAL_PICKS[k].replace("local", m["home"]).replace("visitante", m["away"])
-                out.append(_cand("Fútbol", ev_, m["kickoff"], "Goles / resultado", lab, p, src, tier))
+                if k in ("1X", "X2", "12", "1", "2"):
+                    sp = {"t": "res", "k": k}
+                elif k in ("home_scores", "away_scores", "nbtts"):
+                    sp = {"t": "score", "k": k}
+                else:
+                    sp = {"t": "ou", "stat": "goals", "side": "total", "line": float(k[1:]), "over": k[0] == "o"}
+                out.append(_cand("Fútbol", ev_, m["kickoff"], "Goles / resultado", lab, p, src, tier, sp, fids))
         for k in STAT_OK:
             s = (m.get("stats") or {}).get(k)
             if not s:
@@ -133,9 +141,10 @@ def all_legs(nba, fut, extra) -> list[dict]:
                     for over in (True, False):
                         p = _over(mean, disp, L) if over else 1 - _over(mean, disp, L)
                         if P_LO <= p <= P_HI and (best is None or abs(p - 0.84) < abs(best[0] - 0.84)):
-                            best = (p, f"{s['label']} {'' if side == 'total' else who + ' '}{'más' if over else 'menos'} de {L}")
+                            best = (p, f"{s['label']} {'' if side == 'total' else who + ' '}{'más' if over else 'menos'} de {L}",
+                                    {"t": "ou", "stat": k, "side": side, "line": L, "over": over})
             if best:
-                out.append(_cand("Fútbol", ev_, m["kickoff"], s["label"], best[1], best[0], "modelo (backtest)", 2))
+                out.append(_cand("Fútbol", ev_, m["kickoff"], s["label"], best[1], best[0], "modelo (backtest)", 2, best[2], fids))
     for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
         for g in (data or {}).get("games", []):
             if g.get("low_data") or not _in_window(g["date"], now):
@@ -144,9 +153,10 @@ def all_legs(nba, fut, extra) -> list[dict]:
             mdl = g.get("model") or {}
             ph = (mdl.get("final") or {}).get("p_home")
             if ph is not None:
-                for team, p in ((g["home"], ph), (g["away"], 1 - ph)):
+                for side, team, p in (("home", g["home"], ph), ("away", g["away"], 1 - ph)):
                     if P_LO <= p <= P_HI:
-                        out.append(_cand(lab, ev_, g["date"], "Ganador", f"Gana {team}", p, "mercado + modelo", 1))
+                        out.append(_cand(lab, ev_, g["date"], "Ganador", f"Gana {team}", p, "mercado + modelo", 1,
+                                         {"t": "ml", "side": side}, {"eid": g["event_id"]}))
             if lab in ("NFL", "NHL"):
                 labels = data.get("stat_labels", {})
                 for side in ("home", "away"):
@@ -160,7 +170,9 @@ def all_legs(nba, fut, extra) -> list[dict]:
                                 p = _over(v["mean"], v["disp"], L)
                                 if P_LO <= p <= P_HI:
                                     out.append(_cand(lab, ev_, g["date"], "Jugador",
-                                                     f"{pl['player']} más de {L} {labels.get(st, st).lower()}", p, "props calibrados", 2))
+                                                     f"{pl['player']} más de {L} {labels.get(st, st).lower()}", p, "props calibrados", 2,
+                                                     {"t": "prop", "pid": pl["player_id"], "stat": st, "line": L, "over": True},
+                                                     {"eid": g["event_id"]}))
     return out
 
 
