@@ -27,7 +27,10 @@ const FLAGS = { "Inglaterra": "gb-eng", "Escocia": "gb-sct", "Gales": "gb-wls", 
   "Portugal": "pt", "Bélgica": "be", "Turquía": "tr", "Grecia": "gr", "Argentina": "ar", "Brasil": "br", "México": "mx", "Estados Unidos": "us", "Austria": "at", "Suiza": "ch",
   "Dinamarca": "dk", "Noruega": "no", "Suecia": "se", "Polonia": "pl", "Rumanía": "ro", "Rusia": "ru", "Japón": "jp", "China": "cn", "Irlanda": "ie",
   "Finlandia": "fi", "Ecuador": "ec", "Colombia": "co", "Chile": "cl", "Perú": "pe", "Uruguay": "uy", "Paraguay": "py", "Bolivia": "bo", "Venezuela": "ve",
-  "Arabia Saudita": "sa", "Australia": "au", "Croacia": "hr", "Serbia": "rs", "Ucrania": "ua", "República Checa": "cz", "Chequia": "cz", "Corea del Sur": "kr", "Europa": "eu" };
+  "Arabia Saudita": "sa", "Australia": "au", "Croacia": "hr", "Serbia": "rs", "Ucrania": "ua", "República Checa": "cz", "Chequia": "cz", "Corea del Sur": "kr", "Europa": "eu",
+  "Bulgaria": "bg", "Hungría": "hu", "Eslovaquia": "sk", "Eslovenia": "si", "Estonia": "ee", "Letonia": "lv", "Lituania": "lt", "Islandia": "is",
+  "Moldavia": "md", "Kazajistán": "kz", "Catar": "qa", "Emiratos Árabes Unidos": "ae", "Egipto": "eg", "Canadá": "ca", "Nicaragua": "ni", "Chipre": "cy",
+  "Israel": "il", "Costa Rica": "cr", "Sudáfrica": "za" };
 const flag = (c) => (FLAGS[c] ? `<img class="flag" src="https://flagcdn.com/w40/${FLAGS[c]}.png" alt="" loading="lazy">` : "");
 const logo = (url, name) => url ? `<img class="logo" src="${url}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'dot',textContent:'${esc(initials(name))}'}))">` : `<span class="dot">${esc(initials(name))}</span>`;
 const nbaLogo = (abbr) => `https://a.espncdn.com/i/teamlogos/nba/500/${String(abbr).toLowerCase()}.png`;

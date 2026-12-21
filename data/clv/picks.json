@@ -11,7 +11,7 @@
 "prob": 0.301,
 "mkt_open": 0.26,
 "mkt_close": 0.256,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 3.95,
 "clv": -0.0554
 },
@@ -27,7 +27,7 @@
 "prob": 0.303,
 "mkt_open": 0.28,
 "mkt_close": 0.28,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 3.75,
 "clv": 0.022
 },
@@ -43,7 +43,7 @@
 "prob": 0.253,
 "mkt_open": 0.227,
 "mkt_close": 0.202,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 4.4,
 "clv": -0.1516
 },
@@ -59,7 +59,7 @@
 "prob": 0.512,
 "mkt_open": 0.486,
 "mkt_close": 0.433,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 2.3,
 "clv": -0.1124
 },
@@ -75,7 +75,7 @@
 "prob": 0.532,
 "mkt_open": 0.497,
 "mkt_close": 0.497,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 1.96,
 "clv": -0.0259
 },
@@ -91,7 +91,7 @@
 "prob": 0.27,
 "mkt_open": 0.267,
 "mkt_close": 0.25,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 4.1,
 "clv": -0.0375
 },
@@ -123,7 +123,7 @@
 "prob": 0.334,
 "mkt_open": 0.327,
 "mkt_close": 0.327,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 3.3,
 "clv": 0.0791
 },
@@ -155,7 +155,7 @@
 "prob": 0.282,
 "mkt_open": 0.277,
 "mkt_close": 0.267,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 3.66,
 "clv": -0.0228
 },
@@ -171,7 +171,7 @@
 "prob": 0.421,
 "mkt_open": 0.401,
 "mkt_close": 0.401,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 2.46,
 "clv": -0.0135
 },
@@ -187,8 +187,40 @@
 "prob": 0.515,
 "mkt_open": 0.515,
 "mkt_close": 0.515,
-"close_seen": "2026-12-21T14:15+00:00",
+"close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 2.01,
 "clv": 0.0352
+},
+"NBA|DEN @ LAC|Hándicap|LAC +9.5": {
+"sport": "NBA",
+"event": "DEN @ LAC",
+"market": "Hándicap",
+"pick": "LAC +9.5",
+"when": "2026-12-22T03:30Z",
+"seen": "2026-12-21T15:57+00:00",
+"odds": 1.952,
+"book": null,
+"prob": 0.536,
+"mkt_open": 0.489,
+"mkt_close": 0.489,
+"close_seen": "2026-12-21T15:57+00:00",
+"odds_close": 1.952,
+"clv": -0.0455
+},
+"NBA|SAC @ ORL|Hándicap|SAC +12.5": {
+"sport": "NBA",
+"event": "SAC @ ORL",
+"market": "Hándicap",
+"pick": "SAC +12.5",
+"when": "2026-12-22T00:00Z",
+"seen": "2026-12-21T15:57+00:00",
+"odds": 1.855,
+"book": null,
+"prob": 0.555,
+"mkt_open": 0.514,
+"mkt_close": 0.514,
+"close_seen": "2026-12-21T15:57+00:00",
+"odds_close": 1.855,
+"clv": -0.0465
 }
 }

@@ -1,0 +1,1435 @@
+{
+"Croatia": [
+{
+"id": "4952",
+"name": "Croatian Druga HNL",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4629",
+"name": "Croatian First Football League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5910",
+"name": "Croatian Second Football League",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Serbia": [
+{
+"id": "5074",
+"name": "Serbian Prva Liga",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4671",
+"name": "Serbian Super Liga",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Czech Republic": [],
+"Bulgaria": [
+{
+"id": "5967",
+"name": "Bulgarian Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4626",
+"name": "Bulgarian First League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4913",
+"name": "Bulgarian Second League",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5909",
+"name": "Bulgarian Supercup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5955",
+"name": "Bulgarian Third League North-East",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Hungary": [
+{
+"id": "5969",
+"name": "Hungarian Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4690",
+"name": "Hungarian NB I",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4965",
+"name": "Hungarian NB II",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5865",
+"name": "Hungarian NB III Northeast",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5864",
+"name": "Hungarian NB III Northwest",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Slovakia": [
+{
+"id": "4672",
+"name": "Slovak First Football League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5314",
+"name": "Slovakian 2 Liga",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Slovenia": [
+{
+"id": "5196",
+"name": "Slovenia Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4692",
+"name": "Slovenian 1. SNL",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5313",
+"name": "Slovenian 2 SNL",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Estonia": [
+{
+"id": "4958",
+"name": "Estonian Esiliiga",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5837",
+"name": "Estonian Esiliiga B",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4634",
+"name": "Estonian Meistriliiga",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Latvia": [
+{
+"id": "5711",
+"name": "Latvian Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5527",
+"name": "Latvian First League",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4650",
+"name": "Latvian Higher League",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Lithuania": [
+{
+"id": "5657",
+"name": "Lithuanian Football Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5656",
+"name": "Lithuanian I Lyga",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5658",
+"name": "Lithuanian Supercup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4651",
+"name": "Lithuanian TOPLYGA",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Iceland": [
+{
+"id": "4906",
+"name": "Icelandic 1 deild karla",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5885",
+"name": "Icelandic 2 deild karla",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5996",
+"name": "Icelandic Besta deild kvenna",
+"div": "1",
+"season": "2026",
+"gender": "Female",
+"cup": "0"
+},
+{
+"id": "4642",
+"name": "Icelandic Úrvalsdeild karla",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Ukraine": [
+{
+"id": "4677",
+"name": "Ukrainian First League",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4354",
+"name": "Ukrainian Premier League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5970",
+"name": "Ukrainian Second League",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Moldova": [
+{
+"id": "4655",
+"name": "Moldovan National Division",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Kazakhstan": [
+{
+"id": "5653",
+"name": "Kazakhstan Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5652",
+"name": "Kazakhstan First League",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4649",
+"name": "Kazakhstan Premier League",
+"div": "1",
+"season": "2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"South Korea": [
+{
+"id": "5635",
+"name": "Korea Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5639",
+"name": "Korean K3 League",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4689",
+"name": "South Korean K League 1",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4822",
+"name": "South Korean K League 2",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5913",
+"name": "South Korean K4 League",
+"div": "4",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Qatar": [
+{
+"id": "4971",
+"name": "Emir of Qatar Cup",
+"div": "99",
+"season": "2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5192",
+"name": "Qatar QSL Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4663",
+"name": "Qatar Stars League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5991",
+"name": "Qatar Stars League 2",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"United Arab Emirates": [
+{
+"id": "5972",
+"name": "UAE First Division League",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5198",
+"name": "UAE League Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4678",
+"name": "UAE Pro League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Egypt": [
+{
+"id": "5185",
+"name": "Egypt League Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4829",
+"name": "Egyptian Premier League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Canada": [
+{
+"id": "5922",
+"name": "Canadian Championship",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5602",
+"name": "Canadian Northern Super League",
+"div": "1",
+"season": "2026",
+"gender": "Female",
+"cup": "0"
+},
+{
+"id": "4820",
+"name": "Canadian Premier League",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Nicaragua": [
+{
+"id": "4806",
+"name": "Nicaragua Primera Division",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Austria": [
+{
+"id": "4621",
+"name": "Austrian Bundesliga",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5883",
+"name": "Austrian Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4796",
+"name": "Austrian Erste Liga",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5318",
+"name": "Austrian Regionalliga Mitte",
+"div": "200",
+"season": "2025-2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5934",
+"name": "Austrian Regionalliga Nord",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Denmark": [
+{
+"id": "4683",
+"name": "Danish 1st Division",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4632",
+"name": "Danish 2nd Division",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4340",
+"name": "Danish Superliga",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5222",
+"name": "Denmark 3 Division",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5202",
+"name": "Denmark A-Liga",
+"div": "1",
+"season": "2026-2027",
+"gender": "Female",
+"cup": "0"
+}
+],
+"Norway": [
+{
+"id": "5208",
+"name": "Norway Toppserien",
+"div": "1",
+"season": "2026",
+"gender": "Female",
+"cup": "0"
+},
+{
+"id": "4457",
+"name": "Norwegian 1. Divisjon",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5634",
+"name": "Norwegian Cupen",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4358",
+"name": "Norwegian Eliteserien",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5758",
+"name": "Norwegian Second Division Group 1",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Switzerland": [
+{
+"id": "5936",
+"name": "Swiss 1. Liga Classic Group 1",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5937",
+"name": "Swiss 1. Liga Classic Group 2",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5938",
+"name": "Swiss 1. Liga Classic Group 3",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4713",
+"name": "Swiss Challenge League",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5489",
+"name": "Swiss Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+}
+],
+"Sweden": [
+{
+"id": "4756",
+"name": "Svenska Cupen",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5209",
+"name": "Sweden Damallsvenskan",
+"div": "1",
+"season": "2026",
+"gender": "Female",
+"cup": "0"
+},
+{
+"id": "4347",
+"name": "Swedish Allsvenskan",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4674",
+"name": "Swedish Division 1 North",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4845",
+"name": "Swedish Division 1 South",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Turkey": [
+{
+"id": "4676",
+"name": "Turkish 1 Lig",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4679",
+"name": "Turkish 2 Lig",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5868",
+"name": "Turkish 3 Lig Group 1",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5869",
+"name": "Turkish 3 Lig Group 2",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5870",
+"name": "Turkish 3 Lig Group 3",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Finland": [
+{
+"id": "5186",
+"name": "Finnish Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5995",
+"name": "Finnish League Cup",
+"div": "99",
+"season": "2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4636",
+"name": "Finnish Veikkausliiga",
+"div": "1",
+"season": "2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4963",
+"name": "Finnish Ykkönen",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5474",
+"name": "Finnish Ykkösliiga",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Colombia": [
+{
+"id": "4497",
+"name": "Colombian Liga DIMAYOR",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4951",
+"name": "Colombian Torneo DIMAYOR",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5183",
+"name": "Copa Colombia",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5804",
+"name": "Superliga Colombiana",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+}
+],
+"Belgium": [
+{
+"id": "4623",
+"name": "Belgian Challenger Pro League",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5831",
+"name": "Belgian Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4338",
+"name": "Belgian Pro League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5923",
+"name": "Belgian Super Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5942",
+"name": "Belgian Womens Pro League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Female",
+"cup": "0"
+}
+],
+"Greece": [
+{
+"id": "5830",
+"name": "Greek Football Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5842",
+"name": "Greek Gamma Ethniki Group 1",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5966",
+"name": "Greek Gamma Ethniki Group 10",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5843",
+"name": "Greek Gamma Ethniki Group 2",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5844",
+"name": "Greek Gamma Ethniki Group 3",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Poland": [
+{
+"id": "5838",
+"name": "Polish Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4422",
+"name": "Polish Ekstraklasa",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4661",
+"name": "Polish I liga",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5709",
+"name": "Polish II liga",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5798",
+"name": "Polish III liga Group I",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Russia": [
+{
+"id": "5193",
+"name": "Russia Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5492",
+"name": "Russia FNL 2 Division A Gold Group",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5493",
+"name": "Russia FNL 2 Division A Silver Group",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5217",
+"name": "Russia FNL 2 Group 1",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5218",
+"name": "Russia FNL 2 Group 2",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Portugal": [
+{
+"id": "5745",
+"name": "Campeonato de Portugal Serie A",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5746",
+"name": "Campeonato de Portugal Serie B",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5747",
+"name": "Campeonato de Portugal Serie C",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5748",
+"name": "Campeonato de Portugal Serie D",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5404",
+"name": "Campeonato Nacional Feminino",
+"div": "99",
+"season": "2026-2027",
+"gender": "Female",
+"cup": "1"
+}
+],
+"Ecuador": [
+{
+"id": "5636",
+"name": "Copa Ecuador",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4686",
+"name": "Ecuadorian Serie A",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4957",
+"name": "Ecuadorian Serie B",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5884",
+"name": "Supercopa Ecuador",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+}
+],
+"Paraguay": [
+{
+"id": "5499",
+"name": "Copa Paraguay",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4900",
+"name": "Paraguayan División Intermedia",
+"div": "2",
+"season": "2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4687",
+"name": "Paraguayan Primera Division",
+"div": "1",
+"season": "2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Uruguay": [
+{
+"id": "5526",
+"name": "Copa AUF Uruguay",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5803",
+"name": "Copa de la Liga AUF",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4432",
+"name": "Uruguayan Primera Division",
+"div": "1",
+"season": "2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5072",
+"name": "Uruguayan Segunda División",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Costa Rica": [
+{
+"id": "4815",
+"name": "Costa-Rica Liga FPD",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5926",
+"name": "Supercopa de Costa Rica",
+"div": "99",
+"season": "2025",
+"gender": "Male",
+"cup": "1"
+}
+],
+"China": [
+{
+"id": "5525",
+"name": "China FA Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4628",
+"name": "China League One",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5310",
+"name": "China league Two",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4359",
+"name": "Chinese Super League",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Japan": [
+{
+"id": "5637",
+"name": "Japan Emperors Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5626",
+"name": "Japan Football League",
+"div": "4",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4633",
+"name": "Japanese J1 League",
+"div": "1",
+"season": "2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4824",
+"name": "Japanese J2 League",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4967",
+"name": "Japanese J3 League",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Israel": [
+{
+"id": "4966",
+"name": "Israeli Liga Leumit",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4644",
+"name": "Israeli Premier League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Chile": [
+{
+"id": "4899",
+"name": "Chile Primera B",
+"div": "2",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4627",
+"name": "Chile Primera Division",
+"div": "1",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5481",
+"name": "Chile Segunda División",
+"div": "3",
+"season": "2026",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5858",
+"name": "Chilean Copa de la Liga",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5378",
+"name": "Copa Chile",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+}
+],
+"Mexico": [
+{
+"id": "5662",
+"name": "Mexican Campeon de Campeones",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4654",
+"name": "Mexican Liga de Expansión MX",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5206",
+"name": "Mexican Liga Femenil",
+"div": "1",
+"season": "2026-2027",
+"gender": "Female",
+"cup": "0"
+},
+{
+"id": "4350",
+"name": "Mexican Liga MX",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5993",
+"name": "Mexican Liga Premier A",
+"div": "3",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Saudi Arabia": [
+{
+"id": "5627",
+"name": "Saudi First Division League",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "5649",
+"name": "Saudi King Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "5650",
+"name": "Saudi Super Cup",
+"div": "99",
+"season": "2026",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4668",
+"name": "Saudi-Arabian Pro League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"Cyprus": [
+{
+"id": "5744",
+"name": "Cypriot Cup",
+"div": "99",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "1"
+},
+{
+"id": "4630",
+"name": "Cypriot First Division",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4953",
+"name": "Cypriot Second Division",
+"div": "2",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+],
+"_extra": [
+{
+"id": "4336",
+"name": "Greek Super League 1",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4355",
+"name": "Russian Football Premier League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4631",
+"name": "Czech First League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+},
+{
+"id": "4675",
+"name": "Swiss Super League",
+"div": "1",
+"season": "2026-2027",
+"gender": "Male",
+"cup": "0"
+}
+]
+}

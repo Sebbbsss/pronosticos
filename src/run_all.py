@@ -158,6 +158,17 @@ def coverage_check(fut) -> list[str]:
                      max(_sim(e["away"], a), _sim(e["away"], ALIAS.get(a, a))) >= 0.6 for h, a, k in shown)
             if not ok:
                 out.append(f"{slug} · {t.astimezone(timezone(timedelta(hours=-5))):%d/%m %H:%M} · {e['home']} vs {e['away']}")
+    try:  # ligas de TheSportsDB: partidos programados en los próximos 3 días que no salen
+        import sportsdb
+        for lid, (pais, nombre, _) in sportsdb.TARGETS.items():
+            for r in sportsdb.load(lid):
+                t = datetime.fromisoformat(r["date"])
+                if r["done"] or not (now + timedelta(minutes=15) <= t <= now + timedelta(days=3)):
+                    continue
+                if not any(abs((t - k).total_seconds()) < 6 * 3600 and _sim(r["home"], h) >= 0.9 for h, a, k in shown):
+                    out.append(f"{pais} {nombre} · {t.astimezone(timezone(timedelta(hours=-5))):%d/%m %H:%M} · {r['home']} vs {r['away']}")
+    except Exception as e:
+        print("Aviso cobertura TheSportsDB:", e)
     print(f"Cobertura: {len(out)} partidos programados en ESPN que no salen en la página")
     for x in out[:40]:
         print("   ", x)
@@ -185,6 +196,12 @@ def main() -> None:
             import espn_soccer, espn_model
             espn_soccer.update()
             espn_extra = espn_model.run()
+            try:  # ligas que ni football-data ni ESPN cubren
+                import sportsdb
+                espn_extra += espn_model.run_sportsdb(sportsdb.update(budget_s=480))
+            except Exception:
+                errors.append("TheSportsDB: " + traceback.format_exc(limit=3))
+                print(errors[-1])
             fut["matches"] = sorted(fut["matches"] + espn_extra, key=lambda m: m["kickoff"])
             import logos
             print("Escudos de fútbol:", logos.attach(fut))

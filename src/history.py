@@ -138,6 +138,13 @@ class Results:
         import espn_soccer as E
         from odds_api import _sim
         div, when = ids.get("div"), _t(ids["when"])
+        if str(div).startswith("sdb."):  # ligas de TheSportsDB (solo goles)
+            import sportsdb
+            for r in self._get(div, lambda: sportsdb.load(div[4:])) or []:
+                if r["done"] and abs((_t(r["date"]) - when).total_seconds()) <= 36 * 3600 \
+                        and _sim(ids["home"], r["home"]) >= 0.9 and _sim(ids["away"], r["away"]) >= 0.9:
+                    return {"done": True, "hs": r["hg"], "as": r["ag"], "stats": {}}
+            return None
         slug = DIV_ESPN.get(div, div)
         rows = self._get("espn_" + slug, lambda: E.load(slug)) or []
         best, sc = None, 0.0

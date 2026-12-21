@@ -1,0 +1,229 @@
+"""TheSportsDB (clave pública de prueba «123», gratis): ligas que ni ESPN ni football-data cubren.
+
+La clave gratis limita casi todo a pocos resultados, pero la consulta por jornada (eventsround) devuelve la jornada
+completa con resultados y partidos programados. Límite: 30 consultas por minuto, por eso cada consulta espera 2.2 s.
+Caché en data/sportsdb/{id}_{temporada}.json: {jornada: [partidos]}. Una jornada con todos sus partidos terminados
+no se vuelve a pedir; en cada actualización solo se piden las jornadas en curso y las próximas.
+"""
+from __future__ import annotations
+
+import json
+import time
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+from common import DATA
+
+BASE = "https://www.thesportsdb.com/api/v1/json/123/"
+DIR = DATA / "sportsdb"
+GAP = 3.0
+_last = [0.0]
+
+# id TheSportsDB -> (país, nombre en la página, temporada por año calendario)
+LEAGUES: dict[str, tuple[str, str, bool]] = {}
+LEAGUES_FILE = DATA / "sportsdb_leagues.json"
+
+
+def _get(path: str, params: dict) -> dict | None:
+    for intento in range(4):
+        wait = GAP - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last[0] = time.time()
+        try:
+            r = requests.get(BASE + path, params=params, timeout=30)
+        except requests.RequestException:
+            time.sleep(5)
+            continue
+        if r.status_code == 429:
+            time.sleep(int(r.headers.get("Retry-After") or 60) + 2)
+            continue
+        if r.status_code != 200:
+            return None
+        try:
+            return r.json()
+        except ValueError:
+            return None
+    return None
+
+
+def _seasons(current: str) -> list[str]:
+    """Temporada actual y la anterior, en el formato de la liga ("2026-2027" o "2026")."""
+    if "-" in current:
+        a = int(current[:4])
+        return [f"{a - 1}-{a}", current]
+    return [str(int(current) - 1), current]
+
+
+def _row(e: dict) -> dict:
+    hs, as_ = e.get("intHomeScore"), e.get("intAwayScore")
+    when = e.get("strTimestamp") or f"{e.get('dateEvent')}T{e.get('strTime') or '12:00:00'}"
+    when = when.replace(" ", "T")
+    if not when.endswith("Z") and "+" not in when[10:]:
+        when += "+00:00"
+    done = hs not in (None, "") and as_ not in (None, "") and (e.get("strStatus") or "FT") not in ("NS", "Not Started", "Postponed")
+    return {"id": e["idEvent"], "date": when.replace("Z", "+00:00"), "home": e["strHomeTeam"], "away": e["strAwayTeam"],
+            "hg": int(hs) if done else None, "ag": int(as_) if done else None, "done": bool(done),
+            "round": e.get("intRound"), "home_logo": e.get("strHomeTeamBadge"), "away_logo": e.get("strAwayTeamBadge")}
+
+
+CUP_ROUNDS = list(range(1, 11)) + [16, 32, 64, 125, 150, 160, 170, 180, 200, 500]
+
+
+def update_league(lid: str, current: str, max_round: int = 50, cup: bool = False) -> list[dict]:
+    """Descarga (o completa) las dos últimas temporadas por jornada. Devuelve todos los partidos."""
+    DIR.mkdir(parents=True, exist_ok=True)
+    now = datetime.now(timezone.utc)
+    rows = []
+    for season in _seasons(current):
+        f = DIR / f"{lid}_{season}.json"
+        cache = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        empty = 0
+        for r in (CUP_ROUNDS if cup else range(1, max_round + 1)):
+            k = str(r)
+            have = cache.get(k)
+            if have is not None and all(x["done"] for x in have) and have:
+                empty = 0
+                continue
+            # jornadas lejanas en el futuro: basta con pedirlas cuando se acerquen
+            if have and min(datetime.fromisoformat(x["date"]) for x in have) > now + timedelta(days=10):
+                continue
+            j = _get("eventsround.php", {"id": lid, "r": r, "s": season})
+            ev = [_row(e) for e in (j or {}).get("events") or [] if e.get("strHomeTeam")]
+            if j is None:
+                break
+            cache[k] = ev
+            empty = empty + 1 if not ev else 0
+            if empty >= 3 and not cup:
+                break
+        cache = {k: v for k, v in cache.items() if v}
+        f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        rows += [x for v in cache.values() for x in v]
+    return rows
+
+
+def discover(countries: list[str]) -> dict:
+    """Ligas de fútbol masculino de cada país (una sola vez; se guarda)."""
+    out = json.loads(LEAGUES_FILE.read_text(encoding="utf-8")) if LEAGUES_FILE.exists() else {}
+    for c in countries:
+        if c in out:
+            continue
+        j = _get("search_all_leagues.php", {"c": c, "s": "Soccer"})
+        if j is None:
+            continue
+        out[c] = [{"id": l["idLeague"], "name": l["strLeague"], "div": l.get("intDivision"), "season": l.get("strCurrentSeason"),
+                   "gender": l.get("strGender"), "cup": l.get("idCup")} for l in (j.get("countries") or [])]
+        LEAGUES_FILE.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
+    return out
+
+
+if __name__ == "__main__":
+    import sys
+    C = ["Croatia", "Serbia", "Czech Republic", "Bulgaria", "Hungary", "Slovakia", "Slovenia", "Estonia", "Latvia", "Lithuania",
+         "Iceland", "Ukraine", "Moldova", "Kazakhstan", "South Korea", "Qatar", "United Arab Emirates", "Egypt", "Canada",
+         "Nicaragua", "Austria", "Denmark", "Norway", "Switzerland", "Sweden", "Turkey", "Finland", "Colombia", "Belgium",
+         "Greece", "Poland", "Russia", "Portugal", "Ecuador", "Paraguay", "Uruguay", "Costa Rica", "China", "Japan",
+         "Israel", "Chile", "Mexico", "Saudi Arabia", "Cyprus"]
+    d = discover(C)
+    for c in C:
+        print(c, [(l["id"], l["name"], l["div"], l["season"]) for l in d.get(c, []) if l["gender"] != "Female"])
+
+
+# ------------------------------------------------------------------ ligas a cubrir
+# id -> (país, nombre en la página, ids de apoyo para el ajuste: liga local de los equipos de una copa)
+TARGETS = {
+    "4629": ("Croacia", "HNL", []), "4671": ("Serbia", "Super Liga", []), "4631": ("República Checa", "Chance Liga", []),
+    "4626": ("Bulgaria", "efbet League", []), "4690": ("Hungría", "NB I.", []), "4672": ("Eslovaquia", "Nike liga", []),
+    "4692": ("Eslovenia", "Prva Liga", []), "4634": ("Estonia", "Meistriliiga", []), "4650": ("Letonia", "Virsliga", []),
+    "4651": ("Lituania", "TOPLYGA", []), "4642": ("Islandia", "Besta deild karla", []), "4354": ("Ucrania", "Premier League", []),
+    "4655": ("Moldavia", "Super Liga", []), "4649": ("Kazajistán", "Premier League", []), "4689": ("Corea del Sur", "K League 1", []),
+    "4663": ("Catar", "QSL", []), "4678": ("Emiratos Árabes Unidos", "UAE League", []), "4829": ("Egipto", "Premier League", []),
+    "4820": ("Canadá", "Canadian Premier League", []), "4806": ("Nicaragua", "Liga Primera", []),
+    "4683": ("Dinamarca", "1.ª División", []), "4457": ("Noruega", "OBOS-ligaen", []), "4713": ("Suiza", "Challenge League", []),
+    "5474": ("Finlandia", "Ykkösliiga", []), "4963": ("Finlandia", "Ykkonen", []), "4951": ("Colombia", "Primera B", []),
+    # copas: se ajustan junto con la liga local (también de TheSportsDB, para que los nombres coincidan)
+    "5967": ("Bulgaria", "Copa", ["4626", "4913"]), "5909": ("Bulgaria", "Supercopa", ["4626"]),
+    "5969": ("Hungría", "Copa", ["4690", "4965"]), "5196": ("Eslovenia", "Copa", ["4692", "5313"]),
+    "5711": ("Letonia", "Copa", ["4650", "5527"]), "5657": ("Lituania", "Copa", ["4651", "5656"]),
+    "5635": ("Corea del Sur", "Copa", ["4689", "4822"]), "5192": ("Catar", "QSL Cup", ["4663"]),
+    "4971": ("Catar", "Emir Cup", ["4663", "5991"]), "5198": ("Emiratos Árabes Unidos", "Copa de la Liga", ["4678"]),
+    "5185": ("Egipto", "League Cup", ["4829"]), "5922": ("Canadá", "Championship", ["4820"]),
+    "5883": ("Austria", "ÖFB Cup", ["4621", "4796"]), "5634": ("Noruega", "NM Cup", ["4358", "4457"]),
+    "5489": ("Suiza", "Swiss Cup", ["4675", "4713"]), "4756": ("Suecia", "Svenska Cupen", ["4347"]),
+    "5831": ("Bélgica", "Copa", ["4338", "4623"]), "5923": ("Bélgica", "Supercopa", ["4338"]),
+    "5830": ("Grecia", "Copa", ["4336"]), "5838": ("Polonia", "Copa", ["4422", "4661"]),
+    "5193": ("Rusia", "Copa de Rusia", ["4355"]), "5636": ("Ecuador", "Copa Ecuador", ["4686", "4957"]),
+    "5499": ("Paraguay", "Copa Paraguay", ["4687", "4900"]), "5526": ("Uruguay", "Copa AUF Uruguay", ["4432", "5072"]),
+    "5525": ("China", "FA Cup", ["4359", "4628"]), "5858": ("Chile", "Copa de la Liga", ["4627"]),
+    "5650": ("Arabia Saudita", "Supercopa", ["4668"]), "5744": ("Chipre", "Copa", ["4630"]),
+}
+STATE = DIR / "state.json"
+ACTIVE_DAYS = 10
+
+
+def _season_of(lid: str) -> str | None:
+    d = json.loads(LEAGUES_FILE.read_text(encoding="utf-8")) if LEAGUES_FILE.exists() else {}
+    for ls in d.values():
+        for l in ls:
+            if l["id"] == lid:
+                return l["season"]
+    j = _get("lookupleague.php", {"id": lid})  # liga que no salió en la búsqueda por país (la búsqueda gratis corta en 5)
+    l = ((j or {}).get("leagues") or [None])[0]
+    if not l:
+        return None
+    d.setdefault("_extra", []).append({"id": lid, "name": l["strLeague"], "div": l.get("intDivision"), "season": l.get("strCurrentSeason"),
+                                       "gender": l.get("strGender"), "cup": l.get("idCup")})
+    LEAGUES_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=0), encoding="utf-8")
+    return l.get("strCurrentSeason")
+
+
+def update(budget_s: int = 600) -> list[str]:
+    """Una vez al día mira cuándo juega cada liga; descarga solo las que tienen partidos en los próximos 10 días
+    (y su liga de apoyo). Para cuando se acaba el tiempo y sigue en la próxima corrida. Devuelve los ids activos."""
+    t0, now = time.time(), datetime.now(timezone.utc)
+    DIR.mkdir(parents=True, exist_ok=True)
+    st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    today = now.date().isoformat()
+    for lid in TARGETS:
+        if time.time() - t0 > budget_s / 2:
+            break
+        s = st.setdefault(lid, {})
+        if s.get("checked") == today:
+            continue
+        j = _get("eventsnextleague.php", {"id": lid})
+        if j is None:
+            continue
+        ev = (j.get("events") or [])
+        s["next"] = _row(ev[0])["date"] if ev else None
+        s["checked"] = today
+        STATE.write_text(json.dumps(st, indent=0), encoding="utf-8")
+    def pending(lid):  # partidos ya jugados cuyo resultado todavía no bajó (para liquidar el historial)
+        return any(not r["done"] and now - timedelta(days=4) <= datetime.fromisoformat(r["date"]) <= now for r in load(lid))
+    active = [lid for lid in TARGETS if ((st.get(lid) or {}).get("next")
+              and datetime.fromisoformat(st[lid]["next"]) <= now + timedelta(days=ACTIVE_DAYS)) or pending(lid)]
+    for lid in active:
+        for x in [lid] + TARGETS[lid][2]:
+            if time.time() - t0 > budget_s:
+                print("TheSportsDB: tiempo agotado, sigue en la próxima actualización")
+                break
+            s = st.setdefault(x, {})
+            if s.get("synced") and (now - datetime.fromisoformat(s["synced"])).total_seconds() < 3 * 3600:
+                continue
+            season = _season_of(x)
+            if not season:
+                continue
+            update_league(x, season, cup=bool(TARGETS.get(x, ("", "", []))[2]))
+            s["synced"] = now.isoformat()
+            STATE.write_text(json.dumps(st, indent=0), encoding="utf-8")
+    print(f"TheSportsDB: {len(active)} competencias con partidos en los próximos {ACTIVE_DAYS} días, {int(time.time() - t0)} s")
+    return active
+
+
+def load(lid: str) -> list[dict]:
+    out = {}
+    for f in DIR.glob(f"{lid}_*.json"):
+        for v in json.loads(f.read_text(encoding="utf-8")).values():
+            for x in v:
+                out[x["id"]] = x
+    return list(out.values())

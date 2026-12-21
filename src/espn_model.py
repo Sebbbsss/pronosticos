@@ -120,3 +120,46 @@ def run() -> list[dict]:
             })
     print(f"ESPN fútbol: {len(out)} partidos próximos modelados")
     return out
+
+
+# ------------------------------------------------------------------ TheSportsDB (ligas sin ESPN ni football-data)
+def run_sportsdb(active: list[str]) -> list[dict]:
+    """Poisson con Dixon-Coles sobre los resultados de TheSportsDB. Solo goles: esta fuente no trae córners ni tiros.
+    Las copas se ajustan junto con su liga local (TARGETS[id][2])."""
+    import sportsdb as SDB
+    now = datetime.now(timezone.utc)
+    today = pd.Timestamp(now.date())
+    lo, hi = now - timedelta(hours=2), now + timedelta(days=3)
+    out = []
+    for lid in active:
+        pais, nombre, sup = SDB.TARGETS[lid]
+        rows = [r for x in [lid] + sup for r in SDB.load(x)]
+        up = [r for r in SDB.load(lid) if not r["done"] and lo <= datetime.fromisoformat(r["date"]) <= hi]
+        if not up:
+            continue
+        hist = pd.DataFrame([r for r in rows if r["done"]]).drop_duplicates("id") if rows else pd.DataFrame()
+        if len(hist) < MIN_GAMES:
+            print(f"TheSportsDB {pais} {nombre}: solo {len(hist)} partidos, no se modela")
+            continue
+        hist["dt"] = pd.to_datetime(hist["date"], utc=True).dt.tz_localize(None)
+        gf = fit_goals(hist, today)
+        for r in up:
+            home, away = r["home"], r["away"]
+            if home not in gf["idx"] or away not in gf["idx"]:
+                continue
+            i, j = gf["idx"][home], gf["idx"][away]
+            ha = 0.0 if "Supercopa" in nombre else gf["home"]
+            lh = float(np.exp(gf["mu"] + ha + gf["att"][i] + gf["def"][j]))
+            la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
+            gm = goal_markets(score_matrix(lh, la))
+            games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
+            out.append({
+                "div": f"sdb.{lid}", "country": pais, "league": nombre,
+                "kickoff": datetime.fromisoformat(r["date"]).astimezone(ECUADOR).isoformat(),
+                "home": home, "away": away, "home_logo": r.get("home_logo"), "away_logo": r.get("away_logo"),
+                "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": {},
+                "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
+                "mkt": {}, "picks": [], "player_shots": None, "source": "TheSportsDB", "low_data": games < 8,
+            })
+    print(f"TheSportsDB: {len(out)} partidos próximos modelados")
+    return out
