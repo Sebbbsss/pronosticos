@@ -1,0 +1,234 @@
+"""The Odds API: cuotas de varias casas (región eu: Pinnacle, 1xBet, Betfair, William Hill, Marathon...).
+
+Plan gratis = 500 créditos/mes. Cada consulta de cuotas cuesta (mercados × regiones); la lista de eventos es gratis.
+Presupuesto diario = créditos restantes / días que quedan del mes (menos una reserva).
+"""
+from __future__ import annotations
+
+import calendar
+import difflib
+import json
+import re
+import unicodedata
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+from common import DATA, devig, ev, r3, env
+
+BASE = "https://api.the-odds-api.com/v4"
+DIR = DATA / "odds"
+STATE = DIR / "state.json"
+REGION = "eu"
+RESERVE = 15
+SHARP = ("pinnacle", "betfair_ex_eu", "matchbook")
+EXCHANGES = {"betfair_ex_eu", "betfair_ex_uk", "matchbook", "smarkets", "betfair"}  # cobran comisión: solo referencia
+SKIP = {"soccer_germany_liga3", "soccer_germany_bundesliga_women", "soccer_england_league2"}
+
+
+def _key():
+    return env("ODDS_API_KEY")
+
+
+def _state() -> dict:
+    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"fetched": {}, "spent": {}}
+
+
+def _get(path, **params):
+    r = requests.get(f"{BASE}{path}", params={"apiKey": _key(), **params}, timeout=40)
+    rem = r.headers.get("x-requests-remaining")
+    return (r.json() if r.status_code == 200 else None), (int(float(rem)) if rem is not None else None)
+
+
+def update() -> None:
+    if not _key():
+        print("The Odds API: sin clave, se omite"); return
+    DIR.mkdir(parents=True, exist_ok=True)
+    st = _state()
+    now = datetime.now(timezone.utc)
+    today = now.date().isoformat()
+    sports, remaining = _get("/sports")
+    if sports is None or remaining is None:
+        print("The Odds API: no responde"); return
+    days_left = calendar.monthrange(now.year, now.month)[1] - now.day + 1
+    budget = max(0, (remaining - RESERVE) // days_left - st["spent"].get(today, 0))
+    keys = [s["key"] for s in sports if s["active"] and not s.get("has_outrights")
+            and (s["key"] == "basketball_nba" or s["group"] == "Soccer") and s["key"] not in SKIP]
+    # eventos próximos (gratis) para decidir qué vale la pena pedir
+    cand = []
+    horizon = (now + timedelta(hours=36)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for k in keys:
+        last = st["fetched"].get(k)
+        if last and (now - datetime.fromisoformat(last)).total_seconds() < 20 * 3600:
+            continue
+        evs, _ = _get(f"/sports/{k}/events", commenceTimeTo=horizon)
+        n = len(evs or [])
+        if n:
+            cand.append((0 if k == "basketball_nba" else 1, -n, k))
+    cand.sort()
+    spent = 0
+    for _, _, k in cand:
+        markets = "h2h,spreads,totals" if k.startswith("basketball") else "h2h,totals"
+        cost = len(markets.split(","))
+        if spent + cost > budget:
+            continue
+        data, rem = _get(f"/sports/{k}/odds", regions=REGION, markets=markets, oddsFormat="decimal",
+                         commenceTimeTo=horizon)
+        if data is None:
+            continue
+        spent += cost
+        (DIR / f"{k}.json").write_text(json.dumps({"fetched": now.isoformat(timespec="minutes"), "events": data},
+                                                  ensure_ascii=False), encoding="utf-8")
+        st["fetched"][k] = now.isoformat(timespec="minutes")
+        remaining = rem if rem is not None else remaining - cost
+    st["spent"] = {today: st["spent"].get(today, 0) + spent}
+    STATE.write_text(json.dumps(st), encoding="utf-8")
+    print(f"The Odds API: {spent} créditos hoy en esta corrida (presupuesto {budget}), quedan {remaining} este mes")
+
+
+# ------------------------------------------------------------------ cruce con nuestros partidos
+def _n(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\b(fc|cf|sc|ac|afc|cd|ca|club|de|la|the|u21|u23)\b", " ", s)
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def _sim(a: str, b: str) -> float:
+    a, b = _n(a), _n(b)
+    if not a or not b:
+        return 0.0
+    if a in b or b in a:
+        return 0.95
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def _events() -> list[dict]:
+    out = []
+    if not DIR.exists():
+        return out
+    now = datetime.now(timezone.utc)
+    for f in DIR.glob("*.json"):
+        if f.name == "state.json":
+            continue
+        for e in json.loads(f.read_text(encoding="utf-8"))["events"]:
+            t = datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00"))
+            if t > now:
+                e["_t"] = t
+                out.append(e)
+    return out
+
+
+def find(evts: list[dict], home: str, away: str, when: str) -> dict | None:
+    t = datetime.fromisoformat(when)
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    best, score = None, 0.0
+    for e in evts:
+        if abs((e["_t"] - t).total_seconds()) > 4 * 3600:
+            continue
+        s = min(_sim(home, e["home_team"]), _sim(away, e["away_team"]))
+        if s > score:
+            best, score = e, s
+    return best if score >= 0.6 else None
+
+
+def _collect(e: dict, market: str, point=None) -> dict:
+    """{outcome_name: [(price, bookmaker_title, bookmaker_key)]}"""
+    out: dict[str, list] = {}
+    for b in e.get("bookmakers", []):
+        for m in b.get("markets", []):
+            if m["key"] != market:
+                continue
+            for o in m["outcomes"]:
+                if point is not None and o.get("point") != point:
+                    continue
+                out.setdefault(o["name"] if market != "spreads" else f"{o['name']}|{o.get('point')}", []).append(
+                    (o["price"], b["title"], b["key"]))
+    return out
+
+
+def _summary(groups: list[list]) -> tuple[list, list, list | None, str]:
+    """Mejor cuota por resultado + prob. sin margen de la casa sharp (o del promedio)."""
+    books_only = [[x for x in g if x[2] not in EXCHANGES] or g for g in groups]
+    best = [max(g) for g in books_only]
+    ref_p, ref = None, "Promedio"
+    for sk in SHARP:
+        prices = [next((p for p, _, k in g if k == sk), None) for g in groups]
+        if all(prices):
+            ref_p, ref = devig(prices), {"pinnacle": "Pinnacle", "betfair_ex_eu": "Betfair", "matchbook": "Matchbook"}[sk]
+            break
+    if ref_p is None:
+        avg = [sum(p for p, _, _ in g) / len(g) for g in groups]
+        ref_p = devig(avg)
+    return [b[0] for b in best], [b[1] for b in best], ref_p, ref
+
+
+def enrich_football(fut: dict | None) -> int:
+    evts = _events()
+    n = 0
+    for m in (fut or {}).get("matches", []):
+        e = find(evts, m["home"], m["away"], m["kickoff"])
+        if not e:
+            continue
+        n += 1
+        g = _collect(e, "h2h")
+        names = [e["home_team"], "Draw", e["away_team"]]
+        if all(g.get(x) for x in names):
+            odds, books, p, ref = _summary([g[x] for x in names])
+            m["mkt"].update({"ref": ref, "p": [r3(x) for x in p], "best_1x2": odds, "best_books": books,
+                             "n_books": len(e.get("bookmakers", []))})
+            m["picks"] = [x for x in m["picks"] if x["market"] != "1X2"]
+            gm = m["goals"]
+            for lab, key, o, b, mp in zip(("1 " + m["home"], "X", "2 " + m["away"]), ("1", "X", "2"), odds, books, p):
+                m["picks"].append({"market": "1X2", "pick": lab, "prob": gm[key], "odds": o, "book": b,
+                                   "mkt_prob": r3(mp), "ev": r3(ev(gm[key], o))})
+        for line in (2.5, 1.5, 3.5):
+            t = _collect(e, "totals", line)
+            if t.get("Over") and t.get("Under") and f"o{line}" in m["goals"]:
+                odds, books, p, ref = _summary([t["Over"], t["Under"]])
+                po = m["goals"][f"o{line}"]
+                m["picks"] = [x for x in m["picks"] if not (x["market"] == "Goles" and str(line) in x["pick"])]
+                for lab, pr, o, b, mp in ((f"Más de {line}", po, odds[0], books[0], p[0]),
+                                          (f"Menos de {line}", 1 - po, odds[1], books[1], p[1])):
+                    m["picks"].append({"market": "Goles", "pick": lab, "prob": r3(pr), "odds": o, "book": b,
+                                       "mkt_prob": r3(mp), "ev": r3(ev(pr, o))})
+                break
+    return n
+
+
+def enrich_nba(nba: dict | None) -> int:
+    evts = _events()
+    n = 0
+    for g in (nba or {}).get("games", []):
+        e = find(evts, g.get("home_name") or g["home"], g.get("away_name") or g["away"], g["date"])
+        mdl = g.get("model") or {}
+        if not e or not mdl.get("picks"):
+            continue
+        n += 1
+        h = _collect(e, "h2h")
+        if h.get(e["home_team"]) and h.get(e["away_team"]):
+            odds, books, p, ref = _summary([h[e["home_team"]], h[e["away_team"]]])
+            for x in mdl["picks"]:
+                if x["market"] == "Ganador":
+                    i = 0 if x["pick"] in (g["home"], g.get("home_name")) else 1
+                    x.update({"odds": odds[i], "book": books[i], "mkt_prob": r3(p[i]), "ev": r3(ev(x["prob"], odds[i]))})
+            mdl["best_ml"] = {"odds": odds, "books": books}
+        for x in mdl["picks"]:
+            if x["market"] == "Total":
+                line = float(x["pick"].split()[-1])
+                t = _collect(e, "totals", line)
+                if t.get("Over") and t.get("Under"):
+                    odds, books, p, _ = _summary([t["Over"], t["Under"]])
+                    i = 0 if x["pick"].startswith("Más") else 1
+                    x.update({"odds": odds[i], "book": books[i], "mkt_prob": r3(p[i]), "ev": r3(ev(x["prob"], odds[i]))})
+            elif x["market"] == "Hándicap":
+                team, pt = x["pick"].rsplit(" ", 1)
+                is_home = team in (g["home"], g.get("home_name"))
+                name = e["home_team"] if is_home else e["away_team"]
+                other = e["away_team"] if is_home else e["home_team"]
+                s = _collect(e, "spreads")
+                a, b = s.get(f"{name}|{float(pt)}"), s.get(f"{other}|{-float(pt)}")
+                if a and b:
+                    odds, books, p, _ = _summary([a, b])
+                    x.update({"odds": odds[0], "book": books[0], "mkt_prob": r3(p[0]), "ev": r3(ev(x["prob"], odds[0]))})
+    return n

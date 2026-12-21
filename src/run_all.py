@@ -43,17 +43,22 @@ def best_picks(nba: dict | None, fut: dict | None) -> list[dict]:
     return good[:60]
 
 
-def arbitrages(fut: dict | None) -> list[dict]:
-    """Arbitraje con las mejores cuotas publicadas por football-data (varias casas europeas)."""
-    out = []
+def arbitrages(nba: dict | None, fut: dict | None) -> list[dict]:
+    """Arbitraje con la mejor cuota de cada resultado entre casas distintas."""
+    cands = []
     for m in (fut or {}).get("matches", []):
-        best = m.get("mkt", {}).get("best_1x2") or []
-        if len(best) == 3 and all(best):
+        mk = m.get("mkt", {})
+        cands.append((f"{m['home']} vs {m['away']}", m["league"], m["kickoff"], "1X2", mk.get("best_1x2"), mk.get("best_books")))
+    for g in (nba or {}).get("games", []):
+        bm = (g.get("model") or {}).get("best_ml") or {}
+        cands.append((f"{g['away']} @ {g['home']}", "NBA", g["date"], "Ganador", bm.get("odds"), bm.get("books")))
+    out = []
+    for event, league, when, market, best, books in cands:
+        if best and len(best) >= 2 and all(best):
             s = sum(1 / o for o in best)
             if s < 1:
-                out.append({"event": f"{m['home']} vs {m['away']}", "league": m["league"], "when": m["kickoff"],
-                            "market": "1X2", "odds": best, "margin": round(1 - s, 4),
-                            "stakes_pct": [round(100 / o / s, 2) for o in best]})
+                out.append({"event": event, "league": league, "when": when, "market": market, "odds": best,
+                            "books": books, "margin": round(1 - s, 4), "stakes_pct": [round(100 / o / s, 2) for o in best]})
     return out
 
 
@@ -84,7 +89,18 @@ def main() -> None:
     except Exception:
         errors.append("Fútbol: " + traceback.format_exc(limit=3))
         print(errors[-1])
-    write_json(SITE_DATA / "picks.json", {"value": best_picks(nba, fut), "arbs": arbitrages(fut),
+    try:  # mejores cuotas entre casas (The Odds API)
+        import odds_api
+        odds_api.update()
+        print(f"The Odds API: {odds_api.enrich_nba(nba)} NBA y {odds_api.enrich_football(fut)} fútbol con cuotas de varias casas")
+        if nba:
+            write_json(SITE_DATA / "nba.json", nba)
+        if fut:
+            write_json(SITE_DATA / "futbol.json", fut)
+    except Exception:
+        errors.append("The Odds API: " + traceback.format_exc(limit=3))
+        print(errors[-1])
+    write_json(SITE_DATA / "picks.json", {"value": best_picks(nba, fut), "arbs": arbitrages(nba, fut),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT}})
     write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors})

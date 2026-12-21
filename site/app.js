@@ -172,7 +172,7 @@ function valueTab(body, e) {
   const picks = (e.raw.model?.picks || e.raw.picks || []);
   if (!picks.length) { body.innerHTML = `<div class="empty">Todavía no hay cuotas de referencia para este partido.</div>`; return; }
   body.innerHTML = `<div class="scroll"><table><tr><th>Mercado</th><th>Pick</th><th class="r">Modelo</th><th class="r">Mercado</th><th class="r">Cuota ref.</th><th class="r">EV modelo</th></tr>
-    ${picks.map((p) => `<tr><td>${esc(p.market)}</td><td>${esc(p.pick)}</td><td class="r">${pct(p.prob)}</td><td class="r">${pct(p.mkt_prob)}</td><td class="r">${p.odds}</td><td class="r ${evCls(p.ev)}">${evTxt(p.ev)}</td></tr>`).join("")}</table></div>
+    ${picks.map((p) => `<tr><td>${esc(p.market)}</td><td>${esc(p.pick)}</td><td class="r">${pct(p.prob)}</td><td class="r">${pct(p.mkt_prob)}</td><td class="r">${p.odds}${p.book ? `<span class="note"> ${esc(p.book)}</span>` : ""}</td><td class="r ${evCls(p.ev)}">${evTxt(p.ev)}</td></tr>`).join("")}</table></div>
     <p class="note">El EV de esta tabla es solo del modelo. El listado de Value mezcla 35% modelo y 65% mercado, que es más prudente. Compara siempre con la cuota de tu casa.</p>`;
 }
 
@@ -346,10 +346,10 @@ function renderSide() {
   const findEv = (x) => S.events.find((e) => (x.sport === "NBA" ? e.sport === "nba" && `${e.raw.away} @ ${e.raw.home}` === x.event : e.sport === "futbol" && `${e.home} vs ${e.away}` === x.event));
   $("#side-value").innerHTML = p?.value?.length ? p.value.slice(0, 12).map((x, i) => `<div class="vrow" data-i="${i}">
       <div class="t"><span>${esc(x.event)}</span><span>${hhmm(x.when)}</span></div>
-      <div class="m"><span><b>${esc(x.pick)}</b> <span class="note">${esc(x.market)}</span>${x.warning ? ` <span class="warn" title="${esc(x.warning)}">⚠</span>` : ""}</span><span class="num">${x.odds} <span class="pos">${evTxt(x.ev)}</span></span></div></div>`).join("")
+      <div class="m"><span><b>${esc(x.pick)}</b> <span class="note">${esc(x.market)}</span>${x.warning ? ` <span class="warn" title="${esc(x.warning)}">⚠</span>` : ""}</span><span class="num">${x.odds}${x.book ? ` <span class="note">${esc(x.book)}</span>` : ""} <span class="pos">${evTxt(x.ev)}</span></span></div></div>`).join("")
     : `<div class="empty">Sin picks con value ahora mismo.</div>`;
   $$("#side-value .vrow").forEach((r) => (r.onclick = () => { const e = findEv(p.value[+r.dataset.i]); if (e) { setSport(e.sport); select(e.id); } }));
-  $("#side-arbs").innerHTML = p?.arbs?.length ? p.arbs.map((x) => `<div class="vrow"><div class="t"><span>${esc(x.event)}</span><span class="pos">+${pct(x.margin, 2)}</span></div><div class="m"><span>${x.odds.join(" / ")}</span><span>${x.stakes_pct.join(" / ")}%</span></div></div>`).join("")
+  $("#side-arbs").innerHTML = p?.arbs?.length ? p.arbs.map((x) => `<div class="vrow"><div class="t"><span>${esc(x.event)}</span><span class="pos">+${pct(x.margin, 2)}</span></div><div class="m"><span>${x.odds.map((o, i) => `${o}${x.books?.[i] ? ` ${esc(x.books[i])}` : ""}`).join(" / ")}</span><span>${x.stakes_pct.join(" / ")}%</span></div></div>`).join("")
     : `<div class="empty">Sin arbitrajes en las cuotas de referencia. Para tus casas usa la calculadora.</div>`;
   const meta = S.data.meta;
   if (meta) $("#updated").textContent = `Actualizado ${dayLabel(meta.updated).toLowerCase()} a las ${hhmm(meta.updated)}${meta.errors?.length ? " · hubo errores en la última actualización" : ""}`;
