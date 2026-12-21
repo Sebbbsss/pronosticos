@@ -70,6 +70,20 @@ POOLS = {
     "concacaf_clubes": ["concacaf.champions", "concacaf.central.american.cup", "campeones.cup", "concacaf.leagues.cup"],
     "selecciones_fem": ["uefa.weuro", "uefa.w.nations", "fifa.w.olympics"],
 }
+# Ligas locales que se suman al ajuste de copas y torneos continentales (no se muestran: football-data ya las
+# cubre o no hacen falta). ESPN usa el mismo nombre de equipo en todas sus competencias, así que la fuerza de un
+# equipo en su liga entra a la copa, y los cruces entre países conectan el nivel de cada liga.
+_EU = ["eng.1", "esp.1", "ger.1", "ita.1", "fra.1", "por.1", "ned.1", "bel.1", "tur.1", "sco.1"]
+_SA = ["arg.1", "bra.1", "col.1", "ecu.1", "chi.1", "uru.1", "par.1", "per.1", "bol.1"]
+SUPPORT = {
+    "uefa_clubes": _EU, "conmebol_clubes": _SA, "concacaf_clubes": ["mex.1", "usa.1"],
+    "eng.fa": ["eng.1", "eng.2", "eng.3"], "eng.league_cup": ["eng.1", "eng.2", "eng.3"], "eng.trophy": ["eng.3", "eng.4"],
+    "esp.copa_del_rey": ["esp.1", "esp.2"], "esp.super_cup": ["esp.1"], "ger.dfb_pokal": ["ger.1", "ger.2"],
+    "ita.coppa_italia": ["ita.1", "ita.2"], "ita.super_cup": ["ita.1"], "fra.coupe_de_france": ["fra.1", "fra.2"],
+    "fra.super_cup": ["fra.1"], "ned.cup": ["ned.1", "ned.2"], "sco.tennents": ["sco.1", "sco.2"], "sco.cis": ["sco.1", "sco.2"],
+    "arg.copa": ["arg.1"], "bra.copa_do_brazil": ["bra.1", "bra.2"], "chi.copa_chi": ["chi.1"], "col.copa": ["col.1"],
+    "bol.copa": ["bol.1"], "usa.open": ["usa.1", "usa.usl.1"], "ksa.kings.cup": ["ksa.1"],
+}
 STATS = {"wonCorners": "corners", "totalShots": "shots", "shotsOnTarget": "sot", "foulsCommitted": "fouls"}
 
 
@@ -208,7 +222,7 @@ def _update_slug(slug: str) -> tuple[str, int, int]:
 
 
 def update() -> None:
-    slugs = sorted(set(SLUGS.values()))
+    slugs = sorted(set(SLUGS.values()) | {x for v in SUPPORT.values() for x in v})
     with ThreadPoolExecutor(8) as ex:
         res = list(ex.map(_update_slug, slugs))
     print(f"ESPN fútbol: {len(slugs)} competencias, {sum(r[1] for r in res)} consultas, "
@@ -219,11 +233,15 @@ def load(slug: str) -> list[dict]:
     return list(_load(slug)["events"].values())
 
 
-def pool_of(slug: str) -> list[str]:
-    for members in POOLS.values():
-        if slug in members:
-            return members
-    return [slug]
+def pool_of(slug: str, support: bool = True) -> list[str]:
+    members, name = [slug], slug
+    for k, m in POOLS.items():
+        if slug in m:
+            members, name = list(m), k
+    if support:
+        extra = SUPPORT.get(name, []) + [x for mb in members for x in SUPPORT.get(mb, [])]
+        members += [x for x in dict.fromkeys(extra) if x not in members]
+    return members
 
 
 if __name__ == "__main__":

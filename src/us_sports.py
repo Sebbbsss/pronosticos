@@ -18,6 +18,7 @@ import numpy as np
 import requests
 from scipy.stats import nbinom, norm, poisson
 
+import store
 from common import DATA, ECUADOR, american_to_decimal, devig, ev, r3
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports"
@@ -101,6 +102,13 @@ def _compact(e: dict) -> dict | None:
         row["periods"] = len(side["home"].get("linescores") or [])
     else:
         row["mkt"] = _odds(c)
+        prob = {}
+        for k, t in side.items():
+            pr = [x for x in t.get("probables") or [] if x.get("name") in ("probableStartingPitcher", "probableStartingGoalie")]
+            if pr and pr[0].get("athlete"):
+                prob["h" if k == "home" else "a"] = {"id": str(pr[0]["athlete"]["id"]), "name": pr[0]["athlete"].get("displayName")}
+        if prob:
+            row["probables"] = prob
     return row
 
 
@@ -212,11 +220,12 @@ def _discrete(cfg, lh, la, nmax):
     return mar, tot, p_tie, M
 
 
-def markets(cfg, f, g) -> dict | None:
+def markets(cfg, f, g, adj=(1.0, 1.0)) -> dict | None:
+    """adj = (factor sobre lo que anota el local, factor sobre lo que anota el visitante): titular rival."""
     pr = predict(f, g["home"], g["away"], g.get("neutral"))
     if not pr:
         return None
-    ph_, pa_ = pr
+    ph_, pa_ = pr[0] * adj[0], pr[1] * adj[1]
     out = {"pts_home": round(ph_, 1), "pts_away": round(pa_, 1), "margin": round(ph_ - pa_, 1), "total": round(ph_ + pa_, 1),
            "sd_margin": round(f["sd_margin"], 1), "sd_total": round(f["sd_total"], 1), "kind": cfg["kind"],
            "unit": cfg["unit"]}
@@ -267,6 +276,57 @@ def markets(cfg, f, g) -> dict | None:
     return out
 
 
+QB_OWN, QB_OPP = 3.0, 1.0
+QB_OUT = ("out", "injured reserve", "doubtful", "suspension", "ir")
+
+
+def qb_status() -> dict:
+    """QB titular de cada equipo (más intentos de pase en su último partido) y si figura fuera."""
+    import props
+    box, _ = store.load(DATA / "nfl_box")
+    inj = props.injuries("nfl")
+    last = {}
+    for b in sorted(box.values(), key=lambda b: b["date"]):
+        for t in (b["home"], b["away"]):
+            last[t] = b
+    out = {}
+    for t, b in last.items():
+        qbs = [(s.get("pass_att", 0), name) for pid, name, team, grp, s in b["p"] if team == t and grp == "QB"]
+        if qbs:
+            name = max(qbs)[1]
+            st = inj.get(name, "")
+            out[t] = {"name": name, "status": "" if st.lower() == "active" else st, "out": st.lower().startswith(QB_OUT)}
+    return out
+
+
+def starter_ratings(sport: str, cutoff: str) -> dict | None:
+    """Ratings de abridores (MLB) o porteros (NHL) con datos anteriores a cutoff."""
+    import starters
+    try:
+        if sport == "mlb":
+            hist, _ = store.load(DATA / "mlb_hist")
+            return starters.mlb_ratings(hist, cutoff) if hist else None
+        if sport == "nhl":
+            box, _ = store.load(DATA / "nhl_box")
+            return starters.nhl_ratings(box, load("nhl")["games"], cutoff) if box else None
+    except Exception as e:  # no es crítico
+        print("Aviso titulares:", e)
+    return None
+
+
+def starter_adj(sport, R, g):
+    """Lo que anota el local depende del titular visitante y viceversa."""
+    import starters
+    if not R or not g.get("probables"):
+        return (1.0, 1.0), None
+    pb = g["probables"]
+    fa, ia = starters.adjust(sport, R, g["away"], (pb.get("a") or {}).get("id"))  # titular visitante -> goles del local
+    fh, ih = starters.adjust(sport, R, g["home"], (pb.get("h") or {}).get("id"))
+    info = {"home": ih or ({"name": pb["h"]["name"], "new": True} if pb.get("h") else None),
+            "away": ia or ({"name": pb["a"]["name"], "new": True} if pb.get("a") else None)}
+    return (fa, fh), info
+
+
 def run(sport: str) -> dict:
     cfg = SPORTS[sport]
     data = update(sport)
@@ -277,11 +337,28 @@ def run(sport: str) -> dict:
     lo, hi = now - timedelta(hours=3), now + timedelta(days=2)
     up = sorted([g for g in games if g["state"] == "pre"
                  and lo <= datetime.fromisoformat(g["date"].replace("Z", "+00:00")) <= hi], key=lambda g: g["date"])
+    R = starter_ratings(sport, today.isoformat() + "T23:59Z")
+    qb = qb_status() if sport == "nfl" else {}
     out = []
     for g in up:
-        m = markets(cfg, f, g) if f else None
+        adj, info = starter_adj(sport, R, g)
+        if sport == "nfl":  # QB titular fuera: ~-3 puntos propios, +1 del rival
+            base = f["mean"] if f else 22.0
+            fh = fa = 1.0
+            for team, key in ((g["home"], "home"), (g["away"], "away")):
+                q = qb.get(team)
+                if q and q["out"]:
+                    if key == "home":
+                        fh *= 1 - QB_OWN / base; fa *= 1 + QB_OPP / base
+                    else:
+                        fa *= 1 - QB_OWN / base; fh *= 1 + QB_OPP / base
+            adj = (adj[0] * fh, adj[1] * fa)
+            info = {"qb": {k: qb.get(g[k]) for k in ("home", "away")}}
+        m = markets(cfg, f, g, adj) if f else None
         if not m:
             continue
+        if info:
+            m["starters"] = info
         low = min(f["games"].get(g["home"], 0), f["games"].get(g["away"], 0)) < 4
         out.append({"event_id": g["id"], "date": g["date"], "home": g["home"], "away": g["away"],
                     "home_name": g["home_name"], "away_name": g["away_name"], "home_logo": g.get("home_logo"),

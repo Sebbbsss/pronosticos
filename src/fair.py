@@ -72,7 +72,8 @@ def football(fut: dict | None, weight_of) -> None:
         m["fair_src"] = f"mercado {m['mkt'].get('ref', '')} + modelo {round(w * 100)}%"
 
 
-def nba(nba: dict | None, weight: float) -> None:
+def nba(nba: dict | None, weight: float, weight_total: float | None = None) -> None:
+    wt = weight if weight_total is None else weight_total
     for g in (nba or {}).get("games", []):
         mdl, mk = g.get("model") or {}, g.get("mkt") or {}
         if not mdl:
@@ -92,7 +93,7 @@ def nba(nba: dict | None, weight: float) -> None:
             if pk["market"] == "Hándicap" and pk["pick"].startswith(g["home"] + " ") and mdl.get("p_home_cover") is not None:
                 out["p_home_cover"] = r3(weight * mdl["p_home_cover"] + (1 - weight) * pk["mkt_prob"])
             if pk["market"] == "Total" and pk["pick"].startswith("Más") and mdl.get("p_over_mkt") is not None:
-                out["p_over_mkt"] = r3(weight * mdl["p_over_mkt"] + (1 - weight) * pk["mkt_prob"])
+                out["p_over_mkt"] = r3(wt * mdl["p_over_mkt"] + (1 - wt) * pk["mkt_prob"])
         mdl["final"] = out
 
 

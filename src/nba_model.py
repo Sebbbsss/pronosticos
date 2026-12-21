@@ -82,11 +82,36 @@ def predict_team(m: dict, home: str, away: str, home_b2b=0, away_b2b=0) -> tuple
     return float(ph), float(pa)
 
 
-def team_markets(full: dict, half: dict, g: dict, b2b: tuple[int, int]) -> dict | None:
+# Lesiones: un jugador de rotación Out cuesta ~0.11 puntos de diferencia por cada punto+rebote+asistencia que
+# produce (estrella de 35 PRA ≈ 4 puntos, en línea con lo que suele moverse el mercado). 60% en ataque propio,
+# 40% en la defensa (más puntos del rival). Doubtful cuenta 75%.
+INJ_COEF, INJ_MIN = 0.11, 18
+INJ_W = {"out": 1.0, "doubtful": 0.75}
+
+
+def injury_impact(players: pd.DataFrame, team: str, inj: dict) -> tuple[float, list]:
+    p = players[players["team"] == team].sort_values("date")
+    if p.empty:
+        return 0.0, []
+    recent = set(sorted(p["date"].unique())[-10:])
+    lost, names = 0.0, []
+    for _, x in p[p["date"].isin(recent)].groupby("player_id"):
+        name = x["player"].iloc[-1]
+        w = INJ_W.get(inj.get(name, "").lower())
+        if not w or x["min"].mean() < INJ_MIN:
+            continue
+        v = w * INJ_COEF * float((x["pts"] + x["reb"] + x["ast"]).mean())
+        lost += v
+        names.append({"player": name, "status": inj.get(name), "pts": round(v, 1)})
+    return lost, names
+
+
+def team_markets(full: dict, half: dict, g: dict, b2b: tuple[int, int], inj_pts: tuple[float, float] = (0.0, 0.0)) -> dict | None:
     p = predict_team(full, g["home"], g["away"], *b2b)
     if not p:
         return None
-    ph, pa = p
+    ph = p[0] - 0.6 * inj_pts[0] + 0.4 * inj_pts[1]
+    pa = p[1] - 0.6 * inj_pts[1] + 0.4 * inj_pts[0]
     mm, tt = ph - pa, ph + pa
     sdm, sdt = full["sd_margin"], full["sd_total"]
     p_home = 1 - norm.cdf(0, mm, sdm)
@@ -257,9 +282,13 @@ def run(games: pd.DataFrame, players: pd.DataFrame, upcoming: list[dict], inj: d
         gd = datetime.fromisoformat(g["date"].replace("Z", "+00:00")).astimezone(ECUADOR).date()
         yday = (gd - timedelta(days=1)).isoformat()
         b2b = (int((g["home"], yday) in played), int((g["away"], yday) in played))
-        tm = team_markets(full, half, g, b2b)
+        lh, nh = injury_impact(players, g["home"], inj)
+        la, na = injury_impact(players, g["away"], inj)
+        tm = team_markets(full, half, g, b2b, (lh, la))
         if not tm:
             continue
+        if nh or na:
+            tm["injuries"] = {"home": nh, "away": na, "home_pts": round(lh, 1), "away_pts": round(la, 1)}
         out_games.append({
             **{k: g[k] for k in ("event_id", "date", "home", "away", "home_name", "away_name", "mkt")},
             "model": tm,

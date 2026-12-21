@@ -146,9 +146,32 @@ def elo(matches: list[dict]) -> tuple[dict, dict, dict]:
     return R, RS, N
 
 
-def p_match_elo(R, RS, a, b, s):
-    ra, rb = R.get(a, 1500), R.get(b, 1500)
-    sa, sb = RS.get((a, s), ra), RS.get((b, s), rb)
+FAT_ELO = 0.0  # backtest 2026-12: 0 es lo mejor (ATP 0.6278 vs 0.6290 con 10); se muestra como dato, no ajusta
+FAT_HOURS = 72
+
+
+def sets_recent(hist: dict, pid: str, t: datetime) -> int:
+    """Sets jugados por pid en las FAT_HOURS horas antes de t (hist: pid -> [(fecha, sets)])."""
+    lo = t - timedelta(hours=FAT_HOURS)
+    return sum(n for d, n in hist.get(pid, []) if lo <= d < t - timedelta(hours=2))
+
+
+def _t(m):
+    return datetime.fromisoformat(m["date"].replace("Z", "+00:00"))
+
+
+def _sets(m):
+    try:
+        return sum(1 for x in m["sets"][0] if x is not None)
+    except (KeyError, IndexError, TypeError):
+        return 2
+
+
+def p_match_elo(R, RS, a, b, s, fat=(0, 0), k=None):
+    k = FAT_ELO if k is None else k
+    ra, rb = R.get(a, 1500) - k * fat[0], R.get(b, 1500) - k * fat[1]
+    sa = RS.get((a, s), R.get(a, 1500)) - k * fat[0]
+    sb = RS.get((b, s), R.get(b, 1500)) - k * fat[1]
     p1 = 1 / (1 + 10 ** ((rb - ra) / 400))
     p2 = 1 / (1 + 10 ** ((sb - sa) / 400))
     return 0.5 * p1 + 0.5 * p2
@@ -192,6 +215,11 @@ def run() -> dict:
         data = update(tour)
         ms = list(data["matches"].values())
         R, RS, N = elo(ms)
+        hist = {}
+        for x in ms:
+            if x["done"]:
+                for pid in x["pid"]:
+                    hist.setdefault(pid, []).append((_t(x), _sets(x)))
         for m in ms:
             if m["state"] != "pre" or not is_target(m["event"]) or not all(m["pid"]):
                 continue
@@ -200,34 +228,38 @@ def run() -> dict:
                 continue
             s = surface(m["event"])
             a, b = m["pid"]
-            pm = p_match_elo(R, RS, a, b, s)
+            fat = (sets_recent(hist, a, t), sets_recent(hist, b, t))
+            pm = p_match_elo(R, RS, a, b, s, fat)
             bo = 5 if (tour == "atp" and m["major"]) else 3
             mk = set_markets(pm, bo)
             out.append({"id": m["id"], "tour": tour.upper(), "event": m["event"], "round": m["round"], "date": m["date"],
                         "surface": s, "best_of": bo, "p1": m["p"][0], "p2": m["p"][1], "flags": m["flag"],
                         "elo": [round(R.get(a, 1500)), round(R.get(b, 1500))],
-                        "matches": [N.get(a, 0), N.get(b, 0)], "model": mk, "mkt": {}, "picks": [],
+                        "matches": [N.get(a, 0), N.get(b, 0)], "fatigue_sets": list(fat), "model": mk, "mkt": {}, "picks": [],
                         "low_data": min(N.get(a, 0), N.get(b, 0)) < 10})
     out.sort(key=lambda x: x["date"])
     print(f"Tenis: {len(out)} partidos próximos de Slams / 1000 / Finales")
     return {"sport": "tenis", "matches": out}
 
 
-def backtest(tour="atp"):
-    """Log-loss del Elo en el último año (cada partido predicho con el Elo de antes)."""
+def backtest(tour="atp", ks=(0.0,), days=365):
+    """Log-loss del Elo en el último año (cada partido predicho con el Elo de antes), para varios pesos de fatiga."""
     import math
     ms = sorted((m for m in load(tour)["matches"].values() if m["done"] and not m.get("ret")), key=lambda m: m["date"])
-    R, RS, N = {}, {}, {}
-    ll = n = 0
-    cut = (datetime.now(timezone.utc) - timedelta(days=365)).isoformat()
+    R, RS, N, hist = {}, {}, {}, {}
+    ll = {k: 0.0 for k in ks}
+    n = 0
+    cut = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     for m in ms:
         a, b = m["pid"]
         s = surface(m["event"])
+        t = _t(m)
         if m["date"] >= cut and N.get(a, 0) >= 10 and N.get(b, 0) >= 10:
-            p = min(max(p_match_elo(R, RS, a, b, s), 1e-3), 1 - 1e-3)
-            ll += -math.log(p if m["winner"] == 0 else 1 - p); n += 1
-        r1, r2, n1 = elo([m]) if False else (None, None, None)
-        # actualización incremental
+            fat = (sets_recent(hist, a, t), sets_recent(hist, b, t))
+            for k in ks:
+                p = min(max(p_match_elo(R, RS, a, b, s, fat, k), 1e-3), 1 - 1e-3)
+                ll[k] += -math.log(p if m["winner"] == 0 else 1 - p)
+            n += 1
         for key in (a, b):
             R.setdefault(key, 1500.0); N.setdefault(key, 0); RS.setdefault((key, s), 1500.0); N.setdefault((key, s), 0)
         pa = 1 / (1 + 10 ** ((R[b] - R[a]) / 400)); psa = 1 / (1 + 10 ** ((RS[(b, s)] - RS[(a, s)]) / 400))
@@ -236,11 +268,15 @@ def backtest(tour="atp"):
         RS[(a, s)] += 250 / (N[(a, s)] + 5) ** 0.4 * (ya - psa); RS[(b, s)] -= 250 / (N[(b, s)] + 5) ** 0.4 * (ya - psa)
         for key in (a, b, (a, s), (b, s)):
             N[key] += 1
-    print(f"Elo {tour}: log-loss {ll / max(n, 1):.4f} en {n} partidos (moneda al aire = 0.6931)")
+        for pid in (a, b):
+            hist.setdefault(pid, []).append((t, _sets(m)))
+    for k in ks:
+        print(f"Elo {tour} fatiga {k:4} Elo/set: log-loss {ll[k] / max(n, 1):.4f} en {n} partidos")
+    return {k: ll[k] / max(n, 1) for k in ks}
 
 
 if __name__ == "__main__":
     r = run()
     for t in TOURS:
-        backtest(t)
+        backtest(t, (0.0, 3.0, 6.0, 10.0, 15.0))
     print(json.dumps(r["matches"][:1], ensure_ascii=False)[:600])

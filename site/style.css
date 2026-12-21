@@ -197,3 +197,6 @@ td.wrap { white-space: normal; min-width: 190px; }
 details.alt { padding: 4px 14px; } details.alt summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
 #side-daily .note { padding: 0 14px; }
 #side-daily .vrow .note, #side-daily .vrow .m .note { padding: 0; }
+.daily-seg { display: flex; gap: 4px; margin: 10px 14px 4px; }
+.daily-seg button { flex: 1; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); border-radius: 999px; padding: 5px 8px; cursor: pointer; font-size: 12px; }
+.daily-seg button.on { background: var(--text); color: #15171c; }

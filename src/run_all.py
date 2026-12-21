@@ -16,6 +16,15 @@ MIN_PROB = 0.25
 MODEL_WEIGHT = 0.2
 # NFL/NHL/MLB/tenis: modelos sin backtest contra cuotas (MLB ni siquiera ve al lanzador abridor): peso bajo.
 SPORT_WEIGHT = {"NBA": MODEL_WEIGHT, "NFL": 0.2, "NHL": 0.15, "MLB": 0.1, "Tenis": 0.2}
+TOTAL_WEIGHT = dict(SPORT_WEIGHT)
+# Si existe el backtest contra cuotas de cierre (src/backtest_market.py), manda él: peso del ganador
+try:
+    for _k, _v in json.loads((CONFIG / "sport_weights.json").read_text(encoding="utf-8")).items():
+        SPORT_WEIGHT[_k] = float(_v["ml"])
+        TOTAL_WEIGHT[_k] = float(_v.get("total", _v["ml"]))
+except (OSError, ValueError, KeyError):
+    pass
+MODEL_WEIGHT = SPORT_WEIGHT["NBA"]
 US = ("nfl", "nhl", "mlb")
 KEYS = {"nfl": "americanfootball_nfl", "nhl": "icehockey_nhl", "mlb": "baseball_mlb"}
 DEFAULT_FOOTBALL_WEIGHT = 0.1
@@ -27,7 +36,7 @@ except (OSError, ValueError):
 
 def weight_for(p: dict) -> float:
     if p["sport"] in SPORT_WEIGHT:
-        return SPORT_WEIGHT[p["sport"]]
+        return (TOTAL_WEIGHT if p.get("market") == "Total" else SPORT_WEIGHT)[p["sport"]]
     w = WEIGHTS.get(p.get("div") or "", {})
     v = w.get("ou") if p.get("market") == "Goles" else w.get("1x2")
     return DEFAULT_FOOTBALL_WEIGHT if v is None else float(v)
@@ -152,6 +161,10 @@ def main() -> None:
     for sp in US:  # NFL, NHL, MLB (ESPN)
         try:
             import us_sports
+            if sp == "mlb":  # abridores de los partidos nuevos (ratings de lanzadores)
+                import espn_hist
+                us_sports.update(sp)
+                espn_hist.update(sp)
             extra[sp] = us_sports.run(sp)
             if sp in ("nfl", "nhl"):
                 try:
@@ -187,7 +200,7 @@ def main() -> None:
         fair.football(fut, weight_for)
         fair.nba(nba, MODEL_WEIGHT)
         for k, v in extra.items():
-            fair.nba(v, SPORT_WEIGHT[k.upper()])
+            fair.nba(v, SPORT_WEIGHT[k.upper()], TOTAL_WEIGHT[k.upper()])
         fair.tennis(ten, SPORT_WEIGHT["Tenis"])
         if nba:
             write_json(SITE_DATA / "nba.json", nba)
@@ -208,15 +221,23 @@ def main() -> None:
     except Exception:
         combos = []
         errors.append("Combinadas: " + traceback.format_exc(limit=3))
+    allp = blended(nba, fut, extra, ten)
+    try:
+        import clv
+        c = clv.update(value, allp)
+        print(f"CLV: {c['n']} picks cerrados, media {c['mean']}, pendientes {c['pending']}")
+    except Exception:
+        errors.append("CLV: " + traceback.format_exc(limit=3))
     try:
         import daily
-        dd = daily.double(blended(nba, fut, extra, ten))
+        dd = daily.double(allp)
+        dd["all"] = daily.all_markets(nba, fut, extra)
     except Exception:
         dd = None
         errors.append("Combinada del día: " + traceback.format_exc(limit=3))
     write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "daily": dd, "arbs": arbitrages(nba, fut, extra, ten),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
-                                                     "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT,
+                                                     "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT, "total_weights": TOTAL_WEIGHT,
                                                      "football_weights": WEIGHTS}})
     write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors})
     if errors and nba is None and fut is None:
