@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.optimize import minimize
+from scipy.stats import norm
 
 from common import devig, r3
 from football import goal_markets, score_matrix
@@ -47,9 +48,34 @@ def _mat(M) -> list:
     return [[round(float(v), 5) for v in row[:MAT_N]] for row in M[:MAT_N]]
 
 
+def rake(M: np.ndarray, g: dict, iters: int = 60) -> np.ndarray:
+    """Ajusta la matriz de marcadores para que dé las mismas probabilidades que se publican en Mercados (1X2, totales,
+    ambos marcan, goles por equipo). Sin esto el Bet Builder usaba el modelo sin calibrar y contradecía a Mercados."""
+    n = np.arange(M.shape[0])
+    H, A = np.meshgrid(n, n, indexing="ij")
+    T, o = H + A, [g[f"o{x}"] for x in (0.5, 1.5, 2.5, 3.5, 4.5)]
+    parts = [[(T == 0, 1 - o[0])] + [(T == k, o[k - 1] - o[k]) for k in range(1, 5)] + [(T > 4, o[4])],
+             [(H == 0, 1 - g["home_scores"]), (H == 1, g["home_scores"] - g["home_o15"]), (H > 1, g["home_o15"])],
+             [(A == 0, 1 - g["away_scores"]), (A == 1, g["away_scores"] - g["away_o15"]), (A > 1, g["away_o15"])],
+             [((H > 0) & (A > 0), g["btts"]), (~((H > 0) & (A > 0)), 1 - g["btts"])],
+             [(H > A, g["1"]), (H == A, g["X"]), (H < A, g["2"])]]
+    M = M / M.sum()
+    for _ in range(iters):
+        for part in parts:
+            tot = sum(max(t, 1e-6) for _, t in part)
+            for mask, t in part:
+                s = M[mask].sum()
+                if s > 0:
+                    M[mask] *= max(t, 1e-6) / tot / s
+    return M
+
+
 def football(fut: dict | None, weight_of) -> None:
     for m in (fut or {}).get("matches", []):
-        model_M = score_matrix(m["xg_home"], m["xg_away"])
+        model_M = rake(score_matrix(m["xg_home"], m["xg_away"]), m["goals"])
+        # todos los mercados salen de la misma matriz: en 7.468 partidos los goles por equipo mejoran 0.001-0.002 de
+        # log-loss y los totales quedan igual (0.0004 peor en más de 2.5), y nada se contradice entre pestañas
+        m["goals"].update(goal_markets(model_M))
         m["matrix"] = _mat(model_M)
         p = (m.get("mkt") or {}).get("p")
         if not p or not all(p):
@@ -65,11 +91,32 @@ def football(fut: dict | None, weight_of) -> None:
         gm = goal_markets(mk_M)
         w = weight_of({"sport": "Fútbol", "div": m.get("div"), "market": "1X2"})
         final = _blend(m["goals"], gm, w)
-        final["top_scores"] = m["goals"]["top_scores"]
+        M = w * model_M + (1 - w) * mk_M
+        final["top_scores"] = goal_markets(M)["top_scores"]
         m["goals_final"] = final
-        m["matrix"] = _mat(w * model_M + (1 - w) * mk_M)
+        m["matrix"] = _mat(M)
         m["xg_market"] = [round(lh, 2), round(la, 2)]
         m["fair_src"] = f"mercado {m['mkt'].get('ref', '')} + modelo {round(w * 100)}%"
+
+
+# Primera mitad de la NBA sacada de la línea del partido completo. Medido en 1.442 partidos (2025-26 y 2026-27), con los
+# parámetros de la primera mitad de la muestra y probado en la segunda: log-loss 0.622 contra 0.656 del modelo propio
+# (diferencia -0.048 a -0.020 al 95%); también mejor en los totales. Mezclar con el modelo no ayuda.
+H1_MARGIN, H1_TOTAL, H1_SD_MARGIN, H1_SD_TOTAL = 0.53, 0.502, 11.1, 12.2
+
+
+def _projection(mdl: dict, mk: dict, w: float, wt: float, out: dict) -> None:
+    """Marcador proyectado coherente con la probabilidad final: misma mezcla modelo/mercado, sobre línea y total."""
+    if mk.get("home_line") is None or not mk.get("total") or mdl.get("sd_margin") is None:
+        return
+    mm, tt = w * mdl["margin"] - (1 - w) * mk["home_line"], wt * mdl["total"] + (1 - wt) * mk["total"]
+    out.update(margin=round(mm, 1), total=round(tt, 1), pts_home=round((tt + mm) / 2, 1), pts_away=round((tt - mm) / 2, 1))
+    if mdl.get("h1"):
+        hm, ht = H1_MARGIN * mm, H1_TOTAL * tt
+        ph, pa = 1 - norm.cdf(0.5, hm, H1_SD_MARGIN), norm.cdf(-0.5, hm, H1_SD_MARGIN)
+        out["h1"] = {"pts_home": round((ht + hm) / 2, 1), "pts_away": round((ht - hm) / 2, 1), "total": round(ht, 1),
+                     "sd_margin": H1_SD_MARGIN, "sd_total": H1_SD_TOTAL,
+                     "p_home": r3(ph), "p_tie": r3(1 - ph - pa), "p_away": r3(pa)}
 
 
 def nba(nba: dict | None, weight: float, weight_total: float | None = None) -> None:
@@ -94,6 +141,8 @@ def nba(nba: dict | None, weight: float, weight_total: float | None = None) -> N
                 out["p_home_cover"] = r3(weight * mdl["p_home_cover"] + (1 - weight) * pk["mkt_prob"])
             if pk["market"] == "Total" and pk["pick"].startswith("Más") and mdl.get("p_over_mkt") is not None:
                 out["p_over_mkt"] = r3(wt * mdl["p_over_mkt"] + (1 - wt) * pk["mkt_prob"])
+        if mdl.get("kind", "normal") == "normal" and out.get("p_home") is not None:
+            _projection(mdl, mk, weight, wt, out)
         mdl["final"] = out
 
 
