@@ -314,6 +314,32 @@ def starter_ratings(sport: str, cutoff: str) -> dict | None:
     return None
 
 
+# Backtests 2026-12-21 contra DraftKings al cierre: estadio MLB (totales 0.7049 -> 0.7037 con exponente 0.5;
+# exponente 1 empeora) y back-to-back NHL (ganador 0.6703 -> 0.6694 con ±4.5%).
+PARK_EXP, PARK_K, B2B_NHL = 0.5, 60, 0.045
+
+
+def park_factors(games, today) -> dict:
+    """Carreras por partido en el estadio de cada equipo (local) frente a la liga, encogido con PARK_K partidos."""
+    cut = today - timedelta(days=730)
+    done = [g for g in games if g.get("done") and g.get("season_type") != 1
+            and datetime.fromisoformat(g["date"].replace("Z", "+00:00")).date() >= cut]
+    if not done:
+        return {}
+    lg = sum(g["hs"] + g["as"] for g in done) / len(done)
+    tot = {}
+    for g in done:
+        tot.setdefault(g["home"], []).append(g["hs"] + g["as"])
+    return {t: (sum(v) + PARK_K * lg) / (len(v) + PARK_K) / lg for t, v in tot.items()}
+
+
+def _played_on(games, team, day) -> bool:
+    for g in games:
+        if team in (g["home"], g["away"]) and datetime.fromisoformat(g["date"].replace("Z", "+00:00")).astimezone(ECUADOR).date() == day:
+            return True
+    return False
+
+
 def starter_adj(sport, R, g):
     """Lo que anota el local depende del titular visitante y viceversa."""
     import starters
@@ -339,9 +365,21 @@ def run(sport: str) -> dict:
                  and lo <= datetime.fromisoformat(g["date"].replace("Z", "+00:00")) <= hi], key=lambda g: g["date"])
     R = starter_ratings(sport, today.isoformat() + "T23:59Z")
     qb = qb_status() if sport == "nfl" else {}
+    pf = park_factors(games, today) if sport == "mlb" else {}
     out = []
     for g in up:
         adj, info = starter_adj(sport, R, g)
+        ctx = {}
+        if sport == "mlb" and g["home"] in pf:  # estadio: medio factor (los ratings ya traen la otra mitad)
+            k = pf[g["home"]] ** PARK_EXP
+            adj = (adj[0] * k, adj[1] * k)
+            ctx["park"] = round(pf[g["home"]], 3)
+        if sport == "nhl":  # jugó anoche: anota 4.5% menos y recibe 4.5% más
+            gd = datetime.fromisoformat(g["date"].replace("Z", "+00:00")).astimezone(ECUADOR).date()
+            bh, ba = (int(_played_on(games, g[t], gd - timedelta(days=1))) for t in ("home", "away"))
+            adj = (adj[0] * (1 - B2B_NHL * bh) * (1 + B2B_NHL * ba), adj[1] * (1 - B2B_NHL * ba) * (1 + B2B_NHL * bh))
+            if bh or ba:
+                ctx["b2b"] = [bh, ba]
         if sport == "nfl":  # QB titular fuera: ~-3 puntos propios, +1 del rival
             base = f["mean"] if f else 22.0
             fh = fa = 1.0
@@ -359,6 +397,8 @@ def run(sport: str) -> dict:
             continue
         if info:
             m["starters"] = info
+        if ctx:
+            m["context"] = ctx
         low = min(f["games"].get(g["home"], 0), f["games"].get(g["away"], 0)) < 4
         out.append({"event_id": g["id"], "date": g["date"], "home": g["home"], "away": g["away"],
                     "home_name": g["home_name"], "away_name": g["away_name"], "home_logo": g.get("home_logo"),

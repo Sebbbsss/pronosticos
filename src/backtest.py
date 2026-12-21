@@ -116,6 +116,7 @@ def run_league(div: str) -> dict | None:
                               f"{k}_pmod": F.nb_over(sm["total_mean"], sm["total_disp"], line),
                               f"{k}_pbase": F.nb_over(base_m, sm["total_disp"], line)})
             rows.append({"dt": r["dt"], **extra, "res": 0 if hg > ag else 1 if hg == ag else 2, "over": int(hg + ag > 2.5),
+                         "lh": float(lh), "la": float(la), "hg": hg, "ag": ag,
                          "m1": gm["1"], "mX": gm["X"], "m2": gm["2"], "mo": gm["o2.5"],
                          **{c: r[c] for c in r.index if c.startswith(("open_", "close_", "avg_", "max_"))}})
     if not rows:

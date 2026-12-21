@@ -291,6 +291,8 @@ function usMarkets(body, e) {
     <div class="kv"><span>Marcador proyectado</span><span class="num">${H} ${m.pts_home} – ${m.pts_away} ${A}</span></div>
     <div class="kv"><span>Diferencia proyectada</span><span class="num">${m.margin > 0 ? H + " +" + m.margin : A + " +" + (-m.margin)}</span></div>
     ${starterRows(m, H, A)}
+    ${m.context?.park ? `<div class="kv"><span>🏟️ Estadio de ${esc(H)}</span><span class="num">${m.context.park > 1 ? "+" : ""}${Math.round((m.context.park - 1) * 100)}% carreras vs liga (se aplica la mitad)</span></div>` : ""}
+    ${m.context?.b2b ? `<div class="kv"><span>😴 Jugó anoche</span><span class="warn">${[m.context.b2b[0] ? H : "", m.context.b2b[1] ? A : ""].filter(Boolean).map(esc).join(" y ")} (−4.5% goles a favor, +4.5% en contra)</span></div>` : ""}
     ${m.p_tie_reg != null ? `<div class="kv"><span>Empate al final del tiempo regular</span><span class="num">${pct(m.p_tie_reg)}</span></div>` : ""}
     ${mk.book ? `<div class="kv"><span>Cuota de referencia</span><span>${esc(mk.book)}</span></div>` : ""}</div>`;
   if (e.sport === "nhl") html += `<p class="note"><b>Ojo:</b> muchas casas (las europeas y varias de Ecuador) liquidan el hockey en tiempo reglamentario: ahí existe el empate y el total no cuenta la prórroga. Revisa las reglas del mercado en tu casa y compara con el bloque «Tiempo reglamentario».</p>`;
@@ -473,7 +475,65 @@ function jointGoals(M, keys) {
   M.forEach((row, i) => row.forEach((v, j) => { if (preds.every((p) => p(i, j))) s += v; }));
   return s;
 }
-// Probabilidad de un grupo de patas del mismo partido: goles exacto con la matriz; el resto se multiplica (aprox.)
+// ---- correlación entre patas del mismo partido (fútbol): cópula gaussiana con la covarianza de los residuos
+// medida en ~20.7k partidos (goles, córners, tarjetas, tiros al arco, tiros, faltas; local y visitante).
+// Validado: «más de 2.5 goles y más de 8.5 tiros al arco» real 35.5%, independientes 24.9%, cópula 33.2%.
+fetch("data/stat_cov.json").then((r) => r.json()).then((j) => (S.cov = j.cov)).catch(() => {});
+const STAT_IX = { corners: 2, cards: 4, sot: 6, shots: 8, fouls: 10 };
+const ncdf = (x) => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2);
+  const q = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - q : q; };
+function ninv(p) { // Acklam
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239],
+    b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+    d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  p = Math.min(Math.max(p, 1e-9), 1 - 1e-9);
+  if (p < 0.02425) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - 0.02425) return -ninv(1 - p);
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+// P(X>a, Y>b) normal bivariada estándar con correlación r (fórmula de Plackett integrada, Simpson)
+function bvUpper(a, b, r) {
+  const base = (1 - ncdf(a)) * (1 - ncdf(b)), n = 40, f = (t) => Math.exp(-(a * a - 2 * t * a * b + b * b) / (2 * (1 - t * t))) / Math.sqrt(1 - t * t);
+  let s = f(0) + f(r);
+  for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f((r * i) / n);
+  return base + (r / n / 3) * s / (2 * Math.PI);
+}
+// vector (sobre los 12 residuos) y sentido de cada pata; null = sin correlación conocida
+function legVec(key, ev) {
+  const v = Array(12).fill(0), side = (who) => (who === "Total" ? [0, 1] : who === ev.home ? [0] : who === ev.away ? [1] : null);
+  if (key.startsWith("s:")) {
+    const [, k, who, ol] = key.split(":"), ix = STAT_IX[k], sd = side(who);
+    if (ix == null || !sd) return null;
+    sd.forEach((x) => (v[ix + x] = ol[0] === "o" ? 1 : -1)); return v;
+  }
+  if (key.startsWith("g:")) {
+    const k = key.slice(2);
+    const m = { 1: [1, -1], 2: [-1, 1], "1X": [1, -1], X2: [-1, 1], hs: [1, 0], h2: [1, 0], as: [0, 1], a2: [0, 1], btts: [1, 1], nbtts: [-1, -1] }[k];
+    if (m) { v[0] = m[0]; v[1] = m[1]; return v; }
+    if (k[0] === "o" || k[0] === "u") { v[0] = v[1] = k[0] === "o" ? 1 : -1; return v; }
+  }
+  return null;
+}
+function corrOf(u, w) {
+  const C = S.cov, q = (x, y) => x.reduce((s, xi, i) => s + xi * y.reduce((t, yj, j) => t + C[i][j] * yj, 0), 0);
+  return q(u, w) / Math.sqrt(q(u, u) * q(w, w));
+}
+// combina eventos {p, v} con la cópula: producto de marginales × factor de cada par (aprox. por pares)
+function copulaJoint(items) {
+  let p = items.reduce((a, x) => a * x.p, 1);
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const A = items[i], B = items[j];
+    if (!A.v || !B.v || !S.cov) continue;
+    const r = Math.max(-0.95, Math.min(0.95, corrOf(A.v, B.v)));
+    if (Math.abs(r) < 0.02) continue;
+    p *= bvUpper(ninv(1 - A.p), ninv(1 - B.p), r) / (A.p * B.p);
+  }
+  return Math.max(0, Math.min(p, ...items.map((x) => x.p)));
+}
+// Probabilidad de un grupo de patas del mismo partido: goles exacto con la matriz; córners/tarjetas/tiros
+// correlacionados con la cópula (fútbol); el resto se multiplica (aprox.)
 function eventProb(ev, legs) {
   if (ev?.sport === "tenis" && legs.length > 1) {
     const sc = (ev.raw.final || ev.raw.model).scores, p = tenJoint(sc, legs.map((l) => l.key));
@@ -485,6 +545,12 @@ function eventProb(ev, legs) {
   if (g.length > 1 && M) p = jointGoals(M, g.map((l) => l.key)) / M.flat().reduce((a, b) => a + b, 0);
   else if (g.length) p = g[0].p;
   if (g.length > 1 && !M) { exact = false; p = g.reduce((a, l) => a * l.p, 1); }
+  if (o.length && ev?.sport === "futbol" && S.cov) {
+    const items = o.map((l) => ({ p: l.p, v: legVec(l.key, ev) }));
+    if (g.length) items.unshift({ p, v: g.map((l) => legVec(l.key, ev)).find(Boolean) || null });
+    const unknown = items.some((x) => !x.v);
+    return { p: copulaJoint(items), approx: unknown, exact: true, corr: true };
+  }
   if (o.length) { p *= o.reduce((a, l) => a * l.p, 1); approx = legs.length > 1; }
   return { p, approx, exact };
 }
@@ -518,7 +584,7 @@ function slipInto(box) {
       <div class="kv"><span>Cuota mínima para value</span><span class="num"><b class="pos">${minOdd(r.p)}</b></span></div>
       <label class="kv"><span>Cuota de tu casa</span><input class="slip-odds" type="number" step="0.01" min="1" placeholder="ej. 3.40" inputmode="decimal"></label>
       <div class="slip-ev note"></div>
-      ${r.approx ? `<p class="note">Córners, tarjetas, tiros y patas de NBA, NFL, NHL o MLB del mismo partido se combinan como independientes: es una aproximación.</p>` : ""}
+      ${r.approx ? `<p class="note">Algunas patas del mismo partido se combinan como independientes (props de jugadores, NBA, NFL, NHL, MLB): es una aproximación. En fútbol, goles, córners, tarjetas, tiros y faltas sí se combinan con su correlación medida.</p>` : ""}
       <button class="btn-sm slip-clear">Vaciar</button></div>`;
   $$("[data-rm]", box).forEach((a) => (a.onclick = (ev) => { ev.stopPropagation(); S.slip.splice(+a.dataset.rm, 1); renderSlip(); }));
   $(".slip-clear", box).onclick = () => { S.slip = []; renderSlip(); };
@@ -566,7 +632,7 @@ function futBuilder(body, e) {
   body.innerHTML = `<p class="note legend">Probabilidad <b>exacta</b> de que se cumplan juntas (no se multiplican: «gana ${esc(H)}» y «más de 1.5» van de la mano). La «mín» es la cuota de Bet Builder desde la que hay value. Fuente: ${esc(x.fair_src || "modelo")}.</p>
     <div class="scroll"><table><tr><th>Combinación</th><th class="r">Prob.</th><th class="r">Si fueran indep.</th><th class="r">Mín.</th><th></th></tr>
     ${rows.map((r, i) => `<tr><td class="wrap">${r.c.map(lab).map(esc).join(" + ")}</td><td class="r"><b>${pct(r.p)}</b></td><td class="r">${pct(r.naive)}</td><td class="r"><b>${minOdd(r.p)}</b></td><td class="r"><a class="add" data-i="${i}">Agregar</a></td></tr>`).join("")}</table></div>
-    <p class="note">Para combinar con córners, tarjetas o tiros, toca esos mercados en Estadísticas: se suman al boleto de la derecha (como independientes, aproximado).</p>`;
+    <p class="note">Para combinar con córners, tarjetas o tiros, toca esos mercados en Estadísticas: se suman al boleto de la derecha y se combinan con su correlación real (por ejemplo, más goles suele venir con más tiros al arco).</p>`;
   $$("a.add", body).forEach((a) => (a.onclick = () => {
     const r = rows[+a.dataset.i];
     r.c.forEach((k) => addLeg(e, k, lab(k), jointGoals(M, [k]) / tot));

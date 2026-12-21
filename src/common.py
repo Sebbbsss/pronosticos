@@ -76,6 +76,22 @@ def devig(odds: list[float | None]) -> list[float | None]:
     return [x / s for x in inv]
 
 
+# Corrección del sesgo favorito-sorpresa al quitar el margen del 1X2 de fútbol (backtest 16.6k partidos de
+# Pinnacle, entrenado en el 70% antiguo: log-loss 0.9859 -> 0.9845 al cierre, 0.9900 -> 0.9883 en apertura).
+# p_i ∝ p_prop_i ** A · exp(C si es empate). En EE. UU. (DraftKings, 2 resultados) NO mejora: no se aplica.
+DEVIG_1X2_A, DEVIG_1X2_C = 1.10, 0.06
+
+
+def devig_1x2(odds: list[float | None]) -> list[float | None]:
+    import math
+    p = devig(odds)
+    if p[0] is None:
+        return p
+    z = [p[0] ** DEVIG_1X2_A, p[1] ** DEVIG_1X2_A * math.exp(DEVIG_1X2_C), p[2] ** DEVIG_1X2_A]
+    s = sum(z)
+    return [x / s for x in z]
+
+
 def ev(prob: float | None, odds: float | None) -> float | None:
     """Valor esperado por unidad apostada."""
     if prob is None or odds is None or odds <= 1:

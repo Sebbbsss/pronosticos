@@ -11,7 +11,7 @@ import pandas as pd
 
 import espn_soccer as E
 import premium_rates
-from common import ECUADOR, devig, ev, fair_odds, r3
+from common import ECUADOR, devig, ev, fair_odds, r3, devig_1x2
 from football import MATCH_STATS, fit_counts, fit_goals, goal_markets, score_matrix, stat_markets
 
 MIN_GAMES = 30
@@ -43,7 +43,7 @@ def _picks(gm: dict, odds: dict, home: str, away: str) -> tuple[list, dict]:
     trio = [odds.get("1"), odds.get("X"), odds.get("2")]
     if all(trio):
         mkt["ref"] = book
-        mkt["p"] = [r3(x) for x in devig(trio)]
+        mkt["p"] = [r3(x) for x in devig_1x2(trio)]
         mkt["best_1x2"] = trio
         for lab, key, odd, mp in zip(("1 " + home, "X", "2 " + away), ("1", "X", "2"), trio, mkt["p"]):
             picks.append({"market": "1X2", "pick": lab, "prob": gm[key], "odds": odd, "mkt_prob": mp,

@@ -19,7 +19,7 @@ import pandas as pd
 from scipy.optimize import minimize
 from scipy.stats import poisson
 
-from common import ECUADOR, get, ev, devig, fair_odds, r3
+from common import ECUADOR, get, ev, devig, fair_odds, r3, devig_1x2
 
 FD = "https://www.football-data.co.uk"
 SEASONS = ["2526", "2627"]
@@ -288,7 +288,7 @@ def market_picks(r: dict, gm: dict, home: str, away: str) -> tuple[list[dict], d
         trio = [_f(r, f"{ref}{x}") for x in "HDA"]
         if all(trio):
             mkt["ref"] = ref
-            mkt["p"] = [r3(x) for x in devig(trio)]
+            mkt["p"] = [r3(x) for x in devig_1x2(trio)]
             break
     best = [_f(r, f"Max{x}") for x in "HDA"]
     mkt["best_1x2"] = best
