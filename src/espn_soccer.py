@@ -36,7 +36,9 @@ SLUGS = {
     ("México", "Liga de Expansión MX"): "mex.2", ("México", "Campeón de Campeones"): "mex.campeon",
     ("México", "Liga MX Femenil"): "mex.w.1", ("Arabia Saudita", "Saudi Professional League"): "ksa.1",
     ("Arabia Saudita", "King Cup"): "ksa.kings.cup", ("Australia", "A-League"): "aus.1",
-    ("Sudáfrica", "Betway Premiership"): "rsa.1",
+    ("Sudáfrica", "Betway Premiership"): "rsa.1", ("Chipre", "Cyprus League"): "cyp.1", ("Israel", "Ligat ha'Al"): "isr.1",
+    ("Ecuador", "Serie B"): "ecu.2", ("México", "Copa MX"): "mex.copa_mx", ("Asia", "AFC Champions League 2"): "afc.cup",
+    ("Mundo", "Repechaje Mundial"): "fifa.wcq.ply",
     ("Europa", "Champions League"): "uefa.champions", ("Europa", "Europa League"): "uefa.europa",
     ("Europa", "Conference League"): "uefa.europa.conf", ("Europa", "Supercopa UEFA"): "uefa.super_cup",
     ("Europa", "Champions League Femenina"): "uefa.wchampions",
@@ -63,9 +65,10 @@ SLUGS = {
 POOLS = {
     "selecciones": ["fifa.world", "fifa.friendly", "uefa.euro", "uefa.nations", "fifa.worldq.uefa", "conmebol.america",
                     "fifa.worldq.conmebol", "concacaf.gold", "concacaf.nations.league", "fifa.worldq.concacaf",
-                    "caf.nations", "fifa.worldq.caf", "fifa.worldq.afc", "fifa.worldq.ofc", "fifa.olympics"],
+                    "caf.nations", "fifa.worldq.caf", "fifa.worldq.afc", "fifa.worldq.ofc", "fifa.olympics", "fifa.wcq.ply"],
     "uefa_clubes": ["uefa.champions", "uefa.europa", "uefa.europa.conf", "uefa.super_cup", "fifa.cwc",
                     "fifa.intercontinental_cup"],
+    "afc_clubes": ["afc.champions", "afc.cup"],
     "conmebol_clubes": ["conmebol.libertadores", "conmebol.sudamericana", "conmebol.recopa"],
     "concacaf_clubes": ["concacaf.champions", "concacaf.central.american.cup", "campeones.cup", "concacaf.leagues.cup"],
     "selecciones_fem": ["uefa.weuro", "uefa.w.nations", "fifa.w.olympics"],
@@ -82,7 +85,8 @@ SUPPORT = {
     "ita.coppa_italia": ["ita.1", "ita.2"], "ita.super_cup": ["ita.1"], "fra.coupe_de_france": ["fra.1", "fra.2"],
     "fra.super_cup": ["fra.1"], "ned.cup": ["ned.1", "ned.2"], "sco.tennents": ["sco.1", "sco.2"], "sco.cis": ["sco.1", "sco.2"],
     "arg.copa": ["arg.1"], "bra.copa_do_brazil": ["bra.1", "bra.2"], "chi.copa_chi": ["chi.1"], "col.copa": ["col.1"],
-    "bol.copa": ["bol.1"], "usa.open": ["usa.1", "usa.usl.1"], "ksa.kings.cup": ["ksa.1"],
+    "bol.copa": ["bol.1"], "usa.open": ["usa.1", "usa.usl.1"], "ksa.kings.cup": ["ksa.1"], "afc_clubes": ["ksa.1"],
+    "mex.copa_mx": ["mex.1", "mex.2"], "ecu.2": ["ecu.1"],
 }
 STATS = {"wonCorners": "corners", "totalShots": "shots", "shotsOnTarget": "sot", "foulsCommitted": "fouls"}
 
@@ -227,6 +231,25 @@ def update() -> None:
         res = list(ex.map(_update_slug, slugs))
     print(f"ESPN fútbol: {len(slugs)} competencias, {sum(r[1] for r in res)} consultas, "
           f"{sum(r[2] for r in res)} partidos en caché")
+
+
+_UP: dict = {}
+
+
+def upcoming(slug: str, days: int = 3) -> list[dict]:
+    """Partidos programados de hoy a hoy+days según el marcador diario de ESPN (sin caché en disco)."""
+    if slug not in _UP:
+        out, today = [], datetime.now(timezone.utc).date()
+        for k in range(days + 1):
+            j = _get(f"{slug}/scoreboard", {"dates": (today + timedelta(days=k)).strftime("%Y%m%d")}) or {}
+            for e in j.get("events", []):
+                c = e["competitions"][0]
+                if c.get("status", {}).get("type", {}).get("state") != "pre":
+                    continue
+                t = {x["homeAway"]: x["team"]["displayName"] for x in c["competitors"]}
+                out.append({"id": e["id"], "date": e["date"], "home": t.get("home"), "away": t.get("away")})
+        _UP[slug] = out
+    return _UP[slug]
 
 
 def load(slug: str) -> list[dict]:

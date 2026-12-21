@@ -133,8 +133,40 @@ def log_nba_odds(nba: dict) -> None:
                         "model_total": mdl.get("total")})
 
 
+def coverage_check(fut) -> list[str]:
+    """Avisa de cada partido que ESPN tiene programado en los próximos 3 días en una liga seguida y que la página no
+    muestra (equipo sin historial, nombre sin emparejar, liga caída...). Así ninguna liga desaparece en silencio."""
+    import espn_soccer as E
+    from history import DIV_ESPN
+    from odds_api import _sim
+    from logos import ALIAS
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import datetime, timedelta, timezone
+    import football
+    slugs = sorted(set(E.SLUGS.values()) | {DIV_ESPN[d] for d in {**football.MAIN, **football.NEW} if d in DIV_ESPN})
+    with ThreadPoolExecutor(12) as ex:
+        ups = dict(zip(slugs, ex.map(E.upcoming, slugs)))
+    shown = [(m["home"], m["away"], datetime.fromisoformat(m["kickoff"])) for m in fut.get("matches", [])]
+    now, out = datetime.now(timezone.utc), []
+    for slug, evs in ups.items():
+        for e in evs:
+            t = datetime.fromisoformat(e["date"].replace("Z", "+00:00"))
+            if t < now + timedelta(minutes=15):
+                continue
+            ok = any(abs((t - k).total_seconds()) < 6 * 3600 and
+                     max(_sim(e["home"], h), _sim(e["home"], ALIAS.get(h, h))) >= 0.6 and
+                     max(_sim(e["away"], a), _sim(e["away"], ALIAS.get(a, a))) >= 0.6 for h, a, k in shown)
+            if not ok:
+                out.append(f"{slug} · {t.astimezone(timezone(timedelta(hours=-5))):%d/%m %H:%M} · {e['home']} vs {e['away']}")
+    print(f"Cobertura: {len(out)} partidos programados en ESPN que no salen en la página")
+    for x in out[:40]:
+        print("   ", x)
+    return out
+
+
 def main() -> None:
     errors = []
+    coverage = []
     nba = fut = None
     try:
         import nba_data, nba_model
@@ -158,6 +190,7 @@ def main() -> None:
             print("Escudos de fútbol:", logos.attach(fut))
             import lineups
             lineups.attach(fut)
+            coverage = coverage_check(fut)
         except Exception:
             errors.append("ESPN fútbol: " + traceback.format_exc(limit=3))
             print(errors[-1])
@@ -257,7 +290,8 @@ def main() -> None:
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT, "total_weights": TOTAL_WEIGHT,
                                                      "football_weights": WEIGHTS}})
-    write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors})
+    write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors,
+                                         "coverage": coverage})
     if errors and nba is None and fut is None:
         raise SystemExit(1)
 

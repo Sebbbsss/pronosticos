@@ -917,7 +917,8 @@ function renderSide() {
     : `<div class="empty">Hacen falta al menos dos picks con value en partidos distintos.</div>`;
   renderSlip();
   const meta = S.data.meta;
-  if (meta) $("#updated").textContent = `Actualizado ${dayLabel(meta.updated).toLowerCase()} a las ${hhmm(meta.updated)}${meta.errors?.length ? " · hubo errores en la última actualización" : ""}`;
+  if (meta) $("#updated").textContent = `Actualizado ${dayLabel(meta.updated).toLowerCase()} a las ${hhmm(meta.updated)}${meta.errors?.length ? " · hubo errores en la última actualización" : ""}${meta.coverage?.length ? ` · ⚠ ${meta.coverage.length} partidos programados sin modelo` : ""}`;
+  if (meta?.coverage?.length) $("#updated").title = "Partidos que ESPN tiene programados en ligas seguidas y que la página no muestra:\n" + meta.coverage.join("\n");
 }
 
 S.dailyMode = "all";

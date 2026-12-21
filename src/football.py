@@ -368,10 +368,49 @@ def pi_adjust(gm: dict, H: dict, A: dict, home: str, away: str) -> None:
     gm["1X"], gm["X2"], gm["12"] = q[0] + q[1], q[1] + q[2], q[0] + q[2]
 
 
+def espn_fixtures(fixtures: list[dict], results: dict) -> tuple[list[dict], list[str]]:
+    """football-data publica el calendario una vez por semana: los partidos que ESPN ya tiene programados en los
+    próximos 3 días y que no están en ese archivo se agregan aquí, con los nombres de equipo de football-data."""
+    import espn_soccer as E
+    from concurrent.futures import ThreadPoolExecutor
+    from history import DIV_ESPN
+    from logos import ALIAS
+    from odds_api import _sim
+    divs = [d for d in results if d in DIV_ESPN]
+    with ThreadPoolExecutor(12) as ex:
+        ups = dict(zip(divs, ex.map(lambda d: E.upcoming(DIV_ESPN[d]), divs)))
+    added, unmatched = [], []
+    for div in divs:
+        teams = sorted(set(results[div]["home"]) | set(results[div]["away"]))
+        have = [(r["home"], r["away"]) for r in fixtures if r["div"] == div]
+        def name(x):
+            sc = sorted(((max(_sim(t, x), _sim(ALIAS.get(t, t), x)), t) for t in teams), reverse=True)
+            return sc[0][1] if sc and sc[0][0] >= 0.6 and (len(sc) < 2 or sc[0][0] > sc[1][0]) else None
+        for e in ups[div]:
+            h, a = name(e["home"]), name(e["away"])
+            if not h or not a:
+                unmatched.append(f"{div}: {e['home']} vs {e['away']}")
+                continue
+            if (h, a) in have:
+                continue
+            uk = datetime.fromisoformat(e["date"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/London"))
+            added.append({"Div": div, "div": div, "home": h, "away": a, "Date": uk.strftime("%d/%m/%Y"),
+                          "Time": uk.strftime("%H:%M"), "source_fixture": "ESPN"})
+            have.append((h, a))
+    print(f"Calendario de respaldo ESPN: {len(added)} partidos agregados, {len(unmatched)} sin emparejar")
+    return added, unmatched
+
+
 def run() -> dict:
     today = pd.Timestamp(date.today())
     results = load_results()
     fixtures = load_fixtures()
+    unmatched = []
+    try:
+        extra_fx, unmatched = espn_fixtures(fixtures, {d: df for d, df in results.items() if len(df) >= 60})
+        fixtures += extra_fx
+    except Exception as e:
+        print("Aviso calendario ESPN:", e)
     goal_fits, stat_fits = {}, {}
     for div, df in results.items():
         if len(df) < 60:
@@ -426,7 +465,7 @@ def run() -> dict:
         })
     matches.sort(key=lambda m: m["kickoff"])
     print(f"Fútbol: {len(goal_fits)} ligas modeladas, {len(matches)} partidos próximos")
-    return {"sport": "futbol", "matches": matches, "leagues": {d: f"{(MAIN.get(d) or NEW.get(d))[0]} · {(MAIN.get(d) or NEW.get(d))[1]}" for d in goal_fits}}
+    return {"sport": "futbol", "matches": matches, "unmatched": unmatched, "leagues": {d: f"{(MAIN.get(d) or NEW.get(d))[0]} · {(MAIN.get(d) or NEW.get(d))[1]}" for d in goal_fits}}
 
 
 if __name__ == "__main__":
