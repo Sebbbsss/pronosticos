@@ -21,6 +21,7 @@ DIR = DATA / "odds"
 STATE = DIR / "state.json"
 REGION = "eu"
 RESERVE = 15
+REFRESH_H = 6  # se vuelve a pedir un deporte cada 6 h si el presupuesto diario alcanza (créditos que no se usan se pierden a fin de mes)
 SHARP = ("pinnacle", "betfair_ex_eu", "matchbook")
 EXCHANGES = {"betfair_ex_eu", "betfair_ex_uk", "matchbook", "smarkets", "betfair"}  # cobran comisión: solo referencia
 MAX_EDGE = 0.08
@@ -64,15 +65,17 @@ def update() -> None:
     horizon = (now + timedelta(hours=36)).strftime("%Y-%m-%dT%H:%M:%SZ")
     for k in keys:
         last = st["fetched"].get(k)
-        if last and (now - datetime.fromisoformat(last)).total_seconds() < 20 * 3600:
+        age = (now - datetime.fromisoformat(last)).total_seconds() / 3600 if last else 999
+        if age < REFRESH_H:
             continue
         evs, _ = _get(f"/sports/{k}/events", commenceTimeTo=horizon)
         n = len(evs or [])
         if n:
-            cand.append((PRIORITY.get(k, 5 if k.startswith("tennis") else 9), -n, k))
+            # primero lo que nunca se pidió hoy (>20 h), luego por prioridad; los ya frescos solo si sobra presupuesto
+            cand.append((age < 20, PRIORITY.get(k, 5 if k.startswith("tennis") else 9), -n, k))
     cand.sort()
     spent = 0
-    for _, _, k in cand:
+    for _, _, _, k in cand:
         markets = ("h2h,spreads,totals" if k in PRIORITY else "h2h" if k.startswith("tennis") else "h2h,totals")
         cost = len(markets.split(","))
         if spent + cost > budget:

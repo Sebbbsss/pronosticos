@@ -154,6 +154,8 @@ def main() -> None:
             espn_soccer.update()
             espn_extra = espn_model.run()
             fut["matches"] = sorted(fut["matches"] + espn_extra, key=lambda m: m["kickoff"])
+            import logos
+            print("Escudos de fútbol:", logos.attach(fut))
         except Exception:
             errors.append("ESPN fútbol: " + traceback.format_exc(limit=3))
             print(errors[-1])
@@ -184,6 +186,8 @@ def main() -> None:
     try:
         import tennis
         ten = tennis.run()
+        import tennis_serve
+        print("Saque/resto tenis:", tennis_serve.attach(ten), "partidos")
     except Exception:
         errors.append("Tenis: " + traceback.format_exc(limit=3))
         print(errors[-1])
@@ -236,6 +240,7 @@ def main() -> None:
         import daily
         dd = daily.double(allp)
         dd["all"] = daily.all_markets(nba, fut, extra)
+        dd["multi"] = daily.all_markets(nba, fut, extra, days=2)
     except Exception:
         dd = None
         errors.append("Combinada del día: " + traceback.format_exc(limit=3))

@@ -3,7 +3,7 @@
 Una pata entra solo si:
   - tiene cuota real entre 1.13 y 1.25 y referencia de mercado sin margen (Pinnacle o promedio de casas),
   - el modelo y el mercado coinciden (ambos ≥ 76% y a menos de 6 puntos entre sí),
-  - no tiene avisos (pocos datos, discrepancia, cuota fuera de mercado) y empieza en las próximas 36 horas.
+  - no tiene avisos (pocos datos, discrepancia, cuota fuera de mercado) y se juega hoy (hora Ecuador) y aún no empieza.
 Entre los pares de partidos distintos con cuota combinada 1.35-1.57 se elige el de mayor valor esperado.
 Ojo (Monte Carlo): si las patas no tienen value, la combinada pierde más rápido que una simple.
 """
@@ -25,8 +25,8 @@ def _when(p):
 def reason(p, now) -> str | None:
     """Por qué una selección NO califica (None = califica)."""
     o = p.get("odds") or 0
-    if not (now + timedelta(minutes=15) <= _when(p) <= now + timedelta(hours=36)):
-        return "fuera de horario"
+    if not _in_window(p["when"], now):
+        return "no es de hoy (hora Ecuador)" if _when(p) > now else "ya empezó"
     if o > MAX_ODD:
         return f"cuota {o} mayor a {MAX_ODD}"
     if o < MIN_ODD:
@@ -94,9 +94,15 @@ GOAL_PICKS = {"1X": "1X (local o empate)", "X2": "X2 (visitante o empate)", "12"
 STAT_OK = ("corners", "cards", "sot")  # validadas en el backtest
 
 
-def _in_window(when, now):
+EC = timezone(timedelta(hours=-5))
+
+
+def _in_window(when, now, days=0):
+    """Partidos que aún no empiezan (15 min de margen) entre hoy y hoy + days (fechas en hora de Ecuador).
+    days=0: solo hoy (combinada del día); days=2: hoy, mañana y pasado (combinada de varios días)."""
     t = _when({"when": when})
-    return now + timedelta(minutes=15) <= t <= now + timedelta(hours=36)
+    d = (t.astimezone(EC).date() - now.astimezone(EC).date()).days
+    return t >= now + timedelta(minutes=15) and 0 <= d <= days
 
 
 def _cand(sport, event, when, market, pick, p, src, tier, spec=None, ids=None):
@@ -105,12 +111,12 @@ def _cand(sport, event, when, market, pick, p, src, tier, spec=None, ids=None):
             "ids": {"sport": sport, "when": str(when), **(ids or {})}}
 
 
-def all_legs(nba, fut, extra) -> list[dict]:
+def all_legs(nba, fut, extra, days=0) -> list[dict]:
     from props import _over
     now = datetime.now(timezone.utc)
     out = []
     for m in (fut or {}).get("matches", []):
-        if m.get("low_data") or not _in_window(m["kickoff"], now):
+        if m.get("low_data") or not _in_window(m["kickoff"], now, days):
             continue
         g = m.get("goals_final") or m.get("goals")
         ev_ = f"{m['home']} vs {m['away']}"
@@ -147,7 +153,7 @@ def all_legs(nba, fut, extra) -> list[dict]:
                 out.append(_cand("Fútbol", ev_, m["kickoff"], s["label"], best[1], best[0], "modelo (backtest)", 2, best[2], fids))
     for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
         for g in (data or {}).get("games", []):
-            if g.get("low_data") or not _in_window(g["date"], now):
+            if g.get("low_data") or not _in_window(g["date"], now, days):
                 continue
             ev_ = f"{g['away']} @ {g['home']}"
             mdl = g.get("model") or {}
@@ -176,8 +182,8 @@ def all_legs(nba, fut, extra) -> list[dict]:
     return out
 
 
-def all_markets(nba, fut, extra) -> dict:
-    legs_ = all_legs(nba, fut, extra)
+def all_markets(nba, fut, extra, days=0) -> dict:
+    legs_ = all_legs(nba, fut, extra, days)
     # una sola selección por partido (la más probable; a igual, la respaldada por el mercado)
     best_by_ev = {}
     for l in sorted(legs_, key=lambda l: (l["tier"], -l["prob"])):
@@ -193,4 +199,4 @@ def all_markets(nba, fut, extra) -> dict:
         pairs.append({"legs": [a, b], "prob": round(pr, 3), "fair": round(fair, 2), "min_odds": round(1.03 / pr, 2), "score": score})
     pairs.sort(key=lambda x: -x["score"])
     return {"best": pairs[0] if pairs else None, "alternatives": pairs[1:4], "candidates": len(legs_),
-            "rules": {"p_lo": P_LO, "p_hi": P_HI, "fair_lo": FAIR_LO, "fair_hi": FAIR_HI}}
+            "days": days, "rules": {"p_lo": P_LO, "p_hi": P_HI, "fair_lo": FAIR_LO, "fair_hi": FAIR_HI}}

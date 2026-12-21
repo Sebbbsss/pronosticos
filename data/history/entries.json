@@ -245,18 +245,233 @@
 "ev": 0.037,
 "warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
 },
-"a11df8e6928e": {
-"kind": "dia_todos",
-"created": "2026-12-21T12:28+00:00",
+"48b6625d1b0e": {
+"kind": "simple",
+"created": "2026-12-21T12:40+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "POR @ BKN",
+"when": "2026-12-22T00:30Z",
+"market": "Ganador",
+"pick": "BKN",
+"odds": 3.3,
+"book": "Everygame",
+"prob": 0.334,
+"mkt_prob": 0.327,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910162",
+"home": "BKN",
+"away": "POR",
+"when": "2026-12-22T00:30Z"
+}
+}
+],
+"odds": 3.3,
+"prob": 0.334,
+"min_odds": 3.08,
+"status": "pending",
+"ev": 0.101,
+"warning": null
+},
+"03da4162240d": {
+"kind": "simple",
+"created": "2026-12-21T12:40+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "NBA",
+"event": "PHI @ CHA",
+"when": "2026-12-22T00:00Z",
+"market": "Hándicap",
+"pick": "CHA +2.5",
+"odds": 1.95,
+"book": "Unibet (SE)",
+"prob": 0.536,
+"mkt_prob": 0.5,
+"spec": {
+"t": "spread",
+"side": "home",
+"line": 2.5
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910159",
+"home": "CHA",
+"away": "PHI",
+"when": "2026-12-22T00:00Z"
+}
+}
+],
+"odds": 1.95,
+"prob": 0.536,
+"min_odds": 1.92,
+"status": "pending",
+"ev": 0.046,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+},
+"038435146060": {
+"kind": "simple",
+"created": "2026-12-21T12:40+00:00",
 "day": "2026-12-21",
 "legs": [
 {
 "sport": "Fútbol",
-"event": "Ath Bilbao vs Betis",
+"event": "Chelsea vs Aston Villa",
+"league": "Premier League",
+"when": "2026-12-21T15:00:00-05:00",
+"market": "1X2",
+"pick": "2 Aston Villa",
+"odds": 3.66,
+"book": "1xBet",
+"prob": 0.282,
+"mkt_prob": 0.277,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Chelsea",
+"away": "Aston Villa",
+"when": "2026-12-21T15:00:00-05:00"
+}
+}
+],
+"odds": 3.66,
+"prob": 0.282,
+"min_odds": 3.65,
+"status": "pending",
+"ev": 0.031,
+"warning": null
+},
+"f73e43b1681a": {
+"kind": "dia_todos",
+"created": "2026-12-21T12:40+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Celta B vs Eldense",
+"when": "2026-12-21T14:30:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.86,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-21T14:30:00-05:00",
+"div": "SP2",
+"home": "Celta B",
+"away": "Eldense"
+},
+"src": "mercado + modelo"
+},
+{
+"sport": "NFL",
+"event": "NE @ KC",
+"when": "2026-12-22T01:15Z",
+"market": "Ganador",
+"pick": "Gana KC",
+"prob": 0.796,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NFL",
+"when": "2026-12-22T01:15Z",
+"eid": "401873139"
+},
+"src": "mercado + modelo"
+}
+],
+"odds": 1.5,
+"prob": 0.685,
+"min_odds": 1.5,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Celta B vs Eldense",
+"when": "2026-12-21T14:30:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.86,
+"fair": 1.16,
+"min_odds": 1.2,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-21T14:30:00-05:00",
+"div": "SP2",
+"home": "Celta B",
+"away": "Eldense"
+}
+},
+{
+"sport": "NFL",
+"event": "NE @ KC",
+"when": "2026-12-22T01:15Z",
+"market": "Ganador",
+"pick": "Gana KC",
+"prob": 0.796,
+"fair": 1.26,
+"min_odds": 1.29,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NFL",
+"when": "2026-12-22T01:15Z",
+"eid": "401873139"
+}
+}
+],
+"prob": 0.685,
+"fair": 1.46,
+"min_odds": 1.5,
+"score": 0.7445600000000001
+},
+"odds_assumed": true
+},
+"77ce77e89542": {
+"kind": "dia_varios",
+"created": "2026-12-21T12:40+00:00",
+"day": "2026-12-21",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Chelsea vs Aston Villa",
 "when": "2026-12-21T15:00:00-05:00",
 "market": "Goles / resultado",
-"pick": "Marca el Ath Bilbao",
-"prob": 0.832,
+"pick": "Marca el Chelsea",
+"prob": 0.833,
 "spec": {
 "t": "score",
 "k": "home_scores"
@@ -264,9 +479,9 @@
 "ids": {
 "sport": "Fútbol",
 "when": "2026-12-21T15:00:00-05:00",
-"div": "SP1",
-"home": "Ath Bilbao",
-"away": "Betis"
+"div": "E0",
+"home": "Chelsea",
+"away": "Aston Villa"
 },
 "src": "mercado + modelo"
 },
@@ -292,18 +507,18 @@
 }
 ],
 "odds": 1.5,
-"prob": 0.686,
+"prob": 0.687,
 "min_odds": 1.5,
 "status": "pending",
 "display": {
 "legs": [
 {
 "sport": "Fútbol",
-"event": "Ath Bilbao vs Betis",
+"event": "Chelsea vs Aston Villa",
 "when": "2026-12-21T15:00:00-05:00",
 "market": "Goles / resultado",
-"pick": "Marca el Ath Bilbao",
-"prob": 0.832,
+"pick": "Marca el Chelsea",
+"prob": 0.833,
 "fair": 1.2,
 "min_odds": 1.24,
 "src": "mercado + modelo",
@@ -315,9 +530,9 @@
 "ids": {
 "sport": "Fútbol",
 "when": "2026-12-21T15:00:00-05:00",
-"div": "SP1",
-"home": "Ath Bilbao",
-"away": "Betis"
+"div": "E0",
+"home": "Chelsea",
+"away": "Aston Villa"
 }
 },
 {
@@ -344,10 +559,10 @@
 }
 }
 ],
-"prob": 0.686,
+"prob": 0.687,
 "fair": 1.46,
 "min_odds": 1.5,
-"score": 0.7464
+"score": 0.747225
 },
 "odds_assumed": true
 }

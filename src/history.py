@@ -81,7 +81,7 @@ def lock_daily(h: dict, dd: dict | None) -> dict | None:
     if not dd:
         return dd
     today = datetime.now(timezone.utc).astimezone(ECUADOR).date().isoformat()
-    for kind, holder in (("dia_cuotas", dd), ("dia_todos", dd.get("all") or {})):
+    for kind, holder in (("dia_cuotas", dd), ("dia_todos", dd.get("all") or {}), ("dia_varios", dd.get("multi") or {})):
         locked = next((e for e in h.values() if e["kind"] == kind and e["day"] == today), None)
         if locked:
             holder["best"] = {**locked["display"], "locked": locked["created"]}
@@ -271,7 +271,7 @@ def summary(h: dict) -> dict:
                 "units": round(pnl, 2), "roi": round(pnl / len(st), 4) if st else None,
                 "pending": sum(e["status"] == "pending" for e in es), "void": sum(e["status"] == "void" for e in es)}
     es = list(h.values())
-    by_kind = {k: agg([e for e in es if e["kind"] == k]) for k in ("simple", "sugerida", "dia_cuotas", "dia_todos")}
+    by_kind = {k: agg([e for e in es if e["kind"] == k]) for k in ("simple", "sugerida", "dia_cuotas", "dia_todos", "dia_varios")}
     sports = sorted({e["legs"][0]["sport"] for e in es if e["kind"] == "simple"})
     by_sport = {s: agg([e for e in es if e["kind"] == "simple" and e["legs"][0]["sport"] == s]) for s in sports}
     markets = sorted({e["legs"][0]["market"] for e in es if e["kind"] == "simple"})
