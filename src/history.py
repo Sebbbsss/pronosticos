@@ -98,8 +98,10 @@ def record(h: dict, value: list, parlays: list) -> None:
         legs = c["legs"]
         if any(not l.get("spec") for l in legs) or any(_t(l["when"]) <= now for l in legs):
             continue
-        i = _id("sugerida", legs)
-        if i not in h:
+        # Cada pick cuenta en una sola combinada (la primera; en la misma tanda, la de más value): si no, un solo
+        # partido fallado hacía perder cuatro combinadas a la vez
+        i = _id("sugerida", legs, "|".join(sorted(str(l["when"])[:10] for l in legs)))
+        if i not in h and not any(e["kind"] == "sugerida" and any(_same_bet(a, b) for a in e["legs"] for b in legs) for e in h.values()):
             h[i] = _entry("sugerida", legs, c["odds"], c["prob"], c["min_odds"], {"ev": c.get("ev")})
 
 
