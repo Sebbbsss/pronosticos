@@ -845,7 +845,7 @@ $("#open-bt").onclick = async () => {
   ${clv ? `<h4>Valor de cierre (CLV) de los picks publicados</h4>
   <div class="kv"><span>Picks ya cerrados</span><span>${clv.n}${clv.pending ? ` · ${clv.pending} pendientes` : ""}</span></div>
   ${clv.n ? `<div class="kv"><span>CLV medio</span><span class="${evCls(clv.mean)}">${evTxt(clv.mean)}</span></div><div class="kv"><span>Le ganan a la cuota de cierre</span><span>${pct(clv.pos, 0)}</span></div>` : ""}
-  <p class="note">CLV = cuota publicada × probabilidad del mercado al cierre − 1. Positivo y sostenido = value real. Con pocas decenas de picks todavía es ruido.</p>` : ""}
+  <p class="note">CLV = cuota publicada × probabilidad del mercado al cierre − 1. Positivo y sostenido = value real. De cada partido y equipo cuenta solo el primer pick. Con pocas decenas de picks todavía es ruido.</p>` : ""}
   <p class="note">Actualizado ${esc(b.updated.slice(0, 16).replace("T", " "))}</p></div>`);
 };
 

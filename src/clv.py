@@ -18,7 +18,7 @@ FILE = DATA / "clv" / "picks.json"
 
 
 def _key(p):
-    return f"{p['sport']}|{p['event']}|{p['market']}|{p['pick']}"
+    return f"{p['sport']}|{p['event']}|{str(p['when'])[:10]}|{p['market']}|{p['pick']}"  # con fecha: vale otro cruce de los mismos
 
 
 def _t(s):
@@ -26,8 +26,26 @@ def _t(s):
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
+def _unique(rs) -> list[dict]:
+    """Una sola apuesta por partido y equipo, la primera publicada (misma regla que el Historial)."""
+    import specs
+    from history import _same_bet
+    out = []
+    for r in sorted(rs, key=lambda r: r["seen"]):
+        b = r
+        if not r.get("spec"):  # registros antiguos: se deduce del partido y del texto del pick
+            us = " @ " in r["event"]
+            x, y = r["event"].split(" @ " if us else " vs ", 1)
+            b = {**r, "spec": specs.spec_of({**r, "home": y if us else x, "away": x if us else y, "p1": x})}
+        if b["spec"] and any(o["spec"] and _same_bet(o, b) for o, _ in out):
+            continue
+        out.append((b, r))
+    return [r for _, r in out]
+
+
 def update(value: list[dict], allp: list[dict]) -> dict:
     st = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
+    st = {_key(r): r for r in st.values()}  # claves antiguas, sin fecha
     now = datetime.now(timezone.utc)
     iso = now.isoformat(timespec="minutes")
     for p in value:
@@ -35,7 +53,7 @@ def update(value: list[dict], allp: list[dict]) -> dict:
         if k not in st and _t(p["when"]) > now:
             st[k] = {"sport": p["sport"], "event": p["event"], "market": p["market"], "pick": p["pick"],
                      "when": str(p["when"]), "seen": iso, "odds": p["odds"], "book": p.get("book"),
-                     "prob": p["prob"], "mkt_open": p.get("mkt_prob")}
+                     "prob": p["prob"], "mkt_open": p.get("mkt_prob"), "spec": p.get("spec"), "ids": p.get("ids")}
     cur = {_key(p): p for p in allp}
     for k, r in st.items():
         if r.get("closed"):
@@ -51,7 +69,8 @@ def update(value: list[dict], allp: list[dict]) -> dict:
             r["clv"] = round(r["odds"] * r["mkt_close"] - 1, 4)
     FILE.parent.mkdir(parents=True, exist_ok=True)
     FILE.write_text(json.dumps(st, ensure_ascii=False, indent=0), encoding="utf-8")
-    done = [r for r in st.values() if r.get("closed") and r.get("clv") is not None]
+    uniq = _unique(st.values())
+    done = [r for r in uniq if r.get("closed") and r.get("clv") is not None]
     by = {}
     for r in done:
         b = by.setdefault(r["sport"], [])
@@ -60,7 +79,7 @@ def update(value: list[dict], allp: list[dict]) -> dict:
                "pos": round(sum(r["clv"] > 0 for r in done) / len(done), 3) if done else None,
                "by_sport": {k: {"n": len(v), "mean": round(sum(v) / len(v), 4), "pos": round(sum(x > 0 for x in v) / len(v), 3)}
                             for k, v in by.items()},
-               "pending": sum(1 for r in st.values() if not r.get("closed")),
+               "pending": sum(1 for r in uniq if not r.get("closed")),
                "last": sorted(done, key=lambda r: r["when"], reverse=True)[:25],
                "updated": iso}
     (SITE_DATA / "clv.json").write_text(json.dumps(summary, ensure_ascii=False), encoding="utf-8")
