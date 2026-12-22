@@ -211,7 +211,7 @@ def main() -> None:
                 cups = wikicups.update()
                 act = espn_model.wiki_active(cups)
                 sup = [x for k in act for x in wikicups.CUPS[k][4]]
-                espn_extra += espn_model.run_sportsdb(sportsdb.update(budget_s=480, extra_sync=sup))
+                espn_extra += espn_model.run_sportsdb(sportsdb.update(budget_s=150, extra_sync=sup))
                 espn_extra += espn_model.run_wikicups({k: cups[k] for k in act})
             except Exception:
                 errors.append("TheSportsDB: " + traceback.format_exc(limit=3))

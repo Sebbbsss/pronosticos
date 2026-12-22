@@ -201,12 +201,12 @@ def update(budget_s: int = 600, extra_sync: list[str] = ()) -> list[str]:
     t0, now = time.time(), datetime.now(timezone.utc)
     DIR.mkdir(parents=True, exist_ok=True)
     st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    today = now.date().isoformat()
+    today = (now - timedelta(hours=11)).date().isoformat()  # el día cambia a las 06:00 de Ecuador, no en plena jornada
     for lid in TARGETS:
         if time.time() - t0 > budget_s / 2:
             break
         s = st.setdefault(lid, {})
-        if s.get("checked") == today:
+        if (s.get("checked") or "") >= today:
             continue
         j = _get("eventsnextleague.php", {"id": lid})
         if j is None:
