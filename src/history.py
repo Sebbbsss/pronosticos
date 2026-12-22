@@ -62,13 +62,36 @@ def _entry(kind, legs, odds, prob, min_odds, extra=None):
 
 
 # ------------------------------------------------------------------ registro
+def _side(sp: dict) -> str:
+    """A qué se apuesta, sin la línea: ganador y hándicap del mismo equipo son la misma apuesta; más de 2.5 y 3.5 también."""
+    t = sp["t"]
+    if t in ("ml", "spread"):
+        return sp["side"]
+    if t == "res":
+        return {"1": "home", "2": "away"}.get(sp["k"], sp["k"])
+    if t == "ou":
+        return f"{sp['stat']}:{sp['side']}:{'mas' if sp['over'] else 'menos'}"
+    return json.dumps(sp, sort_keys=True)
+
+
+def _same_bet(a: dict, b: dict) -> bool:
+    if a["sport"] != b["sport"] or _side(a["spec"]) != _side(b["spec"]):
+        return False
+    ea, eb = (a.get("ids") or {}).get("eid"), (b.get("ids") or {}).get("eid")
+    if ea and eb:  # en béisbol los mismos equipos juegan varios días seguidos
+        return str(ea) == str(eb)
+    return a["event"] == b["event"] and abs(_t(a["when"]) - _t(b["when"])) < timedelta(days=3)
+
+
 def record(h: dict, value: list, parlays: list) -> None:
     now = datetime.now(timezone.utc)
     for p in value:
         if not p.get("spec") or _t(p["when"]) <= now:
             continue
-        i = _id("simple", [p])
-        if i not in h:
+        # Una sola apuesta por partido y equipo (la primera publicada): LAC, LAC +8.5 y LAC +9.5 ganan o pierden juntas
+        # y contarlas como tres exagera las rachas. La fecha va en el id para que valga otro cruce de los mismos equipos.
+        i = _id("simple", [p], str(p["when"])[:10])
+        if i not in h and not any(e["kind"] == "simple" and _same_bet(e["legs"][0], p) for e in h.values()):
             h[i] = _entry("simple", [p], p["odds"], p["prob"], round(1.03 / p["prob"], 2),
                           {"ev": p.get("ev"), "warning": p.get("warning"), "consensus": bool(p.get("consensus"))})
     for c in parlays or []:
