@@ -129,15 +129,18 @@
 "home": "CHA",
 "away": "PHI",
 "when": "2026-12-22T00:00Z"
-}
+},
+"result": "won"
 }
 ],
 "odds": 2.05,
 "prob": 0.512,
 "min_odds": 2.01,
-"status": "pending",
+"status": "won",
 "ev": 0.049,
-"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"profit": 1.05,
+"settled": "2026-12-22T03:01+00:00"
 },
 "7d7fc6fe3a33": {
 "kind": "simple",
@@ -306,15 +309,18 @@
 "home": "CHA",
 "away": "PHI",
 "when": "2026-12-22T00:00Z"
-}
+},
+"result": "won"
 }
 ],
 "odds": 1.95,
 "prob": 0.536,
 "min_odds": 1.92,
-"status": "pending",
+"status": "won",
 "ev": 0.046,
-"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"profit": 0.95,
+"settled": "2026-12-22T03:01+00:00"
 },
 "038435146060": {
 "kind": "simple",
@@ -1063,16 +1069,19 @@
 "home": "ORL",
 "away": "SAC",
 "when": "2026-12-22T00:00Z"
-}
+},
+"result": "lost"
 }
 ],
 "odds": 1.855,
 "prob": 0.555,
 "min_odds": 1.86,
-"status": "pending",
+"status": "lost",
 "ev": 0.03,
 "warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-22T03:01+00:00"
 },
 "e4b34ec39729": {
 "kind": "simple",
