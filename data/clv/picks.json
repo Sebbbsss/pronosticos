@@ -47,7 +47,8 @@
 "mkt_close": 0.212,
 "close_seen": "2026-12-22T19:37+00:00",
 "odds_close": 4.2,
-"clv": -0.1096
+"clv": -0.1096,
+"closed": true
 },
 "NBA|PHI @ CHA|2026-12-22|Ganador|CHA": {
 "sport": "NBA",
