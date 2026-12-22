@@ -58,15 +58,18 @@
 "home": "MIA",
 "away": "CHI",
 "when": "2026-12-22T00:30Z"
-}
+},
+"result": "lost"
 }
 ],
 "odds": 3.65,
 "prob": 0.303,
 "min_odds": 3.4,
-"status": "pending",
+"status": "lost",
 "ev": 0.105,
-"warning": null
+"warning": null,
+"profit": -1.0,
+"settled": "2026-12-22T04:29+00:00"
 },
 "544a334e5b60": {
 "kind": "simple",
@@ -168,15 +171,18 @@
 "home": "KC",
 "away": "NE",
 "when": "2026-12-22T01:15Z"
-}
+},
+"result": "won"
 }
 ],
 "odds": 1.96,
 "prob": 0.532,
 "min_odds": 1.94,
-"status": "pending",
+"status": "won",
 "ev": 0.044,
-"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"profit": 0.96,
+"settled": "2026-12-22T04:29+00:00"
 },
 "58012434f0c4": {
 "kind": "simple",
@@ -203,15 +209,18 @@
 "home": "MIN",
 "away": "PHX",
 "when": "2026-12-22T01:00Z"
-}
+},
+"result": "won"
 }
 ],
 "odds": 3.85,
 "prob": 0.27,
 "min_odds": 3.81,
-"status": "pending",
+"status": "won",
 "ev": 0.04,
-"warning": null
+"warning": null,
+"profit": 2.85,
+"settled": "2026-12-22T04:29+00:00"
 },
 "5a3b9c21a07d": {
 "kind": "simple",
@@ -273,15 +282,18 @@
 "home": "BKN",
 "away": "POR",
 "when": "2026-12-22T00:30Z"
-}
+},
+"result": "won"
 }
 ],
 "odds": 3.3,
 "prob": 0.334,
 "min_odds": 3.08,
-"status": "pending",
+"status": "won",
 "ev": 0.101,
-"warning": null
+"warning": null,
+"profit": 2.3,
+"settled": "2026-12-22T04:29+00:00"
 },
 "03da4162240d": {
 "kind": "simple",
@@ -406,13 +418,14 @@
 "when": "2026-12-22T01:15Z",
 "eid": "401873139"
 },
-"src": "mercado + modelo"
+"src": "mercado + modelo",
+"result": "lost"
 }
 ],
 "odds": 1.5,
 "prob": 0.685,
 "min_odds": 1.5,
-"status": "pending",
+"status": "lost",
 "display": {
 "legs": [
 {
@@ -468,7 +481,9 @@
 "min_odds": 1.5,
 "score": 0.7445600000000001
 },
-"odds_assumed": true
+"odds_assumed": true,
+"profit": -1.0,
+"settled": "2026-12-22T04:29+00:00"
 },
 "77ce77e89542": {
 "kind": "dia_varios",
@@ -746,7 +761,8 @@
 "home": "MIA",
 "away": "CHI",
 "when": "2026-12-22T00:30Z"
-}
+},
+"result": "lost"
 },
 {
 "sport": "Fútbol",
@@ -774,8 +790,10 @@
 "odds": 7.54,
 "prob": 0.156,
 "min_odds": 6.6,
-"status": "pending",
-"ev": 0.176
+"status": "lost",
+"ev": 0.176,
+"profit": -1.0,
+"settled": "2026-12-22T04:29+00:00"
 },
 "0843e45f4650": {
 "kind": "sugerida",
@@ -861,7 +879,8 @@
 "home": "BKN",
 "away": "POR",
 "when": "2026-12-22T00:30Z"
-}
+},
+"result": "won"
 },
 {
 "sport": "Fútbol",
@@ -889,8 +908,10 @@
 "odds": 6.63,
 "prob": 0.172,
 "min_odds": 5.99,
-"status": "pending",
-"ev": 0.141
+"status": "won",
+"ev": 0.141,
+"profit": 5.63,
+"settled": "2026-12-22T04:29+00:00"
 },
 "c511e1dded18": {
 "kind": "sugerida",
@@ -916,7 +937,8 @@
 "home": "MIN",
 "away": "PHX",
 "when": "2026-12-22T01:00Z"
-}
+},
+"result": "won"
 },
 {
 "sport": "Fútbol",
@@ -944,8 +966,10 @@
 "odds": 8.24,
 "prob": 0.132,
 "min_odds": 7.78,
-"status": "pending",
-"ev": 0.091
+"status": "won",
+"ev": 0.091,
+"profit": 7.24,
+"settled": "2026-12-22T04:29+00:00"
 },
 "57f4381dddf2": {
 "kind": "sugerida",
@@ -1147,7 +1171,8 @@
 "home": "BKN",
 "away": "POR",
 "when": "2026-12-22T00:30Z"
-}
+},
+"result": "won"
 },
 {
 "sport": "NHL",
@@ -1176,8 +1201,10 @@
 "odds": 9.44,
 "prob": 0.121,
 "min_odds": 8.52,
-"status": "pending",
-"ev": 0.141
+"status": "won",
+"ev": 0.141,
+"profit": 8.44,
+"settled": "2026-12-22T04:29+00:00"
 },
 "7778d9a1583b": {
 "kind": "sugerida",
@@ -1325,15 +1352,18 @@
 "home": "KC",
 "away": "NE",
 "when": "2026-12-22T01:15Z"
-}
+},
+"result": "won"
 }
 ],
 "odds": 1.901,
 "prob": 0.542,
 "min_odds": 1.9,
-"status": "pending",
+"status": "won",
 "ev": 0.03,
 "warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
-"consensus": false
+"consensus": false,
+"profit": 0.901,
+"settled": "2026-12-22T04:29+00:00"
 }
 }

@@ -13,7 +13,8 @@
 "mkt_close": 0.217,
 "close_seen": "2026-12-22T03:15+00:00",
 "odds_close": 4.9,
-"clv": -0.1993
+"clv": -0.1993,
+"closed": true
 },
 "NBA|CHI @ MIA|2026-12-22|Ganador|CHI": {
 "sport": "NBA",
@@ -44,7 +45,7 @@
 "prob": 0.253,
 "mkt_open": 0.227,
 "mkt_close": 0.208,
-"close_seen": "2026-12-22T03:15+00:00",
+"close_seen": "2026-12-22T04:29+00:00",
 "odds_close": 4.3,
 "clv": -0.1264
 },
@@ -113,7 +114,8 @@
 "mkt_close": 0.491,
 "close_seen": "2026-12-21T14:15+00:00",
 "odds_close": 1.98,
-"clv": -0.0416
+"clv": -0.0416,
+"closed": true
 },
 "NBA|POR @ BKN|2026-12-22|Ganador|BKN": {
 "sport": "NBA",
@@ -214,7 +216,8 @@
 "mkt_close": 0.489,
 "close_seen": "2026-12-21T18:50+00:00",
 "odds_close": 1.952,
-"clv": -0.0455
+"clv": -0.0455,
+"closed": true
 },
 "NBA|SAC @ ORL|2026-12-22|Hándicap|SAC +12.5": {
 "sport": "NBA",
