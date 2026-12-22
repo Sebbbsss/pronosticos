@@ -11,7 +11,7 @@
 "prob": 0.301,
 "mkt_open": 0.26,
 "mkt_close": 0.217,
-"close_seen": "2026-12-22T00:59+00:00",
+"close_seen": "2026-12-22T01:04+00:00",
 "odds_close": 4.9,
 "clv": -0.1993
 },
@@ -44,7 +44,7 @@
 "prob": 0.253,
 "mkt_open": 0.227,
 "mkt_close": 0.208,
-"close_seen": "2026-12-22T00:59+00:00",
+"close_seen": "2026-12-22T01:04+00:00",
 "odds_close": 4.3,
 "clv": -0.1264
 },
@@ -77,7 +77,7 @@
 "prob": 0.532,
 "mkt_open": 0.497,
 "mkt_close": 0.5,
-"close_seen": "2026-12-22T00:59+00:00",
+"close_seen": "2026-12-22T01:04+00:00",
 "odds_close": 1.95,
 "clv": -0.02
 },
@@ -95,7 +95,8 @@
 "mkt_close": 0.27,
 "close_seen": "2026-12-22T00:59+00:00",
 "odds_close": 3.75,
-"clv": 0.0395
+"clv": 0.0395,
+"closed": true
 },
 "NBA|DEN @ LAC|Hándicap|LAC +8.5": {
 "sport": "NBA",
