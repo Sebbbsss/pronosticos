@@ -10,10 +10,10 @@
 "book": null,
 "prob": 0.301,
 "mkt_open": 0.26,
-"mkt_close": 0.256,
-"close_seen": "2026-12-21T23:59+00:00",
-"odds_close": 3.95,
-"clv": -0.0554
+"mkt_close": 0.217,
+"close_seen": "2026-12-22T00:14+00:00",
+"odds_close": 4.9,
+"clv": -0.1993
 },
 "NBA|CHI @ MIA|Ganador|CHI": {
 "sport": "NBA",
@@ -26,10 +26,10 @@
 "book": "Unibet (SE)",
 "prob": 0.303,
 "mkt_open": 0.28,
-"mkt_close": 0.28,
-"close_seen": "2026-12-21T23:59+00:00",
-"odds_close": 3.75,
-"clv": 0.022
+"mkt_close": 0.297,
+"close_seen": "2026-12-22T00:14+00:00",
+"odds_close": 3.42,
+"clv": 0.084
 },
 "Fútbol|Internazionale vs Lazio|1X2|2 Lazio": {
 "sport": "Fútbol",
@@ -42,10 +42,10 @@
 "book": "DraftKings",
 "prob": 0.253,
 "mkt_open": 0.227,
-"mkt_close": 0.202,
-"close_seen": "2026-12-21T23:59+00:00",
-"odds_close": 4.4,
-"clv": -0.1516
+"mkt_close": 0.208,
+"close_seen": "2026-12-22T00:14+00:00",
+"odds_close": 4.3,
+"clv": -0.1264
 },
 "NBA|PHI @ CHA|Ganador|CHA": {
 "sport": "NBA",
@@ -61,7 +61,8 @@
 "mkt_close": 0.433,
 "close_seen": "2026-12-21T23:59+00:00",
 "odds_close": 2.3,
-"clv": -0.1124
+"clv": -0.1124,
+"closed": true
 },
 "NFL|NE @ KC|Hándicap|NE +10.5": {
 "sport": "NFL",
@@ -74,10 +75,10 @@
 "book": "Pinnacle",
 "prob": 0.532,
 "mkt_open": 0.497,
-"mkt_close": 0.497,
-"close_seen": "2026-12-21T23:59+00:00",
-"odds_close": 1.96,
-"clv": -0.0259
+"mkt_close": 0.5,
+"close_seen": "2026-12-22T00:14+00:00",
+"odds_close": 1.95,
+"clv": -0.02
 },
 "NBA|PHX @ MIN|Ganador|PHX": {
 "sport": "NBA",
@@ -90,10 +91,10 @@
 "book": "1xBet",
 "prob": 0.27,
 "mkt_open": 0.267,
-"mkt_close": 0.25,
-"close_seen": "2026-12-21T23:59+00:00",
-"odds_close": 4.1,
-"clv": -0.0375
+"mkt_close": 0.27,
+"close_seen": "2026-12-22T00:14+00:00",
+"odds_close": 3.75,
+"clv": 0.0395
 },
 "NBA|DEN @ LAC|Hándicap|LAC +8.5": {
 "sport": "NBA",
@@ -122,10 +123,10 @@
 "book": "Everygame",
 "prob": 0.334,
 "mkt_open": 0.327,
-"mkt_close": 0.327,
-"close_seen": "2026-12-21T23:59+00:00",
-"odds_close": 3.3,
-"clv": 0.0791
+"mkt_close": 0.255,
+"close_seen": "2026-12-22T00:14+00:00",
+"odds_close": 4.12,
+"clv": -0.1585
 },
 "NBA|PHI @ CHA|Hándicap|CHA +2.5": {
 "sport": "NBA",
@@ -141,7 +142,8 @@
 "mkt_close": 0.5,
 "close_seen": "2026-12-21T14:15+00:00",
 "odds_close": 1.95,
-"clv": -0.025
+"clv": -0.025,
+"closed": true
 },
 "Fútbol|Chelsea vs Aston Villa|1X2|2 Aston Villa": {
 "sport": "Fútbol",
@@ -224,7 +226,8 @@
 "mkt_close": 0.514,
 "close_seen": "2026-12-21T15:57+00:00",
 "odds_close": 1.855,
-"clv": -0.0465
+"clv": -0.0465,
+"closed": true
 },
 "NHL|WSH @ TOR|Hándicap|WSH -1.5": {
 "sport": "NHL",
