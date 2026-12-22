@@ -38,6 +38,27 @@ def base_markets(hist: pd.DataFrame) -> dict:
     return {k: (float(v) if not isinstance(v, dict) else v) for k, v in b.items()}
 
 
+def margins(ah: dict, p1: float, p2: float) -> list[float]:
+    """P(diferencia de goles <= -3, -2, -1, 0, 1, 2, >= 3) a partir de los hándicaps y del 1/X/2."""
+    h2, h3, a2, a3 = ah["-1.5"]["win"], ah["-2.5"]["win"], ah["+1.5"]["lose"], ah["+2.5"]["lose"]
+    v = [a3, a2 - a3, p2 - a2, 1 - p1 - p2, p1 - h2, h2 - h3, h3]
+    return [max(float(x), 1e-6) for x in v]
+
+
+def split_margins(p1, p2, pure, base, a: float) -> np.ndarray:
+    """Conserva el 1/X/2 y reparte cada victoria entre «por 1», «por 2» y «por 3 o más»: modelo puro acercado en `a`
+    al reparto real de la competencia. Sin esto, al cuadrar los goles con el 1/X/2 al favorito claro le salían pocas
+    victorias amplias (58% prometido, 66% real) y al no favorito demasiadas (47% contra 34%)."""
+    q, b = np.atleast_2d(np.asarray(pure, float)), np.atleast_2d(np.asarray(base, float))
+    out = np.zeros_like(q)
+    p1, p2 = np.atleast_1d(p1), np.atleast_1d(p2)
+    out[:, 3] = 1 - p1 - p2
+    for cols, p in (([4, 5, 6], p1), ([0, 1, 2], p2)):
+        sh = (1 - a) * q[:, cols] / q[:, cols].sum(1, keepdims=True) + a * b[:, cols] / b[:, cols].sum(1, keepdims=True)
+        out[:, cols] = p[:, None] * sh
+    return out
+
+
 def calibrate(gm: dict, base: dict, games: int) -> dict:
     """Encoge las probabilidades hacia la frecuencia real de la competencia (backtest_small.py): sin cuotas de
     referencia el modelo de goles se pasa de seguro, sobre todo en goles totales y con equipos de pocos partidos."""
@@ -54,6 +75,8 @@ def calibrate(gm: dict, base: dict, games: int) -> dict:
     out["o0.5"] = max(out["o0.5"], out["home_scores"], out["away_scores"])
     out["o1.5"] = max(out["o1.5"], out["home_o15"], out["away_o15"])
     out["btts"] = min(out["btts"], out["home_scores"], out["away_scores"])
+    out["margins"] = split_margins(out["1"], out["2"], margins(gm["ah_home"], gm["1"], gm["2"]),
+                                   margins(base["ah"], base["1"], base["2"]), CALIB.get("a_margin", 0.0))[0].tolist()
     out["calibrated"] = True
     return out
 

@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -17,7 +19,7 @@ from scipy.optimize import minimize_scalar
 import espn_soccer as E
 import sportsdb as SDB
 from common import CONFIG
-from espn_model import _frame, base_markets
+from espn_model import _frame, base_markets, margins, split_margins
 from football import fit_goals, goal_markets, score_matrix
 
 DAYS, STEP = 400, 14
@@ -52,9 +54,9 @@ def groups():
         yield f"sdb:{pais} {nombre}", (lambda l=lid: _sdb_frame([l])), (lambda l=lid, s=sup: _sdb_frame([l] + s))
 
 
-def collect():
+def _collect_one(ix):
     out = []
-    for name, tgt_f, hist_f in groups():
+    for name, tgt_f, hist_f in list(groups())[ix:ix + 1]:
         tgt = tgt_f()
         if tgt.empty:
             continue
@@ -87,9 +89,26 @@ def collect():
                             "over": int(r["hg"] + r["ag"] > 2.5),
                             **{f"m_{k}": g[k] for k in GOALS}, **{f"b_{k}": bm[k] for k in GOALS},
                             **{f"y_{k}": int(f(r["hg"], r["ag"])) for k, f in GOALS.items()},
+                            **{f"m_d{k}": v for k, v in enumerate(margins(g["ah_home"], g["1"], g["2"]))},
+                            **{f"b_d{k}": v for k, v in enumerate(margins(bm["ah"], bm["1"], bm["2"]))},
+                            "d": int(np.clip(r["hg"] - r["ag"], -3, 3)) + 3,
                             "games": min(gf["games"].get(r["home"], 0), gf["games"].get(r["away"], 0))})
         print(f"{name:40} {len(out) - n0:5} predicciones", flush=True)
-    return pd.DataFrame(out)
+    return out
+
+
+def collect():
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # un hilo por proceso: el paralelo va por competencia
+    with ProcessPoolExecutor(max(2, (os.cpu_count() or 4) - 2)) as ex:
+        return pd.DataFrame([r for rows in ex.map(_collect_one, range(len(list(groups())))) for r in rows])
+
+
+def ll_margin(d, a, rows=False):
+    """Diferencia de goles (7 casos), sin tocar el 1/X/2: solo mide el reparto de las victorias."""
+    q = split_margins(d["p1"].to_numpy(), d["p2"].to_numpy(), d[[f"m_d{k}" for k in range(7)]].to_numpy(),
+                      d[[f"b_d{k}" for k in range(7)]].to_numpy(), a)
+    v = -np.log(np.clip(q[np.arange(len(d)), d["d"].to_numpy()], 1e-4, 1))
+    return v if rows else float(v.mean())
 
 
 def ll_1x2(d, a, rows=False):
@@ -202,6 +221,9 @@ if __name__ == "__main__":
     a_of = lambda g: next(b["a_1x2"] for b in full["buckets"] if b["min"] <= g < b["max"])  # noqa: E731
     for row in reliability(d, a_of):
         print(row)
+    a = minimize_scalar(lambda a: ll_margin(d, a), bounds=(0, 1), method="bounded").x
+    m, lo = cv_gain(d, ll_margin)
+    full["a_margin"], full["a_margin_cv"] = round(a, 3) if lo > 0 else 0.0, [round(m, 5), round(lo, 5)]
     full["n"] = len(d)
     (CONFIG / "small_calib.json").write_text(json.dumps(full, indent=1), encoding="utf-8")
     print(json.dumps(full, indent=1))

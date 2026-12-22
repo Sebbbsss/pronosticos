@@ -59,6 +59,12 @@ def rake(M: np.ndarray, g: dict, iters: int = 60) -> np.ndarray:
              [(A == 0, 1 - g["away_scores"]), (A == 1, g["away_scores"] - g["away_o15"]), (A > 1, g["away_o15"])],
              [((H > 0) & (A > 0), g["btts"]), (~((H > 0) & (A > 0)), 1 - g["btts"])],
              [(H > A, g["1"]), (H == A, g["X"]), (H < A, g["2"])]]
+    if g.get("margins"):
+        # Ligas sin cuotas: solo ambos marcan, goles totales y diferencia de goles (espn_model.split_margins), en ese
+        # orden y pocas vueltas. Exigir además los goles por equipo deformaba la matriz (condiciones que chocan): en 7.468 partidos el marcador exacto
+        # pasa de 3.063 a 3.017 de log-loss, también mejoran hándicaps, totales y ambos marcan, y el resto queda igual
+        D = np.clip(H - A, -3, 3)
+        parts, iters = [parts[3], parts[0], [(D == k, g["margins"][k + 3]) for k in range(-3, 4)]], 3
     M = M / M.sum()
     for _ in range(iters):
         for part in parts:
@@ -76,6 +82,7 @@ def football(fut: dict | None, weight_of) -> None:
         # todos los mercados salen de la misma matriz: en 7.468 partidos los goles por equipo mejoran 0.001-0.002 de
         # log-loss y los totales quedan igual (0.0004 peor en más de 2.5), y nada se contradice entre pestañas
         m["goals"].update(goal_markets(model_M))
+        m["goals"].pop("margins", None)
         m["matrix"] = _mat(model_M)
         p = (m.get("mkt") or {}).get("p")
         if not p or not all(p):
