@@ -71,12 +71,17 @@ def _row(e: dict) -> dict:
 CUP_ROUNDS = list(range(0, 11)) + [16, 32, 64, 125, 150, 160, 170, 180, 200, 500]
 
 
-def update_league(lid: str, current: str, max_round: int = 50, cup: bool = False) -> list[dict]:
-    """Descarga (o completa) las dos últimas temporadas por jornada. Devuelve todos los partidos."""
+def _day(now: datetime) -> str:
+    """El día de las revisiones diarias cambia a las 06:00 de Ecuador, no en plena jornada."""
+    return (now - timedelta(hours=11)).date().isoformat()
+
+
+def update_league(lid: str, current: str, max_round: int = 50, cup: bool = False, deadline: float | None = None) -> bool:
+    """Descarga (o completa) las dos últimas temporadas por jornada. Si llega a `deadline` guarda lo que lleva y
+    devuelve False: la próxima corrida sigue desde ahí."""
     DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
-    rows = []
-    today = now.date().isoformat()
+    cut, today = False, _day(now)
     for season in _seasons(current):
         f = DIR / f"{lid}_{season}.json"
         cache = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
@@ -98,6 +103,9 @@ def update_league(lid: str, current: str, max_round: int = 50, cup: bool = False
                 # jornadas lejanas en el futuro: basta con pedirlas cuando se acerquen
                 if have and min(datetime.fromisoformat(x["date"]) for x in have) > now + timedelta(days=10):
                     continue
+                if deadline and time.time() > deadline:
+                    cut = True
+                    break
                 j = _get("eventsround.php", {"id": lid, "r": r, "s": season})
                 if j is None:
                     break
@@ -112,12 +120,13 @@ def update_league(lid: str, current: str, max_round: int = 50, cup: bool = False
                     if empty >= 3 and not cup:
                         break
             # temporada pasada sin partidos pendientes de los últimos 30 días: no se vuelve a pedir
-            if season != current and cache and not any(not x["done"] and datetime.fromisoformat(x["date"]) > now - timedelta(days=30)
+            if not cut and season != current and cache and not any(not x["done"] and datetime.fromisoformat(x["date"]) > now - timedelta(days=30)
                                                        for v in cache.values() for x in v):
                 complete = True
-        rows += [x for v in cache.values() for x in v]
         f.write_text(json.dumps({**cache, "_empty": empties, "_complete": complete}, ensure_ascii=False), encoding="utf-8")
-    return rows
+        if cut:
+            return False
+    return True
 
 
 def discover(countries: list[str]) -> dict:
@@ -201,7 +210,7 @@ def update(budget_s: int = 600, extra_sync: list[str] = ()) -> list[str]:
     t0, now = time.time(), datetime.now(timezone.utc)
     DIR.mkdir(parents=True, exist_ok=True)
     st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    today = (now - timedelta(hours=11)).date().isoformat()  # el día cambia a las 06:00 de Ecuador, no en plena jornada
+    today = _day(now)
     for lid in TARGETS:
         if time.time() - t0 > budget_s / 2:
             break
@@ -231,7 +240,9 @@ def update(budget_s: int = 600, extra_sync: list[str] = ()) -> list[str]:
             season = _season_of(x)
             if not season:
                 continue
-            update_league(x, season, cup=bool(TARGETS.get(x, ("", "", []))[2]))
+            if not update_league(x, season, cup=bool(TARGETS.get(x, ("", "", []))[2]), deadline=t0 + budget_s):
+                print("TheSportsDB: tiempo agotado a mitad de una liga, sigue en la próxima actualización")
+                break
             s["synced"] = now.isoformat()
             STATE.write_text(json.dumps(st, indent=0), encoding="utf-8")
     print(f"TheSportsDB: {len(active)} competencias con partidos en los próximos {ACTIVE_DAYS} días, {int(time.time() - t0)} s")
