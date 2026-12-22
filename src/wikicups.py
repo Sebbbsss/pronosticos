@@ -112,7 +112,8 @@ def parse(s: str, tz: str) -> list[dict]:
                 f[m.group(1).lower()] = m.group(2)
         d, h, a = _date(f.get("date")), _clean(f.get("team1")), _clean(f.get("team2"))
         if d and h and a:
-            out.append((d, f.get("time"), h, a, f.get("score")))
+            extra = " (aet)" if (f.get("aet") or "").strip() or (f.get("penaltyscore") or "").strip() else ""
+            out.append((d, f.get("time"), h, a, (f.get("score") or "") + extra))
     # 2) plantillas «OneLegResult» con fila de fecha antes; 3) tablas con fecha en fila o en celda
     cur = None
     for line in re.split(r"\n", s):
@@ -154,7 +155,8 @@ def parse(s: str, tz: str) -> list[dict]:
         seen.add(key)
         when, tbd = _when(d, t, tz)
         m = SCORE_RE.match(re.sub(r"'''?", "", sc or ""))
-        res.append({"id": f"{d[0]}{d[1]:02d}{d[2]:02d}|{h}|{a}", "date": when, "time_tbd": tbd, "home": h, "away": a,
+        et = bool(re.search(r"a\.?\s?e\.?\s?t|after extra time|penalt|\bpen\b|\(p\)", sc or "", re.I))
+        res.append({**({"et": True} if et else {}), "id": f"{d[0]}{d[1]:02d}{d[2]:02d}|{h}|{a}", "date": when, "time_tbd": tbd, "home": h, "away": a,
                     "hg": int(m.group(1)) if m else None, "ag": int(m.group(2)) if m else None, "done": bool(m)})
     return res
 

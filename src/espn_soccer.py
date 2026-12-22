@@ -6,6 +6,7 @@ Caché por liga en data/espn_soccer/{slug}.json: cada fecha pasada se descarga u
 from __future__ import annotations
 
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -144,6 +145,27 @@ def _odds(c: dict) -> dict:
     return {k: v for k, v in out.items() if v is not None}
 
 
+def _regular_time(c: dict, side: dict, score: tuple) -> tuple:
+    """Marcador a los 90 minutos (con descuento) de un partido con prórroga o penales: ESPN da el final, pero las casas
+    liquidan a los 90. Se restan los goles del minuto 91 en adelante; si el detalle no cuadra con el final, (None, None)."""
+    ids = [side[k]["team"]["id"] for k in ("home", "away")]
+    goals = [d for d in c.get("details") or [] if d.get("scoringPlay") and not d.get("shootout")]
+    late, total = [0, 0], [0, 0]
+    for d in goals:
+        tid = (d.get("team") or {}).get("id")
+        if tid not in ids:
+            return None, None
+        i = ids.index(tid)
+        total[i] += 1
+        m = re.match(r"(\d+)", str((d.get("clock") or {}).get("displayValue") or ""))
+        if not m:
+            return None, None
+        late[i] += int(m.group(1)) > 90   # «90'+4'» es tiempo reglamentario
+    if tuple(total) != tuple(score):
+        return None, None
+    return score[0] - late[0], score[1] - late[1]
+
+
 def _compact(e: dict) -> dict | None:
     c = e["competitions"][0]
     side = {t["homeAway"]: t for t in c["competitors"]}
@@ -160,6 +182,9 @@ def _compact(e: dict) -> dict | None:
                 row[k] = int(t.get("score"))
             except (TypeError, ValueError):
                 row[k] = None
+        if row["detail"] in ("STATUS_FINAL_AET", "STATUS_FINAL_PEN"):
+            row["et"], row["final"] = True, [row["hg"], row["ag"]]
+            row["hg"], row["ag"] = _regular_time(c, side, (row["hg"], row["ag"]))
         for s, t in (("h", side["home"]), ("a", side["away"])):
             vals = {x["name"]: x.get("displayValue") for x in t.get("statistics") or []}
             for k, name in STATS.items():

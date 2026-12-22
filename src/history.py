@@ -20,7 +20,7 @@ VOID_AFTER = timedelta(days=4)
 # Etapas del modelo: cada pick pertenece a la etapa en la que se publicó. Al cambiar cálculos que muevan las
 # probabilidades, añadir una fila con la hora (UTC) en que quedó publicado; la última es el modelo actual.
 STAGES = [{"id": "e1", "from": None},
-          {"id": "e2", "from": "2026-12-22T01:32+00:00"}]  # una sola matriz de goles, 1.ª mitad NBA desde la línea, tarjetas, reparto de victorias por margen en todas las ligas
+          {"id": "e2", "from": "2026-12-22T03:00+00:00"}]  # marcador a los 90 en copas, una sola matriz de goles, 1.ª mitad NBA desde la línea, tarjetas, reparto de victorias por margen en todas las ligas
 # Ligas de football-data -> misma liga en ESPN (resultados al día; football-data actualiza 1-2 veces por semana)
 DIV_ESPN = {"E0": "eng.1", "E1": "eng.2", "E2": "eng.3", "E3": "eng.4", "SP1": "esp.1", "SP2": "esp.2", "D1": "ger.1",
             "D2": "ger.2", "I1": "ita.1", "I2": "ita.2", "F1": "fra.1", "F2": "fra.2", "N1": "ned.1", "P1": "por.1",
@@ -168,6 +168,7 @@ class Results:
         return m if m and m.get("done") else None
 
     def football(self, ids):
+        """Resultado a los 90 minutos. Si hubo prórroga y no se conoce el marcador a los 90, None (acaba en nula)."""
         import espn_soccer as E
         from odds_api import _sim
         div, when = ids.get("div"), _t(ids["when"])
@@ -175,14 +176,14 @@ class Results:
             import wikicups
             rows = self._get(div, lambda: wikicups.update([div[5:]])[div[5:]]) or []
             for r in rows:
-                if r["done"] and abs((_t(r["date"]) - when).total_seconds()) <= 48 * 3600 \
+                if r["done"] and not r.get("et") and abs((_t(r["date"]) - when).total_seconds()) <= 48 * 3600 \
                         and _sim(ids["home"], r["home"]) >= 0.9 and _sim(ids["away"], r["away"]) >= 0.9:
                     return {"done": True, "hs": r["hg"], "as": r["ag"], "stats": {}}
             return None
         if str(div).startswith("sdb."):  # ligas de TheSportsDB (solo goles)
             import sportsdb
             for r in self._get(div, lambda: sportsdb.load(div[4:])) or []:
-                if r["done"] and abs((_t(r["date"]) - when).total_seconds()) <= 36 * 3600 \
+                if r["done"] and not r.get("et") and abs((_t(r["date"]) - when).total_seconds()) <= 36 * 3600 \
                         and _sim(ids["home"], r["home"]) >= 0.9 and _sim(ids["away"], r["away"]) >= 0.9:
                     return {"done": True, "hs": r["hg"], "as": r["ag"], "stats": {}}
             return None
@@ -190,7 +191,7 @@ class Results:
         rows = self._get("espn_" + slug, lambda: E.load(slug)) or []
         best, sc = None, 0.0
         for r in rows:
-            if not r.get("done") or abs((_t(r["date"]) - when).total_seconds()) > 36 * 3600:
+            if not r.get("done") or r.get("hg") is None or abs((_t(r["date"]) - when).total_seconds()) > 36 * 3600:
                 continue
             s = min(_sim(ids["home"], r["home"]), _sim(ids["away"], r["away"]))
             if s > sc:
@@ -198,6 +199,8 @@ class Results:
         if best and sc >= 0.6:
             g = lambda k: best.get(k)  # noqa: E731
             cards = lambda s: (g(f"{s}_yellow") or 0) + (g(f"{s}_red") or 0) if g(f"{s}_yellow") is not None else None  # noqa: E731
+            if best.get("et"):  # córners, tarjetas y tiros incluyen la prórroga: no sirven para liquidar
+                return {"done": True, "hs": best["hg"], "as": best["ag"], "stats": {}}
             return {"done": True, "hs": best["hg"], "as": best["ag"],
                     "stats": {"corners": (g("h_corners"), g("a_corners")), "cards": (cards("h"), cards("a")),
                               "sot": (g("h_sot"), g("a_sot")), "shots": (g("h_shots"), g("a_shots"))}}
@@ -369,6 +372,10 @@ EVENTS = DATA / "history" / "events.json"
 KEEP_DAYS = 21
 
 
+def prop_key(sp: dict) -> str:
+    return f"{sp['pid']}|{sp['stat']}|{float(sp['line']):g}|{'mas' if sp['over'] else 'menos'}"
+
+
 def _ek(vkey, when):
     return f"{vkey}|{str(when)[:16]}"
 
@@ -406,6 +413,13 @@ def track_events(nba, fut, extra, ten) -> None:
     EVENTS.parent.mkdir(parents=True, exist_ok=True)
     EVENTS.write_text(json.dumps(ev, ensure_ascii=False), encoding="utf-8")
     out = {k: e["res"] for k, e in ev.items() if "res" in e}
+    # Apuestas de jugadores de las combinadas publicadas: su resultado, para que «Mis apuestas» también las liquide
+    for e in _load().values():
+        for l in e["legs"]:
+            sp = l.get("spec") or {}
+            if sp.get("t") == "prop" and l.get("result") and _t(l["when"]) > now - timedelta(days=KEEP_DAYS):
+                k = _ek(f"{l['sport']}|{l['event']}", l["when"])
+                out[k] = {**out.get(k, {}), "props": {**out.get(k, {}).get("props", {}), prop_key(sp): l["result"]}}
     (SITE_DATA / "results.json").write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "results": out}, ensure_ascii=False), encoding="utf-8")
     print(f"Resultados públicos: {len(out)} de {len(ev)} partidos seguidos")
 

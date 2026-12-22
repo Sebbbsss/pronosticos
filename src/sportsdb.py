@@ -65,6 +65,7 @@ def _row(e: dict) -> dict:
     done = hs not in (None, "") and as_ not in (None, "") and (e.get("strStatus") or "FT") not in ("NS", "Not Started", "Postponed")
     return {"id": e["idEvent"], "date": when.replace("Z", "+00:00"), "home": e["strHomeTeam"], "away": e["strAwayTeam"],
             "hg": int(hs) if done else None, "ag": int(as_) if done else None, "done": bool(done),
+            **({"et": True} if str(e.get("strStatus") or "").upper() in ("AET", "PEN", "AP", "ET", "P") else {}),
             "round": e.get("intRound"), "home_logo": e.get("strHomeTeamBadge"), "away_logo": e.get("strAwayTeamBadge")}
 
 

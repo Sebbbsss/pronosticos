@@ -878,6 +878,7 @@ function specFor(key, label, ev) {
 }
 function evalSpec(sp, r) {
   if (!sp || !r) return null;
+  if (sp.t === "prop") return r.props?.[`${sp.pid}|${sp.stat}|${sp.line}|${sp.over ? "mas" : "menos"}`] || null;
   if (sp.t === "tml") return r.ret ? "void" : r.winner === sp.p ? "won" : "lost";
   const hs = r.hs, as = r.as;
   if (hs == null) return null;
