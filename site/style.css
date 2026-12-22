@@ -29,8 +29,9 @@ button { font: inherit; color: inherit; }
 .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
 .topbar-in { max-width: 1440px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 0 20px; height: 56px; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
-.mark { width: 20px; height: 20px; border-radius: 5px; background:
-  linear-gradient(90deg, var(--home) 0 45%, var(--draw) 45% 70%, var(--away) 70% 100%); }
+.mark { width: 22px; height: 19px; flex: none; }
+.wordmark { font-family: Archivo, Inter, sans-serif; font-stretch: 118%; font-weight: 650; font-size: 16px; letter-spacing: 0; }
+.wordmark i { font-style: normal; color: #8f9bb3; }
 .sports { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
 .sports button { background: none; border: 0; padding: 8px 12px; border-radius: 999px; color: var(--text-2); cursor: pointer; white-space: nowrap; font-weight: 500; }
 .sports button:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }

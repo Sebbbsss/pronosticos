@@ -1123,7 +1123,7 @@ function bindBackup(el) {
   };
   $("#bk-save", el).onclick = () => {
     const a = document.createElement("a"), url = URL.createObjectURL(new Blob([backupText()], { type: "application/json" }));
-    a.href = url; a.download = `linea-justa-copia-${new Date().toLocaleDateString("en-CA", { timeZone: TZ })}.json`; a.click();
+    a.href = url; a.download = `xpecta99-copia-${new Date().toLocaleDateString("en-CA", { timeZone: TZ })}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     msg("Copia descargada. Para recuperarla usa «Cargar archivo».");
   };
