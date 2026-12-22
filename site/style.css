@@ -262,7 +262,7 @@ tr.bench td { opacity: .5; }
 
 /* en el celular los botones de la barra no caben: van en una fila propia */
 .mnav { display: none; }
-@media (max-width: 1320px) {
+@media (max-width: 1420px) {
   .topbar .ghost { display: none; }
   .mnav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 12px 20px 0; }
   .mnav button { flex: none; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; color: var(--text-2); cursor: pointer; }
@@ -295,3 +295,22 @@ tr.bench td { opacity: .5; }
 @media (max-width: 820px) { #bk-text { font-size: 16px; } }
 .hist-list .t { gap: 8px; } .hist-list .t > span:last-child:not(:first-child) { flex: none; white-space: nowrap; }
 .kv { gap: 10px; } .kv > :last-child { text-align: right; }
+
+/* guía de hoy */
+@media (min-width: 1421px) { .topbar-in { gap: 8px; } .ghost { padding: 6px 10px; } }
+.ghost.hot, .mnav button.hot { color: var(--text); border-color: var(--pos); }
+.gs { border-top: 1px solid var(--line); padding: 14px 0 14px 34px; }
+.gs-h { display: flex; align-items: center; gap: 10px; margin: 0 0 8px -34px; }
+.gs-h h4 { margin: 0; flex: 1; min-width: 0; }
+.gs-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: 13px; font-weight: 700; }
+.gs-s { flex: none; font-size: 12px; color: var(--text-2); } .gs-s.pos { color: var(--pos); } .gs-s.warn { color: var(--warn); }
+.gs .m .note { margin: 0; }
+.gs p { margin-top: 4px; margin-bottom: 4px; }
+.gs .t, .gs .m { display: flex; justify-content: space-between; gap: 10px; }
+.gs .t { font-size: 12px; color: var(--muted); } .gs .m { margin: 3px 0; font-size: 14px; }
+.gs .m > .num { flex: none; text-align: right; } .gs .m > span:first-child { min-width: 0; }
+.gs .row-btns { margin-top: 6px; } .gs details.alt { padding: 6px 0 0; }
+.gp + .gp { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 10px; }
+@media (max-width: 820px) { .gs { padding-left: 0; } .gs-h { margin-left: 0; } }
+.guide > p.note:last-child { border-top: 1px solid var(--line); padding-top: 12px; }
+.prose p.warn-note { color: var(--warn); }

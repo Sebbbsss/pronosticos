@@ -1124,8 +1124,7 @@ function openMyOdds() {
     ${rows.length ? `<p class="note">«Hace X h» en amarillo: la cuota tiene más de 3 horas, compruébala otra vez.</p>` : ""}</div>`, (el) => {
     $$("[data-bet]", el).forEach((x) => (x.onclick = () => { const r = rows[+x.dataset.bet], b = r.odds[0];
       betDialog([{ evKey: r.k, event: r.e.label, label: `${r.c.label} (${r.c.title})`, spec: r.c.leg ? specFor(r.c.leg, r.c.label, r.e) : null, when: r.e.when }], r.c.p, b.o, b.house); }));
-    $$("[data-go]", el).forEach((x) => (x.onclick = () => { const e = rows[+x.dataset.go].e; closeModal(); S.day = "all"; S.onlyValue = false; $("#only-value").checked = false;
-      $$("#day-seg button").forEach((d) => d.classList.toggle("on", d.dataset.day === "all")); setSport(e.sport); select(e.id); }));
+    $$("[data-go]", el).forEach((x) => (x.onclick = () => { goEvent(rows[+x.dataset.go].e); }));
     const drop = (k, key) => {
       const all = loadHouseOdds();
       all[k].o = Object.fromEntries(Object.entries(all[k].o).filter(([x]) => x !== key));
@@ -1139,6 +1138,85 @@ function openMyOdds() {
   });
 }
 $("#open-odds").onclick = openMyOdds;
+
+function goEvent(e) {
+  closeModal(); S.day = "all"; S.onlyValue = false; $("#only-value").checked = false;
+  $$("#day-seg button").forEach((d) => d.classList.toggle("on", d.dataset.day === "all"));
+  setSport(e.sport); select(e.id);
+}
+
+// ---------- Guía de hoy: qué mirar y en qué orden ----------
+const isToday = (iso) => dayOffset(iso) === 0;
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+function guideData(bets) {
+  const live = (x) => !started(x.when), p = S.data.picks || {};
+  const byTime = (a, b) => Date.parse(a.when) - Date.parse(b.when);
+  // primero lo mejor respaldado: sin aviso, con doble confirmación y con más ventaja
+  const rank = (a, b) => !!a.warning - !!b.warning || !!b.consensus - !!a.consensus || b.ev - a.ev;
+  const value = (p.value || []).filter(live).sort(rank);
+  const all = p.daily?.all, open = (c) => c && c.legs.every((l) => live(l) && isToday(l.when));
+  const mine = myOdds();
+  const pend = bets.filter((b) => b.status === "pending");
+  // más de 6 h desde el último partido y sigue pendiente: hay que marcarla a mano
+  const manual = pend.filter((b) => b.legs.every((l) => l.when) && Math.max(...b.legs.map((l) => Date.parse(l.when))) < Date.now() - 6 * 36e5);
+  const settled = bets.filter((b) => ["won", "lost"].includes(b.status) && b.settled && isToday(b.settled));
+  return {
+    left: S.events.filter((e) => live(e) && isToday(e.when)).sort(byTime),
+    today: value.filter((x) => isToday(x.when)), later: value.filter((x) => !isToday(x.when)),
+    combo: open(all?.best) ? all.best : (all?.alternatives || []).find(open) || null, comboLate: !!all?.best && !open(all.best),
+    good: mine.rows.filter((r) => r.v.cls === "pos"), arbs: mine.arbs, typed: mine.rows,
+    old: mine.rows.filter((r) => Date.now() - r.odds[0].t > 3 * 36e5).length,
+    refArbs: p.arbs || [], pend, manual, settled, pnl: settled.reduce((a, b) => a + betProfit(b), 0),
+  };
+}
+async function openGuide() {
+  const g = guideData(await settleBets()), age = Math.floor((Date.now() - Date.parse(S.data.meta?.updated)) / 6e4);
+  const findEv = (x) => S.events.find((e) => e.vkey === `${x.sport}|${x.event}`);
+  const go = []; // partidos enlazados desde la guía
+  const goBtn = (e, txt) => (e ? `<button class="btn-sm" data-g="${go.push(e) - 1}">${txt}</button>` : "");
+  const step = (n, title, state, body) => `<section class="gs"><div class="gs-h"><span class="gs-n" aria-hidden="true">${n}</span><h4>${title}</h4><span class="gs-s ${state[1]}">${state[0]}</span></div>${body}</section>`;
+  const pick = (x) => { const e = findEv(x), had = e && g.typed.some((r) => r.e === e);
+    return `<div class="gp"><div class="t"><span>${esc(x.sport)} · ${esc(x.event)}</span><span>${isToday(x.when) ? "" : `${dayTag(x.when)} `}${hhmm(x.when)}</span></div>
+      <div class="m"><span><b>${esc(x.pick)}</b> <span class="note">${esc(x.market)}</span>${x.consensus ? ` <span class="badge-ok">✓✓</span>` : ""}</span><span class="num"><span class="note">conviene desde</span> <b class="pos">${minOdd(x.prob)}</b></span></div>
+      <div class="m"><span class="note">Prob. ${pct(x.prob, 0)} · ${esc(x.book || "referencia")} paga ${x.odds}</span></div>
+      ${x.warning ? `<div class="note warn-note">⚠ ${esc(x.warning)}</div>` : ""}
+      <div class="row-btns">${goBtn(e, had ? "Ver partido (ya pusiste cuotas)" : "Poner la cuota de mi casa")}</div></div>`; };
+  const top = g.today.slice(0, 4), rest = [...g.today.slice(4), ...g.later];
+  const s1 = step(1, "Busca estas cuotas en tu casa", g.today.length ? [plural(g.today.length, "pick hoy", "picks hoy"), "pos"] : ["nada hoy", ""],
+    (top.length ? top.map(pick).join("") : `<p class="note">No hay picks con value para lo que queda de hoy.</p>`)
+    + (rest.length ? `<details class="alt"><summary>${g.today.length > 4 ? "Más picks de hoy y de otros días" : "Próximos días"} (${rest.length})</summary>${rest.slice(0, 12).map(pick).join("")}</details>` : ""));
+  const c = g.combo;
+  const s2 = step(2, "Combinada del día", c ? [`mín ${c.min_odds}`, "pos"] : [g.comboLate ? "ya empezó" : "hoy no hay", ""],
+    c ? `${g.comboLate ? `<p class="note">La principal ya empezó. Esta es la mejor alternativa que sigue abierta; no entra en el Historial.</p>` : ""}
+      ${c.legs.map((l) => `<div class="m"><span><b>${esc(l.pick)}</b> <span class="note">${esc(l.event)} · ${hhmm(l.when)}</span></span><span class="num note">prob. ${pct(l.prob, 0)}</span></div>`).join("")}
+      <p class="note">Probabilidad conjunta ${pct(c.prob, 0)}. Solo tiene sentido si tu casa paga ${c.min_odds} o más por las dos juntas.</p><div class="row-btns"><button class="btn-sm btn-bet" id="g-combo">💾 La aposté</button></div>`
+      : `<p class="note">${g.comboLate ? "Al menos un partido ya empezó y no queda otra opción abierta hoy. Mañana sale una nueva." : "Ningún par de partidos de hoy cumple las reglas."}</p>`);
+  const nArb = g.arbs.length;
+  const s3 = step(3, "Decide con tus cuotas", g.good.length || nArb ? [[g.good.length && plural(g.good.length, "conviene", "convienen"), nArb && plural(nArb, "arbitraje", "arbitrajes")].filter(Boolean).join(" · "), "pos"] : [g.typed.length ? "ninguna conviene" : "sin cuotas", ""],
+    (g.typed.length ? `${g.good.slice(0, 3).map((r) => `<div class="m"><span><b>${esc(r.c.label)}</b> <span class="note">${esc(r.e.label)} · ${isToday(r.e.when) ? "" : `${dayTag(r.e.when)} `}${hhmm(r.e.when)}</span></span><span class="num">${r.odds[0].o} <span class="note">${esc(r.odds[0].house)}</span> <b class="pos">${evTxt(r.v.ev)}</b></span></div>`).join("")}
+      ${g.old ? `<p class="note warn-note">${plural(g.old, "cuota tiene", "cuotas tienen")} más de 3 horas: ${g.old === 1 ? "compruébala" : "compruébalas"} otra vez.</p>` : ""}
+      ${g.good.length || nArb ? "" : `<p class="note">Escribiste ${plural(g.typed.length, "cuota", "cuotas")} y ninguna llega a la mínima. No apostar también es una buena decisión.</p>`}
+      <div class="row-btns"><button class="btn-sm" data-o="open-odds">Ver Mis cuotas</button></div>`
+      : `<p class="note">Cuando escribas las cuotas del paso 1, aquí verás cuáles convienen.</p>`)
+    + (g.refArbs.length ? `<p class="note">También hay ${plural(g.refArbs.length, "arbitraje", "arbitrajes")} entre casas de referencia: ${g.refArbs.slice(0, 3).map((x) => esc(x.event)).join(", ")}. Están en la página principal, en «Arbitraje».</p>` : ""));
+  const s4 = step(4, "Tus apuestas", g.manual.length ? [`${g.manual.length} por marcar`, "warn"] : g.pend.length ? [plural(g.pend.length, "pendiente", "pendientes"), ""] : ["al día", ""],
+    `${g.settled.length ? `<div class="m"><span>Liquidadas hoy: ${g.settled.length}</span><b>${money(g.pnl)}</b></div>` : ""}
+     ${g.manual.length ? `<p class="note warn-note">${plural(g.manual.length, "apuesta terminó", "apuestas terminaron")} hace más de 6 horas y no se ${g.manual.length === 1 ? "pudo" : "pudieron"} liquidar sola${g.manual.length === 1 ? "" : "s"}: marca el resultado.</p>` : ""}
+     ${g.pend.length || g.settled.length ? "" : `<p class="note">Cuando apuestes algo, toca «💾 La aposté» y se liquidará sola.</p>`}
+     ${g.pend.length || g.settled.length ? `<div class="row-btns"><button class="btn-sm" data-o="open-bets">Ver Mis apuestas</button></div>` : ""}`);
+  const nx = g.left[0];
+  openModal(`<div class="prose guide"><h3>Guía de hoy</h3>
+    <p class="note">${nx ? `${g.left.length === 1 ? "Queda 1 partido" : `Quedan ${g.left.length} partidos`} hoy. El próximo: <b>${esc(nx.label)}</b> a las ${hhmm(nx.when)}.` : "Hoy ya no quedan partidos por empezar."}${age >= 0 ? ` Datos de hace ${age < 60 ? `${Math.max(age, 1)} min` : ageTxt(age)}.` : ""}</p>
+    ${age >= STALE_MIN ? `<p class="note warn-note">Los datos tienen más de 2 horas: recarga la página y comprueba las cuotas antes de decidir.</p>` : ""}
+    ${s1}${s2}${s3}${s4}
+    <p class="note">Si ninguna casa paga la mínima, hoy no hay nada que apostar. Es una guía estadística: ninguna selección es segura.</p></div>`, (el) => {
+    $$("[data-g]", el).forEach((b) => (b.onclick = () => goEvent(go[+b.dataset.g])));
+    $$("[data-o]", el).forEach((b) => (b.onclick = () => $("#" + b.dataset.o).click()));
+    if ($("#g-combo", el)) $("#g-combo", el).onclick = () => betDialog(c.legs.map(legFromServer), c.prob, c.min_odds);
+    el.closest(".modal-box").scrollTop = 0;
+  });
+}
+$("#open-guide").onclick = openGuide;
 
 // ---------- monto por apuesta (editable, guardado solo en este navegador) ----------
 const loadStake = () => { const v = parseFloat(localStorage.getItem("lj_stake")); return v > 0 ? v : 10; };

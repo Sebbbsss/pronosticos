@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261221s">
+<link rel="stylesheet" href="style.css?v=20261221t">
 </head>
 <body>
 <header class="topbar">
@@ -22,6 +22,7 @@
       <button data-sport="mlb">MLB</button>
       <button data-sport="nhl">NHL</button>
     </nav>
+    <button class="ghost hot" id="open-guide">Guía de hoy</button>
     <button class="ghost" id="open-odds">Mis cuotas</button>
     <button class="ghost" id="open-calc">Calculadoras</button>
     <button class="ghost" id="open-bets">Mis apuestas</button>
@@ -32,6 +33,7 @@
 </header>
 
 <nav class="mnav" aria-label="Secciones">
+  <button class="hot" data-open="open-guide">Guía de hoy</button>
   <button data-open="open-odds">Mis cuotas</button>
   <button data-open="open-hist">Historial</button>
   <button data-open="open-bets">Mis apuestas</button>
@@ -87,6 +89,6 @@
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="modal-box"><button id="modal-x" aria-label="Cerrar">✕</button><div id="modal-body"></div></div>
 </div>
-<script src="app.js?v=20261221s"></script>
+<script src="app.js?v=20261221t"></script>
 </body>
 </html>
