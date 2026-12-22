@@ -1248,6 +1248,7 @@ function byDay(curve) {
 }
 
 // ---------- historial ----------
+const lockNote = (b) => (b.repeat ? "; repite un pick de otra combinada del día, así que no cuenta en el Historial." : "; se liquida sola (ver Historial).");
 const KIND = { simple: "Picks de value (simples)", sugerida: "Combinadas sugeridas", dia_cuotas: "Combinada del día · con cuotas", dia_todos: "Combinada del día · todos los mercados", dia_varios: "Combinada de varios días" };
 const RES = { won: "✅", lost: "❌", void: "➖" };
 function curveSvg(curve) {
@@ -1290,7 +1291,7 @@ async function openHist(view) {
   const tbl = (obj, names) => `<div class="scroll"><table><tr><th></th><th class="r">Liquid.</th><th class="r">Acierto / esperado</th><th class="r">Resultado</th><th class="r">ROI</th><th class="r">Pend.</th></tr>
     ${Object.entries(obj).filter(([, a]) => a.n || a.pending).map(([k, a]) => row(names ? names[k] || k : k, a)).join("")}</table></div>`;
   openModal(`<div class="prose"><h3>Historial</h3>
-  <p class="note">Cada pick de value y cada combinada se registran al publicarse (con su cuota de ese momento) y se liquidan solos con los resultados. De cada partido y equipo cuenta solo el primer pick simple: el ganador y los hándicaps del mismo equipo casi siempre se ganan o se pierden juntos. Y cada pick cuenta en una sola combinada sugerida, la primera que se publica. Siempre el mismo monto en cada una. La combinada del día queda fija con su primera publicación del día. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima.</p>
+  <p class="note">Cada pick de value y cada combinada se registran al publicarse (con su cuota de ese momento) y se liquidan solos con los resultados. De cada partido y equipo cuenta solo el primer pick simple: el ganador y los hándicaps del mismo equipo casi siempre se ganan o se pierden juntos. Y cada pick cuenta en una sola combinada sugerida y en una sola combinada del día, la primera que se publica. Siempre el mismo monto en cada una. La combinada del día queda fija con su primera publicación del día. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima.</p>
   ${seg}
   ${stakeInput()}
   ${split && view === "all" ? `<h4>Antes y después</h4>${tbl(Object.fromEntries(st.map((s, i) => [names[i], s.total])))}` : ""}
@@ -1362,7 +1363,7 @@ function renderDaily(d) {
   const rules = `<p class="note">Reglas: cada pata con cuota de ${r.min_odd} a ${r.max_odd}, modelo y mercado de acuerdo (ambos ≥ ${pct(r.min_prob, 0)} y a menos de ${Math.round(r.max_diff * 100)} puntos), sin avisos y solo partidos de hoy (hora Ecuador) que aún no empiezan.</p>`;
   if (d.best) {
     const b = d.best;
-    box.innerHTML = tabs + (b.locked ? `<p class="note">Fijada hoy a las ${hhmm(b.locked)}; se liquida sola (ver Historial).</p>` : "") + `<div class="vrow daily"><div class="t"><span>Cuota ${b.odds} · prob. ${pct(b.prob)}</span><span class="${evCls(b.ev)}">${evTxt(b.ev)}</span></div>
+    box.innerHTML = tabs + (b.locked ? `<p class="note">Fijada hoy a las ${hhmm(b.locked)}${lockNote(b)}</p>` : "") + `<div class="vrow daily"><div class="t"><span>Cuota ${b.odds} · prob. ${pct(b.prob)}</span><span class="${evCls(b.ev)}">${evTxt(b.ev)}</span></div>
       ${b.legs.map((l) => legRow(l)).join("")}
       <div class="m"><span class="note">${b.ev >= 0 ? "Con value a estas cuotas." : "Sin value: la casa cobra margen. Juégala solo si tu casa paga la mínima o más."}${b.same_book ? "" : " Las mejores cuotas están en casas distintas: búscala entera en una sola."}</span>
       <span class="num">mín <b class="pos">${b.min_odds}</b></span></div>
@@ -1393,7 +1394,7 @@ function renderDailyAll(box, a, tabs) {
   const combo = (c, main) => `<div class="vrow daily"><div class="t"><span>Prob. ${pct(c.prob)} · cuota justa ${c.fair}</span><span>mín <b class="pos">${c.min_odds}</b></span></div>
       ${c.legs.map(row).join("")}${c.legs.some((l) => started(l.when)) ? LATE : main ? `<div class="row-btns"><button class="btn-sm" id="daily-add2">Pasar a Mi combinada</button><button class="btn-sm btn-bet" id="daily-bet2">💾 La aposté</button></div>` : ""}</div>`;
   const r = a.rules;
-  box.innerHTML = tabs + (a.best?.locked ? `<p class="note">Fijada hoy a las ${hhmm(a.best.locked)}; se liquida sola (ver Historial).</p>` : "") + (a.best ? combo(a.best, true) +
+  box.innerHTML = tabs + (a.best?.locked ? `<p class="note">Fijada hoy a las ${hhmm(a.best.locked)}${lockNote(a.best)}</p>` : "") + (a.best ? combo(a.best, true) +
       (a.alternatives?.length ? `<details class="alt"><summary>Otras ${a.alternatives.length} opciones</summary>${a.alternatives.map((c) => combo(c)).join("")}</details>` : "")
     : `<div class="empty">Hoy no hay pares que cumplan.</div>`) +
     (a.days ? `<p class="note">Mezcla partidos de hoy, mañana y pasado mañana. Se paga cuando termina el último partido.</p>` : `<p class="note">Se elige por la mañana entre los partidos de hoy (hora Ecuador).</p>`) + `<p class="note">${a.candidates} selecciones candidatas de todos los mercados (goles, doble oportunidad, córners, tarjetas, tiros al arco, ganador y props de NFL/NHL) con probabilidad de ${pct(r.p_lo, 0)} a ${pct(r.p_hi, 0)}; un partido por pata. Aquí no hay cuota real: <b>la juegas solo si tu casa paga la «mín» o más</b> (por pata y combinada). «mercado + modelo» = respaldada por Pinnacle; «solo modelo» o «backtest» = modelo calibrado sin cuota de mercado.</p>`;

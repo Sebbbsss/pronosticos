@@ -106,21 +106,25 @@ def record(h: dict, value: list, parlays: list) -> None:
 
 
 def lock_daily(h: dict, dd: dict | None) -> dict | None:
-    """La combinada del día queda fija con la primera publicación del día (las dos variantes)."""
+    """La combinada del día queda fija con la primera publicación del día (las tres variantes). Si comparte un pick con
+    otra ya registrada (de hoy o de otro día) se guarda igual, para que siga fija, pero con `repeat`: no cuenta."""
     if not dd:
         return dd
     today = datetime.now(timezone.utc).astimezone(ECUADOR).date().isoformat()
     for kind, holder in (("dia_cuotas", dd), ("dia_todos", dd.get("all") or {}), ("dia_varios", dd.get("multi") or {})):
         locked = next((e for e in h.values() if e["kind"] == kind and e["day"] == today), None)
         if locked:
-            holder["best"] = {**locked["display"], "locked": locked["created"]}
+            holder["best"] = {**locked["display"], "locked": locked["created"], "repeat": bool(locked.get("repeat"))}
             continue
         b = holder.get("best")
         if b and all(l.get("spec") for l in b["legs"]):
             i = _id(kind, b["legs"], today)
             odds = b.get("odds") or b["min_odds"]  # sin cuota real: se liquida a la cuota mínima
-            h[i] = _entry(kind, b["legs"], odds, b["prob"], b["min_odds"], {"display": b, "odds_assumed": not b.get("odds")})
-            holder["best"] = {**b, "locked": h[i]["created"]}
+            rep = any(e["kind"].startswith("dia_") and not e.get("repeat") and any(_same_bet(x, y) for x in e["legs"] for y in b["legs"])
+                      for e in h.values())
+            h[i] = _entry(kind, b["legs"], odds, b["prob"], b["min_odds"],
+                          {"display": b, "odds_assumed": not b.get("odds"), **({"repeat": True} if rep else {})})
+            holder["best"] = {**b, "locked": h[i]["created"], "repeat": rep}
     return dd
 
 
@@ -318,6 +322,8 @@ def summary(h: dict) -> dict:
 
 
 def _stats(es: list) -> dict:
+    es = [e for e in es if not e.get("repeat")]
+
     def agg(es):
         st = [e for e in es if e["status"] in ("won", "lost")]
         won = sum(e["status"] == "won" for e in st)
