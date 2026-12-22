@@ -182,12 +182,15 @@ function select(id, scroll = true) {
 }
 
 // ---------- detalle ----------
-function renderDetail(e) {
-  const [h, d, a] = e.p;
+function viewsOf(e) {
   const VIEWS = { nba: [["Mercados", nbaMarkets], ["Jugadores", nbaPlayers], ["Value", valueTab]],
     futbol: [["Mercados", futMarkets], ["Bet Builder", futBuilder], ["Estadísticas", futStats], ["Jugadores", futPlayers], ["Value", valueTab]],
     tenis: [["Mercados", tenMarkets], ["Value", valueTab]] };
-  const conf = VIEWS[e.sport] || (e.raw.players ? [["Mercados", usMarkets], ["Jugadores", nbaPlayers], ["Value", valueTab]] : [["Mercados", usMarkets], ["Value", valueTab]]);
+  return VIEWS[e.sport] || (e.raw.players ? [["Mercados", usMarkets], ["Jugadores", nbaPlayers], ["Value", valueTab]] : [["Mercados", usMarkets], ["Value", valueTab]]);
+}
+function renderDetail(e) {
+  const [h, d, a] = e.p;
+  const conf = viewsOf(e);
   const tabs = conf.map((x) => x[0]);
   const isT = e.sport === "tenis";
   $("#detail").innerHTML = `
@@ -234,8 +237,18 @@ function houseVerdict(p, push, o, soft) {
   if (o >= parseFloat(minOdd(p, push))) return { ev, cls: "pos", txt: soft ? "conviene según el modelo" : "conviene" };
   return ev > 0 ? { ev, cls: "warn", txt: "muy justa" } : { ev, cls: "neg", txt: "no conviene" };
 }
+// casillas de mercado de una vista ya dibujada: clave estable, probabilidad y si es solo del modelo
+function marketCells(body) {
+  const softAll = /solo modelo|modelo calibrado/.test($(".legend", body)?.textContent || "");
+  return $$(".odd.pb[data-p]", body).filter((c) => +c.dataset.p > 0 && +c.dataset.p < 1).map((el) => {
+    const label = $(".k", el).textContent;
+    const title = ($(".mkt-h span", el.closest(".mkt"))?.textContent || "").split(" · ")[0].replace(/^[^\p{L}]+/u, "").trim();
+    return { el, label, title, key: `${title}|${label}`, p: +el.dataset.p, push: +el.dataset.push || 0, leg: el.dataset.leg || "",
+      soft: softAll || /modelo|mitad|reglamentario/i.test(title) };
+  });
+}
 function houseBar(body, e) {
-  const cells = $$(".odd.pb[data-p]", body).filter((c) => +c.dataset.p > 0 && +c.dataset.p < 1);
+  const cells = marketCells(body);
   if (!cells.length) return;
   const house = loadHouse(), legend = $(".legend", body), saved = loadHouseOdds()[evKey(e.vkey, e.when)]?.o || {};
   const bar = document.createElement("div");
@@ -245,11 +258,7 @@ function houseBar(body, e) {
   $("select", bar).onchange = (x) => { localStorage.setItem("lj_house", x.target.value); $(".tabs button.on").click(); };
   if (legend) legend.after(bar); else body.prepend(bar);
   if (!house) return;
-  const softAll = /solo modelo|modelo calibrado/.test(legend?.textContent || "");
-  cells.forEach((c) => {
-    const p = +c.dataset.p, push = +c.dataset.push || 0, label = $(".k", c).textContent;
-    const title = ($(".mkt-h span", c.closest(".mkt"))?.textContent || "").split(" · ")[0].replace(/^[^\p{L}]+/u, "").trim();
-    const key = `${title}|${label}`, soft = softAll || /modelo|mitad|reglamentario/i.test(title);
+  cells.forEach(({ el: c, p, push, label, title, key, soft, leg }) => {
     const row = document.createElement("div");
     row.className = "hb";
     row.innerHTML = `<input type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="${esc(house)}" aria-label="Cuota de ${esc(house)}: ${esc(title)}, ${esc(label)}"><span class="hb-r"></span>`;
@@ -262,7 +271,7 @@ function houseBar(body, e) {
       const v = houseVerdict(p, push, o, soft), h = Math.floor((Date.now() - (mine[house]?.[1] || Date.now())) / 36e5);
       const best = Object.entries(mine).filter(([k, x]) => k !== house && x[0] > o).sort((a, b) => b[1][0] - a[1][0])[0];
       out.innerHTML = `<b class="${v.cls}">${evTxt(v.ev)}</b> <span class="${v.cls}">${v.txt}</span>${h >= 3 ? ` <span class="note">puesta hace ${h} h</span>` : ""}${best ? ` <span class="note">${esc(best[0])} paga más: ${best[1][0]}</span>` : ""} <a class="hb-bet" title="Guardar en Mis apuestas">💾 La aposté</a>`;
-      $(".hb-bet", out).onclick = () => betDialog([{ evKey: evKey(e.vkey, e.when), event: e.label, label: `${label} (${title})`, spec: c.dataset.leg ? specFor(c.dataset.leg, label, e) : null, when: e.when }], p, o, house);
+      $(".hb-bet", out).onclick = () => betDialog([{ evKey: evKey(e.vkey, e.when), event: e.label, label: `${label} (${title})`, spec: leg ? specFor(leg, label, e) : null, when: e.when }], p, o, house);
     };
     inp.oninput = () => {
       const o = parseOdd(inp.value);
@@ -954,6 +963,93 @@ $("#open-bets").onclick = async () => {
     $("#bets-export", el).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([localStorage.getItem("lj_bets") || "[]"], { type: "application/json" })); a.download = "mis_apuestas.json"; a.click(); };
   });
 };
+
+// ---------- Mis cuotas: todo lo que escribiste de tus casas, con la probabilidad actual ----------
+const agoTxt = (t) => { const m = Math.floor((Date.now() - t) / 6e4); return m < 60 ? `hace ${Math.max(m, 1)} min` : `hace ${ageTxt(m)}`; };
+// resultados que cubren todo lo que puede pasar en un mercado (claves de pata)
+function coverSets(legs) {
+  const sets = [["g:1", "g:X", "g:2"], ["g:1X", "g:2"], ["g:X2", "g:1"], ["g:12", "g:X"], ["g:btts", "g:nbtts"], ["n:mlh", "n:mla"], ["n:sph", "n:spa"], ["n:ov", "n:un"], ["t:w1", "t:w2"]];
+  for (const l of legs) {
+    const m = l.match(/^(g:|t:|s:.*:)o([\d.]+)$/);
+    if (m) sets.push([l, `${m[1]}u${m[2]}`]);
+  }
+  return sets.filter((s) => s.every((l) => legs.includes(l)));
+}
+function myOdds() {
+  const all = loadHouseOdds(), rows = [], arbs = [], lost = [];
+  for (const [k, sv] of Object.entries(all)) {
+    const mine = Object.entries(sv.o || {}).filter(([, h]) => Object.keys(h).length);
+    if (!mine.length || started(sv.when)) continue;
+    const e = S.events.find((x) => evKey(x.vkey, x.when) === k);
+    const cells = new Map();
+    if (e) for (const [name, view] of viewsOf(e)) {
+      if (!["Mercados", "Estadísticas"].includes(name)) continue;
+      const tmp = document.createElement("div");
+      view(tmp, e);
+      marketCells(tmp).forEach((c) => cells.set(c.key, c));
+    }
+    const byLeg = {};
+    for (const [key, h] of mine) {
+      const c = cells.get(key), odds = Object.entries(h).map(([house, [o, t]]) => ({ house, o, t })).sort((x, y) => y.o - x.o);
+      if (!c) { lost.push({ k, key, when: sv.when, ev: k.split("|")[1], odds }); continue; }
+      if (c.leg) byLeg[c.leg] = { ...c, odds };
+      rows.push({ e, k, c, key, odds, v: houseVerdict(c.p, c.push, odds[0].o, c.soft) });
+    }
+    for (const set of coverSets(Object.keys(byLeg))) {
+      const best = set.map((l) => ({ label: byLeg[l].label, ...byLeg[l].odds[0] }));
+      const s = best.reduce((x, y) => x + 1 / y.o, 0);
+      if (s < 1 && new Set(best.map((x) => x.house)).size > 1) arbs.push({ e, best, s, gain: 1 / s - 1 });
+    }
+  }
+  rows.sort((x, y) => y.v.ev - x.v.ev);
+  arbs.sort((x, y) => y.gain - x.gain);
+  return { rows, arbs, lost };
+}
+function openMyOdds() {
+  const { rows, arbs, lost } = myOdds();
+  const old = (t) => (Date.now() - t > 3 * 36e5 ? "warn" : "note");
+  const when = (w) => `${dayLabel(w)} ${hhmm(w)}`;
+  const row = (r, i) => `<div class="vrow mo"><div class="t"><span>${esc(r.e.label)}</span><span>${when(r.e.when)}</span></div>
+    <div class="m"><span><b>${esc(r.c.label)}</b> <span class="note">${esc(r.c.title)}</span></span><span class="num">${r.odds[0].o} <span class="note">${esc(r.odds[0].house)}</span> <b class="${r.v.cls}">${evTxt(r.v.ev)}</b></span></div>
+    <div class="m"><span class="note">${r.v.cls === "pos" && r.c.soft ? "Solo según el modelo · " : ""}mín ${minOdd(r.c.p, r.c.push)}${r.odds.slice(1).map((x) => ` · ${esc(x.house)} ${x.o}`).join("")}</span><span class="${old(r.odds[0].t)} num">${agoTxt(r.odds[0].t)}</span></div>
+    <div class="row-btns"><button class="btn-sm btn-bet" data-bet="${i}">💾 La aposté</button><button class="btn-sm" data-go="${i}">Ver partido</button><button class="btn-sm" data-rmo="${i}">Quitar</button></div></div>`;
+  const idx = rows.map((r, i) => [r, i]);
+  const sect = (title, note, list, closed) => !list.length ? "" : closed
+    ? `<details class="alt"><summary>${title} (${list.length})</summary>${list.map(([r, i]) => row(r, i)).join("")}</details>`
+    : `<h4>${title} (${list.length})</h4>${note ? `<p class="note">${note}</p>` : ""}${list.map(([r, i]) => row(r, i)).join("")}`;
+  const high = (r) => r.v.ev > MAX_SANE_EV;
+  const arbBlock = arbs.length ? `<h4>Arbitraje entre tus casas (${arbs.length})</h4>
+    <p class="note">Apostando a todos los resultados cobras lo mismo gane quien gane. Vuelve a mirar las cuotas justo antes: si una baja, deja de funcionar.</p>
+    ${arbs.map((a) => `<div class="vrow mo"><div class="t"><span>${esc(a.e.label)}</span><span class="${a.gain > 0.1 ? "warn" : "pos"}">+${pct(a.gain, 2)}</span></div>
+      ${a.best.map((b) => `<div class="m"><span><b>${esc(b.label)}</b> <span class="note">${esc(b.house)} · ${agoTxt(b.t)}</span></span><span class="num">${b.o} <span class="note">pon ${(100 / b.o / a.s).toFixed(1)}%</span></span></div>`).join("")}
+      ${a.gain > 0.1 ? `<div class="note warn-note">Demasiado alto: revisa que sea el mismo mercado, la misma línea y que no haya un error al escribir.</div>` : ""}</div>`).join("")}` : "";
+  openModal(`<div class="prose"><h3>Mis cuotas</h3>
+    <p class="note">Las cuotas que escribiste en los partidos, comparadas con la probabilidad de ahora mismo. Se guardan solo en este navegador y se quitan solas cuando empieza el partido.</p>
+    ${rows.length || lost.length ? "" : `<div class="empty">Todavía no escribiste cuotas. Abre un partido, elige tu casa en «Comparar con» y escribe la cuota en el mercado que te interese.</div>`}
+    ${arbBlock}
+    ${sect("Convienen", "", idx.filter(([r]) => r.v.cls === "pos"))}
+    ${sect("Para revisar", "Pagan mucho más de lo esperado. Casi siempre es otro mercado, otra línea o una baja reciente.", idx.filter(([r]) => high(r)))}
+    ${sect("Muy justas", "", idx.filter(([r]) => r.v.cls === "warn" && !high(r)), true)}
+    ${sect("No convienen", "", idx.filter(([r]) => r.v.cls === "neg"), true)}
+    ${lost.length ? `<details class="alt"><summary>La línea o el partido cambió (${lost.length})</summary><p class="note">Ese mercado ya no está en la página, así que no puedo compararlo.</p>${lost.map((l, i) => `<div class="vrow mo"><div class="t"><span>${esc(l.ev)}</span><span>${when(l.when)}</span></div><div class="m"><span><b>${esc(l.key.split("|")[1])}</b> <span class="note">${esc(l.key.split("|")[0])}</span></span><span class="num">${l.odds.map((o) => `${o.o} ${esc(o.house)}`).join(" · ")}</span></div><div class="row-btns"><button class="btn-sm" data-rml="${i}">Quitar</button></div></div>`).join("")}</details>` : ""}
+    ${rows.length ? `<p class="note">«Hace X h» en amarillo: la cuota tiene más de 3 horas, compruébala otra vez.</p>` : ""}</div>`, (el) => {
+    $$("[data-bet]", el).forEach((x) => (x.onclick = () => { const r = rows[+x.dataset.bet], b = r.odds[0];
+      betDialog([{ evKey: r.k, event: r.e.label, label: `${r.c.label} (${r.c.title})`, spec: r.c.leg ? specFor(r.c.leg, r.c.label, r.e) : null, when: r.e.when }], r.c.p, b.o, b.house); }));
+    $$("[data-go]", el).forEach((x) => (x.onclick = () => { const e = rows[+x.dataset.go].e; closeModal(); S.day = "all"; S.onlyValue = false; $("#only-value").checked = false;
+      $$("#day-seg button").forEach((d) => d.classList.toggle("on", d.dataset.day === "all")); setSport(e.sport); select(e.id); }));
+    const drop = (k, key) => {
+      const all = loadHouseOdds();
+      all[k].o = Object.fromEntries(Object.entries(all[k].o).filter(([x]) => x !== key));
+      localStorage.setItem("lj_odds", JSON.stringify(all));
+      const cur = S.events.find((e) => e.id === S.sel);
+      if (cur) $(".tabs button.on")?.click(); // refresca los campos del partido abierto
+      openMyOdds();
+    };
+    $$("[data-rmo]", el).forEach((x) => (x.onclick = () => { const r = rows[+x.dataset.rmo]; drop(r.k, r.key); }));
+    $$("[data-rml]", el).forEach((x) => (x.onclick = () => { const l = lost[+x.dataset.rml]; drop(l.k, l.key); }));
+  });
+}
+$("#open-odds").onclick = openMyOdds;
 
 // ---------- monto por apuesta (editable, guardado solo en este navegador) ----------
 const loadStake = () => { const v = parseFloat(localStorage.getItem("lj_stake")); return v > 0 ? v : 10; };

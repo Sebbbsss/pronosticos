@@ -262,9 +262,14 @@ tr.bench td { opacity: .5; }
 
 /* en el celular los botones de la barra no caben: van en una fila propia */
 .mnav { display: none; }
+@media (max-width: 1320px) {
+  .topbar .ghost { display: none; }
+  .mnav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 12px 20px 0; }
+  .mnav button { flex: none; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; color: var(--text-2); cursor: pointer; }
+  .mnav button:hover { color: var(--text); }
+}
 @media (max-width: 820px) {
-  .mnav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 10px 10px 0; }
-  .mnav button { flex: none; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; color: var(--text-2); }
+  .mnav { padding: 10px 10px 0; }
   .detail-pane .tabs { overflow-x: auto; scrollbar-width: none; }
   .detail-pane .tabs button { white-space: nowrap; flex: none; }
 }
@@ -283,3 +288,5 @@ tr.bench td { opacity: .5; }
   .list-tools { padding: 10px; }
 }
 @media (max-width: 820px) { .modal-box { padding: 16px 12px; } .modal th, .modal td { padding: 6px 5px; font-size: 12px; } .modal td.r .note { font-size: 11px; } }
+.vrow.mo { cursor: default; padding: 10px 0; } .vrow.mo:hover { background: none; }
+.vrow .m .warn { color: var(--warn); font-size: 12px; }
