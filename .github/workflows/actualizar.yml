@@ -6,7 +6,17 @@ on:
     # cuotas más frescas y liquidación del historial. Corre en ~1.5 min; las cuotas tienen presupuesto diario.
     - cron: "5 11-23 * * *"
     - cron: "5 0-4 * * *"
-  workflow_dispatch: {}   # botón para correrlo a mano desde GitHub
+  workflow_dispatch:   # botón para correrlo a mano desde GitHub
+    inputs:
+      intento:
+        description: "Número de reintento (lo pone el propio reintento automático)"
+        type: string
+        default: "0"
+      simular:
+        description: "Solo para probar los reintentos: provoca un fallo"
+        type: choice
+        options: [nada, calculo, publicacion]
+        default: nada
   push:
     branches: [main]
     paths: ["site/**", "src/**", ".github/workflows/**"]
@@ -26,7 +36,7 @@ jobs:
     timeout-minutes: 30
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,6 +47,10 @@ jobs:
 
       - name: Instalar dependencias
         run: pip install -r requirements.txt
+
+      - name: Fallo provocado (prueba)
+        if: inputs.simular == 'calculo'
+        run: exit 1
 
       - name: Descargar datos y correr modelos
         working-directory: src
@@ -51,7 +65,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data site/data
           git diff --cached --quiet || git commit -m "Datos $(date -u +'%Y-%m-%d %H:%M') UTC"
-          for i in 1 2 3; do git pull --rebase -X theirs -q && git push && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase -X theirs -q && git push && exit 0; sleep 5; done
+          exit 1   # sin esto los datos se perdían en silencio
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -59,3 +74,46 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: ${{ inputs.simular == 'publicacion' && 'no-existe' || 'github-pages' }}
+
+      # Si GitHub falla al publicar, se repite aquí mismo sin volver a descargar nada
+      - name: Esperar antes de repetir la publicación
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.deploy.outcome == 'failure'
+        with:
+          name: github-pages-2
+          path: site
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-2
+
+  # Si falló cualquier otra cosa: otra corrida completa a los 2 min y, como mucho, una más a los 5.
+  # Después lo deja; el reloj vuelve a intentarlo en su siguiente vuelta.
+  reintentar:
+    needs: actualizar
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      INTENTO: ${{ inputs.intento || '0' }}
+    steps:
+      - name: Lanzar otra actualización
+        run: |
+          case "$INTENTO" in
+            0) espera=120 ;;
+            1) espera=300 ;;
+            *) echo "Ya se reintentó 2 veces: queda para la próxima vuelta del reloj"; exit 0 ;;
+          esac
+          sleep "$espera"
+          for i in 1 2 3; do gh workflow run actualizar.yml --ref main -f intento=$((INTENTO + 1)) && exit 0; sleep 10; done
+          exit 1
