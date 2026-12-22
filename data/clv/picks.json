@@ -1,5 +1,5 @@
 {
-"NBA|DEN @ LAC|Ganador|LAC": {
+"NBA|DEN @ LAC|2026-12-22|Ganador|LAC": {
 "sport": "NBA",
 "event": "DEN @ LAC",
 "market": "Ganador",
@@ -11,11 +11,11 @@
 "prob": 0.301,
 "mkt_open": 0.26,
 "mkt_close": 0.217,
-"close_seen": "2026-12-22T01:56+00:00",
+"close_seen": "2026-12-22T02:15+00:00",
 "odds_close": 4.9,
 "clv": -0.1993
 },
-"NBA|CHI @ MIA|Ganador|CHI": {
+"NBA|CHI @ MIA|2026-12-22|Ganador|CHI": {
 "sport": "NBA",
 "event": "CHI @ MIA",
 "market": "Ganador",
@@ -32,7 +32,7 @@
 "clv": 0.084,
 "closed": true
 },
-"Fútbol|Internazionale vs Lazio|1X2|2 Lazio": {
+"Fútbol|Internazionale vs Lazio|2026-12-22|1X2|2 Lazio": {
 "sport": "Fútbol",
 "event": "Internazionale vs Lazio",
 "market": "1X2",
@@ -44,11 +44,11 @@
 "prob": 0.253,
 "mkt_open": 0.227,
 "mkt_close": 0.208,
-"close_seen": "2026-12-22T01:56+00:00",
+"close_seen": "2026-12-22T02:15+00:00",
 "odds_close": 4.3,
 "clv": -0.1264
 },
-"NBA|PHI @ CHA|Ganador|CHA": {
+"NBA|PHI @ CHA|2026-12-22|Ganador|CHA": {
 "sport": "NBA",
 "event": "PHI @ CHA",
 "market": "Ganador",
@@ -65,7 +65,7 @@
 "clv": -0.1124,
 "closed": true
 },
-"NFL|NE @ KC|Hándicap|NE +10.5": {
+"NFL|NE @ KC|2026-12-22|Hándicap|NE +10.5": {
 "sport": "NFL",
 "event": "NE @ KC",
 "market": "Hándicap",
@@ -82,7 +82,7 @@
 "clv": -0.02,
 "closed": true
 },
-"NBA|PHX @ MIN|Ganador|PHX": {
+"NBA|PHX @ MIN|2026-12-22|Ganador|PHX": {
 "sport": "NBA",
 "event": "PHX @ MIN",
 "market": "Ganador",
@@ -99,7 +99,7 @@
 "clv": 0.0395,
 "closed": true
 },
-"NBA|DEN @ LAC|Hándicap|LAC +8.5": {
+"NBA|DEN @ LAC|2026-12-22|Hándicap|LAC +8.5": {
 "sport": "NBA",
 "event": "DEN @ LAC",
 "market": "Hándicap",
@@ -115,7 +115,7 @@
 "odds_close": 1.98,
 "clv": -0.0416
 },
-"NBA|POR @ BKN|Ganador|BKN": {
+"NBA|POR @ BKN|2026-12-22|Ganador|BKN": {
 "sport": "NBA",
 "event": "POR @ BKN",
 "market": "Ganador",
@@ -132,7 +132,7 @@
 "clv": -0.1585,
 "closed": true
 },
-"NBA|PHI @ CHA|Hándicap|CHA +2.5": {
+"NBA|PHI @ CHA|2026-12-22|Hándicap|CHA +2.5": {
 "sport": "NBA",
 "event": "PHI @ CHA",
 "market": "Hándicap",
@@ -149,7 +149,7 @@
 "clv": -0.025,
 "closed": true
 },
-"Fútbol|Chelsea vs Aston Villa|1X2|2 Aston Villa": {
+"Fútbol|Chelsea vs Aston Villa|2026-12-21|1X2|2 Aston Villa": {
 "sport": "Fútbol",
 "event": "Chelsea vs Aston Villa",
 "market": "1X2",
@@ -166,7 +166,7 @@
 "clv": -0.0228,
 "closed": true
 },
-"Fútbol|Chelsea vs Aston Villa|Goles|Más de 3.5": {
+"Fútbol|Chelsea vs Aston Villa|2026-12-21|Goles|Más de 3.5": {
 "sport": "Fútbol",
 "event": "Chelsea vs Aston Villa",
 "market": "Goles",
@@ -183,7 +183,7 @@
 "clv": -0.0135,
 "closed": true
 },
-"Fútbol|Ath Bilbao vs Betis|1X2|1 Ath Bilbao": {
+"Fútbol|Ath Bilbao vs Betis|2026-12-21|1X2|1 Ath Bilbao": {
 "sport": "Fútbol",
 "event": "Ath Bilbao vs Betis",
 "market": "1X2",
@@ -200,7 +200,7 @@
 "clv": 0.0352,
 "closed": true
 },
-"NBA|DEN @ LAC|Hándicap|LAC +9.5": {
+"NBA|DEN @ LAC|2026-12-22|Hándicap|LAC +9.5": {
 "sport": "NBA",
 "event": "DEN @ LAC",
 "market": "Hándicap",
@@ -216,7 +216,7 @@
 "odds_close": 1.952,
 "clv": -0.0455
 },
-"NBA|SAC @ ORL|Hándicap|SAC +12.5": {
+"NBA|SAC @ ORL|2026-12-22|Hándicap|SAC +12.5": {
 "sport": "NBA",
 "event": "SAC @ ORL",
 "market": "Hándicap",
@@ -233,7 +233,7 @@
 "clv": -0.0465,
 "closed": true
 },
-"NHL|WSH @ TOR|Hándicap|WSH -1.5": {
+"NHL|WSH @ TOR|2026-12-21|Hándicap|WSH -1.5": {
 "sport": "NHL",
 "event": "WSH @ TOR",
 "market": "Hándicap",
@@ -250,7 +250,7 @@
 "clv": 0.0296,
 "closed": true
 },
-"NFL|NE @ KC|Hándicap|NE +11.5": {
+"NFL|NE @ KC|2026-12-22|Hándicap|NE +11.5": {
 "sport": "NFL",
 "event": "NE @ KC",
 "market": "Hándicap",
