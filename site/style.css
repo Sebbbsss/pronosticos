@@ -314,3 +314,5 @@ tr.bench td { opacity: .5; }
 @media (max-width: 820px) { .gs { padding-left: 0; } .gs-h { margin-left: 0; } }
 .guide > p.note:last-child { border-top: 1px solid var(--line); padding-top: 12px; }
 .prose p.warn-note { color: var(--warn); }
+.qr { background: #fff; border-radius: var(--r-sm); width: min(340px, 100%); margin: 4px 0 8px; } .qr svg { display: block; width: 100%; height: auto; }
+.mv-url { width: 100%; }

@@ -997,15 +997,117 @@ function mergeBackup(d) {
   if (HOUSES.includes(d.house) && localStorage.getItem("lj_house") == null) localStorage.setItem("lj_house", d.house);
   return { added, updated, same: d.bets.length - added - updated, nOdds };
 }
-const backupBlock = () => `<h4>Copia y traspaso a otro equipo</h4>
-  <p class="note">Tus apuestas viven solo en este navegador. Para pasarlas al celular o a la compu: aquí toca «Copiar código», envíatelo (por ejemplo por WhatsApp o correo) y en el otro equipo pégalo abajo. No se borra ni se duplica nada. Quien tenga el código puede ver tus apuestas.</p>
+// ---------- traspaso con QR o enlace: la copia viaja en la parte «#copia=» de la dirección, que nunca sale del navegador ----------
+const LINK = "#copia=";
+const b64u = (u8) => btoa(Array.from(u8, (c) => String.fromCharCode(c)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const pipe = async (u8, st) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(st)).arrayBuffer());
+// Forma corta de la copia (listas sin nombres de campo y sin lo que se puede deducir) para que el QR quede poco cargado
+const ST_K = ["pending", "won", "lost", "void"];
+function packBet(b) {
+  const t = parseInt(b.id, 36), c = Date.parse(b.created);
+  return [b.id, Math.abs(c - t) < 1e6 ? c - t : b.created, b.odds, b.book || 0, b.units, b.prob == null ? 0 : +b.prob.toFixed(4), ST_K.indexOf(b.status), b.settled || 0,
+    b.legs.map((l) => {
+      const w = l.when || "", cut = l.evKey.lastIndexOf("|"), pre = l.evKey.slice(0, cut), std = l.evKey.slice(cut + 1) === w.slice(0, 16);
+      return [std ? pre : l.evKey, std ? w : [w], l.label, l.spec || 0, l.result ? ST_K.indexOf(l.result) : 0, l.event === pre.slice(pre.indexOf("|") + 1) ? 0 : l.event];
+    })];
+}
+function unpackBet(a) {
+  const [id, c, odds, book, units, prob, st, settled, legs] = a;
+  return { id, created: typeof c === "number" ? new Date(parseInt(id, 36) + c).toISOString() : c, odds, book: book || "", units, prob: prob || null, status: ST_K[st], ...(settled ? { settled } : {}),
+    legs: legs.map(([k, w, label, spec, r, ev]) => {
+      const std = !Array.isArray(w), when = std ? w : w[0], pre = std ? k : k.slice(0, k.lastIndexOf("|"));
+      return { evKey: std ? `${k}|${when.slice(0, 16)}` : k, event: ev || pre.slice(pre.indexOf("|") + 1), label, when, spec: spec || null, ...(r ? { result: ST_K[r] } : {}) };
+    }) };
+}
+const pack = (d) => JSON.stringify([2, d.bets.map(packBet), d.odds, d.stake, d.house]);
+function unpack(t) {
+  const d = JSON.parse(t);
+  if (!Array.isArray(d) || d[0] !== 2) return t;
+  return JSON.stringify({ bets: d[1].map((x) => { try { return unpackBet(x); } catch { return null; } }), odds: d[2], stake: d[3], house: d[4] });
+}
+async function toLink(data) {
+  const raw = new TextEncoder().encode(pack(data));
+  let code;
+  try { code = "z" + b64u(await pipe(raw, new CompressionStream("deflate-raw"))); } catch { code = "t" + b64u(raw); } // navegador antiguo: sin comprimir
+  return location.origin + location.pathname + LINK + code;
+}
+async function fromLink(link) {
+  try {
+    const c = link.slice(link.indexOf(LINK) + LINK.length).replace(/\s+/g, ""), u8 = unb64u(c.slice(1));
+    return unpack(new TextDecoder().decode(c[0] === "z" ? await pipe(u8, new DecompressionStream("deflate-raw")) : u8));
+  } catch { return ""; }
+}
+// Un QR muy cargado no se lee bien: entran las pendientes y las más recientes; el enlace lleva siempre todo
+const QR_MAX = 900;
+async function qrLink() {
+  const all = JSON.parse(backupText()), hasOdds = Object.keys(all.odds).length > 0;
+  const order = [...all.bets].sort((a, b) => (b.status === "pending") - (a.status === "pending") || Date.parse(b.created) - Date.parse(a.created));
+  const make = (n) => toLink({ ...all, odds: {}, bets: order.slice(0, n) });
+  let lo = 0, hi = order.length;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if ((await make(m)).length <= QR_MAX) lo = m; else hi = m - 1; }
+  return { url: await make(lo), n: lo, left: order.length - lo, noOdds: hasOdds };
+}
+const loadQr = () => (window.qrcode ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/qrcode.js?v=2.0.4"; s.onload = ok; s.onerror = no; document.head.append(s); }));
+const isPhone = () => matchMedia("(pointer: coarse)").matches;
+const nBets = (n) => `${n} ${n === 1 ? "apuesta" : "apuestas"}`;
+const moveBlock = () => {
+  const btns = [`<button class="btn-sm${isPhone() ? "" : " btn-bet"}" id="mv-qr">📱 Pasar al celular (QR)</button>`, `<button class="btn-sm${isPhone() ? " btn-bet" : ""}" id="mv-link">Enviar enlace</button>`];
+  return `<div class="row-btns" style="margin-bottom:8px">${(isPhone() ? btns.reverse() : btns).join("")}</div><div id="mv-out" role="status"></div>`;
+};
+function bindMove(el) {
+  const out = $("#mv-out", el);
+  if (!out) return;
+  $("#mv-qr", el).onclick = async () => {
+    if (out.dataset.open) { out.innerHTML = ""; delete out.dataset.open; return; }
+    try {
+      const [q] = await Promise.all([qrLink(), loadQr()]);
+      if (!q.n) throw 0;
+      const c = window.qrcode(0, "L"); c.addData(q.url, "Byte"); c.make();
+      out.dataset.open = 1;
+      out.innerHTML = `<div class="qr">${c.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}</div>
+        <p class="note"><b>Abre la cámara del celular y apunta aquí.</b> Toca el enlace que aparece y luego «Agregar». Lleva ${nBets(q.n)}${q.left ? ` (las pendientes y las más recientes; faltan ${q.left}: para pasarlas todas usa «Enviar enlace»)` : ""}${q.noOdds ? ", sin las cuotas que escribiste" : ""}.</p>`;
+    } catch { out.innerHTML = `<p class="note warn-note">No pude crear el QR. Usa «Enviar enlace».</p>`; }
+  };
+  $("#mv-link", el).onclick = async () => {
+    delete out.dataset.open;
+    const url = await toLink(JSON.parse(backupText()));
+    if (isPhone() && navigator.share) {
+      try { await navigator.share({ title: "Mis apuestas", url }); return; } catch (e) { if (e?.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); out.innerHTML = `<p class="note pos">Enlace copiado. Envíatelo (por ejemplo por WhatsApp) y ábrelo en el otro equipo. Quien lo tenga puede ver tus apuestas.</p>`; }
+    catch { out.innerHTML = `<p class="note">Copia este enlace y ábrelo en el otro equipo:</p><textarea rows="3" readonly class="mv-url">${esc(url)}</textarea>`; const t = $("textarea", out); t.focus(); t.select(); }
+  };
+}
+// Al abrir el QR o el enlace en el otro equipo: se enseña lo que llega y no se guarda nada hasta tocar «Agregar»
+async function receiveLink() {
+  if (!location.hash.startsWith(LINK)) return;
+  const link = location.hash;
+  history.replaceState(null, "", location.pathname + location.search);
+  const d = readBackup(await fromLink(link));
+  if (!d || (!d.bets.length && !Object.keys(d.odds).length)) return openModal(`<div class="prose"><h3>Mis apuestas</h3><p>Ese enlace está incompleto o vacío, así que no cambié nada. Vuelve a escanear el QR o envía el enlace otra vez.</p></div>`);
+  const have = new Set(loadBets().map((b) => b.id)), fresh = d.bets.filter((b) => !have.has(b.id)), nOdds = Object.keys(d.odds).length;
+  openModal(`<div class="prose"><h3>Apuestas de tu otro equipo</h3>
+    <p>${fresh.length ? `Llegaron <b>${nBets(fresh.length)}</b> que no están aquí.` : "Las apuestas ya están todas aquí."}${d.bets.length > fresh.length && fresh.length ? ` Otras ${d.bets.length - fresh.length} ya las tenías.` : ""}${nOdds ? ` También trae cuotas que escribiste en ${nOdds} ${nOdds === 1 ? "partido" : "partidos"}.` : ""}</p>
+    <div class="hist-list">${fresh.slice(0, 8).map((x) => `<div class="vrow"><div class="t"><span>Cuota ${x.odds}${x.book ? " · " + esc(x.book) : ""} · ${x.units} u</span></div>${x.legs.map((l) => `<div class="m"><span><b>${esc(l.label)}</b> <span class="note">${esc(l.event)}</span></span></div>`).join("")}</div>`).join("")}</div>
+    ${fresh.length > 8 ? `<p class="note">Y ${fresh.length - 8} más.</p>` : ""}
+    <p class="note">Agrega solo lo que enviaste tú. No se borra ni se duplica nada de lo que ya tienes.</p>
+    <div class="row-btns"><button class="btn-sm btn-bet" id="rx-ok">${fresh.length || nOdds ? "Agregar" : "Aceptar"}</button><button class="btn-sm" id="rx-no">Ahora no</button></div></div>`, (el) => {
+    $("#rx-no", el).onclick = closeModal;
+    $("#rx-ok", el).onclick = async () => { const r = mergeBackup(d); await openBets(); toast(r.added ? `Listo: ${nBets(r.added)} ${r.added === 1 ? "agregada" : "agregadas"}` : "Listo: todo al día"); };
+  });
+}
+window.addEventListener("hashchange", receiveLink);
+
+const backupBlock = () => `<details class="alt"><summary>Copia de seguridad y traspaso a mano</summary>
+  <p class="note">Tus apuestas viven solo en este navegador: descarga una copia de vez en cuando por si borras sus datos. Si el QR y el enlace no te sirven, copia el código y pégalo en el otro equipo. No se borra ni se duplica nada. Quien tenga el código puede ver tus apuestas.</p>
   <div class="row-btns"><button class="btn-sm btn-bet" id="bk-copy">Copiar código</button><button class="btn-sm" id="bk-save">Descargar copia</button><button class="btn-sm" id="bk-file">Cargar archivo</button><input type="file" id="bk-in" accept=".json,.txt,application/json,text/plain" hidden></div>
   <textarea id="bk-text" rows="2" placeholder="Pega aquí el código del otro equipo" aria-label="Código de la copia" autocomplete="off" spellcheck="false"></textarea>
-  <div class="row-btns"><button class="btn-sm" id="bk-load">Cargar código</button></div><div id="bk-msg" class="note" role="status"></div>`;
+  <div class="row-btns"><button class="btn-sm" id="bk-load">Cargar código</button></div></details><div id="bk-msg" class="note" role="status"></div>`;
 function bindBackup(el) {
   const msg = (t, bad) => { const m = $("#bk-msg", el); m.textContent = t; m.className = bad ? "note warn-note" : "note pos"; };
   const load = async (text) => {
-    const d = readBackup(text);
+    const d = readBackup(text.includes(LINK) ? await fromLink(text) : text);
     if (!d || (!d.bets.length && !Object.keys(d.odds).length)) return msg(d && !d.bad ? "Esa copia está vacía: no tiene apuestas ni cuotas." : "No reconozco esa copia. Comprueba que esté completa; no cambié nada.", true);
     const r = mergeBackup(d), n = (k, a, b) => `${k} ${k === 1 ? a : b}`;
     const t = [n(r.added, "apuesta nueva", "apuestas nuevas"), r.updated && n(r.updated, "actualizada", "actualizadas"), r.same && n(r.same, "ya estaba", "ya estaban"), r.nOdds && n(r.nOdds, "cuota agregada", "cuotas agregadas"), d.bad && n(d.bad, "dañada que no cargué", "dañadas que no cargué")].filter(Boolean).join(" · ");
@@ -1038,6 +1140,7 @@ async function openBets() {
   done.forEach((x) => { const k = x.book || "—"; byBook[k] = byBook[k] || [0, 0, 0]; byBook[k][0]++; byBook[k][1] += x.units; byBook[k][2] += betProfit(x); });
   const ST = { pending: "⏳ pendiente", won: "✅ ganada", lost: "❌ perdida", void: "➖ nula" };
   openModal(`<div class="prose"><h3>Mis apuestas</h3>
+    ${b.length ? moveBlock() : ""}
     <div class="kv"><span>Liquidadas</span><span>${done.length} · ${won} ganadas (${done.length ? pct(won / done.length, 0) : "—"}; el modelo esperaba ${done.length ? pct(exp / done.length, 0) : "—"})</span></div>
     ${stakeInput().replace("Monto por apuesta", "Valor de 1 unidad")}
     <div class="kv"><span>Resultado</span><span class="${evCls(pnl)}"><b>${money(pnl)}</b> (${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} u) · ROI ${units ? evTxt(pnl / units) : "—"}</span></div>
@@ -1048,6 +1151,7 @@ async function openBets() {
     <p class="note">✋ = esta pata no se puede liquidar sola (márcala tú). </p>${backupBlock()}</div>`, (el) => {
     bindStake(el);
     bindBackup(el);
+    bindMove(el);
     $$("[data-mk]", el).forEach((btn) => (btn.onclick = () => { const [i, st] = btn.dataset.mk.split(":"); const bb = loadBets(); bb[+i].status = st; if (st === "pending") bb[+i].legs.forEach((l) => delete l.result); saveBets(bb); $("#open-bets").click(); }));
     $$("[data-del]", el).forEach((btn) => (btn.onclick = () => { if (!confirm("¿Borrar esta apuesta?")) return; const bb = loadBets(); bb.splice(+btn.dataset.del, 1); saveBets(bb); $("#open-bets").click(); }));
   });
@@ -1468,4 +1572,5 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   renderSide();
   checkStale();
   if (!S.events.some((e) => e.values.length)) setSport("futbol"); else setSport("value");
+  receiveLink();
 })();
