@@ -1273,34 +1273,49 @@ function trackingBlock(tk) {
   return intro + rel + `<div class="scroll"><table><tr><th>Deporte</th><th>Mercado</th><th class="r">n</th><th class="r">Prometido / real</th><th class="r">Log-loss</th><th class="r">Modelo vs mercado</th></tr>${rows}</table></div>
     <p class="note">${tk.n_events} partidos liquidados · ${tk.pending} pendientes. Con menos de ~200 casos por fila las diferencias son ruido.</p>`;
 }
-$("#open-hist").onclick = async () => {
-  const h = await fetch("data/history.json?" + Date.now()).then((r) => r.json()).catch(() => null);
-  if (!h) return openModal("<p>Aún no hay historial.</p>");
+$("#open-hist").onclick = () => openHist();
+async function openHist(view) {
+  const all = await fetch("data/history.json?" + Date.now()).then((r) => r.json()).catch(() => null);
+  if (!all) return openModal("<p>Aún no hay historial.</p>");
+  // Etapas: el modelo cambió y mezclar resultados de antes y después no dice cómo va el actual
+  const st = all.stages || [], cur = st.at(-1), split = st.length > 1;
+  view = split ? view || cur.id : "all";
+  const h = view === "all" ? all : st.find((s) => s.id === view);
+  const at = (iso) => `${fmt(iso, { day: "numeric", month: "long" })} a las ${hhmm(iso)}`;
+  const names = st.map((s, i) => (i === st.length - 1 ? "Modelo actual" : st.length === 2 ? "Antes" : `Etapa ${i + 1}`));
+  const seg = !split ? "" : `<div class="seg daily-seg" style="margin:12px 0">${[...st.map((s, i) => [s.id, names[i]]).reverse(), ["all", "Todo"]].map(([id, n]) => `<button data-st="${id}" class="${id === view ? "on" : ""}" aria-pressed="${id === view}">${n}</button>`).join("")}</div>
+    <p class="note">${view === "all" ? "Todos los registros juntos, de antes y de después del último cambio del modelo." : view === cur.id ? `Solo lo publicado desde el último cambio del modelo (${at(cur.from)}).` : `Lo publicado ${h.from ? `entre el ${at(h.from)} y el ${at(h.to)}` : `antes del ${at(h.to)}`}, con el modelo anterior.`}${view === cur.id && !h.total.n ? ` Todavía no hay resultados${h.total.pending ? `: ${h.total.pending} pendientes` : ""}. Se llena solo cuando terminen los partidos de los picks nuevos.` : ""}</p>`;
   const tk = await fetch("data/tracking.json?" + Date.now()).then((r) => r.json()).catch(() => null);
   const row = (name, a) => `<tr><td>${esc(name)}</td><td class="r">${a.n}</td><td class="r">${a.hit == null ? "—" : pct(a.hit, 0)}<span class="note"> / ${a.expected_hit == null ? "—" : pct(a.expected_hit, 0)}</span></td><td class="r">${a.n ? money(a.units) : "—"}</td><td class="r ${evCls(a.roi)}">${a.roi == null ? "—" : evTxt(a.roi)}</td><td class="r">${a.pending}</td></tr>`;
   const tbl = (obj, names) => `<div class="scroll"><table><tr><th></th><th class="r">Liquid.</th><th class="r">Acierto / esperado</th><th class="r">Resultado</th><th class="r">ROI</th><th class="r">Pend.</th></tr>
     ${Object.entries(obj).filter(([, a]) => a.n || a.pending).map(([k, a]) => row(names ? names[k] || k : k, a)).join("")}</table></div>`;
   openModal(`<div class="prose"><h3>Historial</h3>
   <p class="note">Cada pick de value y cada combinada se registran al publicarse (con su cuota de ese momento) y se liquidan solos con los resultados. Siempre el mismo monto en cada una. La combinada del día queda fija con su primera publicación del día. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima.</p>
+  ${seg}
   ${stakeInput()}
+  ${split && view === "all" ? `<h4>Antes y después</h4>${tbl(Object.fromEntries(st.map((s, i) => [names[i], s.total])))}` : ""}
   <div class="kv"><span>Total liquidadas</span><span>${h.total.n} · ${h.total.won} ganadas · ${h.total.pending} pendientes</span></div>
   <div class="kv"><span>Habrías apostado</span>${money(h.total.n, false)}</div>
   <div class="kv"><span>Irías ganando o perdiendo</span><b>${money(h.total.units)}</b></div>
   <p class="note">Es una simulación: supone que jugaste todos los registros, incluidas las combinadas, a la cuota publicada. Lo que apuestas de verdad está en «Mis apuestas». El monto se guarda solo en este navegador.</p>
   ${curveSvg(h.curve)}
   ${h.curve.length ? `<h4>Día a día</h4><div class="scroll"><table><tr><th>Día</th><th class="r">Liquid.</th><th class="r">Resultado</th><th class="r">Acumulado</th></tr>${byDay(h.curve).slice(0, 31).map((x) => `<tr><td>${esc(x.d)}</td><td class="r">${x.n}</td><td class="r">${money(x.u)}</td><td class="r">${money(x.acc)}</td></tr>`).join("")}</table></div>` : ""}
-  <h4>Por tipo</h4>${tbl(h.by_kind, KIND)}
-  ${h.by_consensus ? `<h4>Picks simples: doble confirmación vs solo Pinnacle</h4>${tbl(h.by_consensus)}` : ""}
+  ${h.total.n || h.total.pending ? `<h4>Por tipo</h4>${tbl(h.by_kind, KIND)}` : ""}
+  ${h.by_kind.simple.n || h.by_kind.simple.pending ? `${h.by_consensus ? `<h4>Picks simples: doble confirmación vs solo Pinnacle</h4>${tbl(h.by_consensus)}` : ""}
   <h4>Picks simples por deporte</h4>${tbl(h.by_sport)}
-  <h4>Picks simples por mercado</h4>${tbl(h.by_market)}
-  ${trackingBlock(tk)}
+  <h4>Picks simples por mercado</h4>${tbl(h.by_market)}` : ""}
+  ${view === "all" || view === cur?.id ? trackingBlock(tk) : ""}
   <h4>Últimos registros</h4>
-  <div class="hist-list">${h.recent.slice(0, 80).map((e) => `<div class="vrow"><div class="t"><span>${esc(e.day)} · ${esc(KIND[e.kind] || e.kind)}${e.warning ? ' <span class="warn">⚠</span>' : ""}</span>
+  <div class="hist-list">${!h.recent.length ? `<p class="note">Aún no se registró ningún pick en esta etapa.</p>` : h.recent.slice(0, 80).map((e) => `<div class="vrow"><div class="t"><span>${esc(e.day)} · ${esc(KIND[e.kind] || e.kind)}${e.warning ? ' <span class="warn">⚠</span>' : ""}</span>
       <span class="${e.status === "won" ? "pos" : e.status === "lost" ? "neg" : ""}">${e.status === "pending" ? "pendiente" : e.status === "void" ? "nula" : money(e.profit)}</span></div>
       ${e.legs.map((l) => `<div class="m"><span>${l.result ? RES[l.result] : "⏳"} <b>${esc(l.pick)}</b> <span class="note">${esc(l.market)} · ${esc(l.event)}</span></span><span class="num">${l.odds ?? ""}</span></div>`).join("")}
       <div class="m"><span class="note">prob. ${pct(e.prob, 0)}</span><span class="num">cuota ${e.odds}${e.odds_assumed ? " (mín)" : ""}</span></div></div>`).join("")}</div>
-  <p class="note">«Acierto / esperado»: lo que ganó contra lo que el modelo esperaba. Si el acierto queda por debajo del esperado durante muchas semanas, el modelo está optimista. Con menos de ~100 apuestas los números son casi solo suerte.</p></div>`, bindStake);
-};
+  <p class="note">«Acierto / esperado»: lo que ganó contra lo que el modelo esperaba. Si el acierto queda por debajo del esperado durante muchas semanas, el modelo está optimista. Con menos de ~100 apuestas los números son casi solo suerte.</p></div>`, (el) => {
+    bindStake(el);
+    $$("[data-st]", el).forEach((b) => (b.onclick = () => openHist(b.dataset.st)));
+    el.closest(".modal-box").scrollTop = 0;
+  });
+}
 
 // ---------- lateral ----------
 // las cuotas van en orden local / (empate) / visitante; el nombre «A @ B» es visitante @ local

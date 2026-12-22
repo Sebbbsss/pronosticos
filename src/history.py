@@ -17,6 +17,10 @@ from common import DATA, ECUADOR, SITE_DATA
 
 FILE = DATA / "history" / "entries.json"
 VOID_AFTER = timedelta(days=4)
+# Etapas del modelo: cada pick pertenece a la etapa en la que se publicó. Al cambiar cálculos que muevan las
+# probabilidades, añadir una fila con la hora (UTC) en que quedó publicado; la última es el modelo actual.
+STAGES = [{"id": "e1", "from": None},
+          {"id": "e2", "from": "2026-12-22T00:00+00:00"}]  # una sola matriz de goles, 1.ª mitad NBA desde la línea, tarjetas y ligas chicas
 # Ligas de football-data -> misma liga en ESPN (resultados al día; football-data actualiza 1-2 veces por semana)
 DIV_ESPN = {"E0": "eng.1", "E1": "eng.2", "E2": "eng.3", "E3": "eng.4", "SP1": "esp.1", "SP2": "esp.2", "D1": "ger.1",
             "D2": "ger.2", "I1": "ita.1", "I2": "ita.2", "F1": "fra.1", "F2": "fra.2", "N1": "ned.1", "P1": "por.1",
@@ -276,7 +280,19 @@ def settle(h: dict) -> int:
     return n
 
 
+def stage_of(created: str) -> str:
+    return [s["id"] for s in STAGES if not s["from"] or _t(created) >= _t(s["from"])][-1]
+
+
 def summary(h: dict) -> dict:
+    """Totales de todo el historial y, aparte, los de cada etapa del modelo."""
+    es = list(h.values())
+    stages = [{**s, "to": STAGES[i + 1]["from"] if i + 1 < len(STAGES) else None,
+               **_stats([e for e in es if stage_of(e["created"]) == s["id"]])} for i, s in enumerate(STAGES)]
+    return {"updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), **_stats(es), "stages": stages}
+
+
+def _stats(es: list) -> dict:
     def agg(es):
         st = [e for e in es if e["status"] in ("won", "lost")]
         won = sum(e["status"] == "won" for e in st)
@@ -285,7 +301,6 @@ def summary(h: dict) -> dict:
         return {"n": len(st), "won": won, "hit": round(won / len(st), 3) if st else None, "expected_hit": round(exp / len(st), 3) if st else None,
                 "units": round(pnl, 2), "roi": round(pnl / len(st), 4) if st else None,
                 "pending": sum(e["status"] == "pending" for e in es), "void": sum(e["status"] == "void" for e in es)}
-    es = list(h.values())
     by_kind = {k: agg([e for e in es if e["kind"] == k]) for k in ("simple", "sugerida", "dia_cuotas", "dia_todos", "dia_varios")}
     sports = sorted({e["legs"][0]["sport"] for e in es if e["kind"] == "simple"})
     by_sport = {s: agg([e for e in es if e["kind"] == "simple" and e["legs"][0]["sport"] == s]) for s in sports}
@@ -302,7 +317,7 @@ def summary(h: dict) -> dict:
     slim = [{k: e.get(k) for k in ("kind", "created", "day", "odds", "prob", "min_odds", "status", "profit", "odds_assumed", "warning")}
             | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "result", "when")} for l in e["legs"]]}
             for e in recent]
-    return {"updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "total": agg(es), "by_kind": by_kind,
+    return {"total": agg(es), "by_kind": by_kind,
             "by_sport": by_sport, "by_market": by_market, "by_consensus": by_cons, "curve": curve, "recent": slim}
 
 
@@ -460,7 +475,10 @@ def track_model(nba, fut, extra, ten) -> None:
         return -math.log(p if y else 1 - p)
     groups: dict = {}
     allp = []
-    for r in tr.values():
+    # solo el modelo actual: si el partido empezó antes del último cambio, su predicción es del modelo anterior
+    since = STAGES[-1]["from"]
+    cur = [r for r in tr.values() if not since or _t(r["when"]) > _t(since)]
+    for r in cur:
         for n, (pm, pk) in r["pred"].items():
             y = (r.get("y") or {}).get(n)
             if y is None:
@@ -483,7 +501,7 @@ def track_model(nba, fut, extra, ten) -> None:
         if len(b) >= 10:
             rel.append({"bin": f"{int(lo * 100)}-{int(lo * 100) + 10}%", "n": len(b), "pred": round(sum(p for p, _ in b) / len(b), 3),
                         "real": round(sum(y for _, y in b) / len(b), 3)})
-    (SITE_DATA / "tracking.json").write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "n_events": sum("y" in r for r in tr.values()),
-                                                         "pending": sum("y" not in r for r in tr.values()), "markets": rows, "reliability": rel},
+    (SITE_DATA / "tracking.json").write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "since": since, "n_events": sum("y" in r for r in cur),
+                                                         "pending": sum("y" not in r for r in cur), "markets": rows, "reliability": rel},
                                                         ensure_ascii=False), encoding="utf-8")
-    print(f"Seguimiento del modelo: {sum('y' in r for r in tr.values())} partidos liquidados, {len(allp)} predicciones")
+    print(f"Seguimiento del modelo: {sum('y' in r for r in cur)} partidos liquidados, {len(allp)} predicciones")
