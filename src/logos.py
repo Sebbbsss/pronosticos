@@ -21,6 +21,13 @@ ALIAS = {"Ath Bilbao": "Athletic Club", "Ath Madrid": "Atlético Madrid", "Socie
          "Sp Lisbon": "Sporting CP", "Sp Braga": "Braga", "Univ. Craiova": "Universitatea Craiova", "Otelul": "Otelul Galati",
          "PSV Eindhoven": "PSV Eindhoven", "Celta B": "RC Celta Fortuna"}
 
+# Equipos que no están en ESPN ni en TheSportsDB: escudo de Wikipedia, comprobado a mano ("div|equipo")
+MANUAL = {
+    "wiki.isr|Hapoel Akko": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Acrefc.png/120px-Acrefc.png",
+    "wiki.isr|Maccabi Akhi Nazareth": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/97/Akhi_Nazareth_FC_AnanMaalouf.png/120px-Akhi_Nazareth_FC_AnanMaalouf.png",
+    "wiki.isr|Maccabi Kiryat Gat": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/71/Maccabi_Kiryat_Gat_F.C.jpg/120px-Maccabi_Kiryat_Gat_F.C.jpg",
+}
+
 
 def _index():
     import espn_soccer as E
@@ -73,6 +80,10 @@ def attach(fut: dict | None) -> int:
             if m.get(f"{s}_logo"):
                 continue
             name, key = ALIAS.get(m[s], m[s]), f"{m.get('div')}|{m[s]}"
+            if key in MANUAL:
+                m[f"{s}_logo"] = MANUAL[key]
+                n += 1
+                continue
             if key not in cache:
                 idx = idx if idx is not None else _index()
                 slug = DIV_ESPN.get(m.get("div"), m.get("div") or "")
