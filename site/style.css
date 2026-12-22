@@ -290,3 +290,8 @@ tr.bench td { opacity: .5; }
 @media (max-width: 820px) { .modal-box { padding: 16px 12px; } .modal th, .modal td { padding: 6px 5px; font-size: 12px; } .modal td.r .note { font-size: 11px; } }
 .vrow.mo { cursor: default; padding: 10px 0; } .vrow.mo:hover { background: none; }
 .vrow .m .warn { color: var(--warn); font-size: 12px; }
+#bk-text { width: 100%; margin-top: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; font: 12px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
+#bk-msg { margin-top: 8px; } #bk-msg.pos { color: var(--pos); }
+@media (max-width: 820px) { #bk-text { font-size: 16px; } }
+.hist-list .t { gap: 8px; } .hist-list .t > span:last-child:not(:first-child) { flex: none; white-space: nowrap; }
+.kv { gap: 10px; } .kv > :last-child { text-align: right; }

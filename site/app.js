@@ -940,7 +940,96 @@ function betProfit(x) {
   const o = voids ? Math.pow(x.odds, (n - voids) / n) : x.odds; // patas nulas: cuota aproximada sin ellas
   return x.units * (o - 1);
 }
-$("#open-bets").onclick = async () => {
+// ---------- copia de seguridad: apuestas y cuotas escritas ----------
+const BK = "LJ1:";
+const backupText = () => JSON.stringify({ app: "linea-justa", v: 1, saved: new Date().toISOString(), bets: loadBets(), odds: loadHouseOdds(), stake: loadStake(), house: loadHouse() });
+const toCode = (t) => BK + btoa(Array.from(new TextEncoder().encode(t), (c) => String.fromCharCode(c)).join(""));
+const fromCode = (c) => new TextDecoder().decode(Uint8Array.from(atob(c.slice(BK.length).replace(/\s+/g, "")), (x) => x.charCodeAt(0)));
+// Lo que llega de fuera se reconstruye campo a campo: nada pasa sin comprobar su tipo
+function cleanBet(x) {
+  const num = (v, lo, hi) => (typeof v === "number" && v > lo && v <= hi ? v : null);
+  const str = (v, n = 160) => (typeof v === "string" ? v.slice(0, n) : "");
+  const date = (v) => (typeof v === "string" && !isNaN(Date.parse(v)) ? v : null);
+  if (!x || typeof x !== "object" || !/^[a-z0-9]{1,20}$/i.test(x.id) || !num(x.odds, 1, 1e6) || !date(x.created) || !Array.isArray(x.legs) || !x.legs.length || x.legs.length > 30) return null;
+  const legs = x.legs.map((l) => ({ evKey: str(l?.evKey), event: str(l?.event), label: str(l?.label), when: date(l?.when),
+    spec: l?.spec && typeof l.spec === "object" && !Array.isArray(l.spec) ? l.spec : null, ...(["won", "lost", "void"].includes(l?.result) ? { result: l.result } : {}) }));
+  return { id: x.id, created: x.created, odds: x.odds, book: str(x.book, 40), units: num(x.units, 0, 1e6) || 1, prob: num(x.prob, 0, 1), legs,
+    status: ["pending", "won", "lost", "void"].includes(x.status) ? x.status : "pending", ...(date(x.settled) ? { settled: x.settled } : {}) };
+}
+function readBackup(text) {
+  let d;
+  try { const t = text.trim(); d = JSON.parse(t.startsWith(BK) ? fromCode(t) : t); } catch { return null; }
+  if (Array.isArray(d)) d = { bets: d }; // copias descargadas antes: solo la lista de apuestas
+  if (!d || typeof d !== "object" || !Array.isArray(d.bets)) return null;
+  const bets = d.bets.map(cleanBet), odds = {};
+  for (const [k, ev] of Object.entries(d.odds && typeof d.odds === "object" ? d.odds : {})) {
+    if (isNaN(Date.parse(ev?.when)) || typeof ev.o !== "object") continue;
+    const o = {};
+    for (const [cell, h] of Object.entries(ev.o || {})) {
+      const ok = Object.entries(h || {}).filter(([n, v]) => HOUSES.includes(n) && Array.isArray(v) && v[0] > 1 && v[0] <= 1000 && typeof v[0] === "number" && typeof v[1] === "number");
+      if (ok.length) o[cell] = Object.fromEntries(ok.map(([n, v]) => [n, [v[0], v[1]]]));
+    }
+    if (Object.keys(o).length) odds[k] = { when: ev.when, o };
+  }
+  return { bets: bets.filter(Boolean), bad: bets.filter((b) => !b).length, odds, stake: d.stake > 0 && typeof d.stake === "number" ? d.stake : null, house: d.house };
+}
+// Une la copia con lo que ya hay: no borra ni duplica; una apuesta ya liquidada gana a la misma pendiente
+function mergeBackup(d) {
+  const mine = loadBets(), by = new Map(mine.map((b) => [b.id, b]));
+  let added = 0, updated = 0;
+  for (const b of d.bets) {
+    const cur = by.get(b.id);
+    if (!cur) { by.set(b.id, b); added++; } else if (cur.status === "pending" && b.status !== "pending") { by.set(b.id, b); updated++; }
+  }
+  const odds = loadHouseOdds();
+  let nOdds = 0;
+  for (const [k, ev] of Object.entries(d.odds)) {
+    if (Date.parse(ev.when) < Date.now()) continue;
+    const cur = (odds[k] = odds[k] || { when: ev.when, o: {} });
+    for (const [cell, h] of Object.entries(ev.o)) for (const [house, v] of Object.entries(h)) {
+      const c = (cur.o[cell] = cur.o[cell] || {});
+      if (!c[house] || c[house][1] < v[1]) { c[house] = v; nOdds++; }
+    }
+  }
+  saveBets([...by.values()].sort((a, b) => Date.parse(b.created) - Date.parse(a.created)));
+  localStorage.setItem("lj_odds", JSON.stringify(odds));
+  if (d.stake && localStorage.getItem("lj_stake") == null) localStorage.setItem("lj_stake", d.stake);
+  if (HOUSES.includes(d.house) && localStorage.getItem("lj_house") == null) localStorage.setItem("lj_house", d.house);
+  return { added, updated, same: d.bets.length - added - updated, nOdds };
+}
+const backupBlock = () => `<h4>Copia y traspaso a otro equipo</h4>
+  <p class="note">Tus apuestas viven solo en este navegador. Para pasarlas al celular o a la compu: aquí toca «Copiar código», envíatelo (por ejemplo por WhatsApp o correo) y en el otro equipo pégalo abajo. No se borra ni se duplica nada. Quien tenga el código puede ver tus apuestas.</p>
+  <div class="row-btns"><button class="btn-sm btn-bet" id="bk-copy">Copiar código</button><button class="btn-sm" id="bk-save">Descargar copia</button><button class="btn-sm" id="bk-file">Cargar archivo</button><input type="file" id="bk-in" accept=".json,.txt,application/json,text/plain" hidden></div>
+  <textarea id="bk-text" rows="2" placeholder="Pega aquí el código del otro equipo" aria-label="Código de la copia" autocomplete="off" spellcheck="false"></textarea>
+  <div class="row-btns"><button class="btn-sm" id="bk-load">Cargar código</button></div><div id="bk-msg" class="note" role="status"></div>`;
+function bindBackup(el) {
+  const msg = (t, bad) => { const m = $("#bk-msg", el); m.textContent = t; m.className = bad ? "note warn-note" : "note pos"; };
+  const load = async (text) => {
+    const d = readBackup(text);
+    if (!d || (!d.bets.length && !Object.keys(d.odds).length)) return msg(d && !d.bad ? "Esa copia está vacía: no tiene apuestas ni cuotas." : "No reconozco esa copia. Comprueba que esté completa; no cambié nada.", true);
+    const r = mergeBackup(d), n = (k, a, b) => `${k} ${k === 1 ? a : b}`;
+    const t = [n(r.added, "apuesta nueva", "apuestas nuevas"), r.updated && n(r.updated, "actualizada", "actualizadas"), r.same && n(r.same, "ya estaba", "ya estaban"), r.nOdds && n(r.nOdds, "cuota agregada", "cuotas agregadas"), d.bad && n(d.bad, "dañada que no cargué", "dañadas que no cargué")].filter(Boolean).join(" · ");
+    if (S.sel) $(".tabs button.on")?.click(); // refresca los campos de cuota del partido abierto
+    await openBets();
+    const m = $("#bk-msg"); m.textContent = `Copia cargada: ${t}.`; m.className = "note pos"; m.scrollIntoView({ block: "center" });
+  };
+  $("#bk-copy", el).onclick = async () => {
+    const code = toCode(backupText());
+    try { await navigator.clipboard.writeText(code); msg("Código copiado. Pégalo en «Mis apuestas» del otro equipo."); }
+    catch { const t = $("#bk-text", el); t.value = code; t.focus(); t.select(); if (document.execCommand("copy")) { t.value = ""; return msg("Código copiado. Pégalo en «Mis apuestas» del otro equipo."); } msg("No pude copiarlo solo: ya está seleccionado abajo, cópialo a mano.", true); }
+  };
+  $("#bk-save", el).onclick = () => {
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([backupText()], { type: "application/json" }));
+    a.href = url; a.download = `linea-justa-copia-${new Date().toLocaleDateString("en-CA", { timeZone: TZ })}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    msg("Copia descargada. Para recuperarla usa «Cargar archivo».");
+  };
+  $("#bk-file", el).onclick = () => $("#bk-in", el).click();
+  $("#bk-in", el).onchange = async (x) => { const f = x.target.files[0]; x.target.value = ""; if (!f) return; if (f.size > 5e6) return msg("Ese archivo es demasiado grande para ser una copia.", true); load(await f.text()); };
+  $("#bk-load", el).onclick = () => { const t = $("#bk-text", el).value; if (!t.trim()) return msg("Primero pega el código en el cuadro.", true); load(t); };
+}
+$("#open-bets").onclick = () => openBets();
+async function openBets() {
   const b = await settleBets();
   const done = b.filter((x) => x.status === "won" || x.status === "lost");
   const units = done.reduce((a, x) => a + x.units, 0), pnl = done.reduce((a, x) => a + betProfit(x), 0);
@@ -953,16 +1042,16 @@ $("#open-bets").onclick = async () => {
     ${stakeInput().replace("Monto por apuesta", "Valor de 1 unidad")}
     <div class="kv"><span>Resultado</span><span class="${evCls(pnl)}"><b>${money(pnl)}</b> (${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} u) · ROI ${units ? evTxt(pnl / units) : "—"}</span></div>
     ${Object.keys(byBook).length > 1 ? `<h4>Por casa</h4>${Object.entries(byBook).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span class="num">${v[0]} apuestas · <span class="${evCls(v[2])}">${v[2] >= 0 ? "+" : ""}${v[2].toFixed(2)} u</span></span></div>`).join("")}` : ""}
-    <div class="hist-list">${b.length ? b.map((x, i) => `<div class="vrow"><div class="t"><span>${esc(x.created.slice(0, 10))} · cuota ${x.odds}${x.book ? " · " + esc(x.book) : ""} · ${x.units} u</span><span>${ST[x.status]}${x.status === "won" || x.status === "lost" ? ` <b class="${evCls(betProfit(x))}">${betProfit(x) >= 0 ? "+" : ""}${betProfit(x).toFixed(2)}</b>` : ""}</span></div>
+    <div class="hist-list">${b.length ? b.map((x, i) => `<div class="vrow"><div class="t"><span>${esc(new Date(x.created).toLocaleDateString("en-CA", { timeZone: TZ }))} · cuota ${x.odds}${x.book ? " · " + esc(x.book) : ""} · ${x.units} u</span><span>${ST[x.status]}${x.status === "won" || x.status === "lost" ? ` <b>${money(betProfit(x))}</b>` : ""}</span></div>
       ${x.legs.map((l) => `<div class="m"><span>${l.result ? { won: "✅", lost: "❌", void: "➖" }[l.result] : l.spec ? "⏳" : "✋"} <b>${esc(l.label)}</b> <span class="note">${esc(l.event || "")}</span></span></div>`).join("")}
       <div class="row-btns">${x.status === "pending" ? `<button class="btn-sm" data-mk="${i}:won">Ganada</button><button class="btn-sm" data-mk="${i}:lost">Perdida</button><button class="btn-sm" data-mk="${i}:void">Nula</button>` : `<button class="btn-sm" data-mk="${i}:pending">Reabrir</button>`}<button class="btn-sm" data-del="${i}">Borrar</button></div></div>`).join("") : `<div class="empty">Todavía no guardaste apuestas. Usa «💾 La aposté» en un pick, en la combinada del día o en Mi combinada.</div>`}</div>
-    <p class="note">✋ = esta pata no se puede liquidar sola (márcala tú). Se guarda solo en este navegador: si borras los datos del navegador o cambias de equipo, se pierde. <a id="bets-export">Descargar copia</a></p></div>`, (el) => {
+    <p class="note">✋ = esta pata no se puede liquidar sola (márcala tú). </p>${backupBlock()}</div>`, (el) => {
     bindStake(el);
+    bindBackup(el);
     $$("[data-mk]", el).forEach((btn) => (btn.onclick = () => { const [i, st] = btn.dataset.mk.split(":"); const bb = loadBets(); bb[+i].status = st; if (st === "pending") bb[+i].legs.forEach((l) => delete l.result); saveBets(bb); $("#open-bets").click(); }));
     $$("[data-del]", el).forEach((btn) => (btn.onclick = () => { if (!confirm("¿Borrar esta apuesta?")) return; const bb = loadBets(); bb.splice(+btn.dataset.del, 1); saveBets(bb); $("#open-bets").click(); }));
-    $("#bets-export", el).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([localStorage.getItem("lj_bets") || "[]"], { type: "application/json" })); a.download = "mis_apuestas.json"; a.click(); };
   });
-};
+}
 
 // ---------- Mis cuotas: todo lo que escribiste de tus casas, con la probabilidad actual ----------
 const agoTxt = (t) => { const m = Math.floor((Date.now() - t) / 6e4); return m < 60 ? `hace ${Math.max(m, 1)} min` : `hace ${ageTxt(m)}`; };
