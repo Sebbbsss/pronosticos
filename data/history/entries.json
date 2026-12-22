@@ -23,15 +23,18 @@
 "home": "LAC",
 "away": "DEN",
 "when": "2026-12-22T03:30Z"
-}
+},
+"result": "lost"
 }
 ],
 "odds": 3.69,
 "prob": 0.301,
 "min_odds": 3.42,
-"status": "pending",
+"status": "lost",
 "ev": 0.111,
-"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"profit": -1.0,
+"settled": "2026-12-22T06:39+00:00"
 },
 "86fe7a16c947": {
 "kind": "simple",
@@ -247,15 +250,18 @@
 "home": "LAC",
 "away": "DEN",
 "when": "2026-12-22T03:30Z"
-}
+},
+"result": "lost"
 }
 ],
 "odds": 1.952,
 "prob": 0.531,
 "min_odds": 1.94,
-"status": "pending",
+"status": "lost",
 "ev": 0.037,
-"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"profit": -1.0,
+"settled": "2026-12-22T06:39+00:00"
 },
 "48b6625d1b0e": {
 "kind": "simple",
@@ -1057,16 +1063,19 @@
 "home": "LAC",
 "away": "DEN",
 "when": "2026-12-22T03:30Z"
-}
+},
+"result": "lost"
 }
 ],
 "odds": 1.952,
 "prob": 0.536,
 "min_odds": 1.92,
-"status": "pending",
+"status": "lost",
 "ev": 0.046,
 "warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-22T06:39+00:00"
 },
 "5764cde0fd94": {
 "kind": "simple",
@@ -1365,5 +1374,230 @@
 "consensus": false,
 "profit": 0.901,
 "settled": "2026-12-22T04:29+00:00"
+},
+"73c9e3d5e613": {
+"kind": "dia_todos",
+"created": "2026-12-22T06:39+00:00",
+"day": "2026-12-22",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "América vs Monterrey",
+"when": "2026-12-22T21:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "1X (América o empate)",
+"prob": 0.835,
+"spec": {
+"t": "res",
+"k": "1X"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T21:00:00-05:00",
+"div": "mex.w.1",
+"home": "América",
+"away": "Monterrey"
+},
+"src": "mercado + modelo"
+},
+{
+"sport": "Fútbol",
+"event": "Sp Braga vs Academico Viseu",
+"when": "2026-12-22T13:45:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.824,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T13:45:00-05:00",
+"div": "P1",
+"home": "Sp Braga",
+"away": "Academico Viseu"
+},
+"src": "mercado + modelo"
+}
+],
+"odds": 1.5,
+"prob": 0.688,
+"min_odds": 1.5,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "América vs Monterrey",
+"when": "2026-12-22T21:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "1X (América o empate)",
+"prob": 0.835,
+"fair": 1.2,
+"min_odds": 1.23,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "1X"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T21:00:00-05:00",
+"div": "mex.w.1",
+"home": "América",
+"away": "Monterrey"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Sp Braga vs Academico Viseu",
+"when": "2026-12-22T13:45:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.824,
+"fair": 1.21,
+"min_odds": 1.25,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T13:45:00-05:00",
+"div": "P1",
+"home": "Sp Braga",
+"away": "Academico Viseu"
+}
+}
+],
+"prob": 0.688,
+"fair": 1.45,
+"min_odds": 1.5,
+"score": 0.74804
+},
+"odds_assumed": true
+},
+"4961b055c3c0": {
+"kind": "dia_varios",
+"created": "2026-12-22T06:39+00:00",
+"day": "2026-12-22",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "América vs Monterrey",
+"when": "2026-12-22T21:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "1X (América o empate)",
+"prob": 0.835,
+"spec": {
+"t": "res",
+"k": "1X"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T21:00:00-05:00",
+"div": "mex.w.1",
+"home": "América",
+"away": "Monterrey"
+},
+"src": "mercado + modelo"
+},
+{
+"sport": "Fútbol",
+"event": "Sp Braga vs Academico Viseu",
+"when": "2026-12-22T13:45:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.824,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T13:45:00-05:00",
+"div": "P1",
+"home": "Sp Braga",
+"away": "Academico Viseu"
+},
+"src": "mercado + modelo"
+}
+],
+"odds": 1.5,
+"prob": 0.688,
+"min_odds": 1.5,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "América vs Monterrey",
+"when": "2026-12-22T21:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "1X (América o empate)",
+"prob": 0.835,
+"fair": 1.2,
+"min_odds": 1.23,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "1X"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T21:00:00-05:00",
+"div": "mex.w.1",
+"home": "América",
+"away": "Monterrey"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Sp Braga vs Academico Viseu",
+"when": "2026-12-22T13:45:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.824,
+"fair": 1.21,
+"min_odds": 1.25,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-22T13:45:00-05:00",
+"div": "P1",
+"home": "Sp Braga",
+"away": "Academico Viseu"
+}
+}
+],
+"prob": 0.688,
+"fair": 1.45,
+"min_odds": 1.5,
+"score": 0.74804
+},
+"odds_assumed": true,
+"repeat": true
 }
 }
