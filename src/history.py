@@ -20,7 +20,7 @@ VOID_AFTER = timedelta(days=4)
 # Etapas del modelo: cada pick pertenece a la etapa en la que se publicó. Al cambiar cálculos que muevan las
 # probabilidades, añadir una fila con la hora (UTC) en que quedó publicado; la última es el modelo actual.
 STAGES = [{"id": "e1", "from": None},
-          {"id": "e2", "from": "2026-12-22T00:48+00:00"}]  # una sola matriz de goles, 1.ª mitad NBA desde la línea, tarjetas, hándicaps de ligas sin cuotas
+          {"id": "e2", "from": "2026-12-22T01:32+00:00"}]  # una sola matriz de goles, 1.ª mitad NBA desde la línea, tarjetas, reparto de victorias por margen en todas las ligas
 # Ligas de football-data -> misma liga en ESPN (resultados al día; football-data actualiza 1-2 veces por semana)
 DIV_ESPN = {"E0": "eng.1", "E1": "eng.2", "E2": "eng.3", "E3": "eng.4", "SP1": "esp.1", "SP2": "esp.2", "D1": "ger.1",
             "D2": "ger.2", "I1": "ita.1", "I2": "ita.2", "F1": "fra.1", "F2": "fra.2", "N1": "ned.1", "P1": "por.1",

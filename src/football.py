@@ -427,6 +427,8 @@ def run() -> dict:
         if len(df) < 60:
             continue
         goal_fits[div] = fit_goals(df, today)
+        dg = (df["hg"] - df["ag"]).clip(-3, 3)
+        goal_fits[div]["margins"] = [max(float((dg == k).mean()), 1e-4) for k in range(-3, 4)]
         if PI:
             goal_fits[div]["pi"] = pi_ratings(df)
         import premium_rates
@@ -451,6 +453,7 @@ def run() -> dict:
         gm = goal_markets(score_matrix(lh, la))
         if gf.get("pi"):
             pi_adjust(gm, *gf["pi"], home, away)
+        gm["base_margins"] = gf["margins"]   # reparto real de la liga, lo usa fair.football
         stats = {}
         for k, spec in MATCH_STATS.items():
             fit = stat_fits[div].get(k)

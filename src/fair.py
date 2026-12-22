@@ -16,6 +16,10 @@ from common import devig, r3
 from football import goal_markets, score_matrix
 
 MIN_EV = 0.03
+# Ligas grandes: cuánto se acerca el reparto «gana por 1 / por 2 / por 3+» al real de la liga. Sin cuotas / con cuotas.
+# 26.016 partidos (14.563 con cuotas), ajustado en el 60% antiguo y probado en el 40% reciente: marcador exacto
+# 2.9600 -> 2.9533 y 2.9210 -> 2.9195. Al favorito claro le salían demasiadas victorias por 2 o más.
+A_MARGIN_MODEL, A_MARGIN_MARKET = 0.137, 0.17
 
 
 def _implied_lambdas(p1: float, p2: float, pover: float | None, guess: tuple[float, float]):
@@ -48,6 +52,31 @@ def _mat(M) -> list:
     return [[round(float(v), 5) for v in row[:MAT_N]] for row in M[:MAT_N]]
 
 
+def _apply(M: np.ndarray, parts: list, iters: int) -> np.ndarray:
+    M = M / M.sum()
+    for _ in range(iters):
+        for part in parts:
+            tot = sum(max(t, 1e-6) for _, t in part)
+            for mask, t in part:
+                s = M[mask].sum()
+                if s > 0:
+                    M[mask] *= max(t, 1e-6) / tot / s
+    return M
+
+
+def fit_margins(M: np.ndarray, p1: float, p2: float, base: list, a: float, pover: float | None = None) -> np.ndarray:
+    """Matriz con el 1/X/2 pedido y las victorias repartidas por margen (y el más de 2.5, si se da)."""
+    from espn_model import split_margins
+    n = np.arange(M.shape[0])
+    H, A = np.meshgrid(n, n, indexing="ij")
+    D = np.clip(H - A, -3, 3)
+    mg = split_margins(p1, p2, [M[D == k].sum() for k in range(-3, 4)], base, a)[0]
+    parts = [[(D == k, mg[k + 3]) for k in range(-3, 4)]]
+    if pover is None:
+        return _apply(M, parts, 1)
+    return _apply(M, [[(H + A < 3, 1 - pover), (H + A > 2, pover)]] + parts, 5)
+
+
 def rake(M: np.ndarray, g: dict, iters: int = 60) -> np.ndarray:
     """Ajusta la matriz de marcadores para que dé las mismas probabilidades que se publican en Mercados (1X2, totales,
     ambos marcan, goles por equipo). Sin esto el Bet Builder usaba el modelo sin calibrar y contradecía a Mercados."""
@@ -65,20 +94,17 @@ def rake(M: np.ndarray, g: dict, iters: int = 60) -> np.ndarray:
         # pasa de 3.063 a 3.017 de log-loss, también mejoran hándicaps, totales y ambos marcan, y el resto queda igual
         D = np.clip(H - A, -3, 3)
         parts, iters = [parts[3], parts[0], [(D == k, g["margins"][k + 3]) for k in range(-3, 4)]], 3
-    M = M / M.sum()
-    for _ in range(iters):
-        for part in parts:
-            tot = sum(max(t, 1e-6) for _, t in part)
-            for mask, t in part:
-                s = M[mask].sum()
-                if s > 0:
-                    M[mask] *= max(t, 1e-6) / tot / s
-    return M
+    return _apply(M, parts, iters)
 
 
 def football(fut: dict | None, weight_of) -> None:
     for m in (fut or {}).get("matches", []):
-        model_M = rake(score_matrix(m["xg_home"], m["xg_away"]), m["goals"])
+        base = m["goals"].pop("base_margins", None)
+        model_M = score_matrix(m["xg_home"], m["xg_away"])
+        if base:
+            model_M = fit_margins(model_M, m["goals"]["1"], m["goals"]["2"], base, A_MARGIN_MODEL)
+        else:
+            model_M = rake(model_M, m["goals"])
         # todos los mercados salen de la misma matriz: en 7.468 partidos los goles por equipo mejoran 0.001-0.002 de
         # log-loss y los totales quedan igual (0.0004 peor en más de 2.5), y nada se contradice entre pestañas
         m["goals"].update(goal_markets(model_M))
@@ -95,6 +121,8 @@ def football(fut: dict | None, weight_of) -> None:
             m["fair_src"] = "modelo"
             continue
         mk_M = score_matrix(lh, la)
+        if base:
+            mk_M = fit_margins(mk_M, p[0] / sum(p), p[2] / sum(p), base, A_MARGIN_MARKET, pover or goal_markets(mk_M)["o2.5"])
         gm = goal_markets(mk_M)
         w = weight_of({"sport": "Fútbol", "div": m.get("div"), "market": "1X2"})
         final = _blend(m["goals"], gm, w)
