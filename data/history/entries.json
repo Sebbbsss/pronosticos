@@ -100,15 +100,18 @@
 "home": "Internazionale",
 "away": "Lazio",
 "when": "2026-12-22T15:00:00-05:00"
-}
+},
+"result": "won"
 }
 ],
 "odds": 4.2,
 "prob": 0.253,
 "min_odds": 4.07,
-"status": "pending",
+"status": "won",
 "ev": 0.064,
-"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"profit": 3.2,
+"settled": "2026-12-23T00:36+00:00"
 },
 "0435eaf969aa": {
 "kind": "simple",
@@ -1605,5 +1608,45 @@
 "repeat": true,
 "profit": -1.0,
 "settled": "2026-12-22T22:35+00:00"
+},
+"90a307f64ae4": {
+"kind": "simple",
+"created": "2026-12-23T00:36+00:00",
+"day": "2026-12-22",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Olympiakos vs AEK",
+"league": "Superliga",
+"when": "2026-12-23T13:00:00-05:00",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"odds": 1.96,
+"book": "Coolbet",
+"prob": 0.527,
+"mkt_prob": 0.496,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "G1",
+"home": "Olympiakos",
+"away": "AEK",
+"when": "2026-12-23T13:00:00-05:00"
+}
+}
+],
+"odds": 1.96,
+"prob": 0.527,
+"min_odds": 1.95,
+"status": "pending",
+"ev": 0.033,
+"warning": null,
+"consensus": false
 }
 }
