@@ -1648,5 +1648,222 @@
 "ev": 0.033,
 "warning": null,
 "consensus": false
+},
+"323c2caad98f": {
+"kind": "dia_todos",
+"created": "2026-12-23T05:51+00:00",
+"day": "2026-12-23",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Olympiakos vs AEK",
+"when": "2026-12-23T13:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.863,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-23T13:00:00-05:00",
+"div": "G1",
+"home": "Olympiakos",
+"away": "AEK"
+},
+"src": "mercado + modelo"
+},
+{
+"sport": "NBA",
+"event": "MIN @ MIL",
+"when": "2026-12-24T01:00Z",
+"market": "Ganador",
+"pick": "Gana MIN",
+"prob": 0.794,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-24T01:00Z",
+"eid": "401910181"
+},
+"src": "mercado + modelo"
+}
+],
+"odds": 1.5,
+"prob": 0.685,
+"min_odds": 1.5,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Olympiakos vs AEK",
+"when": "2026-12-23T13:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.863,
+"fair": 1.16,
+"min_odds": 1.19,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-23T13:00:00-05:00",
+"div": "G1",
+"home": "Olympiakos",
+"away": "AEK"
+}
+},
+{
+"sport": "NBA",
+"event": "MIN @ MIL",
+"when": "2026-12-24T01:00Z",
+"market": "Ganador",
+"pick": "Gana MIN",
+"prob": 0.794,
+"fair": 1.26,
+"min_odds": 1.3,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-24T01:00Z",
+"eid": "401910181"
+}
+}
+],
+"prob": 0.685,
+"fair": 1.46,
+"min_odds": 1.5,
+"score": 0.745222
+},
+"odds_assumed": true
+},
+"ae4d60d80e7f": {
+"kind": "dia_varios",
+"created": "2026-12-23T05:51+00:00",
+"day": "2026-12-23",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Olympiakos vs AEK",
+"when": "2026-12-23T13:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.863,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-23T13:00:00-05:00",
+"div": "G1",
+"home": "Olympiakos",
+"away": "AEK"
+},
+"src": "mercado + modelo"
+},
+{
+"sport": "NBA",
+"event": "MIN @ MIL",
+"when": "2026-12-24T01:00Z",
+"market": "Ganador",
+"pick": "Gana MIN",
+"prob": 0.794,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-24T01:00Z",
+"eid": "401910181"
+},
+"src": "mercado + modelo"
+}
+],
+"odds": 1.5,
+"prob": 0.685,
+"min_odds": 1.5,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Olympiakos vs AEK",
+"when": "2026-12-23T13:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.863,
+"fair": 1.16,
+"min_odds": 1.19,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-23T13:00:00-05:00",
+"div": "G1",
+"home": "Olympiakos",
+"away": "AEK"
+}
+},
+{
+"sport": "NBA",
+"event": "MIN @ MIL",
+"when": "2026-12-24T01:00Z",
+"market": "Ganador",
+"pick": "Gana MIN",
+"prob": 0.794,
+"fair": 1.26,
+"min_odds": 1.3,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-24T01:00Z",
+"eid": "401910181"
+}
+}
+],
+"prob": 0.685,
+"fair": 1.46,
+"min_odds": 1.5,
+"score": 0.745222
+},
+"odds_assumed": true,
+"repeat": true
 }
 }
