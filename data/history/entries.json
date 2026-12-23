@@ -1865,5 +1865,160 @@
 },
 "odds_assumed": true,
 "repeat": true
+},
+"da66f77de8b8": {
+"kind": "simple",
+"created": "2026-12-23T18:42+00:00",
+"day": "2026-12-23",
+"legs": [
+{
+"sport": "NBA",
+"event": "OKC @ NO",
+"when": "2026-12-24T01:00Z",
+"market": "Ganador",
+"pick": "OKC",
+"odds": 1.96,
+"book": "Winamax (DE)",
+"prob": 0.54,
+"mkt_prob": 0.54,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910182",
+"home": "NO",
+"away": "OKC",
+"when": "2026-12-24T01:00Z"
+}
+}
+],
+"odds": 1.96,
+"prob": 0.54,
+"min_odds": 1.91,
+"status": "pending",
+"ev": 0.058,
+"warning": null,
+"consensus": true
+},
+"846187af1559": {
+"kind": "dia_cuotas",
+"created": "2026-12-23T18:42+00:00",
+"day": "2026-12-23",
+"legs": [
+{
+"sport": "NBA",
+"event": "POR @ BOS",
+"when": "2026-12-24T00:30Z",
+"market": "Ganador",
+"pick": "BOS",
+"odds": 1.24,
+"book": "1xBet",
+"prob": 0.795,
+"mkt_prob": 0.795,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910175",
+"home": "BOS",
+"away": "POR",
+"when": "2026-12-24T00:30Z"
+}
+},
+{
+"sport": "NBA",
+"event": "MIN @ MIL",
+"when": "2026-12-24T01:00Z",
+"market": "Ganador",
+"pick": "MIN",
+"odds": 1.24,
+"book": "Winamax (DE)",
+"prob": 0.785,
+"mkt_prob": 0.785,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910181",
+"home": "MIL",
+"away": "MIN",
+"when": "2026-12-24T01:00Z"
+}
+}
+],
+"odds": 1.538,
+"prob": 0.624,
+"min_odds": 1.65,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "NBA",
+"event": "POR @ BOS",
+"league": null,
+"when": "2026-12-24T00:30Z",
+"market": "Ganador",
+"pick": "BOS",
+"odds": 1.24,
+"book": "1xBet",
+"prob": 0.795,
+"prob_model": 0.784,
+"mkt_prob": 0.795,
+"fair": 1.26,
+"ev": -0.014,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910175",
+"home": "BOS",
+"away": "POR",
+"when": "2026-12-24T00:30Z"
+}
+},
+{
+"sport": "NBA",
+"event": "MIN @ MIL",
+"league": null,
+"when": "2026-12-24T01:00Z",
+"market": "Ganador",
+"pick": "MIN",
+"odds": 1.24,
+"book": "Winamax (DE)",
+"prob": 0.785,
+"prob_model": 0.761,
+"mkt_prob": 0.785,
+"fair": 1.27,
+"ev": -0.027,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910181",
+"home": "MIL",
+"away": "MIN",
+"when": "2026-12-24T01:00Z"
+}
+}
+],
+"odds": 1.538,
+"prob": 0.624,
+"ev": -0.04,
+"fair": 1.6,
+"min_odds": 1.65,
+"same_book": false
+},
+"odds_assumed": false,
+"repeat": true
 }
 }
