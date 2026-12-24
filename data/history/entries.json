@@ -3134,7 +3134,11 @@
 "away": "CIN",
 "when": "2026-12-26T21:30Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png",
+"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ind.png"
+]
 }
 ],
 "odds": 4.1,
