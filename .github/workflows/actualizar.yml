@@ -15,7 +15,7 @@ on:
       simular:
         description: "Solo para probar los reintentos: provoca un fallo"
         type: choice
-        options: [nada, calculo, publicacion]
+        options: [nada, calculo, publicacion, publicacion2]   # publicacion2: fallan los dos primeros intentos
         default: nada
   push:
     branches: [main]
@@ -91,7 +91,7 @@ jobs:
         uses: actions/deploy-pages@v5
         continue-on-error: true
         with:
-          artifact_name: ${{ inputs.simular == 'publicacion' && 'no-existe' || 'github-pages' }}
+          artifact_name: ${{ startsWith(inputs.simular, 'publicacion') && 'no-existe' || 'github-pages' }}
 
       # Si GitHub falla al publicar, se repite aquí mismo sin volver a descargar nada: primero con lo ya subido y, si
       # tampoco, subiéndolo otra vez
@@ -102,6 +102,8 @@ jobs:
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
         continue-on-error: true
+        with:
+          artifact_name: ${{ inputs.simular == 'publicacion2' && 'no-existe' || 'github-pages' }}
       - uses: actions/upload-pages-artifact@v5
         if: steps.deploy2.outcome == 'failure'
         with:
