@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from common import DATA
+from common import DATA, intact, read_json
 
 RAW = DATA / "premium" / "datasports"
 OUT = DATA / "derived" / "tennis_serve.json"
@@ -53,10 +53,10 @@ def build() -> dict:
 
 
 def attach(ten: dict | None) -> int:
-    if not ten or not OUT.exists():
+    db = intact(read_json(OUT, {}), "all")
+    if not ten or not db:
         return 0
     from odds_api import _sim
-    db = json.loads(OUT.read_text(encoding="utf-8"))
     n = 0
     for m in ten.get("matches", []):
         sv = []

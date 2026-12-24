@@ -1,13 +1,14 @@
-"""Utilidades compartidas: rutas, HTTP con reintentos y matemática de cuotas."""
+"""Utilidades compartidas: rutas, archivos, fechas y matemática de cuotas (internet, en net.py)."""
 from __future__ import annotations
 
 import json
+import math
+import os
 import re
 import time
+from collections import Counter
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-
-import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -19,7 +20,6 @@ ECUADOR = timezone(timedelta(hours=-5))
 
 def env(name: str) -> str | None:
     """Lee una clave de las variables de entorno (GitHub Secrets) o del archivo .env local."""
-    import os
     if os.environ.get(name):
         return os.environ[name]
     f = ROOT / ".env"
@@ -29,7 +29,6 @@ def env(name: str) -> str | None:
             if k.strip() == name and v.strip():
                 return v.strip().strip('"').strip("'")
     return None
-
 
 
 SECRETS = ("ODDS_API_KEY", "API_FOOTBALL_KEY", "THESTATSAPI_KEY", "DATASPORTSAPI_KEY", "GH_TOKEN", "GITHUB_TOKEN")
@@ -52,24 +51,6 @@ def failure(label: str, errors: list) -> None:
     errors.append(f"{label}: {type(e).__name__}")
 
 
-_session = requests.Session()
-_session.headers["User-Agent"] = "Mozilla/5.0 (pronosticos-estadisticos)"
-
-
-def get(url: str, params: dict | None = None, tries: int = 4, timeout: int = 30) -> requests.Response:
-    last = None
-    for i in range(tries):
-        try:
-            r = _session.get(url, params=params, timeout=timeout)
-            if r.status_code == 200:
-                return r
-            last = RuntimeError(f"HTTP {r.status_code} {url}")
-        except requests.RequestException as e:  # red caída, timeout
-            last = e
-        time.sleep(1.5 * (i + 1))
-    raise last  # type: ignore[misc]
-
-
 _OFF = re.compile("CANCEL|POSTPON|ABANDON|SUSPEND|FORFEIT")
 
 
@@ -82,9 +63,115 @@ def now_ec() -> datetime:
     return datetime.now(ECUADOR)
 
 
-def write_json(path: Path, obj) -> None:
+def read_json(path: Path, default=None):
+    """Lee un JSON guardado. Uno dañado no puede parar la página: se avisa y se sigue con `default` (la próxima descarga lo
+    rehace). Si `default` es un diccionario también dice la forma que tiene que tener: lo que no encaje se descarta, porque
+    si no fallaría en todas las actualizaciones. Lo que no se puede volver a descargar, como el Historial, no se lee con esto."""
+    try:
+        j = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return default
+    except (OSError, ValueError) as e:
+        print(f"Aviso: {path.name} está dañado ({type(e).__name__}); se empieza de nuevo")
+        return default
+    if not isinstance(default, dict):
+        return j
+    bad = [k for k, v in default.items() if k in j and not isinstance(j[k], type(v))] if isinstance(j, dict) else ["todo"]
+    if bad:
+        print(f"Aviso: {path.name} no tiene la forma esperada ({', '.join(bad)}); se empieza de nuevo")
+    return {**default, **{k: v for k, v in j.items() if k not in bad}} if isinstance(j, dict) else default
+
+
+def intact(rows: dict, *need: str) -> dict:
+    """Solo los registros enteros de unos datos guardados: diccionarios que traen todos los campos de `need`."""
+    return {k: r for k, r in rows.items() if isinstance(r, dict) and all(r.get(n) for n in need)}
+
+
+def read_own(path: Path) -> dict:
+    """Datos propios, que no se pueden volver a descargar (Historial, seguimiento, valor de cierre). Si el archivo está dañado
+    se usa la copia de la actualización anterior; si tampoco vale, error: empezar uno vacío y guardarlo encima lo borraría todo
+    (el bueno sigue en las versiones anteriores del repositorio)."""
+    bad = False
+    for p in (path, path.with_suffix(".bak")):
+        try:
+            j = json.loads(p.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):
+            j = None
+        if isinstance(j, dict):
+            if bad:
+                print(f"Aviso: {path.name} está dañado; se usa la copia de la actualización anterior")
+            return j
+        bad = True
+    if bad:
+        raise ValueError(f"{path.name} está dañado y no hay una copia buena")
+    return {}
+
+
+def write_own(path: Path, obj: dict, indent: int | None = None) -> None:
+    """Guarda datos propios y deja al lado lo que había, si estaba bien (es el mismo contenido: en el repositorio no ocupa más)."""
+    try:
+        old = path.read_bytes().decode("utf-8")
+        if isinstance(json.loads(old), dict):
+            write_text(path.with_suffix(".bak"), old)
+    except (OSError, ValueError):
+        pass
+    write_json(path, obj, indent)
+
+
+def _finite(x):
+    """Un NaN o infinito no es JSON válido y dejaría la página sin leer el archivo entero: pasa a ser «sin dato»."""
+    if isinstance(x, dict):
+        return {k: _finite(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_finite(v) for v in x]
+    if isinstance(x, str) or x is None or isinstance(x, (bool, int)):
+        return x
+    x = float(x)
+    return x if math.isfinite(x) else None
+
+
+def write_text(path: Path, text: str) -> None:
+    """Escribe entero o no escribe: si la actualización se corta a mitad, queda el archivo anterior."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"), default=float), encoding="utf-8")
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="")
+    for i in range(5):   # en Windows otro programa puede tenerlo abierto un instante
+        try:
+            return os.replace(tmp, path)
+        except PermissionError:
+            if i == 4:
+                raise
+            time.sleep(1 + i)
+
+
+def write_json(path: Path, obj, indent: int | None = None) -> None:
+    kw = {"ensure_ascii": False, "separators": (",", ":") if indent is None else (",", ": "), "indent": indent}
+    try:
+        text = json.dumps(obj, default=float, allow_nan=False, **kw)
+    except ValueError:
+        text = json.dumps(_finite(obj), allow_nan=False, **kw)
+    write_text(path, text)
+
+
+BAD = (KeyError, TypeError, ValueError, AttributeError, IndexError)   # lo que lanza un registro mal formado
+skipped: Counter = Counter()
+
+
+def safe(fn, *args):
+    """Un registro mal formado se salta y se cuenta; no puede llevarse por delante a los demás."""
+    try:
+        return fn(*args)
+    except BAD as e:
+        skipped[f"{fn.__module__}.{fn.__name__.strip('_')}: {type(e).__name__}"] += 1
+        return None
+
+
+def when(s) -> datetime:
+    """Fecha con hora de cualquier fuente; siempre con zona horaria. Lanza ValueError si no es una fecha."""
+    t = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
 # ---------- cuotas ----------

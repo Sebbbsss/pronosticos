@@ -10,15 +10,15 @@ from __future__ import annotations
 
 import math
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-import requests
 from scipy.stats import nbinom, poisson
 
+import espn
+import respaldo
 import store
-from common import DATA
+from common import DATA, safe, when
 
-BASE = "https://site.api.espn.com/apis/site/v2/sports"
 PATH = {"nfl": "football/nfl", "nhl": "hockey/nhl"}
 HALF_LIFE = {"nfl": 6, "nhl": 15}  # en partidos del jugador
 LABELS = {
@@ -111,17 +111,11 @@ def _parse(sport: str, j: dict) -> list:
 def update(sport: str, games: list[dict]) -> dict:
     folder = DATA / f"{sport}_box"
     box, fetched = store.load(folder)
-    todo = [g for g in games if g["done"] and g["id"] not in box and g.get("season_type") != 1]
+    todo = [g for g in games if g["done"] and g["id"] not in box and g.get("season_type") != 1 and not respaldo.is_backup(g["id"])]
 
     def one(g):
-        for _ in range(3):
-            try:
-                r = requests.get(f"{BASE}/{PATH[sport]}/summary", params={"event": g["id"]}, timeout=30)
-                if r.status_code == 200:
-                    return g, _parse(sport, r.json())
-            except requests.RequestException:
-                pass
-        return g, None
+        j = espn.summary(PATH[sport], g["id"])
+        return g, safe(_parse, sport, j) if j else None
 
     with ThreadPoolExecutor(8) as ex:
         for g, pl in ex.map(one, todo):
@@ -134,17 +128,7 @@ def update(sport: str, games: list[dict]) -> dict:
 
 
 def injuries(sport: str) -> dict:
-    try:
-        j = requests.get(f"{BASE}/{PATH[sport]}/injuries", timeout=30).json()
-    except Exception:
-        return {}
-    out = {}
-    for t in j.get("injuries", []):
-        for x in t.get("injuries", []):
-            n = (x.get("athlete") or {}).get("displayName")
-            if n:
-                out[n] = x.get("status", "")
-    return out
+    return espn.injuries(PATH[sport])
 
 
 # ------------------------------------------------------------------ modelo
@@ -244,6 +228,9 @@ def project(sport, h, st, opp, factor, dl):
     return mean, d, [int(x) if float(x).is_integer() else x for x in xs[-10:]][::-1], len(rows)
 
 
+STALE = timedelta(days=21)
+
+
 def attach(sport: str, data: dict, box: dict) -> int:
     hist, factor, dl = build(sport, box)
     inj = injuries(sport)
@@ -257,7 +244,7 @@ def attach(sport: str, data: dict, box: dict) -> int:
         players = {"home": [], "away": []}
         for side, team, opp in (("home", g["home"], g["away"]), ("away", g["away"], g["home"])):
             b = last.get(team)
-            if not b:
+            if not b or datetime.now(timezone.utc) - when(b["date"]) > STALE:   # temporada nueva o fuente caída: ya no se sabe quién juega
                 continue
             for pid, name, tm, grp, _ in b["p"]:
                 if tm != team or pid not in hist:

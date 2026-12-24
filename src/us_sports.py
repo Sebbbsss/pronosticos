@@ -15,13 +15,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
-import requests
 from scipy.stats import nbinom, norm, poisson
 
+import espn
+import respaldo
 import store
-from common import DATA, ECUADOR, american_to_decimal, devig, espn_ended, ev, r3
+from common import DATA, ECUADOR, american_to_decimal, devig, espn_ended, ev, r3, safe
 
-BASE = "https://site.api.espn.com/apis/site/v2/sports"
 SPORTS = {
     "nfl": {"path": "football/nfl", "start": date(2025, 9, 1), "half_life": 150, "ridge": 3.0, "unit": "puntos",
             "kind": "normal", "label": "NFL", "country": "Estados Unidos", "logo": "nfl"},
@@ -34,19 +34,6 @@ OT_HOME = 0.52
 
 
 # ------------------------------------------------------------------ datos
-def _get(path, params):
-    for _ in range(3):
-        try:
-            r = requests.get(f"{BASE}/{path}/scoreboard", params=params, timeout=30)
-            if r.status_code == 200:
-                return r.json()
-            if r.status_code in (400, 404):
-                return None
-        except requests.RequestException:
-            pass
-    return None
-
-
 def _odds(c: dict) -> dict:
     o = (c.get("odds") or [None])[0]
     if not o:
@@ -117,7 +104,6 @@ def _file(sport):
 
 
 def load(sport) -> dict:
-    import store
     games, fetched = store.load(DATA / sport, _file(sport))
     return {"games": games, "fetched": fetched}
 
@@ -129,25 +115,14 @@ def update(sport: str) -> dict:
     days = []
     d = cfg["start"]
     while d <= today + timedelta(days=3):
-        key = d.isoformat()
-        recent = d >= today - timedelta(days=2)
-        if recent or key not in data["fetched"]:
-            days.append(d)
+        if not espn.closed(d.isoformat(), data["fetched"].get(d.isoformat())):
+            days.append(d.isoformat())
         d += timedelta(days=1)
-
-    def one(d):
-        return d, _get(cfg["path"], {"dates": d.strftime("%Y%m%d"), "limit": 100})
-
     with ThreadPoolExecutor(8) as ex:
-        for d, j in ex.map(one, days):
-            if j is None:
-                continue
-            for e in j.get("events", []):
-                row = _compact(e)
-                if row:
-                    data["games"][row["id"]] = row
-            data["fetched"][d.isoformat()] = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    import store
+        for d, j in zip(days, ex.map(lambda d: espn.scoreboard(cfg["path"], d, limit=100), days)):
+            if j is not None and espn.merge(data["games"], j["events"], d, _compact):
+                data["fetched"][d] = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    respaldo.us(sport, data["games"])
     store.save(DATA / sport, data["games"], data["fetched"], _file(sport))
     print(f"{cfg['label']}: {len(days)} días consultados, {sum(g['done'] for g in data['games'].values())} partidos terminados")
     return data
@@ -366,8 +341,9 @@ def run(sport: str) -> dict:
     R = starter_ratings(sport, today.isoformat() + "T23:59Z")
     qb = qb_status() if sport == "nfl" else {}
     pf = park_factors(games, today) if sport == "mlb" else {}
-    out = []
-    for g in up:
+
+    def one(g: dict) -> dict | None:
+        g = {**g, "mkt": respaldo.odds(sport, g, data["fetched"].get(g.get("q")))}
         adj, info = starter_adj(sport, R, g)
         ctx = {}
         if sport == "mlb" and g["home"] in pf:  # estadio: medio factor (los ratings ya traen la otra mitad)
@@ -394,15 +370,16 @@ def run(sport: str) -> dict:
             info = {"qb": {k: qb.get(g[k]) for k in ("home", "away")}}
         m = markets(cfg, f, g, adj) if f else None
         if not m:
-            continue
+            return None
         if info:
             m["starters"] = info
         if ctx:
             m["context"] = ctx
         low = min(f["games"].get(g["home"], 0), f["games"].get(g["away"], 0)) < 4
-        out.append({"event_id": g["id"], "date": g["date"], "home": g["home"], "away": g["away"],
-                    "home_name": g["home_name"], "away_name": g["away_name"], "home_logo": g.get("home_logo"),
-                    "away_logo": g.get("away_logo"), "mkt": g.get("mkt") or {}, "model": m, "low_data": low})
+        return {"event_id": g["id"], "date": g["date"], "home": g["home"], "away": g["away"],
+                "home_name": g["home_name"], "away_name": g["away_name"], "home_logo": g.get("home_logo"),
+                "away_logo": g.get("away_logo"), "mkt": g["mkt"], "model": m, "low_data": low}
+    out = [x for g in up if (x := safe(one, g))]
     info = {"home_adv": round(f["home_adv"], 2), "sd_margin": round(f["sd_margin"], 1), "sd_total": round(f["sd_total"], 1),
             "mean": round(f["mean"], 2)} if f else None
     print(f"{cfg['label']}: {len(out)} partidos próximos modelados", info or "(sin datos suficientes)")

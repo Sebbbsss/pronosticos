@@ -15,9 +15,10 @@ from datetime import date, datetime, timedelta, timezone
 
 from scipy.optimize import brentq
 
-from common import DATA, ECUADOR, american_to_decimal, devig, ev, r3
+import espn
+import store
+from common import DATA, ECUADOR, r3, safe, when
 
-BASE = "https://site.api.espn.com/apis/site/v2/sports/tennis"
 DIR = DATA / "tennis"
 START = date(2023, 1, 1)
 TOURS = {"atp": "Men's Singles", "wta": "Women's Singles"}
@@ -52,55 +53,40 @@ def is_target(name: str) -> bool:
     return any(k in n for k in TARGET) and "qualif" not in n
 
 
-def _get(tour, d):
-    for _ in range(3):
-        try:
-            import requests
-            r = requests.get(f"{BASE}/{tour}/scoreboard", params={"dates": d.strftime("%Y%m%d")}, timeout=40)
-            if r.status_code == 200:
-                return r.json()
-            if r.status_code in (400, 404):
-                return None
-        except Exception:
-            pass
-    return None
-
-
 def _file(tour):
     return DIR / f"{tour}.json"  # formato viejo, se migra solo
 
 
 def load(tour) -> dict:
-    import store
     matches, fetched = store.load(DIR / tour, _file(tour))
     return {"matches": matches, "fetched": fetched}
 
 
+def _match(c: dict, e: dict) -> dict | None:
+    comp = c.get("competitors") or []
+    if len(comp) != 2 or any("athlete" not in t for t in comp):
+        return None
+    st = c["status"]["type"]
+    row = {"id": c["id"], "date": c.get("date") or e["date"], "event": e["name"], "major": bool(e.get("major")),
+           "round": (c.get("round") or {}).get("displayName"), "state": st.get("state"), "done": bool(st.get("completed")),
+           "best_of": (c.get("format") or {}).get("regulation", {}).get("periods", 3),
+           "p": [t["athlete"].get("displayName") for t in comp], "pid": [t.get("id") for t in comp],
+           "flag": [(t["athlete"].get("flag") or {}).get("alt") for t in comp]}
+    when(row["date"])   # sin una fecha válida no se guarda
+    if row["done"]:
+        w = [bool(t.get("winner")) for t in comp]
+        if sum(w) != 1:
+            return None
+        row["winner"] = w.index(True)
+        row["sets"] = [[l.get("value") for l in t.get("linescores") or []] for t in comp]
+        note = " ".join(x.get("text") or "" for x in c.get("notes") or [])
+        row["ret"] = bool(re.search(r"ret|w/o|walkover|def\.", note, re.I))
+    return row
+
+
 def _parse(e: dict, tour: str) -> list[dict]:
-    out = []
-    for g in e.get("groupings") or []:
-        if (g.get("grouping") or {}).get("displayName") != TOURS[tour]:
-            continue
-        for c in g.get("competitions") or []:
-            comp = c.get("competitors") or []
-            if len(comp) != 2 or any("athlete" not in t for t in comp):
-                continue
-            st = c["status"]["type"]
-            row = {"id": c["id"], "date": c.get("date") or e["date"], "event": e["name"], "major": bool(e.get("major")),
-                   "round": (c.get("round") or {}).get("displayName"), "state": st.get("state"), "done": bool(st.get("completed")),
-                   "best_of": (c.get("format") or {}).get("regulation", {}).get("periods", 3),
-                   "p": [t["athlete"].get("displayName") for t in comp], "pid": [t.get("id") for t in comp],
-                   "flag": [(t["athlete"].get("flag") or {}).get("alt") for t in comp]}
-            if row["done"]:
-                w = [bool(t.get("winner")) for t in comp]
-                if sum(w) != 1:
-                    continue
-                row["winner"] = w.index(True)
-                row["sets"] = [[l.get("value") for l in t.get("linescores") or []] for t in comp]
-                note = " ".join(x.get("text", "") for x in c.get("notes") or [])
-                row["ret"] = bool(re.search(r"ret|w/o|walkover|def\.", note, re.I))
-            out.append(row)
-    return out
+    singles = [g for g in e.get("groupings") or [] if ((g or {}).get("grouping") or {}).get("displayName") == TOURS[tour]]
+    return [r for g in singles for c in g.get("competitions") or [] if (r := safe(_match, c, e))]
 
 
 def update(tour: str) -> dict:
@@ -108,19 +94,21 @@ def update(tour: str) -> dict:
     today = datetime.now(ECUADOR).date()
     days, d = [], START
     while d <= today + timedelta(days=2):
-        if d >= today - timedelta(days=3) or d.isoformat() not in data["fetched"]:
-            days.append(d)
+        if not espn.closed(d.isoformat(), data["fetched"].get(d.isoformat()), 3):
+            days.append(d.isoformat())
         d += timedelta(days=3)  # cada consulta trae el torneo entero activo ese día
-    days += [today + timedelta(days=k) for k in range(-1, 3)]
+    days = list(dict.fromkeys(days + [(today + timedelta(days=k)).isoformat() for k in range(-1, 3)]))
     with ThreadPoolExecutor(6) as ex:
-        for d, j in zip(days, ex.map(lambda x: _get(tour, x), days)):
+        for d, j in zip(days, ex.map(lambda d: espn.scoreboard(f"tennis/{tour}", d), days)):
             if j is None:
                 continue
-            for e in j.get("events", []):
-                for row in _parse(e, tour):
-                    data["matches"][row["id"]] = row
-            data["fetched"][d.isoformat()] = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    import store
+            for e in j["events"]:
+                rows = {r["id"]: r for r in safe(_parse, e, tour) or []}
+                if rows:   # viene el torneo entero: un partido sin jugar que ya no está cambió de id o se canceló
+                    for i in [i for i, r in data["matches"].items() if not r["done"] and r["event"] == e["name"] and i not in rows]:
+                        del data["matches"][i]
+                data["matches"].update(rows)
+            data["fetched"][d] = datetime.now(timezone.utc).isoformat(timespec="minutes")
     store.save(DIR / tour, data["matches"], data["fetched"], _file(tour))
     print(f"Tenis {tour.upper()}: {sum(m['done'] for m in data['matches'].values())} partidos terminados")
     return data

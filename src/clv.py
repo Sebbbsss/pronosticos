@@ -9,21 +9,15 @@ puede ser de horas antes; las de ESPN (DraftKings) se renuevan en cada actualiza
 """
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 
-from common import DATA, SITE_DATA
+from common import DATA, SITE_DATA, read_own, when as _t, write_json, write_own
 
 FILE = DATA / "clv" / "picks.json"
 
 
 def _key(p):
     return f"{p['sport']}|{p['event']}|{str(p['when'])[:10]}|{p['market']}|{p['pick']}"  # con fecha: vale otro cruce de los mismos
-
-
-def _t(s):
-    t = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
-    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
 def _unique(rs) -> list[dict]:
@@ -44,7 +38,7 @@ def _unique(rs) -> list[dict]:
 
 
 def update(value: list[dict], allp: list[dict]) -> dict:
-    st = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
+    st = read_own(FILE)
     st = {_key(r): r for r in st.values()}  # claves antiguas, sin fecha
     now = datetime.now(timezone.utc)
     iso = now.isoformat(timespec="minutes")
@@ -67,8 +61,7 @@ def update(value: list[dict], allp: list[dict]) -> dict:
     for r in st.values():
         if r.get("mkt_close") is not None:
             r["clv"] = round(r["odds"] * r["mkt_close"] - 1, 4)
-    FILE.parent.mkdir(parents=True, exist_ok=True)
-    FILE.write_text(json.dumps(st, ensure_ascii=False, indent=0), encoding="utf-8")
+    write_own(FILE, st, indent=0)
     uniq = _unique(st.values())
     done = [r for r in uniq if r.get("closed") and r.get("clv") is not None]
     by = {}
@@ -82,5 +75,5 @@ def update(value: list[dict], allp: list[dict]) -> dict:
                "pending": sum(1 for r in uniq if not r.get("closed")),
                "last": sorted(done, key=lambda r: r["when"], reverse=True)[:25],
                "updated": iso}
-    (SITE_DATA / "clv.json").write_text(json.dumps(summary, ensure_ascii=False), encoding="utf-8")
+    write_json(SITE_DATA / "clv.json", summary)
     return summary

@@ -11,38 +11,36 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-import requests
-
-from common import CONFIG, DATA
+import espn
+from common import CONFIG, DATA, intact, read_json, safe, write_json
 
 DIR = DATA / "lineups"
-URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary"
 USUAL_N = 5
 EFFECT = CONFIG / "lineup_effect.json"
 
 
-def _get_roster(slug, eid):
-    try:
-        j = requests.get(URL.format(slug=slug), params={"event": eid}, timeout=30).json()
-    except Exception:
-        return eid, None
+def _rosters(j: dict) -> dict:
     out = {}
     for t in j.get("rosters") or []:
-        st = [p["athlete"]["id"] for p in t.get("roster", []) if p.get("starter")]
-        names = {p["athlete"]["id"]: p["athlete"].get("displayName") or p["athlete"].get("fullName") for p in t.get("roster", []) if p.get("starter")}
+        first = [p for p in t.get("roster") or [] if p.get("starter")]
+        st = [p["athlete"]["id"] for p in first]
+        names = {p["athlete"]["id"]: p["athlete"].get("displayName") or p["athlete"].get("fullName") for p in first}
         if len(st) >= 11:
-            out[t["team"]["displayName"]] = {"xi": st, "names": names, "formation": t.get("formation")}
-    return eid, out or None
+            out[t["team"]["displayName"]] = {"xi": st, "names": names, "formation": t.get("formation"), "side": t.get("homeAway")}
+    return out
+
+
+def _get_roster(slug, eid):
+    j = espn.summary(f"soccer/{slug}", eid)
+    return eid, (safe(_rosters, j) if j else None) or None
 
 
 def _load(slug):
-    f = DIR / f"{slug}.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    return intact(read_json(DIR / f"{slug}.json", {}))
 
 
 def _save(slug, d):
-    DIR.mkdir(parents=True, exist_ok=True)
-    (DIR / f"{slug}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    write_json(DIR / f"{slug}.json", d)
 
 
 def fetch(slug, eids, workers=8):
@@ -143,26 +141,11 @@ if __name__ == "__main__":
 
 
 # ------------------------------------------------------------------ en vivo
-SB = "https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard"
-
-
 def _espn_event(slug, m):
     """Id de ESPN de un partido de football-data (por fecha y nombres)."""
-    from odds_api import _sim
-    t = datetime.fromisoformat(m["kickoff"])
-    try:
-        evs = requests.get(SB.format(slug=slug), params={"dates": t.astimezone(timezone.utc).strftime("%Y%m%d")}, timeout=30).json().get("events", [])
-    except Exception:
-        return None
-    best, sc = None, 0.0
-    for e in evs:
-        c = e["competitions"][0]["competitors"]
-        h = next(x for x in c if x["homeAway"] == "home")["team"]["displayName"]
-        a = next(x for x in c if x["homeAway"] == "away")["team"]["displayName"]
-        v = min(_sim(m["home"], h), _sim(m["away"], a))
-        if v > sc:
-            best, sc = (e["id"], h, a), v
-    return best if sc >= 0.6 else None
+    from espn_soccer import find, upcoming
+    r = find(upcoming(slug), m["home"], m["away"], datetime.fromisoformat(m["kickoff"]), 6)
+    return r["id"] if r else None
 
 
 def attach(fut) -> int:
@@ -180,19 +163,12 @@ def attach(fut) -> int:
         slug = m["div"] if m.get("source") == "ESPN" else DIV_ESPN.get(m.get("div"))
         if not slug:
             continue
-        if m.get("espn_id"):
-            eid, hn, an = m["espn_id"], m["home"], m["away"]
-        else:
-            r = _espn_event(slug, m)
-            if not r:
-                continue
-            eid, hn, an = r
-        _, ro = _get_roster(slug, eid)
-        if not ro or hn not in ro or an not in ro:
+        eid = m.get("espn_id") or _espn_event(slug, m)
+        ro = {x["side"]: x for x in (_get_roster(slug, eid)[1] or {}).values()} if eid else {}
+        if "home" not in ro or "away" not in ro:   # por el lado y no por el nombre: «Man United» en ESPN es «Manchester United»
             continue
         n += 1
-        m["lineups"] = {"home": {"formation": ro[hn]["formation"], "xi": [ro[hn]["names"][i] for i in ro[hn]["xi"]]},
-                        "away": {"formation": ro[an]["formation"], "xi": [ro[an]["names"][i] for i in ro[an]["xi"]]}}
+        m["lineups"] = {s: {"formation": ro[s]["formation"], "xi": [ro[s]["names"][i] for i in ro[s]["xi"]]} for s in ("home", "away")}
         ps = m.get("player_shots") or {}
         for side in ("home", "away"):
             xi = m["lineups"][side]["xi"]

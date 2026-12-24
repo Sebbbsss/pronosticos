@@ -9,8 +9,12 @@ Ojo (Monte Carlo): si las patas no tienen value, la combinada pierde más rápid
 """
 from __future__ import annotations
 
+import heapq
 from datetime import datetime, timedelta, timezone
 from itertools import combinations
+
+from common import safe
+from respaldo import is_backup
 
 MIN_ODD, MAX_ODD = 1.13, 1.25
 MIN_PROB, MAX_DIFF = 0.76, 0.06
@@ -112,91 +116,113 @@ def _cand(sport, event, when, market, pick, p, src, tier, spec=None, ids=None):
 
 
 def all_legs(nba, fut, extra, days=0) -> list[dict]:
-    from props import _over
     now = datetime.now(timezone.utc)
     out = []
     for m in (fut or {}).get("matches", []):
-        if m.get("low_data") or not _in_window(m["kickoff"], now, days):
-            continue
-        g = m.get("goals_final") or m.get("goals")
-        ev_ = f"{m['home']} vs {m['away']}"
-        mk = str(m.get("fair_src") or "")
-        tier = 1 if mk.startswith("mercado") else 2
-        src = "mercado + modelo" if tier == 1 else "solo modelo"
-        vals = {k: g.get(k) for k in ("1X", "X2", "12", "1", "2", "home_scores", "away_scores", "o0.5", "o1.5")}
-        vals.update({"u2.5": 1 - g["o2.5"], "u3.5": 1 - g["o3.5"], "u4.5": 1 - g["o4.5"], "nbtts": 1 - g["btts"]})
-        fids = {"div": m.get("div"), "home": m["home"], "away": m["away"]}
-        for k, p in vals.items():
-            if p is not None and P_LO <= p <= P_HI:
-                lab = GOAL_PICKS[k].replace("local", m["home"]).replace("visitante", m["away"])
-                if k in ("1X", "X2", "12", "1", "2"):
-                    sp = {"t": "res", "k": k}
-                elif k in ("home_scores", "away_scores", "nbtts"):
-                    sp = {"t": "score", "k": k}
-                else:
-                    sp = {"t": "ou", "stat": "goals", "side": "total", "line": float(k[1:]), "over": k[0] == "o"}
-                out.append(_cand("Fútbol", ev_, m["kickoff"], "Goles / resultado", lab, p, src, tier, sp, fids))
-        for k in STAT_OK:
-            s = (m.get("stats") or {}).get(k)
-            if not s or s.get("verif") is False:   # si luego no se puede comprobar, no entra
-                continue
-            best = None
-            for side, who in (("total", "total"), ("home", m["home"]), ("away", m["away"])):
-                mean, disp = s[f"{side}_mean"], s[f"{side}_disp"]
-                for L in [x + 0.5 for x in range(0, int(mean * 2) + 3)]:
-                    for over in (True, False):
-                        p = _over(mean, disp, L) if over else 1 - _over(mean, disp, L)
-                        if P_LO <= p <= P_HI and (best is None or abs(p - 0.84) < abs(best[0] - 0.84)):
-                            best = (p, f"{s['label']} {'' if side == 'total' else who + ' '}{'más' if over else 'menos'} de {L}",
-                                    {"t": "ou", "stat": k, "side": side, "line": L, "over": over})
-            if best:
-                out.append(_cand("Fútbol", ev_, m["kickoff"], s["label"], best[1], best[0], "modelo (backtest)", 2, best[2], fids))
+        out += safe(_football_legs, m, now, days) or []
     for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
         for g in (data or {}).get("games", []):
-            if g.get("low_data") or not _in_window(g["date"], now, days):
-                continue
-            ev_ = f"{g['away']} @ {g['home']}"
-            mdl = g.get("model") or {}
-            ph = (mdl.get("final") or {}).get("p_home")
-            if ph is not None:
-                for side, team, p in (("home", g["home"], ph), ("away", g["away"], 1 - ph)):
-                    if P_LO <= p <= P_HI:
-                        out.append(_cand(lab, ev_, g["date"], "Ganador", f"Gana {team}", p, "mercado + modelo", 1,
-                                         {"t": "ml", "side": side}, {"eid": g["event_id"]}))
-            if lab in ("NFL", "NHL"):
-                labels = data.get("stat_labels", {})
-                for side in ("home", "away"):
-                    for pl in (g.get("players") or {}).get(side, []):
-                        if pl.get("status"):
-                            continue
-                        for st, v in pl["stats"].items():
-                            if st == "saves":
-                                continue
-                            for L in {v.get("l85"), v.get("l75")} - {None}:
-                                p = _over(v["mean"], v["disp"], L)
-                                if P_LO <= p <= P_HI:
-                                    out.append(_cand(lab, ev_, g["date"], "Jugador",
-                                                     f"{pl['player']} más de {L} {labels.get(st, st).lower()}", p, "props calibrados", 2,
-                                                     {"t": "prop", "pid": pl["player_id"], "stat": st, "line": L, "over": True},
-                                                     {"eid": g["event_id"]}))
+            out += safe(_us_legs, lab, data, g, now, days) or []
     return out
 
 
-def all_markets(nba, fut, extra, days=0) -> dict:
-    legs_ = all_legs(nba, fut, extra, days)
-    # una sola selección por partido (la más probable; a igual, la respaldada por el mercado)
-    best_by_ev = {}
-    for l in sorted(legs_, key=lambda l: (l["tier"], -l["prob"])):
-        best_by_ev.setdefault(l["event"], l)
-    pool = sorted(best_by_ev.values(), key=lambda l: (l["tier"], -l["prob"]))[:40]
-    pairs = []
-    for a, b in combinations(pool, 2):
-        pr = a["prob"] * b["prob"]
-        fair = 1 / pr
-        if not (FAIR_LO <= fair <= FAIR_HI):
+def _football_legs(m: dict, now, days: int) -> list[dict]:
+    from props import _over
+    out = []
+    if m.get("low_data") or m.get("time_tbd") or not _in_window(m["kickoff"], now, days):   # sin hora confirmada podría haber empezado ya
+        return []
+    g = m.get("goals_final") or m.get("goals")
+    ev_ = f"{m['home']} vs {m['away']}"
+    mk = str(m.get("fair_src") or "")
+    tier = 1 if mk.startswith("mercado") else 2
+    src = "mercado + modelo" if tier == 1 else "solo modelo"
+    vals = {k: g.get(k) for k in ("1X", "X2", "12", "1", "2", "home_scores", "away_scores", "o0.5", "o1.5")}
+    vals.update({"u2.5": 1 - g["o2.5"], "u3.5": 1 - g["o3.5"], "u4.5": 1 - g["o4.5"], "nbtts": 1 - g["btts"]})
+    fids = {"div": m.get("div"), "home": m["home"], "away": m["away"]}
+    for k, p in vals.items():
+        if p is not None and P_LO <= p <= P_HI:
+            lab = GOAL_PICKS[k].replace("local", m["home"]).replace("visitante", m["away"])
+            if k in ("1X", "X2", "12", "1", "2"):
+                sp = {"t": "res", "k": k}
+            elif k in ("home_scores", "away_scores", "nbtts"):
+                sp = {"t": "score", "k": k}
+            else:
+                sp = {"t": "ou", "stat": "goals", "side": "total", "line": float(k[1:]), "over": k[0] == "o"}
+            out.append(_cand("Fútbol", ev_, m["kickoff"], "Goles / resultado", lab, p, src, tier, sp, fids))
+    for k in STAT_OK:
+        s = (m.get("stats") or {}).get(k)
+        if not s or s.get("verif") is False:   # si luego no se puede comprobar, no entra
             continue
-        score = pr + 0.03 * ((a["tier"] == 1) + (b["tier"] == 1))
-        pairs.append({"legs": [a, b], "prob": round(pr, 3), "fair": round(fair, 2), "min_odds": round(1.03 / pr, 2), "score": score})
-    pairs.sort(key=lambda x: -x["score"])
+        best = None
+        for side, who in (("total", "total"), ("home", m["home"]), ("away", m["away"])):
+            mean, disp = s[f"{side}_mean"], s[f"{side}_disp"]
+            for L in [x + 0.5 for x in range(0, int(mean * 2) + 3)]:
+                for over in (True, False):
+                    p = _over(mean, disp, L) if over else 1 - _over(mean, disp, L)
+                    if P_LO <= p <= P_HI and (best is None or abs(p - 0.84) < abs(best[0] - 0.84)):
+                        best = (p, f"{s['label']} {'' if side == 'total' else who + ' '}{'más' if over else 'menos'} de {L}",
+                                {"t": "ou", "stat": k, "side": side, "line": L, "over": over})
+        if best:
+            out.append(_cand("Fútbol", ev_, m["kickoff"], s["label"], best[1], best[0], "modelo (backtest)", 2, best[2], fids))
+    return out
+
+
+def _us_legs(lab: str, data: dict, g: dict, now, days: int) -> list[dict]:
+    from props import _over
+    out = []
+    if g.get("low_data") or not _in_window(g["date"], now, days):
+        return []
+    ev_ = f"{g['away']} @ {g['home']}"
+    mdl = g.get("model") or {}
+    ph = (mdl.get("final") or {}).get("p_home")
+    if ph is not None:
+        for side, team, p in (("home", g["home"], ph), ("away", g["away"], 1 - ph)):
+            if P_LO <= p <= P_HI:
+                out.append(_cand(lab, ev_, g["date"], "Ganador", f"Gana {team}", p, "mercado + modelo", 1,
+                                 {"t": "ml", "side": side}, {"eid": g["event_id"]}))
+    if lab in ("NFL", "NHL") and not is_backup(g["event_id"]):   # sin el id de ESPN no hay cómo comprobar lo que hizo el jugador
+        labels = data.get("stat_labels", {})
+        for side in ("home", "away"):
+            for pl in (g.get("players") or {}).get(side, []):
+                if pl.get("status"):
+                    continue
+                for st, v in pl["stats"].items():
+                    if st == "saves":
+                        continue
+                    for L in {v.get("l85"), v.get("l75")} - {None}:
+                        p = _over(v["mean"], v["disp"], L)
+                        if P_LO <= p <= P_HI:
+                            out.append(_cand(lab, ev_, g["date"], "Jugador",
+                                             f"{pl['player']} más de {L} {labels.get(st, st).lower()}", p, "props calibrados", 2,
+                                             {"t": "prop", "pid": pl["player_id"], "stat": st, "line": L, "over": True},
+                                             {"eid": g["event_id"]}))
+    return out
+
+
+# De nada sirve una selección que la casa no ofrece: goles y ganador los tienen todas; las líneas tan bajas de un jugador
+# («más de 2.5 yardas»), casi ninguna, así que solo entran si no hay otro par
+EXTRA = {"Goles / resultado": 0.01, "Ganador": 0.01, "Jugador": -0.2}
+
+
+def _score(a: dict, b: dict) -> float:
+    """Lo más probable primero, con ventaja para lo que respalda el mercado."""
+    return a["prob"] * b["prob"] + sum(0.03 * (l["tier"] == 1) + EXTRA.get(l["market"], 0) for l in (a, b))
+
+
+def all_markets(nba, fut, extra, days=0, skip: dict | None = None) -> dict:
+    """El mejor par de partidos distintos con cuota justa entre FAIR_LO y FAIR_HI, y otros tres con partidos que no se repiten.
+    `skip`: otra combinada cuyos partidos no se usan, para que las dos no salgan iguales.
+    Se comparan todas las selecciones: quedarse antes con la más probable de cada partido dejaba sin combinada los días de
+    muchos partidos (y los de muy pocos), porque dos muy probables juntas pagan menos de lo que se busca."""
+    no = {l["event"] for l in (skip or {}).get("legs", [])}
+    legs_ = [l for l in all_legs(nba, fut, extra, days) if l["event"] not in no]
+    ok = ((_score(a, b), a, b) for a, b in combinations(legs_, 2)
+          if a["event"] != b["event"] and FAIR_LO <= 1 / (a["prob"] * b["prob"]) <= FAIR_HI)
+    pairs, used = [], set()
+    for s, a, b in heapq.nlargest(3000, ok, key=lambda x: x[0]):
+        if used.isdisjoint((a["event"], b["event"])):
+            used |= {a["event"], b["event"]}
+            pr = a["prob"] * b["prob"]
+            pairs.append({"legs": [a, b], "prob": round(pr, 3), "fair": round(1 / pr, 2), "min_odds": round(1.03 / pr, 2), "score": round(s, 4)})
     return {"best": pairs[0] if pairs else None, "alternatives": pairs[1:4], "candidates": len(legs_),
             "days": days, "rules": {"p_lo": P_LO, "p_hi": P_HI, "fair_lo": FAIR_LO, "fair_hi": FAIR_HI}}

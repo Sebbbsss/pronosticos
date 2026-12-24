@@ -1,10 +1,15 @@
 """Usa data/derived/team_rates.json (de TheStatsAPI) como modelo de córners/tarjetas/tiros cuando la liga no
-tiene suficientes estadísticas propias. Devuelve el mismo formato que football.fit_counts()."""
+tiene suficientes estadísticas propias. Devuelve el mismo formato que football.fit_counts().
+
+Son una foto del 21/12/2026, de una prueba gratuita que caduca: pasados `MAX_AGE` días ya no dicen cómo está un equipo y se
+dejan de usar (entonces las estadísticas salen de ESPN)."""
 from __future__ import annotations
 
-import json
+from datetime import datetime, timedelta, timezone
 
-from common import DATA
+from common import DATA, read_json, when
+
+MAX_AGE = timedelta(days=60)
 
 # código football-data o slug de ESPN -> competición de TheStatsAPI
 COMP = {"BRA": "comp_4795", "ARG": "comp_4540", "MEX": "comp_298265",
@@ -16,8 +21,8 @@ _rates = None
 def _load():
     global _rates
     if _rates is None:
-        f = DATA / "derived" / "team_rates.json"
-        _rates = json.loads(f.read_text(encoding="utf-8"))["competitions"] if f.exists() else {}
+        j = read_json(DATA / "derived" / "team_rates.json", {"built": "", "competitions": {}})
+        _rates = j["competitions"] if j["built"] and datetime.now(timezone.utc) - when(j["built"]) < MAX_AGE else {}
     return _rates
 
 

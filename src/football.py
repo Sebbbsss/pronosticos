@@ -11,7 +11,7 @@ distribución binomial negativa.
 from __future__ import annotations
 
 import io
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -20,11 +20,14 @@ from scipy.optimize import minimize
 from scipy.stats import poisson
 
 import json
-from common import CONFIG
-from common import ECUADOR, get, ev, devig, fair_odds, r3, devig_1x2
+
+import net
+from common import CONFIG, DATA, ECUADOR, ev, devig, fair_odds, r3, devig_1x2, read_json, safe, when, write_json, write_text
 
 FD = "https://www.football-data.co.uk"
-SEASONS = ["2526", "2627"]
+CACHE = DATA / "football"   # últimos resultados y calendario buenos de cada liga, por si la web no responde
+FRESH_H = 3                 # los resultados cambian una o dos veces por semana: no hace falta pedir 50 archivos cada hora
+STALE = timedelta(days=3)   # más atraso que esto se completa con los resultados de ESPN
 XI = 0.003           # decaimiento por día (vida media ~8 meses; backtest 1X2 1.00673 -> 1.00655 vs 0.0019)
 RHO = -0.08          # corrección Dixon-Coles típica
 XG_WEIGHT = 0.5      # peso del xG frente a goles reales (backtest 16.6k: 1X2 1.0105 -> 1.0067, O/U 0.6887 -> 0.6821)
@@ -67,9 +70,64 @@ MATCH_STATS = {
 }
 
 
-def _csv(url: str) -> pd.DataFrame:
-    return pd.read_csv(io.StringIO(get(url, timeout=60).content.decode("utf-8-sig", errors="replace")),
-                       on_bad_lines="skip")
+NUM = ["hg", "ag", "HS", "AS", "HST", "AST", "HC", "AC", "HF", "AF", "HY", "AY", "HR", "AR"]
+
+
+def seasons(today: date) -> list[str]:
+    """Temporada anterior y actual como las nombra football-data («2526», «2627»); la nueva empieza en julio."""
+    y = today.year - (today.month < 7)
+    return [f"{a % 100:02d}{(a + 1) % 100:02d}" for a in (y - 1, y)]
+
+
+def _csv(text: str) -> pd.DataFrame:
+    return pd.read_csv(io.StringIO(text), on_bad_lines="skip")
+
+
+def _day(s: pd.Series) -> pd.Series:
+    return pd.to_datetime(s, dayfirst=True, errors="coerce")
+
+
+def _tidy(df: pd.DataFrame) -> pd.DataFrame:
+    """Solo lo que usa el modelo y con números de verdad: una fila rara no puede tumbar una liga."""
+    df = df.rename(columns={"HomeTeam": "home", "AwayTeam": "away", "FTHG": "hg", "FTAG": "ag", "Home": "home", "Away": "away", "HG": "hg", "AG": "ag"})
+    miss = [c for c in ("Date", "home", "away", "hg", "ag") if c not in df]
+    if miss:
+        raise ValueError(f"el archivo no trae {', '.join(miss)}")
+    df = df[[c for c in ("Date", "home", "away", *NUM, "Referee") if c in df]].copy()
+    for c in NUM:
+        if c in df:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+            df.loc[~df[c].between(0, 100), c] = np.nan
+    df = df.dropna(subset=["home", "away", "hg", "ag"])
+    d = _day(df["Date"])
+    ok = d.notna() & (d <= pd.Timestamp(date.today()) + pd.Timedelta(days=1))
+    df, d = df[ok], d[ok]
+    if not len(df):
+        raise ValueError("el archivo no trae resultados")
+    return df[d >= d.max() - pd.Timedelta(days=730)].reset_index(drop=True)
+
+
+def _derive(df: pd.DataFrame) -> pd.DataFrame:
+    """Columnas calculadas: fecha, xG aproximado por los tiros al arco (football-data no lo trae) y tarjetas."""
+    df = df.copy()
+    if "HST" in df and "AST" in df:
+        df["HxG"], df["AxG"] = XG_PER_SOT * df["HST"], XG_PER_SOT * df["AST"]
+    if "HY" in df and "AY" in df:
+        df["HCARDS"] = df["HY"] + (df["HR"].fillna(0) if "HR" in df else 0)
+        df["ACARDS"] = df["AY"] + (df["AR"].fillna(0) if "AR" in df else 0)
+    df["dt"] = _day(df["Date"])
+    return df
+
+
+def _worse(new: pd.DataFrame, old: pd.DataFrame | None) -> str | None:
+    """Por qué no fiarse de un archivo recién bajado: le faltan partidos que ya se tenían (llegó cortado)."""
+    if old is None:
+        return None
+    a, b = _day(new["Date"]), _day(old["Date"])
+    had = int((b >= a.min()).sum())
+    if a.max() < b.max() - pd.Timedelta(days=10) or len(a) < 0.9 * had:
+        return f"llega con {len(a)} partidos hasta el {a.max():%d/%m/%Y} y había {had} hasta el {b.max():%d/%m/%Y}"
+    return None
 
 
 def _to_ec(d: str, t: str | float) -> str:
@@ -86,65 +144,114 @@ _loaded: dict[str, pd.DataFrame] = {}
 
 
 def load_results() -> dict[str, pd.DataFrame]:
-    """Se baja una sola vez por actualización (son ~70 archivos): el historial usa lo mismo que el modelo."""
+    """Se lee una sola vez por actualización: el historial usa lo mismo que el modelo."""
     if not _loaded:
-        _loaded.update(_download())
+        st = read_json(CACHE / "state.json", {})
+        for div in (*MAIN, *NEW):
+            df = _league(div, st)
+            if df is not None:
+                _loaded[div] = df
+        write_json(CACHE / "state.json", st)
     return _loaded
 
 
-def _download() -> dict[str, pd.DataFrame]:
-    out = {}
-    for div in MAIN:
-        parts = []
-        for s in SEASONS:
-            try:
-                parts.append(_csv(f"{FD}/mmz4281/{s}/{div}.csv"))
-            except Exception as e:
-                print(f"Aviso {div} {s}: {e}")
+def _league(div: str, st: dict) -> pd.DataFrame | None:
+    """Resultados de una liga: los de football-data si llegan enteros; si no, los últimos guardados y, cuando ya llevan días
+    de atraso, los de ESPN encima."""
+    f, old, now = CACHE / f"{div}.csv", None, datetime.now(timezone.utc)
+    try:
+        old = _tidy(pd.read_csv(f, dtype={"Date": str}))
+    except FileNotFoundError:
+        pass
+    except (ValueError, OSError) as e:
+        print(f"Aviso {div}: lo guardado está dañado ({e})")
+    asked = safe(when, st[div]) if st.get(div) else None
+    if old is not None and asked and now - asked < timedelta(hours=FRESH_H):
+        return _derive(old)
+    urls = [f"{FD}/mmz4281/{s}/{div}.csv" for s in seasons(date.today())] if div in MAIN else [f"{FD}/new/{div}.csv"]
+    try:
+        parts = [_csv(t) for u in urls if (t := net.text(u)) is not None]
         if not parts:
+            raise ValueError("el archivo no existe")
+        new = _tidy(pd.concat(parts, ignore_index=True))
+        why = _worse(new, old)
+        if why:
+            raise ValueError(why)
+    except (net.Down, ValueError) as e:   # los errores de lectura de pandas también son ValueError
+        if not isinstance(e, net.Down):
+            net.odd("football-data", str(e))
+        print(f"Aviso {div}: {e}" + ("; se usa lo guardado" if old is not None else ""))
+        if old is not None and asked and now - asked > STALE:
+            old = _extend(div, old)
+        return None if old is None else _derive(old)
+    st[div] = now.isoformat(timespec="minutes")
+    text = new.to_csv(index=False, lineterminator="\n")
+    if not f.exists() or f.read_bytes() != text.encode("utf-8"):
+        write_text(f, text)
+    return _derive(new)
+
+
+def _extend(div: str, df: pd.DataFrame) -> pd.DataFrame:
+    """Añade los partidos ya jugados que ESPN tiene y football-data todavía no, con los nombres de football-data."""
+    import espn_soccer as E
+    from history import DIV_ESPN
+    if div not in DIV_ESPN:
+        return df
+    d = _day(df["Date"])
+    name = namer(sorted(set(df["home"]) | set(df["away"])))
+    have = {(h, a): t for h, a, t in zip(df["home"], df["away"], d)}
+    add = []
+    for r in E.load(DIV_ESPN[div]):
+        if not r.get("done") or r.get("hg") is None:
             continue
-        df = pd.concat(parts, ignore_index=True).rename(columns={"HomeTeam": "home", "AwayTeam": "away",
-                                                                  "FTHG": "hg", "FTAG": "ag"}).copy()
-        if "HST" in df and "AST" in df:  # football-data no trae xG: aproximación por tiros al arco
-            df["HxG"] = XG_PER_SOT * pd.to_numeric(df["HST"], errors="coerce")
-            df["AxG"] = XG_PER_SOT * pd.to_numeric(df["AST"], errors="coerce")
-        df["HCARDS"] = df.get("HY", np.nan) + df.get("HR", 0).fillna(0)
-        df["ACARDS"] = df.get("AY", np.nan) + df.get("AR", 0).fillna(0)
-        out[div] = df
-    for code in NEW:
-        try:
-            df = _csv(f"{FD}/new/{code}.csv")
-        except Exception as e:
-            print(f"Aviso {code}: {e}")
+        day = when(r["date"]).astimezone(ZoneInfo("Europe/London")).replace(tzinfo=None)
+        if day < d.max() - pd.Timedelta(days=10):
             continue
-        df = df.rename(columns={"Home": "home", "Away": "away", "HG": "hg", "AG": "ag"})
-        out[code] = df
-    for div, df in out.items():
-        df = df.dropna(subset=["home", "away", "hg", "ag"]).copy()
-        df["dt"] = pd.to_datetime(df["Date"], dayfirst=True, errors="coerce")
-        df = df.dropna(subset=["dt"])
-        df = df[df["dt"] >= df["dt"].max() - pd.Timedelta(days=730)]
-        out[div] = df.reset_index(drop=True)
-    return out
+        h, a = name(r["home"]), name(r["away"])
+        if not h or not a or abs(have.get((h, a), pd.Timestamp(0)) - day) < pd.Timedelta(days=5):
+            continue
+        add.append({"Date": day.strftime("%d/%m/%Y"), "home": h, "away": a, "hg": r["hg"], "ag": r["ag"],
+                    **{c: r.get(f"{s}_{k}") for k, cs in (("shots", ("HS", "AS")), ("sot", ("HST", "AST")), ("corners", ("HC", "AC")),
+                                                         ("fouls", ("HF", "AF")), ("yellow", ("HY", "AY")), ("red", ("HR", "AR")))
+                       for s, c in zip("ha", cs) if c in df}})
+    if add:
+        print(f"  {div}: {len(add)} resultados completados con ESPN")
+        df = pd.concat([df, pd.DataFrame(add)], ignore_index=True)
+    return df
+
+
+def _fixtures(file: str, need: tuple) -> list[dict]:
+    """Calendario de football-data (trae las cuotas); si no responde o llega roto, el último guardado."""
+    f = CACHE / file
+
+    def rows(text):
+        df = _csv(text)
+        if any(c not in df for c in need):
+            raise ValueError("el calendario no trae las columnas de siempre")
+        return df.to_dict("records")
+    try:
+        text = net.text(f"{FD}/{file}")
+        if text is None:
+            raise ValueError("el calendario no existe")
+        out = rows(text)
+        if not f.exists() or f.read_bytes() != text.encode("utf-8"):
+            write_text(f, text)
+        return out
+    except (net.Down, ValueError) as e:
+        if not isinstance(e, net.Down):
+            net.odd("football-data", str(e))
+        print(f"Aviso {file}: {e}" + ("; se usa el guardado" if f.exists() else ""))
+    try:
+        return rows(f.read_bytes().decode("utf-8")) if f.exists() else []
+    except ValueError:
+        return []
 
 
 def load_fixtures() -> list[dict]:
-    fx = []
-    try:
-        a = _csv(f"{FD}/fixtures.csv")
-        for r in a.to_dict("records"):
-            if r.get("Div") in MAIN:
-                fx.append({**r, "div": r["Div"], "home": r["HomeTeam"], "away": r["AwayTeam"]})
-    except Exception as e:
-        print("Aviso fixtures:", e)
-    try:
-        b = _csv(f"{FD}/new_league_fixtures.csv")
-        for r in b.to_dict("records"):
-            code = NEW_BY_COUNTRY.get(r.get("Country"))
-            if code:
-                fx.append({**r, "div": code, "home": r["Home"], "away": r["Away"]})
-    except Exception as e:
-        print("Aviso fixtures nuevas:", e)
+    fx = [{**r, "div": r["Div"], "home": r["HomeTeam"], "away": r["AwayTeam"]}
+          for r in _fixtures("fixtures.csv", ("Div", "Date", "HomeTeam", "AwayTeam")) if r["Div"] in MAIN]
+    fx += [{**r, "div": NEW_BY_COUNTRY[r["Country"]], "home": r["Home"], "away": r["Away"]}
+           for r in _fixtures("new_league_fixtures.csv", ("Country", "Date", "Home", "Away")) if r["Country"] in NEW_BY_COUNTRY]
     return fx
 
 
@@ -389,35 +496,53 @@ def pi_adjust(gm: dict, H: dict, A: dict, home: str, away: str) -> None:
     gm["1X"], gm["X2"], gm["12"] = q[0] + q[1], q[1] + q[2], q[0] + q[2]
 
 
+def namer(teams: list[str], cut: float = 0.6):
+    """Función que pasa el nombre de un equipo en otra fuente al que tiene en `teams`; None si no está claro cuál es."""
+    from difflib import SequenceMatcher
+    from logos import ALIAS
+    from odds_api import _n, _sim
+    memo: dict[str, str | None] = {}
+
+    def name(x):
+        if x not in memo:
+            # el segundo número desempata cuando un nombre contiene a otro: Dundee / Dundee United, Club Brugge / Cercle Brugge
+            sc = sorted(((max(_sim(t, x), _sim(ALIAS.get(t, t), x)),
+                          max(SequenceMatcher(None, _n(n), _n(x)).ratio() for n in (t, ALIAS.get(t, t))), t) for t in teams), reverse=True)
+            memo[x] = sc[0][2] if sc and sc[0][0] >= cut and (len(sc) < 2 or sc[0][:2] > sc[1][:2]) else None
+        return memo[x]
+    return name
+
+
+def espn_stats(div: str, teams: list[str], today) -> dict:
+    """Córners, tarjetas, tiros y faltas desde ESPN, en las ligas de las que football-data solo da el marcador."""
+    from espn_model import _frame
+    from history import DIV_ESPN
+    df = _frame([DIV_ESPN[div]]) if div in DIV_ESPN else pd.DataFrame()
+    if len(df) < 60:
+        return {}
+    name = namer(teams)
+    df["home"], df["away"] = df["home"].map(name), df["away"].map(name)
+    df = df.dropna(subset=["home", "away"])
+    return {k: fit_counts(df.dropna(subset=[s[0], s[1]]), s[0], s[1], today) for k, s in MATCH_STATS.items()}
+
+
 def espn_fixtures(fixtures: list[dict], results: dict) -> tuple[list[dict], list[str]]:
     """football-data publica el calendario una vez por semana: los partidos que ESPN ya tiene programados en los
     próximos 3 días y que no están en ese archivo se agregan aquí, con los nombres de equipo de football-data."""
     import espn_soccer as E
-    from concurrent.futures import ThreadPoolExecutor
-    from difflib import SequenceMatcher
     from history import DIV_ESPN
-    from logos import ALIAS
-    from odds_api import _n, _sim
-    divs = [d for d in results if d in DIV_ESPN]
-    with ThreadPoolExecutor(12) as ex:
-        ups = dict(zip(divs, ex.map(lambda d: E.upcoming(DIV_ESPN[d]), divs)))
     added, unmatched = [], []
-    for div in divs:
-        teams = sorted(set(results[div]["home"]) | set(results[div]["away"]))
+    for div in [d for d in results if d in DIV_ESPN]:
+        name = namer(sorted(set(results[div]["home"]) | set(results[div]["away"])))
         have = [(r["home"], r["away"]) for r in fixtures if r["div"] == div]
-        def name(x):
-            # el segundo número desempata cuando un nombre contiene a otro: Dundee / Dundee United, Club Brugge / Cercle Brugge
-            sc = sorted(((max(_sim(t, x), _sim(ALIAS.get(t, t), x)),
-                          max(SequenceMatcher(None, _n(n), _n(x)).ratio() for n in (t, ALIAS.get(t, t))), t) for t in teams), reverse=True)
-            return sc[0][2] if sc and sc[0][0] >= 0.6 and (len(sc) < 2 or sc[0][:2] > sc[1][:2]) else None
-        for e in ups[div]:
+        for e in E.upcoming(DIV_ESPN[div]):
             h, a = name(e["home"]), name(e["away"])
             if not h or not a:
                 unmatched.append(f"{div}: {e['home']} vs {e['away']}")
                 continue
             if (h, a) in have:
                 continue
-            uk = datetime.fromisoformat(e["date"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/London"))
+            uk = when(e["date"]).astimezone(ZoneInfo("Europe/London"))
             added.append({"Div": div, "div": div, "home": h, "away": a, "Date": uk.strftime("%d/%m/%Y"),
                           "Time": uk.strftime("%H:%M"), "source_fixture": "ESPN"})
             have.append((h, a))
@@ -435,31 +560,36 @@ def run() -> dict:
         fixtures += extra_fx
     except Exception as e:
         print("Aviso calendario ESPN:", e)
+    import premium_rates
     goal_fits, stat_fits = {}, {}
     for div, df in results.items():
         if len(df) < 60:
             continue
-        goal_fits[div] = fit_goals(df, today)
-        dg = (df["hg"] - df["ag"]).clip(-3, 3)
-        goal_fits[div]["margins"] = [max(float((dg == k).mean()), 1e-4) for k in range(-3, 4)]
-        if PI:
-            goal_fits[div]["pi"] = pi_ratings(df)
-        import premium_rates
-        teams = sorted(set(df["home"]) | set(df["away"]))
-        stat_fits[div] = {k: fit_counts(df, s[0], s[1], today) or premium_rates.fit(div, k, teams)
-                          for k, s in MATCH_STATS.items()}
-    matches = []
+        try:
+            fit = fit_goals(df, today)
+            dg = (df["hg"] - df["ag"]).clip(-3, 3)
+            fit["margins"] = [max(float((dg == k).mean()), 1e-4) for k in range(-3, 4)]
+            if PI:
+                fit["pi"] = pi_ratings(df)
+            teams = sorted(set(df["home"]) | set(df["away"]))
+            fits = {k: fit_counts(df, s[0], s[1], today) or premium_rates.fit(div, k, teams) for k, s in MATCH_STATS.items()}
+            # las tres ligas que usaban la prueba gratuita pasan a ESPN cuando esa foto caduca
+            stat_fits[div] = fits if any(fits.values()) or div not in premium_rates.COMP else espn_stats(div, teams, today)
+            goal_fits[div] = fit
+        except Exception as e:   # una liga que falle no puede llevarse por delante a las demás
+            print(f"Aviso {div}: no se pudo ajustar ({type(e).__name__}: {e})")
     cutoff = (datetime.now(ECUADOR) - pd.Timedelta(hours=2)).isoformat()
-    for r in fixtures:
+
+    def one(r: dict) -> dict | None:
         div = r["div"]
         if _to_ec(r.get("Date"), r.get("Time")) < cutoff:
-            continue  # ya se jugó
+            return None  # ya se jugó
         gf = goal_fits.get(div)
         if not gf:
-            continue
+            return None
         home, away = r["home"], r["away"]
         if home not in gf["idx"] or away not in gf["idx"]:
-            continue
+            return None
         i, j = gf["idx"][home], gf["idx"][away]
         lh = float(np.exp(gf["mu"] + gf["home"] + gf["att"][i] + gf["def"][j]))
         la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
@@ -483,13 +613,14 @@ def run() -> dict:
             pshots = None
         country, league = (MAIN.get(div) or NEW.get(div))
         low_data = min(gf["games"].get(home, 0), gf["games"].get(away, 0)) < 8
-        matches.append({
+        return {
             "div": div, "country": country, "league": league, "kickoff": _to_ec(r.get("Date"), r.get("Time")),
             "home": home, "away": away, "referee": r.get("Referee") if isinstance(r.get("Referee"), str) else None,
             "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": stats,
             "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
             "mkt": mkt, "picks": picks, "low_data": low_data, "player_shots": pshots,
-        })
+        }
+    matches = [m for r in fixtures if (m := safe(one, r))]
     matches.sort(key=lambda m: m["kickoff"])
     print(f"Fútbol: {len(goal_fits)} ligas modeladas, {len(matches)} partidos próximos")
     return {"sport": "futbol", "matches": matches, "unmatched": unmatched, "leagues": {d: f"{(MAIN.get(d) or NEW.get(d))[0]} · {(MAIN.get(d) or NEW.get(d))[1]}" for d in goal_fits}}

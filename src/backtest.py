@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 import football as F
+import net
 from common import CONFIG, DATA, SITE_DATA, now_ec, write_json
 
 OUT = DATA / "backtest"
@@ -32,7 +33,7 @@ def load(div: str) -> pd.DataFrame | None:
         parts = []
         for s in SEASONS:
             try:
-                parts.append(F._csv(f"{F.FD}/mmz4281/{s}/{div}.csv"))
+                parts.append(F._csv(net.text(f"{F.FD}/mmz4281/{s}/{div}.csv")))
             except Exception:
                 pass
         if not parts:
@@ -45,7 +46,7 @@ def load(div: str) -> pd.DataFrame | None:
         bet_avg = {"1": "AvgH", "X": "AvgD", "2": "AvgA", "o": "Avg>2.5", "u": "Avg<2.5"}
         bet_max = {"1": "MaxH", "X": "MaxD", "2": "MaxA", "o": "Max>2.5", "u": "Max<2.5"}
     else:
-        df = F._csv(f"{F.FD}/new/{div}.csv").rename(columns={"Home": "home", "Away": "away", "HG": "hg", "AG": "ag"})
+        df = F._csv(net.text(f"{F.FD}/new/{div}.csv")).rename(columns={"Home": "home", "Away": "away", "HG": "hg", "AG": "ag"})
         open_ = {"1": "PSCH", "X": "PSCD", "2": "PSCA"}   # sin apertura: se usa el cierre
         bet_avg = {"1": "AvgCH", "X": "AvgCD", "2": "AvgCA"}
         bet_max = {"1": "MaxCH", "X": "MaxCD", "2": "MaxCA"}

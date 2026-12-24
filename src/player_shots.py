@@ -1,18 +1,20 @@
 """Tiros y tiros al arco por jugador (fútbol) a partir de data/derived/player_rates.json.
 
 Proyección = tiros por 90 (ponderado por recencia) x minutos recientes / 90 x lo que concede el rival en tiros.
+Las tasas son una foto de una prueba gratuita que caduca: la página dice de cuándo son y, pasados `MAX_AGE` días desde el
+último partido del equipo, ya no se muestran.
 """
 from __future__ import annotations
 
 import difflib
-import json
 import re
 import unicodedata
 from datetime import date, timedelta
 
-from common import DATA
+from common import DATA, now_ec, read_json
 
 DIV_TO_COMP = {"E0": "comp_3039", "SP1": "comp_8814", "I1": "comp_5840", "D1": "comp_4643", "F1": "comp_0256"}
+MAX_AGE = timedelta(days=45)
 DISP = {"shots": 1.3, "sot": 1.12}
 LINES = {"shots": [0.5, 1.5, 2.5, 3.5], "sot": [0.5, 1.5, 2.5]}
 # football-data -> TheStatsAPI cuando el parecido de texto no basta
@@ -37,8 +39,7 @@ def _norm(s: str) -> str:
 def _load():
     global _rates
     if _rates is None:
-        f = DATA / "derived" / "player_rates.json"
-        _rates = json.loads(f.read_text(encoding="utf-8"))["competitions"] if f.exists() else {}
+        _rates = read_json(DATA / "derived" / "player_rates.json", {"competitions": {}})["competitions"]
     return _rates
 
 
@@ -66,7 +67,9 @@ def project(div: str, home: str, away: str, shots_fit: dict | None, sot_fit: dic
         if not t:
             continue
         players = teams[t]
-        last_team = max(p["last_date"] for p in players)
+        last_team = max((p["last_date"] for p in players), default="2000-01-01")
+        if now_ec().date() - date.fromisoformat(last_team) > MAX_AGE:
+            continue
         cutoff = (date.fromisoformat(last_team) - timedelta(days=21)).isoformat()
         opp = away if side == "home" else home
         rows = []
@@ -82,5 +85,5 @@ def project(div: str, home: str, away: str, shots_fit: dict | None, sot_fit: dic
                 r[k] = {"mean": round(base * p["min_recent"] / 90 * f, 2), "disp": DISP[k]}
             rows.append(r)
         rows.sort(key=lambda r: -r["shots"]["mean"])
-        out[side] = {"team": t, "players": rows[:8]}
+        out[side] = {"team": t, "until": last_team, "players": rows[:8]}
     return out or None

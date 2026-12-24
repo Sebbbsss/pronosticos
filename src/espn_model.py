@@ -13,8 +13,9 @@ import pandas as pd
 
 import espn_soccer as E
 import premium_rates
-from common import CONFIG, ECUADOR, devig, ev, fair_odds, r3, devig_1x2
+from common import CONFIG, ECUADOR, devig, ev, fair_odds, r3, devig_1x2, safe
 from football import MATCH_STATS, fit_counts, fit_goals, goal_markets, score_matrix, stat_markets
+from respaldo import is_backup
 
 MIN_GAMES = 30
 MIN_COVER = 0.6   # parte de los partidos de la liga con estadísticas en ESPN para poder comprobar una apuesta
@@ -132,11 +133,11 @@ def run() -> list[dict]:
     for (pais, nombre), slug in E.SLUGS.items():
         by_slug.setdefault(slug, (pais, nombre))
     fits_cache: dict[tuple, dict] = {}
-    out = []
-    for slug, (pais, nombre) in by_slug.items():
+
+    def league(slug: str, pais: str, nombre: str) -> list[dict]:
         upcoming = [r for r in E.load(slug) if r.get("state") == "pre" and lo <= r["date"][:16] <= hi]
         if not upcoming:
-            continue
+            return []
         pool = tuple(E.pool_of(slug))
         if pool not in fits_cache:
             hist = _frame(list(pool))
@@ -152,14 +153,14 @@ def run() -> list[dict]:
                 fits_cache[pool] = {"goals": fit_goals(hist, today), "stats": stat, "base": base_markets(hist)}
         fits = fits_cache[pool]
         if not fits:
-            continue
-        gf, cov = fits["goals"], None
-        for r in upcoming:
+            return []
+        gf, cov = fits["goals"], E.coverage(slug)
+
+        def one(r: dict) -> dict | None:
             home, away = r["home"], r["away"]
             if home not in gf["idx"] or away not in gf["idx"]:
-                continue
+                return None
             i, j = gf["idx"][home], gf["idx"][away]
-            cov = cov or E.coverage(slug)
             neutral = slug in ("fifa.world", "uefa.euro", "conmebol.america", "concacaf.gold", "caf.nations",
                                "fifa.cwc", "uefa.super_cup", "fifa.intercontinental_cup", "esp.super_cup", "ita.super_cup")
             ha = 0.0 if neutral else gf["home"]
@@ -176,17 +177,30 @@ def run() -> list[dict]:
                         if cov[k] < MIN_COVER:   # se calcula con otros partidos, pero de este quizá no se sepa el dato final
                             s["verif"] = False
                         stats[k] = s
-            picks, mkt = _picks(gm, r.get("odds") or {}, home, away)
-            out.append({
+            picks, mkt = _picks(gm, E.odds(slug, r), home, away)
+            return {
                 "div": slug, "country": pais, "league": nombre,
                 "kickoff": datetime.fromisoformat(r["date"].replace("Z", "+00:00")).astimezone(ECUADOR).isoformat(),
                 "home": home, "away": away, "home_logo": r.get("home_logo"), "away_logo": r.get("away_logo"),
                 "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": stats,
                 "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
-                "mkt": mkt, "picks": picks, "player_shots": None, "source": "ESPN", "espn_id": r.get("id"),
+                "mkt": mkt, "picks": picks, "player_shots": None, "source": "ESPN", "espn_id": None if is_backup(r["id"]) else r["id"],
                 "low_data": games < 8,
-            })
+            }
+        return [x for r in upcoming if (x := safe(one, r))]
+    out = _each(league, ((slug, *v) for slug, v in by_slug.items()))
     print(f"ESPN fútbol: {len(out)} partidos próximos modelados")
+    return out
+
+
+def _each(league, jobs) -> list[dict]:
+    """Los partidos de cada competencia; una que falle no puede llevarse por delante a las demás."""
+    out = []
+    for job in jobs:
+        try:
+            out += league(*job)
+        except Exception as e:
+            print(f"Aviso {job[0]}: no se pudo calcular ({type(e).__name__}: {e})")
     return out
 
 
@@ -198,38 +212,41 @@ def run_sportsdb(active: list[str]) -> list[dict]:
     now = datetime.now(timezone.utc)
     today = pd.Timestamp(now.date())
     lo, hi = now - timedelta(hours=2), now + timedelta(days=3)
-    out = []
-    for lid in active:
+
+    def league(lid: str) -> list[dict]:
         pais, nombre, sup = SDB.TARGETS[lid]
         rows = [r for x in [lid] + sup for r in SDB.load(x)]
         up = [r for r in SDB.load(lid) if not r["done"] and lo <= datetime.fromisoformat(r["date"]) <= hi]
         if not up:
-            continue
+            return []
         hist = pd.DataFrame([r for r in rows if r["done"]]).drop_duplicates("id") if rows else pd.DataFrame()
         if len(hist) < MIN_GAMES:
             print(f"TheSportsDB {pais} {nombre}: solo {len(hist)} partidos, no se modela")
-            continue
+            return []
         hist["dt"] = pd.to_datetime(hist["date"], utc=True, format="ISO8601").dt.tz_localize(None)
         gf = fit_goals(hist, today)
         base = base_markets(hist)
-        for r in up:
+
+        def one(r: dict) -> dict | None:
             home, away = r["home"], r["away"]
             if home not in gf["idx"] or away not in gf["idx"]:
-                continue
+                return None
             i, j = gf["idx"][home], gf["idx"][away]
             ha = 0.0 if "Supercopa" in nombre else gf["home"]
             lh = float(np.exp(gf["mu"] + ha + gf["att"][i] + gf["def"][j]))
             la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
             games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
             gm = calibrate(goal_markets(score_matrix(lh, la)), base, games)
-            out.append({
+            return {
                 "div": f"sdb.{lid}", "country": pais, "league": nombre,
                 "kickoff": datetime.fromisoformat(r["date"]).astimezone(ECUADOR).isoformat(),
                 "home": home, "away": away, "home_logo": r.get("home_logo"), "away_logo": r.get("away_logo"),
                 "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": {},
                 "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
                 "mkt": {}, "picks": [], "player_shots": None, "source": "TheSportsDB", "low_data": games < 8,
-            })
+            }
+        return [x for r in up if (x := safe(one, r))]
+    out = _each(league, ((lid,) for lid in active))
     print(f"TheSportsDB: {len(out)} partidos próximos modelados")
     return out
 
@@ -250,14 +267,14 @@ def run_wikicups(cups: dict) -> list[dict]:
     now = datetime.now(timezone.utc)
     today = pd.Timestamp(now.date())
     lo, hi = now - timedelta(hours=2), now + timedelta(days=3)
-    out = []
-    for k, rows in cups.items():
+
+    def league(k: str, rows: list) -> list[dict]:
         pais, nombre, _, _, sup = W.CUPS[k]
         up = [r for r in rows if not r["done"] and lo <= datetime.fromisoformat(r["date"]) <= hi]
         if not up:
-            continue
-        league = [r for x in sup for r in SDB.load(x) if r["done"]]
-        names = sorted({r["home"] for r in league} | {r["away"] for r in league})
+            return []
+        local = [r for x in sup for r in SDB.load(x) if r["done"]]
+        names = sorted({r["home"] for r in local} | {r["away"] for r in local})
         cache = {}
 
         def canon(n):
@@ -267,29 +284,32 @@ def run_wikicups(cups: dict) -> list[dict]:
                 cache[n] = sc[0][1] if sc and sc[0][0] >= 0.8 else n
             return cache[n]
         cup = [{**r, "home": canon(r["home"]), "away": canon(r["away"])} for r in rows if r["done"]]
-        hist = pd.DataFrame(league + cup)
+        hist = pd.DataFrame(local + cup)
         if len(hist) < MIN_GAMES:
-            print(f"Wikipedia {pais} {nombre}: pocos partidos de liga ({len(league)}), no se modela")
-            continue
+            print(f"Wikipedia {pais} {nombre}: pocos partidos de liga ({len(local)}), no se modela")
+            return []
         hist["dt"] = pd.to_datetime(hist["date"], utc=True, format="ISO8601").dt.tz_localize(None)
         gf = fit_goals(hist[["home", "away", "hg", "ag", "dt"]], today)
         base = base_markets(hist)
-        for r in up:
+
+        def one(r: dict) -> dict | None:
             home, away = canon(r["home"]), canon(r["away"])
             if gf["games"].get(home, 0) < 5 or gf["games"].get(away, 0) < 5:
-                continue
+                return None
             i, j = gf["idx"][home], gf["idx"][away]
             lh = float(np.exp(gf["mu"] + gf["home"] + gf["att"][i] + gf["def"][j]))
             la = float(np.exp(gf["mu"] + gf["att"][j] + gf["def"][i]))
             games = min(gf["games"].get(home, 0), gf["games"].get(away, 0))
             gm = calibrate(goal_markets(score_matrix(lh, la)), base, games)
-            out.append({
+            return {
                 "div": f"wiki.{k}", "country": pais, "league": nombre,
                 "kickoff": datetime.fromisoformat(r["date"]).astimezone(ECUADOR).isoformat(), "time_tbd": r["time_tbd"],
                 "home": r["home"], "away": r["away"], "home_logo": None, "away_logo": None,
                 "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": {},
                 "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
                 "mkt": {}, "picks": [], "player_shots": None, "source": "Wikipedia", "low_data": games < 8,
-            })
+            }
+        return [x for r in up if (x := safe(one, r))]
+    out = _each(league, cups.items())
     print(f"Copas de Wikipedia: {len(out)} partidos próximos modelados")
     return out

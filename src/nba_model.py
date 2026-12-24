@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm, nbinom
 
-from common import ECUADOR, ev, devig, fair_odds, r3
+from common import ECUADOR, ev, devig, fair_odds, r3, safe
 
 HALF_LIFE_DAYS = 35
 RIDGE = 6.0
@@ -220,12 +220,17 @@ def alt_line(mean: float, disp: float, target: float) -> float | None:
     return best
 
 
+STALE_DAYS = 14   # sin estadísticas del equipo en este tiempo (temporada nueva, fuente caída) ya no se sabe quién juega
+
+
 def player_projections(players: pd.DataFrame, team: str, opp: str, is_home: int, opp_f: dict, disp_l: dict,
                        inj: dict, today: date) -> list[dict]:
     p = players[players["team"] == team].sort_values("date")
     if p.empty:
         return []
     team_dates = sorted(p["date"].unique())
+    if (today - date.fromisoformat(team_dates[-1])).days > STALE_DAYS:
+        return []
     recent = set(team_dates[-10:])
     last3 = set(team_dates[-3:])
     out = []
@@ -276,8 +281,8 @@ def run(games: pd.DataFrame, players: pd.DataFrame, upcoming: list[dict], inj: d
     opp_f = opponent_factors(players, today)
     disp_l = league_dispersion(players)
     played = set(zip(pd.concat([games["home"], games["away"]]), pd.concat([games["date"], games["date"]])))
-    out_games = []
-    for g in upcoming:
+
+    def one(g: dict) -> dict | None:
         # ESPN fecha los partidos en hora del Este de EE.UU. (igual que Ecuador en invierno: UTC-5)
         gd = datetime.fromisoformat(g["date"].replace("Z", "+00:00")).astimezone(ECUADOR).date()
         yday = (gd - timedelta(days=1)).isoformat()
@@ -286,17 +291,18 @@ def run(games: pd.DataFrame, players: pd.DataFrame, upcoming: list[dict], inj: d
         la, na = injury_impact(players, g["away"], inj)
         tm = team_markets(full, half, g, b2b, (lh, la))
         if not tm:
-            continue
+            return None
         if nh or na:
             tm["injuries"] = {"home": nh, "away": na, "home_pts": round(lh, 1), "away_pts": round(la, 1)}
-        out_games.append({
+        return {
             **{k: g[k] for k in ("event_id", "date", "home", "away", "home_name", "away_name", "mkt")},
             "model": tm,
             "players": {
                 "home": player_projections(players, g["home"], g["away"], 1, opp_f, disp_l, inj, today),
                 "away": player_projections(players, g["away"], g["home"], 0, opp_f, disp_l, inj, today),
             },
-        })
+        }
+    out_games = [x for g in upcoming if (x := safe(one, g))]
     return {"sport": "nba", "stat_labels": STAT_LABEL, "games": out_games,
             "model_info": {"games_used": int(len(games)), "sd_margin": round(full["sd_margin"], 1),
                            "sd_total": round(full["sd_total"], 1), "home_adv": round(float(full["beta"][1]), 2),

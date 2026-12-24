@@ -6,15 +6,13 @@ Caché en data/wikicups/{copa}_{temporada}.json; cada página se pide como mucho
 """
 from __future__ import annotations
 
-import json
 import re
 import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-import requests
-
-from common import DATA
+import net
+from common import DATA, read_json, write_json
 
 API = "https://en.wikipedia.org/w/api.php"
 UA = {"User-Agent": "LineaJusta/1.0 (personal football stats page; python-requests)"}
@@ -49,26 +47,13 @@ def seasons(now: datetime | None = None) -> list[tuple[str, str]]:
 
 
 def _wikitext(title: str) -> str | None:
-    for _ in range(3):
-        wait = 1.5 - (time.time() - _last[0])
-        if wait > 0:
-            time.sleep(wait)
-        _last[0] = time.time()
-        try:
-            r = requests.get(API, params={"action": "parse", "page": title, "prop": "wikitext", "format": "json",
-                                          "redirects": 1}, headers=UA, timeout=30)
-        except requests.RequestException:
-            time.sleep(5)
-            continue
-        if r.status_code == 429:
-            time.sleep(30)
-            continue
-        try:
-            j = r.json()
-        except ValueError:
-            return None
-        return (j.get("parse") or {}).get("wikitext", {}).get("*")
-    return None
+    """Texto de la página; None si no existe. Lanza `net.Down` si Wikipedia no contesta."""
+    wait = 1.5 - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.time()
+    j = net.fetch(API, {"action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1}, headers=UA)
+    return (((j or {}).get("parse") or {}).get("wikitext") or {}).get("*")
 
 
 ALIAS = {"Hapoel Acre": "Hapoel Akko"}  # Wikipedia -> TheSportsDB
@@ -154,7 +139,10 @@ def parse(s: str, tz: str) -> list[dict]:
         if key in seen:
             continue
         seen.add(key)
-        when, tbd = _when(d, t, tz)
+        try:
+            when, tbd = _when(d, t, tz)
+        except ValueError:   # fecha imposible (31 de noviembre): alguien se equivocó al escribirla
+            continue
         m = SCORE_RE.match(re.sub(r"'''?", "", sc or ""))
         et = bool(re.search(r"a\.?\s?e\.?\s?t|after extra time|penalt|\bpen\b|\(p\)", sc or "", re.I))
         res.append({**({"et": True} if et else {}), "id": f"{d[0]}{d[1]:02d}{d[2]:02d}|{h}|{a}", "date": when, "time_tbd": tbd, "home": h, "away": a,
@@ -164,7 +152,6 @@ def parse(s: str, tz: str) -> list[dict]:
 
 def update(keys=None) -> dict[str, list[dict]]:
     """Lee (o reusa) las páginas de la temporada anterior y la actual de cada copa."""
-    DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
     out = {}
     for k in keys or CUPS:
@@ -172,18 +159,29 @@ def update(keys=None) -> dict[str, list[dict]]:
         rows = []
         for s, y in seasons(now):
             f = DIR / f"{k}_{s}.json"
-            c = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+            c = read_json(f, {"fetched": "", "matches": []})
+            if not all(isinstance(m, dict) and m.get("date") and "done" in m for m in c["matches"]):
+                c = {"fetched": "", "matches": []}   # algo roto: se vuelve a leer la página
             ended = any(not m["done"] and timedelta(hours=PLAY_H) < now - datetime.fromisoformat(m["date"]) < timedelta(days=3)
                         for m in c.get("matches", []))
             old = c.get("fetched") and (now - datetime.fromisoformat(c["fetched"])) < timedelta(hours=0.7 if ended else REFRESH_H)
             # temporada anterior terminada: no se vuelve a pedir
             if not old and not (c.get("matches") and s == seasons(now)[0][0] and all(m["done"] for m in c["matches"])):
-                w = _wikitext(title.format(s=s, y=y))
-                c = {"fetched": now.isoformat(), "matches": parse(w, tz) if w else c.get("matches", [])}
+                had = c.get("matches", [])
+                try:
+                    w = _wikitext(title.format(s=s, y=y))
+                except net.Down:   # sin apuntar la consulta: se repite en la próxima actualización
+                    rows += had
+                    continue
+                got = parse(w, tz) if w else []
+                if len(got) * 2 < len(had):   # página borrada, en blanco o a medio editar: vale lo que ya se sabía
+                    print(f"Aviso Wikipedia {k} {s}: la página trae {len(got)} partidos y había {len(had)}; se conserva lo guardado")
+                    got = had
+                c = {"fetched": now.isoformat(), "matches": got}
                 for m in c["matches"]:   # hay quien escribe el marcador durante el partido: no es el final
                     if m["done"] and datetime.fromisoformat(m["date"]) + timedelta(hours=PLAY_H) > now:
                         m.update(done=False, hg=None, ag=None)
-                f.write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
+                write_json(f, c)
             rows += c.get("matches", [])
         out[k] = rows
     return out

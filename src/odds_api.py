@@ -7,14 +7,12 @@ from __future__ import annotations
 
 import calendar
 import difflib
-import json
 import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
 
-import requests
-
-from common import DATA, devig, ev, r3, env, devig_1x2
+import net
+from common import DATA, devig, ev, r3, env, devig_1x2, read_json, safe, when, write_json
 
 BASE = "https://api.the-odds-api.com/v4"
 DIR = DATA / "odds"
@@ -30,6 +28,7 @@ CONS_ALPHA = 0.03
 OT_BOOKS = {"pinnacle", "betonlineag", "mybookieag", "betanysports", "gtbets", "everygame", "lowvig", "bovada",
             "betus", "draftkings", "fanduel", "betmgm", "williamhill_us", "betrivers", "matchbook", "betfair_ex_eu"}
 PRIORITY = {"basketball_nba": 0, "americanfootball_nfl": 1, "icehockey_nhl": 2, "baseball_mlb": 3}
+SPORT_KEY = {"nba": "basketball_nba", "nfl": "americanfootball_nfl", "nhl": "icehockey_nhl", "mlb": "baseball_mlb"}
 SKIP = {"soccer_germany_liga3", "soccer_germany_bundesliga_women", "soccer_england_league2"}
 
 
@@ -38,19 +37,21 @@ def _key():
 
 
 def _state() -> dict:
-    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"fetched": {}, "spent": {}}
+    return read_json(STATE, {"fetched": {}, "spent": {}})
 
 
 def _get(path, **params):
-    r = requests.get(f"{BASE}{path}", params={"apiKey": _key(), **params}, timeout=40)
-    rem = r.headers.get("x-requests-remaining")
-    return (r.json() if r.status_code == 200 else None), (int(float(rem)) if rem is not None else None)
+    """(lista recibida, créditos que quedan este mes). Lanza `net.Down` si la fuente no responde."""
+    body, r = net.fetch(f"{BASE}{path}", {"apiKey": _key(), **params}, read=net.as_list, full=True)
+    try:
+        return body, int(float(r.headers.get("x-requests-remaining")))
+    except (TypeError, ValueError):
+        return body, None
 
 
 def update() -> None:
     if not _key():
         print("The Odds API: sin clave, se omite"); return
-    DIR.mkdir(parents=True, exist_ok=True)
     st = _state()
     now = datetime.now(timezone.utc)
     today = now.date().isoformat()
@@ -59,17 +60,20 @@ def update() -> None:
         print("The Odds API: no responde"); return
     days_left = calendar.monthrange(now.year, now.month)[1] - now.day + 1
     budget = max(0, (remaining - RESERVE) // days_left - st["spent"].get(today, 0))
-    keys = [s["key"] for s in sports if s["active"] and not s.get("has_outrights")
-            and (s["key"] in PRIORITY or s["group"] in ("Soccer", "Tennis")) and s["key"] not in SKIP]
+    keys = [s["key"] for s in sports if isinstance(s, dict) and s.get("key") and s.get("active") and not s.get("has_outrights")
+            and (s["key"] in PRIORITY or s.get("group") in ("Soccer", "Tennis")) and s["key"] not in SKIP]
     # eventos próximos (gratis) para decidir qué vale la pena pedir
     cand = []
     horizon = (now + timedelta(hours=36)).strftime("%Y-%m-%dT%H:%M:%SZ")
     for k in keys:
-        last = st["fetched"].get(k)
-        age = (now - datetime.fromisoformat(last)).total_seconds() / 3600 if last else 999
+        last = safe(when, st["fetched"].get(k)) if st["fetched"].get(k) else None
+        age = (now - last).total_seconds() / 3600 if last else 999
         if age < REFRESH_H:
             continue
-        evs, _ = _get(f"/sports/{k}/events", commenceTimeTo=horizon)
+        try:
+            evs, _ = _get(f"/sports/{k}/events", commenceTimeTo=horizon)
+        except net.Down:
+            break
         n = len(evs or [])
         if n:
             # primero lo que nunca se pidió hoy (>20 h), luego por prioridad; los ya frescos solo si sobra presupuesto
@@ -81,17 +85,19 @@ def update() -> None:
         cost = len(markets.split(","))
         if spent + cost > budget:
             continue
-        data, rem = _get(f"/sports/{k}/odds", regions=REGION, markets=markets, oddsFormat="decimal",
-                         commenceTimeTo=horizon)
+        try:
+            data, rem = _get(f"/sports/{k}/odds", regions=REGION, markets=markets, oddsFormat="decimal",
+                             commenceTimeTo=horizon)
+        except net.Down:
+            break
         if data is None:
             continue
         spent += cost
-        (DIR / f"{k}.json").write_text(json.dumps({"fetched": now.isoformat(timespec="minutes"), "events": data},
-                                                  ensure_ascii=False), encoding="utf-8")
+        write_json(DIR / f"{k}.json", {"fetched": now.isoformat(timespec="minutes"), "events": data})
         st["fetched"][k] = now.isoformat(timespec="minutes")
         remaining = rem if rem is not None else remaining - cost
     st["spent"] = {today: st["spent"].get(today, 0) + spent}
-    STATE.write_text(json.dumps(st), encoding="utf-8")
+    write_json(STATE, st)
     print(f"The Odds API: {spent} créditos hoy en esta corrida (presupuesto {budget}), quedan {remaining} este mes")
 
 
@@ -111,26 +117,26 @@ def _sim(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, a, b).ratio()
 
 
+def _event(e: dict) -> dict:
+    """Solo lo que está entero: equipos, hora y cuotas que son números posibles."""
+    def outcomes(m):
+        return [o for o in m.get("outcomes") or [] if o.get("name") and isinstance(o.get("price"), (int, float)) and 1 < o["price"] < 1001]
+    books = [{**b, "markets": [{**m, "outcomes": outcomes(m)} for m in b.get("markets") or []]}
+             for b in e.get("bookmakers") or [] if b.get("key") and b.get("title")]
+    if not e["home_team"] or not e["away_team"]:
+        raise ValueError("partido sin equipos")
+    return {**e, "_t": when(e["commence_time"]), "bookmakers": books}
+
+
 def _events() -> list[dict]:
-    out = []
-    if not DIR.exists():
-        return out
+    """Partidos por jugar con las últimas cuotas guardadas (como mucho de hace día y medio: solo se piden los de 36 h)."""
     now = datetime.now(timezone.utc)
-    for f in DIR.glob("*.json"):
-        if f.name == "state.json":
-            continue
-        for e in json.loads(f.read_text(encoding="utf-8"))["events"]:
-            t = datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00"))
-            if t > now:
-                e["_t"] = t
-                out.append(e)
-    return out
+    got = [safe(_event, e) for f in sorted(DIR.glob("*.json")) if f.name != "state.json" for e in read_json(f, {"events": []})["events"]]
+    return [e for e in got if e and e["_t"] > now]
 
 
-def find(evts: list[dict], home: str, away: str, when: str) -> dict | None:
-    t = datetime.fromisoformat(when)
-    if t.tzinfo is None:
-        t = t.replace(tzinfo=timezone.utc)
+def find(evts: list[dict], home: str, away: str, at: str) -> dict | None:
+    t = when(at)
     best, score = None, 0.0
     for e in evts:
         if abs((e["_t"] - t).total_seconds()) > 4 * 3600:
@@ -139,6 +145,23 @@ def find(evts: list[dict], home: str, away: str, when: str) -> dict | None:
         if s > score:
             best, score = e, s
     return best if score >= 0.6 else None
+
+
+def market(sport_key: str, home: str, away: str, at: str) -> dict:
+    """Cuotas de una casa de referencia con la misma forma que las de ESPN, para los partidos que llegan de un respaldo."""
+    e = find([x for x in _events() if x.get("sport_key") == sport_key], home, away, at)
+    if not e:
+        return {}
+    hockey = sport_key.startswith("icehockey")
+    for b in sorted((b for b in e["bookmakers"] if not hockey or b["key"] in OT_BOOKS), key=lambda b: (b["key"] != "pinnacle", -len(b["markets"]))):
+        mk = {m.get("key"): {o["name"]: o for o in m["outcomes"]} for m in b["markets"]}
+        h, a = ([(mk.get(k) or {}).get(e[f"{s}_team"]) or {} for k in ("h2h", "spreads")] for s in ("home", "away"))
+        over, under = ((mk.get("totals") or {}).get(x) or {} for x in ("Over", "Under"))
+        if h[0] and a[0]:
+            return {"book": b["title"], "home_ml": h[0]["price"], "away_ml": a[0]["price"], "home_line": h[1].get("point"),
+                    "home_line_odds": h[1].get("price"), "away_line_odds": a[1].get("price"), "total": over.get("point"),
+                    "over_odds": over.get("price"), "under_odds": under.get("price")}
+    return {}
 
 
 def _collect(e: dict, market: str, point=None) -> dict:
@@ -185,12 +208,11 @@ def _summary(groups: list[list]) -> tuple[list, list, list | None, str, list]:
 
 def enrich_football(fut: dict | None) -> int:
     evts = _events()
-    n = 0
-    for m in (fut or {}).get("matches", []):
+
+    def one(m) -> bool:
         e = find(evts, m["home"], m["away"], m["kickoff"])
         if not e:
-            continue
-        n += 1
+            return False
         g = _collect(e, "h2h")
         names = [e["home_team"], "Draw", e["away_team"]]
         if all(g.get(x) for x in names):
@@ -212,42 +234,42 @@ def enrich_football(fut: dict | None) -> int:
                                              (f"Menos de {line}", 1 - po, odds[1], books[1], p[1], cons[1])):
                     m["picks"].append({"market": "Goles", "pick": lab, "prob": r3(pr), "odds": o, "book": b,
                                        "mkt_prob": r3(mp), "ev": r3(ev(pr, o)), "consensus": c})
-    return n
+        return True
+    return sum(bool(safe(one, m)) for m in (fut or {}).get("matches", []))
 
 
 def enrich_tennis(ten: dict | None) -> int:
     """Ganador del partido: mejor cuota entre casas + probabilidad sin margen de Pinnacle."""
     evts = [e for e in _events() if e.get("sport_key", "").startswith("tennis")]
-    n = 0
-    for m in (ten or {}).get("matches", []):
+
+    def one(m) -> bool:
         e = find(evts, m["p1"], m["p2"], m["date"])
         flip = False
         if not e:
             e, flip = find(evts, m["p2"], m["p1"], m["date"]), True
         if not e:
-            continue
+            return False
         h = _collect(e, "h2h")
         a, b = (e["away_team"], e["home_team"]) if flip else (e["home_team"], e["away_team"])
         if not (h.get(a) and h.get(b)):
-            continue
-        n += 1
+            return False
         odds, books, p, ref, cons = _summary([h[a], h[b]])
         m["mkt"] = {"ref": ref, "p": [r3(x) for x in p], "best": odds, "books": books, "n_books": len(e.get("bookmakers", []))}
         m["picks"] = [{"market": "Ganador", "pick": name, "prob": pr, "odds": o, "book": bk, "mkt_prob": r3(mp), "ev": r3(ev(pr, o)), "consensus": c}
                       for name, pr, o, bk, mp, c in zip((m["p1"], m["p2"]), (m["model"]["p1"], m["model"]["p2"]), odds, books, p, cons)]
-    return n
+        return True
+    return sum(bool(safe(one, m)) for m in (ten or {}).get("matches", []))
 
 
 def enrich_nba(nba: dict | None, sport_key: str = "basketball_nba") -> int:
     """Sirve para cualquier deporte de equipos con ganador / hándicap / total (NBA, NFL, NHL, MLB)."""
     evts = [e for e in _events() if e.get("sport_key") == sport_key]
-    n = 0
-    for g in (nba or {}).get("games", []):
+
+    def one(g) -> bool:
         e = find(evts, g.get("home_name") or g["home"], g.get("away_name") or g["away"], g["date"])
         mdl = g.get("model") or {}
         if not e or not mdl.get("picks"):
-            continue
-        n += 1
+            return False
         h = _collect(e, "h2h")
         if h.get(e["home_team"]) and h.get(e["away_team"]):
             odds, books, p, ref, cons = _summary([h[e["home_team"]], h[e["away_team"]]])
@@ -274,4 +296,5 @@ def enrich_nba(nba: dict | None, sport_key: str = "basketball_nba") -> int:
                 if a and b:
                     odds, books, p, _, cons = _summary([a, b])
                     x.update({"odds": odds[0], "book": books[0], "mkt_prob": r3(p[0]), "ev": r3(ev(x["prob"], odds[0])), "consensus": cons[0]})
-    return n
+        return True
+    return sum(bool(safe(one, g)) for g in (nba or {}).get("games", []))

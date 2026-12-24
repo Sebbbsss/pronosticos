@@ -36,28 +36,41 @@ jobs:
     timeout-minutes: 30
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - id: py
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
+
+      # Las librerías ya instaladas se guardan y solo se vuelven a bajar si cambian: así tampoco se depende de PyPI
+      - uses: actions/cache@v5
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
 
       - name: Instalar dependencias
-        run: pip install -r requirements.txt
+        run: |
+          .venv/bin/python -c "import numpy, pandas, requests, scipy.optimize, scipy.stats, yaml" && exit 0
+          for i in 1 2 3; do
+            rm -rf .venv && python -m venv .venv && .venv/bin/pip install --retries 5 -r requirements.txt && exit 0
+            sleep 15
+          done
+          exit 1
 
       - name: Fallo provocado (prueba)
         if: inputs.simular == 'calculo'
         run: exit 1
 
       - name: Descargar datos y correr modelos
+        timeout-minutes: 20   # lo normal es 1; el programa ya se pone sus propios límites (src/net.py)
         working-directory: src
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-        run: python run_all.py
+        run: ../.venv/bin/python run_all.py
 
       - name: Guardar datos en el repositorio
         run: |
@@ -68,28 +81,38 @@ jobs:
           for i in 1 2 3; do git pull --rebase -X theirs -q && git push && exit 0; sleep 5; done
           exit 1   # sin esto los datos se perdían en silencio
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # GitHub tarda unos segundos en ver lo que se le acaba de subir: sin esta pausa contesta a veces «No artifacts named...»
+      - run: sleep 8
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         continue-on-error: true
         with:
           artifact_name: ${{ inputs.simular == 'publicacion' && 'no-existe' || 'github-pages' }}
 
-      # Si GitHub falla al publicar, se repite aquí mismo sin volver a descargar nada
+      # Si GitHub falla al publicar, se repite aquí mismo sin volver a descargar nada: primero con lo ya subido y, si
+      # tampoco, subiéndolo otra vez
       - name: Esperar antes de repetir la publicación
         if: steps.deploy.outcome == 'failure'
-        run: sleep 30
-      - uses: actions/upload-pages-artifact@v3
+        run: sleep 45
+      - id: deploy2
         if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.deploy2.outcome == 'failure'
         with:
           name: github-pages-2
           path: site
-      - id: deploy2
-        if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+      - name: Esperar antes del último intento
+        if: steps.deploy2.outcome == 'failure'
+        run: sleep 60
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-2
 

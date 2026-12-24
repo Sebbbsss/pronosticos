@@ -5,16 +5,13 @@ Caché por liga en data/espn_soccer/{slug}.json: cada fecha pasada se descarga u
 """
 from __future__ import annotations
 
-import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-import requests
+import espn
+from common import DATA, american_to_decimal, espn_ended, intact, read_json, when, write_json
 
-from common import DATA, american_to_decimal, espn_ended
-
-BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 DIR = DATA / "espn_soccer"
 
 # (país, nombre en ligas fijadas) -> slug ESPN.  Solo competencias que football-data no trae.
@@ -92,19 +89,6 @@ SUPPORT = {
 STATS = {"wonCorners": "corners", "totalShots": "shots", "shotsOnTarget": "sot", "foulsCommitted": "fouls"}
 
 
-def _get(path, params=None):
-    for _ in range(3):
-        try:
-            r = requests.get(f"{BASE}/{path}", params=params, timeout=30)
-            if r.status_code == 200:
-                return r.json()
-            if r.status_code in (400, 404):
-                return None
-        except requests.RequestException:
-            pass
-    return None
-
-
 def _dates(league: dict) -> list[str]:
     out = set()
     for c in league.get("calendar") or []:
@@ -115,7 +99,7 @@ def _dates(league: dict) -> list[str]:
             try:
                 a = datetime.fromisoformat(e["startDate"].replace("Z", "+00:00")).date()
                 b = datetime.fromisoformat(e["endDate"].replace("Z", "+00:00")).date()
-            except (KeyError, ValueError):
+            except (KeyError, ValueError, AttributeError, TypeError):
                 continue
             while a <= b:
                 out.add(a.isoformat()); a += timedelta(days=1)
@@ -207,53 +191,45 @@ def _compact(e: dict) -> dict | None:
 
 
 def _load(slug):
-    f = DIR / f"{slug}.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"events": {}, "fetched": {}}
+    data = read_json(DIR / f"{slug}.json", {"events": {}, "fetched": {}})
+    good = intact(data["events"], "id", "date", "home", "away")
+    return data if len(good) == len(data["events"]) else {**data, "events": good, "fetched": {}}   # lo que falta se vuelve a pedir
 
 
 def _update_slug(slug: str, results: bool = False) -> tuple[str, int, int]:
-    """`results`: liga que solo hace falta para liquidar (el modelo usa football-data): bastan los últimos días."""
+    """`results`: liga que solo hace falta para el calendario y para liquidar (el modelo usa football-data): bastan los
+    días cercanos y los que falten desde la última vez que ESPN respondió."""
     data = _load(slug)
-    today = datetime.now(timezone.utc).date()
+    today, asked = datetime.now(timezone.utc).date(), data["fetched"]
     if results:
-        dates = {(today + timedelta(days=d)).isoformat() for d in range(-4, 2)}
+        last = max(asked.values(), default="")[:10]
+        back = min(21, 4 + (today - datetime.fromisoformat(last).date()).days) if last else 4
+        dates = {(today + timedelta(days=d)).isoformat() for d in range(-back, 4)}
     else:
-        sb = _get(f"{slug}/scoreboard")
+        sb = espn.scoreboard(f"soccer/{slug}")
         if not sb or not sb.get("leagues"):
             return slug, 0, 0
         dates = set(_dates(sb["leagues"][0])) | {(today + timedelta(days=d)).isoformat() for d in range(-2, 4)}
         data["league_name"] = sb["leagues"][0].get("name")
-    calls = 0
-    for d in sorted(dates):
-        dd = datetime.fromisoformat(d).date()
-        if dd > today + timedelta(days=3):
-            continue
-        recent = dd >= today - timedelta(days=2)
-        if d in data["fetched"] and not recent:
-            continue
-        j = _get(f"{slug}/scoreboard", {"dates": d.replace("-", "")})
+    calls, limit = 0, (today + timedelta(days=3)).isoformat()
+    for d in sorted(x for x in dates if x <= limit and not espn.closed(x, asked.get(x))):
+        j = espn.scoreboard(f"soccer/{slug}", d)
         calls += 1
-        if j is None:
-            continue
-        for e in j.get("events", []):
-            row = _compact(e)
-            if row:
-                data["events"][row["id"]] = row
-        data["fetched"][d] = datetime.now(timezone.utc).isoformat(timespec="minutes")
+        if j is not None and espn.merge(data["events"], j["events"], d, _compact):
+            asked[d] = datetime.now(timezone.utc).isoformat(timespec="minutes")
     if results and not data["events"]:
         return slug, calls, 0   # ESPN no lleva esta liga: no se guarda un archivo vacío
-    DIR.mkdir(parents=True, exist_ok=True)
-    txt = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    for i in range(4):  # en Windows el archivo puede quedar bloqueado un instante
-        try:
-            (DIR / f"{slug}.json").write_text(txt, encoding="utf-8")
-            break
-        except OSError:
-            if i == 3:
-                raise
-            import time
-            time.sleep(1 + i)
+    write_json(DIR / f"{slug}.json", data)
     return slug, calls, len(data["events"])
+
+
+def _one(job) -> tuple[str, int, int]:
+    """Una liga que falle no puede llevarse por delante a las demás."""
+    try:
+        return _update_slug(*job)
+    except Exception as e:
+        print(f"Aviso ESPN {job[0]}: {type(e).__name__} {e}")
+        return job[0], 0, 0
 
 
 def update() -> None:
@@ -261,8 +237,9 @@ def update() -> None:
     slugs = sorted(set(SLUGS.values()) | {x for v in SUPPORT.values() for x in v})
     only = sorted(set(DIV_ESPN.values()) - set(slugs))
     with ThreadPoolExecutor(8) as ex:
-        res = list(ex.map(_update_slug, slugs)) + list(ex.map(lambda s: _update_slug(s, True), only))
-    print(f"ESPN fútbol: {len(slugs)} competencias (y {len(only)} solo para resultados), {sum(r[1] for r in res)} consultas, "
+        res = list(ex.map(_one, [(s, False) for s in slugs] + [(s, True) for s in only]))
+    _UP.clear()
+    print(f"ESPN fútbol: {len(slugs)} competencias (y {len(only)} solo para calendario y resultados), {sum(r[1] for r in res)} consultas, "
           f"{sum(r[2] for r in res)} partidos en caché")
 
 
@@ -270,18 +247,11 @@ _UP: dict = {}
 
 
 def upcoming(slug: str, days: int = 3) -> list[dict]:
-    """Partidos programados de hoy a hoy+days según el marcador diario de ESPN (sin caché en disco)."""
+    """Partidos por jugar de hoy a hoy+days: lo que acaba de bajar `update` o, si ESPN no responde, lo último guardado."""
     if slug not in _UP:
-        out, today = [], datetime.now(timezone.utc).date()
-        for k in range(days + 1):
-            j = _get(f"{slug}/scoreboard", {"dates": (today + timedelta(days=k)).strftime("%Y%m%d")}) or {}
-            for e in j.get("events", []):
-                c = e["competitions"][0]
-                if c.get("status", {}).get("type", {}).get("state") != "pre":
-                    continue
-                t = {x["homeAway"]: x["team"]["displayName"] for x in c["competitors"]}
-                out.append({"id": e["id"], "date": e["date"], "home": t.get("home"), "away": t.get("away")})
-        _UP[slug] = out
+        today = datetime.now(timezone.utc).date()
+        lo, hi = today.isoformat(), (today + timedelta(days=days)).isoformat()
+        _UP[slug] = [r for r in _load(slug)["events"].values() if r.get("state") == "pre" and lo <= (r.get("q") or r["date"][:10]) <= hi]
     return _UP[slug]
 
 
@@ -315,6 +285,12 @@ def _clean(rows: list[dict]) -> list[dict]:
     return rows
 
 
+def odds(slug: str, r: dict) -> dict:
+    """Cuotas de un partido por jugar, solo si se consultaron hoy: con ESPN caída, una línea vieja daría un «value» falso."""
+    asked = _load(slug)["fetched"].get(r.get("q"))
+    return (r.get("odds") or {}) if asked and datetime.now(timezone.utc) - when(asked) < timedelta(hours=24) else {}
+
+
 def load(slug: str) -> list[dict]:
     return _clean(list(_load(slug)["events"].values()))
 
@@ -326,13 +302,13 @@ def coverage(slug: str, last: int = 40) -> dict[str, float]:
             for k, c in (("corners", "corners"), ("cards", "yellow"), ("sot", "sot"), ("shots", "shots"), ("fouls", "fouls"))}
 
 
-def find(rows: list[dict], home: str, away: str, when: datetime, hours: float = 36) -> dict | None:
+def find(rows: list[dict], home: str, away: str, at: datetime, hours: float = 36) -> dict | None:
     """El partido de ESPN que corresponde a uno de otra fuente: los dos nombres (con sus alias) y la fecha."""
     from logos import ALIAS
     from odds_api import _sim
     best, sc = None, 0.0
     for r in rows:
-        if abs((datetime.fromisoformat(r["date"].replace("Z", "+00:00")) - when).total_seconds()) > hours * 3600:
+        if abs((when(r["date"]) - at).total_seconds()) > hours * 3600:
             continue
         s = min(max(_sim(x, r[k]), _sim(ALIAS.get(x, x), r[k])) for x, k in ((home, "home"), (away, "away")))
         if s > sc:

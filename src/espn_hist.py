@@ -7,12 +7,11 @@ from __future__ import annotations
 import csv
 from concurrent.futures import ThreadPoolExecutor
 
-import requests
-
+import espn
+import respaldo
 import store
-from common import DATA, american_to_decimal
+from common import DATA, american_to_decimal, safe
 
-BASE = "https://site.api.espn.com/apis/site/v2/sports"
 PATH = {"nba": "basketball/nba", "nfl": "football/nfl", "nhl": "hockey/nhl", "mlb": "baseball/mlb"}
 
 
@@ -77,26 +76,19 @@ def _games(sport):
 def update(sport: str) -> dict:
     folder = DATA / f"{sport}_hist"
     hist, fetched = store.load(folder)
-    todo = [g for g in _games(sport) if g["id"] not in hist]
+    todo = [g for g in _games(sport) if g["id"] not in hist and not respaldo.is_backup(g["id"])]
 
     def one(g):
-        for _ in range(3):
-            try:
-                r = requests.get(f"{BASE}/{PATH[sport]}/summary", params={"event": g["id"]}, timeout=30)
-                if r.status_code == 200:
-                    return g, r.json()
-            except requests.RequestException:
-                pass
-        return g, None
+        j = espn.summary(PATH[sport], g["id"])
+        if j is None:
+            return None
+        row = {"date": g["date"], "home": g["home"], "away": g["away"], "hs": g["hs"], "as": g["as"], **_odds(j)}
+        return {**row, "sp": _starters(j)} if sport == "mlb" else row
 
     with ThreadPoolExecutor(8) as ex:
-        for g, j in ex.map(one, todo):
-            if j is None:
-                continue
-            row = {"date": g["date"], "home": g["home"], "away": g["away"], "hs": g["hs"], "as": g["as"], **_odds(j)}
-            if sport == "mlb":
-                row["sp"] = _starters(j)
-            hist[g["id"]] = row
+        for g, row in zip(todo, ex.map(lambda g: safe(one, g), todo)):
+            if row:
+                hist[g["id"]] = row
     if todo:
         store.save(folder, hist, fetched)
     n_odds = sum(1 for h in hist.values() if h.get("ml_h"))

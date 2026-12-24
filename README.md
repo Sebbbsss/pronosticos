@@ -1,16 +1,32 @@
-# Pronósticos estadísticos
+# Xpecta99 · Solo datos.
 
-Página personal de pronósticos basados solo en estadística: NBA y fútbol (NFL, MLB, NHL y tenis en camino).
+Página personal de pronósticos basados solo en estadística: fútbol, NBA, NFL, NHL, MLB y tenis.
+https://sebbbsss.github.io/pronosticos/
 
-- `src/` — descarga de datos y modelos (Python)
-  - `nba_data.py` / `nba_model.py` — ESPN (sin clave): equipos, 1ª mitad y props de jugadores
-  - `football.py` — football-data.co.uk (sin clave): goles (Dixon-Coles + xG), córners, tarjetas, tiros
-  - `run_all.py` — corre todo y genera `site/data/*.json`
-- `site/` — la página (HTML + JS, sin servidor)
-- `config/ligas_futbol.yaml` — ligas fijadas de Flashscore con prioridad
-- `.github/workflows/actualizar.yml` — se ejecuta solo 5 veces al día en GitHub Actions y publica en GitHub Pages
+- `src/`: descarga de datos y modelos (Python). `run_all.py` corre todo y genera `site/data/*.json`
+- `site/`: la página (HTML + JS, sin servidor)
+- `config/`: ligas fijadas, casas y ajustes medidos con backtest
+- `data/`: lo descargado y lo propio (Historial, seguimiento del modelo, valor de cierre)
+- `.github/workflows/`: `reloj.yml` lanza `actualizar.yml` cada hora entre las 06:00 y las 23:00 de Ecuador; esta corre los
+  modelos, guarda los datos y publica en GitHub Pages
 
-Correr en local:
+## De qué depende y qué pasa si falla
+
+Todas las fuentes son gratis y cualquiera puede caerse, cambiar o cerrarse. Toda descarga pasa por `src/net.py` (esperas
+cortas, reintentos, un tope de tiempo por fuente y otro para toda la actualización), y lo último bueno queda guardado en `data/`.
+
+| Fuente | Para qué | Si no responde |
+|---|---|---|
+| ESPN | calendario, resultados y estadísticas de todos los deportes; marcador en vivo | lo guardado, y `src/respaldo.py`: NHL y MLB (sus propias ligas), nflverse (NFL), The Odds API (NBA), API-Football (fútbol) |
+| football-data.co.uk | 33 ligas de fútbol: resultados, cuotas y estadísticas | lo guardado; el calendario y los resultados también están en ESPN |
+| TheSportsDB, Wikipedia | ligas y copas que las otras no traen | lo guardado |
+| The Odds API | cuotas de varias casas (500 créditos al mes) | sin cuotas de hoy no se marca «value»; las probabilidades siguen |
+| API-Football | ligas que faltan y respaldo del fútbol (100 consultas al día) | lo guardado |
+
+El tenis no tiene respaldo gratis. El Historial espera un resultado hasta 21 días antes de darlo por perdido y guarda una copia
+de la actualización anterior (`*.bak`).
+
+## Correr en local
 
 ```powershell
 .\.venv\Scripts\python src\run_all.py

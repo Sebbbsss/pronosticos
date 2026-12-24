@@ -1,9 +1,15 @@
-"""Corre todo: descarga, modelos y genera los JSON que lee la página (site/data)."""
+"""Corre todo: descarga, modelos y genera los JSON que lee la página (site/data).
+
+Cada paso va por separado: si uno falla se apunta y los demás siguen. Lo que una fuente no pudo dar sale de lo último
+guardado o de su respaldo, y en meta.json queda qué fuente falla y desde cuándo.
+"""
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
 
-from common import CONFIG, SITE_DATA, failure, now_ec, write_json
+from common import CONFIG, SITE_DATA, failure, now_ec, skipped, write_json
+from odds_api import SPORT_KEY as KEYS
 
 MIN_EV = 0.03         # valor esperado mínimo para destacar un pick
 MAX_GAP = 0.12        # si modelo y mercado difieren más que esto, probablemente falta info (lesión, rotación)
@@ -24,7 +30,7 @@ except (OSError, ValueError, KeyError):
     pass
 MODEL_WEIGHT = SPORT_WEIGHT["NBA"]
 US = ("nfl", "nhl", "mlb")
-KEYS = {"nfl": "americanfootball_nfl", "nhl": "icehockey_nhl", "mlb": "baseball_mlb"}
+MANY_BAD = 25   # registros ilegibles en una actualización a partir de los que se avisa: una fuente cambió de formato
 DEFAULT_FOOTBALL_WEIGHT = 0.1
 try:
     WEIGHTS = json.loads((CONFIG / "model_weights.json").read_text(encoding="utf-8"))
@@ -125,6 +131,8 @@ def log_nba_odds(nba: dict) -> None:
             w.writeheader()
         for g in nba.get("games", []):
             m, mdl = g.get("mkt") or {}, g.get("model") or {}
+            if not (m.get("home_ml") or m.get("total")):
+                continue   # sin cuotas (calendario de respaldo) no sirve para el backtest
             w.writerow({"event_id": g.get("event_id"), "logged": now_ec().isoformat(timespec="minutes"),
                         "date": g.get("date"), "home": g.get("home"), "away": g.get("away"), **m,
                         "model_p_home": mdl.get("p_home"), "model_margin": mdl.get("margin"),
@@ -138,12 +146,10 @@ def coverage_check(fut) -> list[str]:
     from history import DIV_ESPN
     from odds_api import _sim
     from logos import ALIAS
-    from concurrent.futures import ThreadPoolExecutor
     from datetime import datetime, timedelta, timezone
     import football
     slugs = sorted(set(E.SLUGS.values()) | {DIV_ESPN[d] for d in {**football.MAIN, **football.NEW} if d in DIV_ESPN})
-    with ThreadPoolExecutor(12) as ex:
-        ups = dict(zip(slugs, ex.map(E.upcoming, slugs)))
+    ups = {s: E.upcoming(s) for s in slugs}
     shown = [(m["home"], m["away"], datetime.fromisoformat(m["kickoff"])) for m in fut.get("matches", [])]
     now, out = datetime.now(timezone.utc), []
     for slug, evs in ups.items():
@@ -183,137 +189,149 @@ def coverage_check(fut) -> list[str]:
     return out
 
 
-def main() -> None:
-    errors = []
-    coverage = []
-    nba = fut = None
+@contextmanager
+def step(label: str, errors: list):
+    """Un paso de la actualización: si falla, se apunta y se sigue con el siguiente."""
     try:
+        yield
+    except Exception:
+        failure(label, errors)
+
+
+def football_block(errors: list) -> tuple[dict | None, list]:
+    """Fútbol: football-data, ESPN, TheSportsDB y Wikipedia. Cada fuente que falle deja a las demás."""
+    import espn_model, espn_soccer, football, respaldo, sportsdb, wikicups
+    fut, parts, cover = {"sport": "futbol", "matches": [], "unmatched": [], "leagues": {}}, 0, []
+    with step("ESPN fútbol", errors):   # primero: los calendarios de football-data salen de aquí
+        espn_soccer.update()
+    with step("Respaldo de fútbol", errors):
+        respaldo.soccer()
+    with step("Fútbol", errors):
+        fut = football.run()
+        parts += 1
+    more = []
+    with step("ESPN fútbol", errors):   # competencias que football-data no cubre (copas, LigaPro, Libertadores, Champions...)
+        more += espn_model.run()
+        parts += 1
+    cups, act = {}, []
+    with step("Wikipedia", errors):
+        cups = wikicups.update()
+        act = espn_model.wiki_active(cups)
+    with step("TheSportsDB", errors):   # ligas que ni football-data ni ESPN cubren
+        more += espn_model.run_sportsdb(sportsdb.update(budget_s=150, extra_sync=[x for k in act for x in wikicups.CUPS[k][4]]))
+        parts += 1
+    with step("Wikipedia", errors):
+        more += espn_model.run_wikicups({k: cups[k] for k in act})
+    fut["matches"] = sorted(fut["matches"] + more, key=lambda m: m["kickoff"])
+    with step("Escudos", errors):
+        import logos
+        print("Escudos de fútbol:", logos.attach(fut))
+        print("Partidos de football-data con id de ESPN:", espn_soccer.attach_ids(fut["matches"]))
+    with step("Alineaciones", errors):
+        import lineups
+        lineups.attach(fut)
+    with step("Cobertura", errors):
+        cover = coverage_check(fut)
+    return (fut if parts else None), cover
+
+
+def main() -> None:
+    errors: list = []
+    nba = ten = fut = None
+    coverage: list = []
+    extra: dict = {}
+    with step("NBA", errors):
         import nba_data, nba_model
         games, players = nba_data.update()
         nba = nba_model.run(games, players, nba_data.upcoming(2), nba_data.injuries(), now_ec().date())
-        write_json(SITE_DATA / "nba.json", nba)
         print(f"NBA: {len(nba['games'])} partidos próximos modelados")
-        log_nba_odds(nba)
-    except Exception:
-        failure("NBA", errors)
-    try:
-        import football
-        fut = football.run()
-        try:  # competencias que football-data no cubre (copas, LigaPro, Libertadores, Champions...)
-            import espn_soccer, espn_model
-            espn_soccer.update()
-            espn_extra = espn_model.run()
-            try:  # ligas que ni football-data ni ESPN cubren
-                import sportsdb, wikicups
-                cups = wikicups.update()
-                act = espn_model.wiki_active(cups)
-                sup = [x for k in act for x in wikicups.CUPS[k][4]]
-                espn_extra += espn_model.run_sportsdb(sportsdb.update(budget_s=150, extra_sync=sup))
-                espn_extra += espn_model.run_wikicups({k: cups[k] for k in act})
-            except Exception:
-                failure("TheSportsDB", errors)
-            fut["matches"] = sorted(fut["matches"] + espn_extra, key=lambda m: m["kickoff"])
-            import logos
-            print("Escudos de fútbol:", logos.attach(fut))
-            print("Partidos de football-data con id de ESPN:", espn_soccer.attach_ids(fut["matches"]))
-            import lineups
-            lineups.attach(fut)
-            coverage = coverage_check(fut)
-        except Exception:
-            failure("ESPN fútbol", errors)
-        write_json(SITE_DATA / "futbol.json", fut)
-    except Exception:
-        failure("Fútbol", errors)
-    extra, ten = {}, None
+    with step("Registro de cuotas NBA", errors):
+        if nba:
+            log_nba_odds(nba)
+    with step("Fútbol", errors):
+        fut, coverage = football_block(errors)
     for sp in US:  # NFL, NHL, MLB (ESPN)
-        try:
+        with step(sp.upper(), errors):
             import us_sports
             if sp == "mlb":  # abridores de los partidos nuevos (ratings de lanzadores)
                 import espn_hist
                 us_sports.update(sp)
                 espn_hist.update(sp)
             extra[sp] = us_sports.run(sp)
-            if sp in ("nfl", "nhl"):
-                try:
-                    import props
-                    box = props.update(sp, list(us_sports.load(sp)["games"].values()))
-                    print(f"Props {sp.upper()}: {props.attach(sp, extra[sp], box)} jugadores proyectados")
-                except Exception:
-                    failure(f"Props {sp.upper()}", errors)
-        except Exception:
-            failure(f"{sp.upper()}", errors)
-    try:
+        with step(f"Props {sp.upper()}", errors):
+            if sp in ("nfl", "nhl") and sp in extra:
+                import props
+                box = props.update(sp, list(us_sports.load(sp)["games"].values()))
+                print(f"Props {sp.upper()}: {props.attach(sp, extra[sp], box)} jugadores proyectados")
+    with step("Tenis", errors):
         import tennis
         ten = tennis.run()
+    with step("Saque y resto", errors):
         import tennis_serve
         print("Saque/resto tenis:", tennis_serve.attach(ten), "partidos")
-    except Exception:
-        failure("Tenis", errors)
-    try:  # mejores cuotas entre casas (The Odds API)
-        import odds_api
+    import odds_api
+    with step("The Odds API", errors):  # mejores cuotas entre casas
         odds_api.update()
+    with step("Cuotas de varias casas", errors):   # con las recién pedidas o, si no responde, con las últimas guardadas
         print(f"The Odds API: {odds_api.enrich_nba(nba)} NBA y {odds_api.enrich_football(fut)} fútbol con cuotas de varias casas")
         print("The Odds API:", {k: odds_api.enrich_nba(v, KEYS[k]) for k, v in extra.items()}, "tenis", odds_api.enrich_tennis(ten))
-        if nba:
-            write_json(SITE_DATA / "nba.json", nba)
-        if fut:
-            write_json(SITE_DATA / "futbol.json", fut)
-    except Exception:
-        failure("The Odds API", errors)
-    try:  # probabilidad final y cuota mínima por mercado
+    with step("Cuota mínima", errors):  # probabilidad final y cuota mínima por mercado
         import fair
         fair.football(fut, weight_for)
         fair.nba(nba, MODEL_WEIGHT)
         for k, v in extra.items():
             fair.nba(v, SPORT_WEIGHT[k.upper()], TOTAL_WEIGHT[k.upper()])
         fair.tennis(ten, SPORT_WEIGHT["Tenis"])
-        if nba:
-            write_json(SITE_DATA / "nba.json", nba)
-        if fut:
-            fut["min_ev"] = MIN_EV
-            write_json(SITE_DATA / "futbol.json", fut)
-    except Exception:
-        failure("Cuota mínima", errors)
-    for k, v in extra.items():
-        write_json(SITE_DATA / f"{k}.json", v)
-    if ten:
-        write_json(SITE_DATA / "tenis.json", ten)
-    value = best_picks(nba, fut, extra, ten)
-    try:
-        import fair
+    if fut:
+        fut["min_ev"] = MIN_EV
+    for name, data in (("nba", nba), ("futbol", fut), ("tenis", ten), *extra.items()):
+        if data:   # lo que no se pudo calcular se queda como estaba en la página
+            write_json(SITE_DATA / f"{name}.json", {**data, "at": now_ec().isoformat(timespec="minutes")})
+    allp, value, combos = [], [], []
+    with step("Picks", errors):
+        allp, value = blended(nba, fut, extra, ten), best_picks(nba, fut, extra, ten)
+    with step("Combinadas", errors):
         combos = fair.parlays(value)
-    except Exception:
-        combos = []
-        failure("Combinadas", errors)
-    allp = blended(nba, fut, extra, ten)
-    try:
+    with step("CLV", errors):
         import clv
         c = clv.update(value, allp)
         print(f"CLV: {c['n']} picks cerrados, media {c['mean']}, pendientes {c['pending']}")
-    except Exception:
-        failure("CLV", errors)
-    try:
-        import daily
-        dd = daily.double(allp)
+    import daily
+    # vacía de partida: si hoy no se puede calcular, la ya publicada sigue saliendo del historial
+    dd = {**daily.double([]), "all": daily.all_markets(None, None, {}), "multi": daily.all_markets(None, None, {}, days=2)}
+    with step("Combinada del día", errors):
+        dd.update(daily.double(allp))
+    with step("Combinada del día", errors):
         dd["all"] = daily.all_markets(nba, fut, extra)
-        dd["multi"] = daily.all_markets(nba, fut, extra, days=2)
-    except Exception:
-        dd = None
-        failure("Combinada del día", errors)
-    try:
-        import history
-        dd = history.run(value, combos, dd)
+    with step("Combinada del día", errors):
+        dd["multi"] = daily.all_markets(nba, fut, extra, days=2, skip=dd["all"]["best"])
+    import history
+    saved = False
+    with step("Historial", errors):
+        history.run(value, combos, dd)
+        saved = True
+    if not saved:
+        with step("Combinada del día", errors):
+            history.keep_daily(dd)
+    with step("Resultados", errors):
         history.track_events(nba, fut, extra, ten)
+    with step("Seguimiento del modelo", errors):
         history.track_model(nba, fut, extra, ten)
-    except Exception:
-        failure("Historial", errors)
-    write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "daily": dd, "arbs": arbitrages(nba, fut, extra, ten),
+    arbs = []
+    with step("Arbitrajes", errors):
+        arbs = arbitrages(nba, fut, extra, ten)
+    write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "daily": dd, "arbs": arbs,
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT, "total_weights": TOTAL_WEIGHT,
                                                      "football_weights": WEIGHTS}})
-    write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors,
-                                         "coverage": coverage})
-    if errors and nba is None and fut is None:
+    if skipped:
+        print("Registros ilegibles que se saltaron:", dict(skipped))
+    if sum(skipped.values()) >= MANY_BAD:
+        errors.append(f"Datos ilegibles: {sum(skipped.values())}")
+    import net
+    write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors, "coverage": coverage,
+                                         "sources": net.report()})
+    if nba is None and fut is None:
         raise SystemExit(1)
 
 

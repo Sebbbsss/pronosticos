@@ -6,17 +6,21 @@ Guarda de forma incremental:
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from common import DATA, get, now_ec, american_to_decimal
+import espn
+import net
+import respaldo
+from common import DATA, american_to_decimal, now_ec, read_json, safe, when, write_json, write_text
 
-BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 DIR = DATA / "nba"
 GAMES = DIR / "games.csv"
 PLAYERS = DIR / "players.csv"
+DAYS = DIR / "days.json"   # días ya consultados y próximos partidos, por si ESPN no responde
 SEASON_START = date(2026, 10, 20)  # temporada 2026-27
+AHEAD = 4   # días de calendario que se guardan
 
 
 def _num(x):
@@ -42,12 +46,29 @@ def _made_att(x):
         return None, None
 
 
-def scoreboard(d: date) -> list[dict]:
-    return get(f"{BASE}/scoreboard", {"dates": d.strftime("%Y%m%d")}).json().get("events", [])
+_boards: dict[str, list | None] = {}
+
+
+def scoreboard(d: date) -> list[dict] | None:
+    """Partidos de un día; None si ESPN no responde."""
+    k = d.isoformat()
+    if k not in _boards:
+        j = espn.scoreboard("basketball/nba", k)
+        _boards[k] = None if j is None else j["events"]
+    return _boards[k]
+
+
+def _state() -> dict:
+    st = read_json(DAYS, {"fetched": {}, "upcoming": {}})
+    st["upcoming"] = {d: [g for g in v if isinstance(g, dict) and g.get("date") and g.get("event_id")]
+                      for d, v in st["upcoming"].items() if isinstance(v, list)}
+    return st
 
 
 def parse_game(event_id: str, d: date) -> tuple[dict, list[dict]] | None:
-    s = get(f"{BASE}/summary", {"event": event_id}).json()
+    s = espn.summary("basketball/nba", event_id)
+    if s is None:
+        return None
     comp = s["header"]["competitions"][0]
     teams = {}
     for c in comp["competitors"]:
@@ -65,6 +86,8 @@ def parse_game(event_id: str, d: date) -> tuple[dict, list[dict]] | None:
         "home_pts": teams["home"]["pts"], "away_pts": teams["away"]["pts"],
         "home_h1": teams["home"]["h1"], "away_h1": teams["away"]["h1"],
     }
+    if not g["home_pts"] or not g["away_pts"]:
+        return None   # terminado pero todavía sin marcador: se vuelve a pedir
     rows = []
     for block in s.get("boxscore", {}).get("players", []):
         abbr = block["team"]["abbreviation"]
@@ -93,92 +116,118 @@ def parse_game(event_id: str, d: date) -> tuple[dict, list[dict]] | None:
     return g, rows
 
 
+def _read(path, ids: dict) -> pd.DataFrame:
+    try:
+        return pd.read_csv(path, dtype=ids)
+    except FileNotFoundError:
+        return pd.DataFrame()
+    except (ValueError, OSError) as e:   # dañado: se vuelve a descargar la temporada
+        print(f"Aviso: {path.name} está dañado ({type(e).__name__}); se empieza de nuevo")
+        return pd.DataFrame()
+
+
+def _finished(ev: dict) -> bool:
+    return ev["status"]["type"]["name"] == "STATUS_FINAL" and (ev["competitions"][0].get("type") or {}).get("abbreviation") != "ALLSTAR"
+
+
 def update() -> tuple[pd.DataFrame, pd.DataFrame]:
-    DIR.mkdir(parents=True, exist_ok=True)
-    games = pd.read_csv(GAMES, dtype={"event_id": str}) if GAMES.exists() else pd.DataFrame()
-    players = pd.read_csv(PLAYERS, dtype={"event_id": str, "player_id": str}) if PLAYERS.exists() else pd.DataFrame()
-    done = set(games["event_id"]) if len(games) else set()
-    # Reprocesa los 2 últimos días ya guardados por si algún partido terminó tarde
-    start = SEASON_START
-    if len(games):
-        start = max(SEASON_START, date.fromisoformat(games["date"].max()) - timedelta(days=2))
-    end = now_ec().date()
+    games, players = _read(GAMES, {"event_id": str}), _read(PLAYERS, {"event_id": str, "player_id": str})
+    # los que entraron por el respaldo solo traen el marcador final: no cuentan como hechos hasta tener la ficha de ESPN
+    done = set(games.loc[games["home_h1"].notna(), "event_id"]) if len(games) else set()
+    st, end = _state(), now_ec().date()
+    if not st["fetched"] and len(games):   # primera vez: lo anterior al último partido guardado ya está
+        last = date.fromisoformat(games["date"].max()) - timedelta(days=2)
+        st["fetched"] = {(SEASON_START + timedelta(days=k)).isoformat(): end.isoformat() for k in range((last - SEASON_START).days)}
     new_g, new_p = [], []
-    d = start
+    d = SEASON_START
     while d <= end:
-        for ev in scoreboard(d):
-            if ev["id"] in done or ev["status"]["type"]["name"] != "STATUS_FINAL":
+        key, evs, whole = d.isoformat(), None, True
+        if not espn.closed(key, st["fetched"].get(key) if len(games) else None):
+            evs = scoreboard(d)
+        for ev in evs or []:
+            if not safe(_finished, ev) or ev["id"] in done:
                 continue
-            if ev["competitions"][0].get("type", {}).get("abbreviation") == "ALLSTAR":
-                continue
-            parsed = parse_game(ev["id"], d)
+            parsed = safe(parse_game, ev["id"], d)
             if parsed:
                 new_g.append(parsed[0]); new_p.extend(parsed[1]); done.add(ev["id"])
+            else:
+                whole = False
+        if evs is not None and whole:
+            st["fetched"][key] = datetime.now(timezone.utc).isoformat(timespec="minutes")
         d += timedelta(days=1)
-    if new_g:
-        games = pd.concat([games, pd.DataFrame(new_g)], ignore_index=True)
+    known = set(games["event_id"]) if len(games) else set()
+    extra = respaldo.nba_results(st, known | done)
+    if new_g:   # la ficha de ESPN sustituye a lo que trajo el respaldo del mismo partido
+        same = {(g["home"], g["away"], g["date"]) for g in new_g}
+        old = [r.event_id in done and r.home_h1 == r.home_h1 or (r.home, r.away, r.date) not in same for r in games.itertuples()]
+        games = games[old] if len(games) else games
+    if new_g or extra:
+        games = pd.concat([games, pd.DataFrame(new_g + extra)], ignore_index=True)
         players = pd.concat([players, pd.DataFrame(new_p)], ignore_index=True)
-        games.to_csv(GAMES, index=False)
-        players.to_csv(PLAYERS, index=False)
+        write_text(GAMES, games.to_csv(index=False, lineterminator="\n"))
+        write_text(PLAYERS, players.to_csv(index=False, lineterminator="\n"))
+    write_json(DAYS, st)
     print(f"NBA: {len(new_g)} partidos nuevos, total {len(games)}")
     return games, players
 
 
+def _next(ev: dict) -> dict | None:
+    if ev["status"]["type"]["state"] != "pre":
+        return None
+    c = ev["competitions"][0]
+    t = {x["homeAway"]: x["team"]["abbreviation"] for x in c["competitors"]}
+    names = {x["homeAway"]: x["team"]["displayName"] for x in c["competitors"]}
+    odds = (c.get("odds") or [None])[0] or {}
+    close = lambda *path: _dig(odds, *path, "close")  # noqa: E731
+    ml_h = close("moneyline", "home").get("odds") or (odds.get("homeTeamOdds") or {}).get("moneyLine")
+    ml_a = close("moneyline", "away").get("odds") or (odds.get("awayTeamOdds") or {}).get("moneyLine")
+    home_line = _num(str(close("pointSpread", "home").get("line", "")).replace("+", ""))
+    if home_line is None and _num(odds.get("spread")) is not None:
+        fav = (odds.get("details") or "").split(" ")[0]
+        s = abs(float(odds["spread"]))
+        home_line = -s if fav == t["home"] else s
+    over = close("total", "over")
+    under = close("total", "under")
+    total = _num(str(over.get("line", "")).lstrip("ou")) or _num(odds.get("overUnder"))
+    when(ev["date"])   # sin una fecha válida no se guarda
+    return {
+        "event_id": ev["id"], "date": ev["date"], "home": t["home"], "away": t["away"],
+        "home_name": names["home"], "away_name": names["away"],
+        "mkt": {
+            "book": (odds.get("provider") or {}).get("name"),
+            "home_ml": american_to_decimal(ml_h), "away_ml": american_to_decimal(ml_a),
+            "home_line": home_line,
+            "home_line_odds": american_to_decimal(close("pointSpread", "home").get("odds")),
+            "away_line_odds": american_to_decimal(close("pointSpread", "away").get("odds")),
+            "total": total,
+            "over_odds": american_to_decimal(over.get("odds")),
+            "under_odds": american_to_decimal(under.get("odds")),
+        },
+    }
+
+
 def upcoming(days: int = 2) -> list[dict]:
-    """Partidos de hoy y mañana (fecha Ecuador) con la cuota de referencia de ESPN (DraftKings)."""
-    out = []
-    today = now_ec().date()
-    for k in range(days):
-        d = today + timedelta(days=k)
-        for ev in scoreboard(d):
-            if ev["status"]["type"]["state"] != "pre":
-                continue
-            c = ev["competitions"][0]
-            t = {x["homeAway"]: x["team"]["abbreviation"] for x in c["competitors"]}
-            names = {x["homeAway"]: x["team"]["displayName"] for x in c["competitors"]}
-            odds = (c.get("odds") or [{}])[0]
-            close = lambda *path: _dig(odds, *path, "close")  # noqa: E731
-            ml_h = close("moneyline", "home").get("odds") or (odds.get("homeTeamOdds") or {}).get("moneyLine")
-            ml_a = close("moneyline", "away").get("odds") or (odds.get("awayTeamOdds") or {}).get("moneyLine")
-            home_line = _num(str(close("pointSpread", "home").get("line", "")).replace("+", ""))
-            if home_line is None and odds.get("spread") is not None:
-                fav = (odds.get("details") or "").split(" ")[0]
-                s = abs(float(odds["spread"]))
-                home_line = -s if fav == t.get("home") else s
-            over = close("total", "over")
-            under = close("total", "under")
-            total = _num(str(over.get("line", "")).lstrip("ou")) or _num(odds.get("overUnder"))
-            out.append({
-                "event_id": ev["id"], "date": ev["date"], "home": t.get("home"), "away": t.get("away"),
-                "home_name": names.get("home"), "away_name": names.get("away"),
-                "mkt": {
-                    "book": (odds.get("provider") or {}).get("name"),
-                    "home_ml": american_to_decimal(ml_h), "away_ml": american_to_decimal(ml_a),
-                    "home_line": home_line,
-                    "home_line_odds": american_to_decimal(close("pointSpread", "home").get("odds")),
-                    "away_line_odds": american_to_decimal(close("pointSpread", "away").get("odds")),
-                    "total": total,
-                    "over_odds": american_to_decimal(over.get("odds")),
-                    "under_odds": american_to_decimal(under.get("odds")),
-                },
-            })
-    return out
+    """Partidos de hoy y mañana (fecha Ecuador) con la cuota de referencia de ESPN (DraftKings). Se guardan algunos días
+    más: si ESPN deja de responder, el calendario sale de ahí."""
+    st, today, now = _state(), now_ec().date(), datetime.now(timezone.utc)
+    keys = [(today + timedelta(days=k)).isoformat() for k in range(AHEAD)]
+    plan = {k: v for k, v in st["upcoming"].items() if (today - timedelta(days=3)).isoformat() <= k <= keys[-1]}   # los pasados, por si falta su resultado
+    for k in keys:
+        evs = scoreboard(date.fromisoformat(k))
+        if evs is not None:
+            got = [{**g, "at": now.isoformat(timespec="minutes")} for ev in evs if (g := safe(_next, ev))]
+            if evs or len(plan.get(k, [])) < 2:   # un día que tenía varios partidos y ahora llega vacío es un fallo de ESPN
+                plan[k] = got
+    if not net.healthy("ESPN"):
+        respaldo.nba_calendar(plan, keys)
+    write_json(DAYS, {**st, "upcoming": plan})
+    return [{**g, "mkt": respaldo.odds("nba", g, g.get("at"))} for k in keys[:days] for g in plan.get(k, [])
+            if when(g["date"]) > now - timedelta(minutes=10)]
 
 
 def injuries() -> dict[str, str]:
     """{nombre_jugador: estado} para jugadores con estado Out / Doubtful / Questionable / Day-To-Day."""
-    try:
-        j = get(f"{BASE}/injuries").json()
-    except Exception as e:  # no es crítico
-        print("Aviso: no se pudieron leer lesiones:", e)
-        return {}
-    out = {}
-    for team in j.get("injuries", []):
-        for x in team.get("injuries", []):
-            name = (x.get("athlete") or {}).get("displayName")
-            if name:
-                out[name] = x.get("status", "")
-    return out
+    return espn.injuries("basketball/nba")
 
 
 if __name__ == "__main__":

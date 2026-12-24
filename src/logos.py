@@ -2,13 +2,12 @@
 (misma liga primero, luego todas). Resultado cacheado en data/logos.json para no repetir la búsqueda."""
 from __future__ import annotations
 
-import json
 import re
 from collections import Counter
 
-import requests
-
-from common import DATA
+import espn
+import net
+from common import DATA, intact, read_json, safe, write_json
 from history import DIV_ESPN
 from odds_api import _sim
 
@@ -56,15 +55,20 @@ INTL = ("uefa.", "fifa.", "conmebol.", "concacaf.", "club.friendly")
 RESERVE = re.compile(r"\b(B|II|U-?\d{2}|Sub-?\d{2}|W|Women|Femenil|Reserves?)\b", re.I)
 
 
+def _teams(j: dict) -> dict:
+    return {t["team"]["displayName"]: (t["team"].get("logos") or [{}])[0].get("href")
+            for t in j["sports"][0]["leagues"][0]["teams"] if t["team"].get("logos")}
+
+
 def _league_teams(slug, cache):
-    """Lista oficial de equipos de la liga en ESPN (con escudo); se guarda para no repetir."""
+    """Lista oficial de equipos de la liga en ESPN (con escudo); se guarda para no repetir. Si ESPN no responde no se
+    guarda nada: antes una sola consulta fallida dejaba la liga sin escudos para siempre."""
     if slug not in cache:
         try:
-            j = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams", timeout=30).json()
-            cache[slug] = {t["team"]["displayName"]: (t["team"].get("logos") or [{}])[0].get("href")
-                           for t in j["sports"][0]["leagues"][0]["teams"] if t["team"].get("logos")}
-        except Exception:
-            cache[slug] = {}
+            j = net.fetch(f"{espn.BASE}/soccer/{slug}/teams")
+        except net.Down:
+            return {}
+        cache[slug] = (safe(_teams, j) if j else None) or {}
     return cache[slug]
 
 
@@ -90,8 +94,7 @@ def _ok_suffix(a, b):
 def attach(fut: dict | None) -> int:
     if not fut:
         return 0
-    cache = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
-    teams = json.loads(TEAMS.read_text(encoding="utf-8")) if TEAMS.exists() else {}
+    cache, teams = read_json(FILE, {}), intact(read_json(TEAMS, {}))
     idx, n = None, 0
     for m in fut.get("matches", []):
         for s in ("home", "away"):
@@ -122,6 +125,6 @@ def attach(fut: dict | None) -> int:
                 cache[key] = best
             m[f"{s}_logo"] = cache[key]
             n += bool(cache[key])
-    FILE.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
-    TEAMS.write_text(json.dumps(teams, ensure_ascii=False), encoding="utf-8")
+    write_json(FILE, cache)
+    write_json(TEAMS, teams)
     return n
