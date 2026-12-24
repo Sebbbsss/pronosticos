@@ -84,9 +84,17 @@ button { font: inherit; color: inherit; }
 .list-filter select { flex: 1; min-width: 0; } .list-filter .btn-sm { flex: none; }
 
 /* grupo de competición: la cabecera comparte columnas con sus filas */
-.comp-h, .ev { display: grid; grid-template-columns: 50px minmax(0, 1fr) repeat(3, 40px); gap: 0 8px; align-items: center; padding: 0 14px; }
-.no-x > .comp-h, .no-x > .ev { grid-template-columns: 50px minmax(0, 1fr) repeat(2, 40px); }
-.comp-h { position: sticky; top: 56px; z-index: 1; padding-block: 6px; background: var(--surface-2); }
+.comp-h, .ev { display: grid; grid-template-columns: 50px minmax(0, 1fr) repeat(3, 40px); gap: 0 8px; align-items: center; padding: 0 14px 0 30px; }
+.no-x :is(.comp-h, .ev) { grid-template-columns: 50px minmax(0, 1fr) repeat(2, 40px); }
+.comp-top { position: sticky; top: 56px; z-index: 1; }
+.comp-h { padding-block: 6px; background: var(--surface-2); }
+/* favoritos: la estrella ocupa el margen izquierdo de la fila, en toda su altura */
+.ev-w { position: relative; }
+.star { position: absolute; inset: 0 auto 0 0; width: 34px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #667085; font-size: 15px; cursor: pointer; }
+.star:focus-visible { outline-offset: -3px; } @media (hover: hover) { .star:hover { color: var(--text); } }
+.star[aria-pressed="true"] { color: var(--warn); } .star[aria-pressed="true"] .ico, .favs .comp-ico > .ico { fill: currentColor; } .favs .comp-ico > .ico { color: var(--warn); font-size: 15px; }
+.d-comp .star { position: static; flex: none; width: 40px; height: 40px; margin: -11px -11px -11px -8px; font-size: 19px; }
+.ev-lg { display: flex; align-items: center; gap: 5px; margin: 1px 0 0 25px; font-size: 12px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .ev-lg .flag { width: 15px; }
 .comp-ico { justify-self: center; display: flex; align-items: center; gap: 5px; font-size: 17px; line-height: 1; font-weight: 600; color: var(--text-2); }
 .comp-t { min-width: 0; display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
 .comp-name { font-weight: 650; font-size: 13px; }
@@ -97,9 +105,9 @@ button { font: inherit; color: inherit; }
 button.comp-h { width: 100%; border: 0; text-align: left; cursor: pointer; } button.comp-h:focus-visible { outline-offset: -3px; }
 .chev { display: flex; font-size: 14px; }
 .comp-n { display: none; font-size: 12px; color: var(--text-2); white-space: nowrap; }
-.comp.off .ev, .comp.off .ev-c { display: none; } .comp.off .comp-n { display: block; } .comp.off .chev { transform: rotate(-90deg); }
-.comp.off > .comp-h { position: static; grid-template-columns: 50px minmax(0, 1fr) auto; background: none; border-bottom: 1px solid var(--line); }
-@media (hover: hover) { button.comp-h:hover { background: #2a303b; } .comp.off > .comp-h:hover { background: var(--surface); } button.comp-h:hover .chev { color: var(--text); } }
+.comp.off .ev-w, .comp.off .ev-c { display: none; } .comp.off .comp-n { display: block; } .comp.off .chev { transform: rotate(-90deg); }
+.comp.off .comp-top { position: relative; top: auto; } .comp.off .comp-h { grid-template-columns: 50px minmax(0, 1fr) auto; background: none; border-bottom: 1px solid var(--line); }
+@media (hover: hover) { button.comp-h:hover { background: #2a303b; } .comp.off .comp-h:hover { background: var(--surface); } button.comp-h:hover .chev { color: var(--text); } }
 
 /* fila de evento */
 .ev { padding-block: 7px; cursor: pointer; border-bottom: 1px solid var(--line); }
@@ -130,7 +138,7 @@ button.comp-h { width: 100%; border: 0; text-align: left; cursor: pointer; } but
 /* ---------- detalle ---------- */
 .d-head { padding: 16px 20px 18px; }
 .d-comp { color: var(--text-2); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; }
-.d-when { flex: none; color: var(--text); font-weight: 600; }
+.d-when { flex: none; margin-left: auto; color: var(--text); font-weight: 600; }
 .d-match { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; margin-top: 14px; }
 .d-team { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 25px; line-height: 1.15; font-weight: 700; font-stretch: 80%; }
 .d-team .logo, .d-team .dot { width: 30px; height: 30px; } .d-team .dot { font-size: 12px; font-stretch: 100%; }
@@ -149,13 +157,20 @@ button.comp-h { width: 100%; border: 0; text-align: left; cursor: pointer; } but
 .tabs button { flex: none; white-space: nowrap; background: none; border: 0; border-bottom: 2px solid transparent; padding: 11px 10px; cursor: pointer; color: var(--text-2); font-weight: 500; }
 .tabs button:hover { color: var(--text); }
 .tabs button.on { color: var(--text); font-weight: 650; border-bottom-color: var(--accent); }
+@container (min-width: 354px) and (max-width: 382px) { .tabs button { padding-inline: 7px; } }   /* que asome la pestaña siguiente: sin eso no se nota que hay más */
 @container (min-width: 441px) and (max-width: 516px) { .tabs button { padding-inline: 6px; font-size: 13px; } }   /* las seis pestañas caben justas */
 .d-body { padding: 14px 20px 24px; }
 
-.mkt { margin-bottom: 26px; }
+.mkt { margin-bottom: 14px; }
 .mkt-h { font-size: 15px; font-weight: 650; margin: 0 0 2px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .mkt-h a { flex: none; color: var(--accent); cursor: pointer; font-weight: 500; font-size: 13px; }
 .mkt-h a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* el título pliega su sección; plegadas quedan como una lista de títulos. Abierto o plegado, el título no se mueve de sitio */
+.mkt-t { flex: 1; min-width: 0; display: flex; gap: 7px; margin: 0 0 -7px; padding: 12px 0 7px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mkt-t .chev { flex: none; height: 1.45em; align-items: center; color: var(--text-2); } .mkt-t:hover .chev { color: var(--text); }
+.mkt.off { margin: 0; border-bottom: 1px solid var(--line); } .mkt.off .mkt-h { margin: 0; } .mkt.off .mkt-t { margin: 0; padding-bottom: 12px; }
+.mkt.off :is(.mkt-b, .mkt-h a) { display: none; } .mkt.off .chev { transform: rotate(-90deg); }
+.mkt.off + .note { margin-top: 14px; } .d-body > .mkt:first-child, .d-body > div > .mkt:first-child, .f5s { margin-top: -12px; }
 /* tablero: selección | barra | probabilidad | mínima | cuota de tu casa */
 .odds-h, .odd { display: grid; grid-template-columns: minmax(0, 1fr) 64px 54px 50px; gap: 0 10px; align-items: center; }
 .has-house .odds-h, .has-house .odd { grid-template-columns: minmax(0, 1fr) 64px 54px 50px 70px; }
@@ -186,9 +201,17 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .chips button { background: none; border: 1px solid var(--line); border-radius: var(--r); padding: 4px 10px; cursor: pointer; color: var(--text-2); font-size: 12px; }
 .chips button.on { background: var(--surface-2); border-color: var(--muted); color: var(--text); }
 /* Jugadores: equipo a mostrar, y el nombre fijo al mover la tabla de lado */
-.pl-seg { display: flex; max-width: 460px; margin-bottom: 10px; } .note + .pl-seg { margin-top: 12px; }
+.pl-seg { display: flex; max-width: 460px; margin-bottom: 10px; } :is(.note, .mkt) + .pl-seg { margin-top: 12px; }
 .pl-seg button, .pl-seg button.on { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 8px; font-weight: 550; } .pl-seg button:first-child { flex: none; }
 .pl-seg button > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* cada título de columna ordena la tabla: la flecha va en el hueco entre columnas y no ensancha nada */
+.pl th { padding: 0; }
+.pl th button { position: relative; width: 100%; padding: 11px 8px; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; white-space: nowrap; cursor: pointer; }
+.pl th:first-child button { padding-left: 0; } .pl th:last-child button { padding-right: 0; }
+.pl th .ico { position: absolute; margin: 3px 0 0 -11px; width: 10px; height: 10px; stroke-width: 2; opacity: .45; }
+.pl th:first-child button { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; width: auto; } .pl th:first-child .ico { position: static; margin: 3px 0 0 4px; }
+.pl th[aria-sort] { color: var(--text); } .pl th[aria-sort] .ico { opacity: 1; color: var(--accent); } .pl th button:hover { color: var(--text); }
+.pl-more { margin-top: 10px; padding-block: 7px; }
 .pl table { border-collapse: separate; border-spacing: 0; } .pl :is(th, td):first-child { position: sticky; left: 0; background: var(--bg); } .pl tr.click:hover td:first-child { background: var(--surface-2); }
 .note + .chips { margin-top: 10px; }
 .who { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; } 
@@ -364,7 +387,7 @@ button.cal-d { cursor: pointer; } button.cal-d:hover { background: var(--surface
 .f5 .fd { width: 50px; color: var(--text-2); } .f5 .fl { width: 20px; font-weight: 650; text-align: center; } .fl.h { color: var(--home); } .fl.a { color: var(--away); }
 .f5 .fs { width: 48px; text-align: right; font-weight: 650; } .f5.big .fs { width: 62px; } .f5.ten .fs { width: 132px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: normal; overflow-wrap: anywhere; }
 .f5 .l10 { width: 28px; text-align: right; } .f5 .l10 span { margin: 0; } .l10 span.eq { background: var(--surface-2); color: var(--text-2); }
-.f5-n { margin: -16px 0 24px; }
+.f5-n { margin: -4px 0 12px; } .f5s:has(> .off:last-child) + .f5-n { margin-top: 10px; }
 .vs-h { gap: 12px; } .vs-h span:nth-child(2):not(:last-child) { flex: none; } .vs-h span:last-child { text-align: right; }
 .vs5 { margin-top: 4px; } .vs5 .fd { width: 78px; } .vs5 .fs { width: 58px; text-align: center; } .vs5 .vh > div { justify-content: flex-end; text-align: right; } .vs5 td { color: var(--text-2); } .vs5 .w, .vs5 .fs { color: var(--text); } .vs5 .w { font-weight: 650; } .vs5.ten .fs { text-align: right; }
 .comp-ico img.flag { width: 20px; height: 14px; object-fit: cover; display: block; }
@@ -390,8 +413,8 @@ tr.bench td:not(:first-child), tr.bench td:first-child > * { opacity: .5; }
 .lg{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}.lg.r{margin-left:12px}
 
 /* cuota de tu casa en cada mercado */
-.hb-bar { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin: 0 0 16px; color: var(--text-2); font-size: 13px; }
-.hb-bar select { width: auto; margin-left: 6px; } .hb-bar .note { margin: 0; }
+.hb-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin: 10px 0 4px; color: var(--text-2); font-size: 13px; }
+.hb-bar select { width: auto; margin-left: 6px; } .hb-bar .note { flex-basis: 100%; margin: 0; }
 .hb input { grid-column: 5; grid-row: 1; width: 70px; padding: 5px 7px; font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
 .hb-r { grid-column: 1 / -1; padding: 4px 0; text-align: right; font-size: 13px; line-height: 1.35; } .hb-r:empty { display: none; }
 input::placeholder { color: var(--muted); } input:hover, select:hover { border-color: var(--muted); }
@@ -421,10 +444,11 @@ input::placeholder { color: var(--muted); } input:hover, select:hover { border-c
 .modal td:first-child { white-space: normal; }
 @media (min-width: 1241px) { .side-pane { max-height: calc(100vh - 56px); overflow-y: auto; scrollbar-width: thin; } .side-pane > * { min-width: 0; } }
 @media (max-width: 820px) {
-  .comp-h, .ev { grid-template-columns: 44px minmax(0, 1fr) repeat(3, 35px); padding-inline: 12px; }
-  .no-x > .comp-h, .no-x > .ev { grid-template-columns: 44px minmax(0, 1fr) repeat(2, 38px); }
-  button.comp-h { padding-block: 9px; } .pl-seg button, .pl-seg button.on { padding-block: 10px; } .comp.off > .comp-h { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .comp-h, .ev { grid-template-columns: 44px minmax(0, 1fr) repeat(3, 35px); gap: 0 7px; padding-inline: 28px 12px; }
+  .no-x :is(.comp-h, .ev) { grid-template-columns: 44px minmax(0, 1fr) repeat(2, 38px); }
+  button.comp-h { padding-block: 9px; } .pl-seg button, .pl-seg button.on { padding-block: 10px; } .comp.off .comp-h { grid-template-columns: 44px minmax(0, 1fr) auto; }
   .list-tools, .list-filter { padding-inline: 12px; } .list-tools .seg button { padding: 8px; }
+  @media (max-width: 380px) { .comp-h, .ev { grid-template-columns: 44px minmax(0, 1fr) repeat(3, 33px); gap: 0 5px; } .no-x :is(.comp-h, .ev) { grid-template-columns: 44px minmax(0, 1fr) repeat(2, 36px); } .comp.off .comp-h { grid-template-columns: 44px minmax(0, 1fr) auto; } }
   .d-head, .d-body { padding-inline: 14px; }
   .odd { min-height: 44px; }
   .odds-h, .odd { grid-template-columns: minmax(0, 1fr) 0 52px 44px; gap: 0 8px; }

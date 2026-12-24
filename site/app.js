@@ -71,7 +71,7 @@ const ICO = {
   mlb: '<circle cx="8" cy="8" r="6.2"/><path d="M4 3.300c1.900 2.600 1.900 6.800 0 9.400M12 3.300c-1.900 2.600-1.900 6.800 0 9.400"/>',
   tenis: '<circle cx="8" cy="8" r="6.2"/><path d="M2 6.500c4 .4 7-1 7.700-4.400M14 9.500c-4-.4-7 1-7.700 4.400"/>',
   save: '<path d="M4 2h8v12l-4-3.200L4 14Z"/>', x: '<path d="m4 4 8 8M12 4l-8 8"/>', ok: '<path d="m3 8.500 3.300 3.300L13 5"/>',
-  ok2: '<path d="m1 8.500 3 3L10 5M7.500 11l.6.500L15 5"/>', dash: '<path d="M3.500 8h9"/>', down: '<path d="M3.500 5.800 8 10.300l4.500-4.500"/>', back: '<path d="M9.500 3.500 5 8l4.500 4.500"/>', next: '<path d="M6.500 3.500 11 8l-4.500 4.500"/>',
+  ok2: '<path d="m1 8.500 3 3L10 5M7.500 11l.6.500L15 5"/>', dash: '<path d="M3.500 8h9"/>', star: '<path d="M8 1.800 9.700 6.050 14.280 6.360 10.760 9.300 11.880 13.740 8 11.300 4.120 13.740 5.240 9.300 1.720 6.360 6.300 6.050Z"/>', drop: '<path d="M8 3v9.600M4.200 9 8 12.800 11.800 9"/>', rise: '<path d="M8 13V3.400M4.200 7 8 3.200 11.800 7"/>', down: '<path d="M3.500 5.800 8 10.300l4.500-4.500"/>', back: '<path d="M9.500 3.500 5 8l4.500 4.500"/>', next: '<path d="M6.500 3.500 11 8l-4.500 4.500"/>',
   wait: '<circle cx="8" cy="8" r="6.2"/><path d="M8 4.500V8l2.400 1.600"/>', hand: '<path d="M3 13.200 3.600 10.500 10.800 3.300l2 2-7.200 7.200Z"/>',
   warn: '<path d="M8 2.200 14.300 13.500H1.700ZM8 6.500v3.300M8 11.600v.2"/>',
 };
@@ -152,6 +152,8 @@ function buildEvents() {
   const vals = S.data.picks?.value || [];
   for (const e of ev) { e.values = vals.filter((v) => `${v.sport}|${v.event}` === e.vkey); e.key = evKey(e.vkey, e.when); }
   S.events = ev.filter((e) => e.home && e.away && !isNaN(Date.parse(e.when)) && e.p.every((x) => x >= 0 && x <= 1));
+  for (const e of S.events) if (isFav(e)) FAV.m.set(favId(e), e.when); // si cambió la hora, vale la nueva
+  for (const [k, w] of FAV.m) if (!(Date.parse(w) > Date.now() - 2 * 864e5)) FAV.m.delete(k);
 }
 
 // ---------- lista ----------
@@ -176,17 +178,47 @@ const folded = new Set((() => { try { return [].concat(JSON.parse(store.get("lj_
 const saveFolds = () => store.set("lj_fold", JSON.stringify([...folded].slice(-300)));
 const isOff = (h) => h.getAttribute("aria-expanded") === "false";
 function fold(h, off, keep = true) {
-  h.parentElement.classList.toggle("off", off);
+  h.closest(".comp").classList.toggle("off", off);
   h.setAttribute("aria-expanded", !off);
   if (keep) folded[off ? "add" : "delete"](`${S.sport}|${h.dataset.k}`);
 }
 function foldAll() {
-  const b = $("#fold-all"), hs = $$("button.comp-h"), open = hs.some((h) => !isOff(h));
+  const b = $("#fold-all"), hs = $$("button.comp-h").filter((h) => h.dataset.k !== FAVS), open = hs.some((h) => !isOff(h));
   if (!b) return;
   b.hidden = hs.length < 2;
   b.textContent = open ? "Plegar todas" : "Abrir todas";
   b.onclick = () => { hs.forEach((h) => fold(h, open)); saveFolds(); foldAll(); };
 }
+
+// ---------- favoritos ----------
+// La estrella deja un partido o una liga al principio de la lista. Se guardan en este navegador: los partidos { clave: hora } y las ligas [ "deporte|país · liga" ]
+const FAVS = "Favoritos";
+const FAV = (() => {
+  let f; try { f = JSON.parse(store.get("lj_fav") || "{}"); } catch { /* copia dañada: se empieza de cero */ }
+  return { m: new Map(f?.m && typeof f.m === "object" ? Object.entries(f.m) : []), l: new Set(Array.isArray(f?.l) ? f.l : []) };
+})();
+const favId = (e) => (e.sport === "futbol" ? e.vkey : e.id); // en fútbol el número cambia en cada actualización
+const isFav = (e) => FAV.m.has(favId(e));
+const lgKey = (e) => `${e.sport}|${e.compSub} · ${e.comp}`;
+const star = (on, attr, name) => `<button class="star" ${attr} aria-pressed="${on}" aria-label="Favorito: ${esc(name)}" title="Dejar arriba, en favoritos">${ico("star")}</button>`;
+const starOf = (e) => star(isFav(e), `data-m="${esc(e.id)}"`, `${e.home} – ${e.away}`);
+function toggleFav(b) {
+  const lg = b.dataset.l, e = lg ? null : S.events.find((x) => x.id === b.dataset.m), on = b.getAttribute("aria-pressed") !== "true";
+  if (!lg && !e) return;
+  if (lg) FAV.l[on ? "add" : "delete"](lg); else if (on) FAV.m.set(favId(e), e.when); else FAV.m.delete(favId(e));
+  const ok = store.set("lj_fav", JSON.stringify({ m: Object.fromEntries(FAV.m), l: [...FAV.l] }));
+  const same = (x) => (lg ? x.dataset.l === lg : x.dataset.m === e.id), mine = () => $$("#list .star").find(same), here = $("#list").contains(b);
+  // la lista se reordena sin mover lo que tienes delante: la referencia es la primera fila a la vista después de la tocada
+  const from = mine(), own = from?.closest(lg ? ".comp" : ".ev-w"), rows = $$("#list .ev, #list .comp.off .comp-h").filter((x) => x.offsetParent && !own?.contains(x));
+  const ref = from && (rows.find((x) => from.compareDocumentPosition(x) & 4) || rows.at(-1)), y = ref?.getBoundingClientRect().top;
+  renderList(true);
+  const now = ref && $$("#list .ev, #list .comp-h").find((x) => (ref.dataset.id ? x.dataset.id === ref.dataset.id : x.dataset.k === ref.dataset.k));
+  if (now) window.scrollBy(0, now.getBoundingClientRect().top - y);
+  if (here) mine()?.focus({ preventScroll: true });
+  $$("#detail .star").filter(same).forEach((x) => x.setAttribute("aria-pressed", on));
+  if (on && ok) toast(lg ? "Esta liga sale ahora al principio" : "Arriba, en Favoritos");
+}
+document.addEventListener("click", (x) => { const b = x.target.closest?.(".star"); if (b) toggleFav(b); });
 
 // Cómo va un partido de la lista: si se está jugando, su marcador [local, visitante], el momento y las dos líneas cortas de la hora
 const LASTS = { futbol: 2, nba: 2.7, nfl: 3.4, nhl: 2.8, mlb: 3.3, tenis: 3 }; // horas que suele durar: sin marcador, pasadas esas se da por jugado
@@ -209,19 +241,20 @@ const compN = (list) => { // lo que dice una liga plegada
   return [val && `<b class="pos">${val} con value</b>`, on && `<b class="live">${on} en juego</b>`, !(val && on) && plural(list.length, "partido", "partidos")].filter(Boolean).join(" · ");
 };
 
-function evRow(e) {
+// x: su grupo tiene columna de empate; lg: dice de qué liga es (en «Favoritos» van mezcladas)
+function evRow(e, x, lg) {
   const [h, d, a] = e.p, top = Math.max(h, d, a);
   const best = e.values.slice().sort((x, y) => y.ev - x.ev)[0];
   const cell = (p, who, c) => `<span class="ev-p num ${c}${p === top ? " fav" : ""}" title="${who}">${pct(p, 0)}</span>`;
   const n = evNow(e), pts = (i) => `<b class="num${n.old ? " old" : ""}">${n.score ? n.score[i] : ""}</b>`;
-  return `<div class="ev ${S.sel === e.id ? "sel" : ""}" data-id="${esc(e.id)}" role="button" tabindex="0">
+  return `<div class="ev-w">${starOf(e)}<div class="ev ${S.sel === e.id ? "sel" : ""}" data-id="${esc(e.id)}" role="button" tabindex="0">
     <div class="ev-time num">${n.time}</div>
     <div class="ev-teams">
       <div class="ev-team">${logo(e.homeLogo, e.home)}<span>${esc(e.home)}</span>${pts(0)}</div>
       <div class="ev-team">${logo(e.awayLogo, e.away)}<span>${esc(e.away)}</span>${pts(1)}</div>
-      ${best ? `<div class="ev-val"><b class="num">${evTxt(best.ev)}</b> ${esc(best.pick)}</div>` : e.lowData ? `<div class="ev-low">pocos datos</div>` : ""}
+      ${best ? `<div class="ev-val"><b class="num">${evTxt(best.ev)}</b> ${esc(best.pick)}</div>` : e.lowData ? `<div class="ev-low">pocos datos</div>` : ""}${lg ? `<div class="ev-lg">${e.compIco.startsWith("<") ? e.compIco : ""}${esc(e.comp)}</div>` : ""}
     </div>
-    ${cell(h, "Gana " + esc(e.home), "h")}${d ? cell(d, "Empate", "d") : ""}${cell(a, "Gana " + esc(e.away), "a")}</div>`;
+    ${cell(h, "Gana " + esc(e.home), "h")}${d ? cell(d, "Empate", "d") : x ? "<span></span>" : ""}${cell(a, "Gana " + esc(e.away), "a")}</div></div>`;
 }
 
 const put = (el, html) => { if (el && el.innerHTML !== String(html)) el.innerHTML = html; };
@@ -249,27 +282,28 @@ function renderList(keep) {
     return;
   }
   const groups = new Map();
-  for (const e of evs) { const k = `${e.compSub} · ${e.comp}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  for (const e of evs) { const k = isFav(e) ? FAVS : `${e.compSub} · ${e.comp}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
   const solo = groups.size < 2 || S.day === "live"; // con una sola liga no hay nada que plegar; lo que está en juego se ve siempre
-  box.innerHTML = [...groups].map(([k, list]) => {
-    const x = list.some((e) => e.p[1]), off = !solo && folded.has(`${S.sport}|${k}`), ic = list[0].compIco, tag = solo ? "div" : "button";
-    return `<div class="comp${x ? "" : " no-x"}${off ? " off" : ""}">
-      <${tag} class="comp-h"${solo ? "" : ` data-k="${esc(k)}" aria-expanded="${!off}" title="Plegar o abrir esta liga"`}><span class="comp-ico">${solo ? "" : `<i class="chev">${ico("down")}</i>`}${ic.startsWith("<") ? ic : esc(ic)}</span><span class="comp-t"><span class="comp-name">${esc(list[0].comp)}</span><span class="comp-sub">${esc(list[0].compSub)}</span></span>${
-        (x ? ["1", "X", "2"] : ["1", "2"]).map((t) => `<span class="ev-c" aria-hidden="true">${t}</span>`).join("")}<span class="comp-n">${compN(list)}</span></${tag}>
-      ${list.map(evRow).join("")}</div>`;
+  const many = ["value", "futbol", "tenis"].includes(S.sport), rank = ([k, list]) => (k === FAVS ? 2 : +FAV.l.has(lgKey(list[0]))); // NBA, NFL, MLB y NHL son una sola liga: no hay qué ordenar
+  box.innerHTML = [...groups].sort((a, b) => rank(b) - rank(a)).map(([k, list]) => {
+    const f = k === FAVS, x = list.some((e) => e.p[1]), off = !solo && folded.has(`${S.sport}|${k}`), ic = f ? ico("star") : list[0].compIco, tag = solo ? "div" : "button";
+    return `<div class="comp${x ? "" : " no-x"}${off ? " off" : ""}${f ? " favs" : ""}">
+      <div class="comp-top">${many && !f ? star(FAV.l.has(lgKey(list[0])), `data-l="${esc(lgKey(list[0]))}"`, list[0].comp) : ""}<${tag} class="comp-h"${solo ? "" : ` data-k="${esc(k)}" aria-expanded="${!off}" title="Plegar o abrir"`}><span class="comp-ico">${solo ? "" : `<i class="chev">${ico("down")}</i>`}${ic.startsWith("<") ? ic : esc(ic)}</span><span class="comp-t"><span class="comp-name">${f ? FAVS : esc(list[0].comp)}</span><span class="comp-sub">${f ? "" : esc(list[0].compSub)}</span></span>${
+        (x ? ["1", "X", "2"] : ["1", "2"]).map((t) => `<span class="ev-c" aria-hidden="true">${t}</span>`).join("")}<span class="comp-n">${compN(list)}</span></${tag}></div>
+      ${list.map((e) => evRow(e, x, f && many)).join("")}</div>`;
   }).join("");
   $$("button.comp-h", box).forEach((h) => (h.onclick = () => {
     const off = !isOff(h);
     fold(h, off); saveFolds(); foldAll();
     // la cabecera va pegada arriba: al plegar una liga larga desde la mitad, que no se pierda de vista
-    const up = h.parentElement.getBoundingClientRect().top - parseFloat(getComputedStyle(h).top);
+    const up = h.closest(".comp").getBoundingClientRect().top - 56;
     if (off && up < 0) window.scrollBy(0, up);
   }));
   foldAll();
   $$(".ev", box).forEach((el) => {
     const go = () => select(el.dataset.id);
     el.onclick = go;
-    el.onkeydown = (k) => { if (k.key === "Enter") go(); };
+    el.onkeydown = (k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); go(); } };
   });
   if (!keep && (!S.sel || !evs.find((e) => e.id === S.sel))) { if (window.innerWidth > 820) select($(".comp:not(.off) .ev", box)?.dataset.id || evs[0].id, false); }
 }
@@ -300,7 +334,7 @@ function select(id, scroll = true) {
   S.sel = id;
   $$(".ev").forEach((el) => el.classList.toggle("sel", el.dataset.id === id));
   // si lo abriste desde otra parte y su liga está plegada, se abre para que lo veas en la lista (sin cambiar lo guardado)
-  const shut = scroll && $(".comp.off .ev.sel")?.parentElement;
+  const shut = scroll && $(".comp.off .ev.sel")?.closest(".comp");
   if (shut) { fold($(".comp-h", shut), false, false); foldAll(); }
   const e = S.events.find((x) => x.id === id);
   if (!e) return;
@@ -326,7 +360,7 @@ function renderDetail(e) {
     <button class="ghost back" id="back">${ico("back")} Volver</button>
     <div class="d-head">
       <div class="d-comp"><span>${esc(e.compSub)} · ${esc(e.comp)}${isT && e.raw.round ? ` · ${esc(e.raw.round)}` : ""}${e.raw.referee ? ` · Árbitro ${esc(e.raw.referee)}` : ""}${e.raw.lineups ? ' · <span class="pos">alineaciones confirmadas</span>' : ""}</span>
-        <span class="d-when num">${esc(dayLabel(e.when))} · ${e.raw?.time_tbd ? "hora por confirmar" : hhmm(e.when)}</span></div>
+        <span class="d-when num">${esc(dayLabel(e.when))} · ${e.raw?.time_tbd ? "hora por confirmar" : hhmm(e.when)}</span>${starOf(e)}</div>
       <div class="d-match"><div class="d-team">${logo(e.homeLogo, e.home)}<span>${esc(e.home)}</span></div><b class="d-proj num">${e.proj[0]}</b>
         <div class="d-team">${logo(e.awayLogo, e.away)}<span>${esc(e.away)}</span></div><b class="d-proj num">${e.proj[1]}</b><small class="d-exp"></small><small class="d-lab">${e.projLabel}</small></div>
       <div class="d-line">${[[h, "h", isT ? e.home : "Local"], ...(d ? [[d, "d", "Empate"]] : []), [a, "a", isT ? e.away : "Visitante"]].map(([p, k, t]) => `<div class="${k}" style="flex-grow:${Math.round(p * 1000)}"><b class="num">${pct(p, 0)}</b><span>${esc(t)}</span></div>`).join("")}</div>
@@ -336,9 +370,11 @@ function renderDetail(e) {
     <div class="d-body" id="d-body"></div>`;
   paintHead(e);
   $("#back").onclick = () => document.body.classList.remove("show-detail");
-  const body = $("#d-body"), show = (i) => attempt(() => { conf[i][1](body, e); houseBar(body, e); }, body);
+  const body = $("#d-body"), show = (i) => attempt(() => { S.view = `${e.sport}|${tabs[i]}`; conf[i][1](body, e); houseBar(body, e); secAll(); }, body);
   $$(".tabs button").forEach((b) => (b.onclick = () => {
     $$(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+    const bar = b.parentElement, l = b.offsetLeft - bar.offsetLeft, r = l + b.offsetWidth + 24; // entera, y que asome la siguiente
+    if (l < bar.scrollLeft) bar.scrollLeft = l - 24; else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = r - bar.clientWidth;
     show(+b.dataset.t);
   }));
   show(0);
@@ -392,6 +428,7 @@ function houseBar(body, e) {
   const bar = document.createElement("div");
   bar.className = "hb-bar";
   bar.innerHTML = `<label>Comparar con <select aria-label="Casa de apuestas">${HOUSES.map((h) => `<option${h === house ? " selected" : ""}>${h}</option>`).join("")}<option value=""${house ? "" : " selected"}>No comparar</option></select></label>
+    <button class="btn-sm" id="sec-all"></button>
     ${house ? `<span class="note">Escribe la cuota de ${esc(house)} en cada mercado y te digo si conviene.</span>` : ""}`;
   $("select", bar).onchange = (x) => { store.set("lj_house", x.target.value); $(".tabs button.on").click(); };
   if (legend) legend.after(bar); else body.prepend(bar);
@@ -436,7 +473,28 @@ function cmpRow(lab, a, b, isPct, lowGood, d = 1, txt = null) {
 }
 // cabecera de columnas del tablero; la de la casa la rellena houseBar
 const ODDS_H = `<div class="odds-h" aria-hidden="true"><span></span><span>Prob.</span><span>Mín.</span><span class="hh"></span></div>`;
-const block = (title, inner, action = "") => `<div class="mkt"><div class="mkt-h"><span>${title}</span>${action}</div><div class="odds">${inner.includes('class="odd pb') ? ODDS_H : ""}${inner}</div></div>`;
+const block = (title, inner, action = "") => sect(title, `<div class="odds">${inner.includes('class="odd pb') ? ODDS_H : ""}${inner}</div>`, action);
+
+// Sección de un partido: tocar su título la pliega. Se recuerda en este navegador, aparte en cada deporte y pestaña, por el nombre de la sección.
+// «Estadísticas» llega plegada, menos el resumen: cada título ya dice cuántos se esperan
+const secs = new Map((() => { try { return Object.entries(JSON.parse(store.get("lj_secs") || "{}")); } catch { return []; } })());
+const isShut = (k) => !!(secs.get(`${S.view}|${k}`) ?? (/Estadísticas$/.test(S.view) && k !== "Resumen"));
+function sect(title, inner, action = "", key = title.split(/ [·(]/)[0]) {
+  const off = isShut(key);
+  return `<div class="mkt${off ? " off" : ""}"><div class="mkt-h"><button class="mkt-t" data-sec="${esc(key)}" aria-expanded="${!off}"><i class="chev">${ico("down")}</i><span>${title}</span></button>${action}</div><div class="mkt-b">${inner}</div></div>`;
+}
+function shutSecs(list, off) {
+  for (const t of list) { t.closest(".mkt").classList.toggle("off", off); t.setAttribute("aria-expanded", !off); secs.set(`${S.view}|${t.dataset.sec}`, +off); }
+  store.set("lj_secs", JSON.stringify(Object.fromEntries(secs)));
+  secAll();
+}
+function secAll() {
+  const b = $("#sec-all"), ts = $$("#d-body .mkt-t").filter((t) => t.dataset.sec !== "Resumen"), open = ts.some((t) => !isOff(t));
+  if (!b) return;
+  b.textContent = open ? "Plegar todas" : "Abrir todas";
+  b.onclick = () => shutSecs(ts, open);
+}
+$("#detail").addEventListener("click", (x) => { const t = x.target.closest(".mkt-t"); if (t) shutSecs([t], !isOff(t)); });
 
 function valueTab(body, e) {
   const picks = (e.raw.model?.picks || e.raw.picks || []);
@@ -471,12 +529,11 @@ function nbaMarkets(body, e) {
   if (m.injuries) ["home", "away"].forEach((k) => m.injuries[k].forEach((x) => info.push(`${k === "home" ? H : A}: ${x.player} (${x.status}) −${x.pts} pts`)));
   if (m.b2b_home) info.push(`${H} juega back-to-back`);
   if (m.b2b_away) info.push(`${A} juega back-to-back`);
-  html += `<div class="mkt"><div class="mkt-h"><span>Contexto</span></div>
-    <div class="kv"><span>Diferencia proyectada</span><span class="num">${lead(mar)}</span></div>
+  html += sect("Contexto", `<div class="kv"><span>Diferencia proyectada</span><span class="num">${lead(mar)}</span></div>
     ${f.margin != null ? `<div class="kv"><span>Lo que diría solo el modelo</span><span class="num">${lead(m.margin)} · total ${m.total}</span></div>` : ""}
     <div class="kv"><span>Desviación típica (diferencia / total)</span><span class="num">±${m.sd_margin} / ±${m.sd_total}</span></div>
     ${info.map((x) => `<div class="kv"><span>${x.includes("back-to-back") ? "Cansancio" : "Baja"}</span><span class="warn">${esc(x)}</span></div>`).join("")}
-    ${mk.book ? `<div class="kv"><span>Cuota de referencia</span><span>${esc(mk.book)}</span></div>` : ""}</div>`;
+    ${mk.book ? `<div class="kv"><span>Cuota de referencia</span><span>${esc(mk.book)}</span></div>` : ""}`);
   body.innerHTML = html;
   $$("[data-calc]", body).forEach((c) => (c.onclick = () => {
     const t = c.dataset.calc;
@@ -513,14 +570,13 @@ function usMarkets(body, e) {
     const lines = e.sport === "nhl" ? [4.5, 5.5, 6.5, 7.5] : [6.5, 7.5, 8.5, 9.5, 10.5];
     html += block(`Totales alternativos (forma del modelo${mk.total ? ", centrada en la línea del mercado" : ""})`, lines.filter((L) => L !== mk.total).map((L) => odd(`Más de ${L}`, overF(L)) + odd(`Menos de ${L}`, 1 - overF(L))).join(""));
   }
-  html += `<div class="mkt"><div class="mkt-h"><span>Contexto</span></div>
-    <div class="kv"><span>Marcador proyectado</span><span class="num">${esc(H)} ${f.pts_home ?? m.pts_home} – ${f.pts_away ?? m.pts_away} ${esc(A)}</span></div>
+  html += sect("Contexto", `<div class="kv"><span>Marcador proyectado</span><span class="num">${esc(H)} ${f.pts_home ?? m.pts_home} – ${f.pts_away ?? m.pts_away} ${esc(A)}</span></div>
     <div class="kv"><span>Diferencia proyectada</span><span class="num">${m.margin > 0 ? `${esc(H)} +${m.margin}` : `${esc(A)} +${-m.margin}`}</span></div>
     ${starterRows(m, H, A)}
     ${m.context?.park ? `<div class="kv"><span>Estadio de ${esc(H)}</span><span class="num">${m.context.park > 1 ? "+" : ""}${Math.round((m.context.park - 1) * 100)}% carreras vs liga (se aplica la mitad)</span></div>` : ""}
     ${m.context?.b2b ? `<div class="kv"><span>Jugó anoche</span><span class="warn">${[m.context.b2b[0] ? H : "", m.context.b2b[1] ? A : ""].filter(Boolean).map(esc).join(" y ")} (−4.5% goles a favor, +4.5% en contra)</span></div>` : ""}
     ${m.p_tie_reg != null ? `<div class="kv"><span>Empate al final del tiempo regular</span><span class="num">${pct(m.p_tie_reg)}</span></div>` : ""}
-    ${mk.book ? `<div class="kv"><span>Cuota de referencia</span><span>${esc(mk.book)}</span></div>` : ""}</div>`;
+    ${mk.book ? `<div class="kv"><span>Cuota de referencia</span><span>${esc(mk.book)}</span></div>` : ""}`);
   if (e.sport === "nhl") html += `<p class="note"><b>Ojo:</b> muchas casas (las europeas y varias de Ecuador) liquidan el hockey en tiempo reglamentario: ahí existe el empate y el total no cuenta la prórroga. Revisa las reglas del mercado en tu casa y compara con el bloque «Tiempo reglamentario».</p>`;
   if (e.sport === "mlb") html += `<p class="note">El lanzador abridor es lo que más mueve estas líneas. El modelo lo tiene en cuenta cuando está anunciado; si cambia, la probabilidad deja de valer. La cifra final se apoya casi toda en el mercado.</p>`;
   if (e.sport === "nfl") html += `<p class="note">NFL: pocos partidos por equipo, así que el modelo es ruidoso y, de las lesiones, solo tiene en cuenta al quarterback titular. Si el mercado se aleja mucho, confía en el mercado.</p>`;
@@ -574,24 +630,22 @@ function tenMarkets(body, e) {
   html += block("Hándicap de sets", hs.map((L) => odd(`${P1} ${L > 0 ? "+" : ""}${L}`, pr(["t:h1:" + L]), "", "", "t:h1:" + L)).join("") +
     hs.map((L) => odd(`${P2} ${L > 0 ? "+" : ""}${L}`, pr(["t:h2:" + L]), "", "", "t:h2:" + L)).join(""));
   const mk = m.mkt || {};
-  html += `<div class="mkt"><div class="mkt-h"><span>Contexto</span></div>
-    <div class="kv"><span>Ronda</span><span>${esc(m.round || "—")}</span></div>
+  html += sect("Contexto", `<div class="kv"><span>Ronda</span><span>${esc(m.round || "—")}</span></div>
     <div class="kv"><span>Rating Elo (general)</span><span class="num">${m.elo[0]} – ${m.elo[1]}</span></div>
     <div class="kv"><span>Partidos en la base</span><span class="num">${m.matches[0]} – ${m.matches[1]}</span></div>
     ${m.fatigue_sets ? `<div class="kv"><span>Sets jugados en las últimas 72 h</span><span class="num">${m.fatigue_sets[0]} – ${m.fatigue_sets[1]}</span></div>` : ""}
     <div class="kv"><span>Probabilidad de ganar cada set (${esc(P1)})</span><span class="num">${pct(f.p_set)}</span></div>
     ${mk.best ? `<div class="kv"><span>Mejor cuota entre casas</span><span class="num">${mk.best[0]} ${esc(mk.books[0])} / ${mk.best[1]} ${esc(mk.books[1])}</span></div>` : ""}
-    ${m.low_data ? `<div class="kv"><span>Aviso</span><span class="warn">Pocos partidos de uno de los jugadores: Elo poco fiable</span></div>` : ""}</div>
-    <p class="note">Sets: se supone la misma probabilidad de ganar cada set, sacada de la probabilidad del partido.</p>`;
+    ${m.low_data ? `<div class="kv"><span>Aviso</span><span class="warn">Pocos partidos de uno de los jugadores: Elo poco fiable</span></div>` : ""}
+    <p class="note">Sets: se supone la misma probabilidad de ganar cada set, sacada de la probabilidad del partido.</p>`);
   if (m.serve) {
     const [a, b] = m.serve, SN = { hard: "pista dura", clay: "arcilla", grass: "césped", all: "todas las superficies" };
     const rows = [["Primer saque adentro", "first_in", 1], ["Puntos ganados con el 1.er saque", "first_won", 1], ["Puntos ganados con el 2.º saque", "second_won", 1],
       ["Puntos ganados con el saque", "serve_won", 1], ["Aces por partido", "aces_pm", 0], ["Dobles faltas por partido", "df_pm", 0, true],
       ["Break points salvados", "bp_saved", 1], ["Break points convertidos (resto)", "bp_conv", 1]];
-    html += `<div class="mkt"><div class="mkt-h"><span>Saque y resto 2026${a?.surface ? " · " + SN[a.surface] : ""}</span></div>
-      <div class="cmp-head"><span>${esc(P1)}</span><span>${esc(P2)}</span></div>
-      ${rows.map(([lab, k, isPct, lowGood]) => cmpRow(lab, a?.[k], b?.[k], isPct, lowGood)).join("")}</div>
-      <p class="note">Datos de la temporada 2026 (DataSportsAPI, solo los 45 mejores de cada circuito). Es contexto: no cambia la probabilidad, porque con una sola temporada agregada no se puede validar con backtest.</p>`;
+    html += sect(`Saque y resto 2026${a?.surface ? " · " + SN[a.surface] : ""}`, `<div class="cmp-head"><span>${esc(P1)}</span><span>${esc(P2)}</span></div>
+      ${rows.map(([lab, k, isPct, lowGood]) => cmpRow(lab, a?.[k], b?.[k], isPct, lowGood)).join("")}
+      <p class="note">Datos de la temporada 2026 (DataSportsAPI, solo los 45 mejores de cada circuito). Es contexto: no cambia la probabilidad, porque con una sola temporada agregada no se puede validar con backtest.</p>`);
   }
   body.innerHTML = html;
 }
@@ -601,16 +655,36 @@ const PROPS_NOTE = {
   nhl: " Los porteros solo cuentan si son titulares (se confirma poco antes del partido). Revisa las líneas de tu casa: muchos props de hockey se liquidan incluyendo la prórroga.",
 };
 const who = (p, name, pos) => `<span class="who" title="${esc(p.side)}">${logo(p.lg, p.side)}<span>${esc(name)}${pos ? ` <span class="note">${esc(pos)}</span>` : ""}</span></span>`;
-// lo elegido en «Jugadores» (estadística y equipo) se mantiene mientras miras el mismo partido
+// lo elegido en «Jugadores» (estadística, equipo y orden) se mantiene mientras miras el mismo partido
 function plPick(e, stats) {
-  if (S.pl?.id !== e.id) S.pl = { id: e.id, side: "" };
+  if (S.pl?.id !== e.id) S.pl = { id: e.id, side: "", by: "mean", up: false };
   if (!stats.includes(S.pl.stat)) S.pl.stat = stats[0];
   return S.pl;
 }
 const plTabs = (e, stats, labels) => `<div class="seg pl-seg" role="group" aria-label="Equipo">${[["", "Ambos"], ["home", e.home, e.homeLogo], ["away", e.away, e.awayLogo]].map(([k, n, u]) => `<button data-side="${k}" class="${k === S.pl.side ? "on" : ""}" aria-pressed="${k === S.pl.side}" title="${esc(k ? `Solo ${n}` : "Los dos equipos")}">${k ? logo(u, n) : ""}<span>${esc(n)}</span></button>`).join("")}</div>
     <div class="chips">${stats.map((s) => `<button data-s="${s}" class="${s === S.pl.stat ? "on" : ""}" aria-pressed="${s === S.pl.stat}">${esc(labels[s])}</button>`).join("")}</div>`;
+// Como en Excel: tocar el título de una columna [clave, título, valor] ordena por ella, primero de mayor a menor (los nombres, de la A a la Z);
+// otro toque la invierte. Los que no tienen dato van siempre al final, y los empates, por la proyección
+const PL_TOP = 10, PL_HOW = "Toca el título de una columna para ordenar por ella; otro toque la invierte.";
+const avg = (l) => (l?.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
+function plSort(rows, cols) {
+  const { by, up } = S.pl, of = (cols.find((c) => c[0] === by) || cols[2])[2], no = (v) => v == null || v !== v;
+  return rows.map((r) => [of(r), r]).sort(([x], [y]) => no(x) - no(y) || (no(x) ? 0 : (typeof x === "string" ? x.localeCompare(y, "es") : x - y) * (up ? 1 : -1))).map((r) => r[1]);
+}
+const plHead = (cols) => `<tr>${cols.map(([k, t], i) => { const on = k === S.pl.by;
+  return `<th${i && i < cols.length - 1 ? ' class="r"' : ""}${on ? ` aria-sort="${S.pl.up ? "ascending" : "descending"}"` : ""}><button data-by="${k}" title="Ordenar por esta columna">${ico(on && S.pl.up ? "rise" : "drop")}${t}</button></th>`; }).join("")}</tr>`;
+const plLong = (rows) => rows.length > PL_TOP + 2; // con uno o dos de más no compensa esconderlos
+const plCut = (rows) => (plLong(rows) && !S.plAll ? rows.slice(0, PL_TOP) : rows);
+const plMore = (rows) => (plLong(rows) ? `<button class="btn-sm pl-more">${S.plAll ? `Ver solo los ${PL_TOP} primeros` : `Ver los otros ${rows.length - PL_TOP}`}</button>` : "");
 function bindPl(body, draw) {
-  const set = (k, v, sel) => { S.pl[k] = v; draw(); $(sel, body)?.focus({ preventScroll: true }); };
+  const again = (sel) => { // la tabla se rehace sin moverse de lado
+    const x = $(".pl", body)?.scrollLeft; draw(); if (x) $(".pl", body)?.scrollTo(x, 0);
+    $(sel, body)?.focus({ preventScroll: true });
+  };
+  const set = (k, v, sel) => { S.pl[k] = v; again(sel); };
+  $$(".pl th button", body).forEach((b) => (b.onclick = () => { const k = b.dataset.by; S.pl.up = k === S.pl.by ? !S.pl.up : k === "name"; set("by", k, `.pl [data-by="${k}"]`); }));
+  const more = $(".pl-more", body);
+  if (more) more.onclick = () => { S.plAll = !S.plAll; again(".pl-more"); $(".pl-more", body)?.scrollIntoView({ block: "nearest" }); };
   $$(".pl-seg button", body).forEach((b) => (b.onclick = () => set("side", b.dataset.side, `.pl-seg [data-side="${b.dataset.side}"]`)));
   $$(".chips button", body).forEach((b) => (b.onclick = () => set("stat", b.dataset.s, `.chips [data-s="${b.dataset.s}"]`)));
 }
@@ -620,16 +694,18 @@ function nbaPlayers(body, e) {
   const all = [...g.players.home.map((p) => ({ ...p, k: "home", side: g.home, lg: e.homeLogo })), ...g.players.away.map((p) => ({ ...p, k: "away", side: g.away, lg: e.awayLogo }))];
   const list = e.sport === "nba" ? NBA_STATS : Object.keys(labels).filter((s) => all.some((p) => p.stats[s]));
   if (!list.length) { body.innerHTML = `<div class="empty">Sin jugadores proyectados para este partido.</div>`; return; }
-  const { stat, side } = plPick(e, list), both = all.filter((p) => p.stats[stat]).sort((a, b) => b.stats[stat].mean - a.stats[stat].mean), rows = both.filter((p) => !side || p.k === side);
-  const minLab = e.sport === "nfl" ? "PJ" : "Min", dp = both[0]?.stats[stat].mean >= 10 ? 1 : 2, tabs = plTabs(e, list, labels), draw = () => nbaPlayers(body, e);
+  const { stat, side } = plPick(e, list), both = all.filter((p) => p.stats[stat]).sort((a, b) => b.stats[stat].mean - a.stats[stat].mean);
+  const nfl = e.sport === "nfl", of = (k) => (p) => p.stats[stat][k], cols = [["name", "Jugador", (p) => p.player], ["min", nfl ? "PJ" : "Min", (p) => (nfl ? p.games : p.min)], ["mean", "Proy.", of("mean")],
+    ["l85", "L85", of("l85")], ["l75", "L75", of("l75")], ["l50", "Mediana", of("l50")], ["last", "Últimos 10", (p) => avg(p.stats[stat].l10)]];
+  const rows = plSort(both.filter((p) => !side || p.k === side), cols), dp = both[0]?.stats[stat].mean >= 10 ? 1 : 2, tabs = plTabs(e, list, labels), draw = () => nbaPlayers(body, e);
   if (!rows.length) { body.innerHTML = `${tabs}<div class="empty">Sin proyección de «${esc(labels[stat])}» para ${esc(side ? e[side] : "este partido")}.</div>`; bindPl(body, draw); return; }
   body.innerHTML = `${tabs}
-    <div class="scroll pl"><table><tr><th>Jugador</th><th class="r">${minLab}</th><th class="r">Proy.</th><th class="r">L85</th><th class="r">L75</th><th class="r">Mediana</th><th>Últimos 10</th></tr>
-    ${rows.map((p, i) => { const st = p.stats[stat], ref = st.l75 ?? st.l50 ?? 0.5;
+    <div class="scroll pl"><table>${plHead(cols)}
+    ${plCut(rows).map((p, i) => { const st = p.stats[stat], ref = st.l75 ?? st.l50 ?? 0.5;
       return `<tr class="click" data-i="${i}"><td>${who(p, p.player)}${p.status ? ` <span class="badge warn">${esc(p.status)}</span>` : ""}</td>
-      <td class="r">${e.sport === "nfl" ? p.games : p.min == null ? "—" : Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(dp)}</b></td><td class="r">${st.l85 ?? "—"}</td><td class="r">${st.l75 ?? "—"}</td><td class="r">${st.l50 ?? "—"}</td>
-      <td class="l10">${st.l10.map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>
-    <p class="note">L85 y L75 son las líneas más altas que supera con 85% y 75% de probabilidad. En verde, los partidos en que superó L75. Toca un jugador para probar la línea y la cuota de tu casa.${e.sport === "nba" ? "" : PROPS_NOTE[e.sport]}</p>`;
+      <td class="r">${nfl ? p.games : p.min == null ? "—" : Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(dp)}</b></td><td class="r">${st.l85 ?? "—"}</td><td class="r">${st.l75 ?? "—"}</td><td class="r">${st.l50 ?? "—"}</td>
+      <td class="l10">${st.l10.map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>${plMore(rows)}
+    <p class="note">${PL_HOW} «Últimos 10» se ordena por su promedio.</p><p class="note">L85 y L75 son las líneas más altas que supera con 85% y 75% de probabilidad. En verde, los partidos en que superó L75. Toca un jugador para probar la línea y la cuota de tu casa.${e.sport === "nba" ? "" : PROPS_NOTE[e.sport]}</p>`;
   bindPl(body, draw);
   $$("tr.click", body).forEach((tr) => (tr.onclick = () => {
     const p = rows[+tr.dataset.i], st = p.stats[stat];
@@ -656,16 +732,15 @@ function futStats(body, e) {
   const x = e.raw, H = x.home, A = x.away;
   const keys = Object.keys(x.stats);
   if (!keys.length) { body.innerHTML = `<div class="empty">Esta liga no publica córners, tarjetas ni tiros en la fuente gratuita. Los mercados de goles sí están en la pestaña Mercados.</div>`; return; }
-  const summary = `<div class="mkt"><div class="mkt-h"><span>Lo que se espera del partido</span></div>
-    <div class="cmp-head"><span>${esc(H)}</span><span>${esc(A)}</span></div>
+  const summary = sect("Lo que se espera del partido", `<div class="cmp-head"><span>${esc(H)}</span><span>${esc(A)}</span></div>
     ${x.xg_home != null ? cmpRow("Goles esperados", ...e.proj.map(Number), false, false, 2) : ""}
-    ${keys.map((k) => cmpRow(x.stats[k].label, x.stats[k].home_mean, x.stats[k].away_mean, false, /tarjeta|falta/i.test(x.stats[k].label))).join("")}</div>`;
+    ${keys.map((k) => cmpRow(x.stats[k].label, x.stats[k].home_mean, x.stats[k].away_mean, false, /tarjeta|falta/i.test(x.stats[k].label))).join("")}`, "", "Resumen");
   body.innerHTML = minNote("modelo calibrado con backtest (no hay mercado de referencia)") + summary + keys.map((k) => {
     const s = x.stats[k];
     const u = s.label.toLowerCase(), name = (who, t) => (who === "Total" ? `${t} ${u}` : `${who}: ${t.toLowerCase()} ${u}`);
     const rows = (obj, who) => Object.entries(obj).map(([l, p]) => odd(name(who, `Más de ${l}`), p, "", "", `s:${k}:${who}:o${l}`) + odd(name(who, `Menos de ${l}`), 1 - p, "", "", `s:${k}:${who}:u${l}`)).join("");
-    return `<div class="mkt"><div class="mkt-h"><span>${esc(s.label)} · se esperan ${s.total_mean.toFixed(1)}</span><a data-k="${k}">Otra línea</a></div>${s.verif === false || s.ref_factor ? `<p class="note mkt-n">${[s.ref_factor && `Árbitro ×${s.ref_factor}.`, s.verif === false && "En esta liga no siempre se publica el dato final: puede que no se liquide sola."].filter(Boolean).join(" ")}</p>` : ""}
-      <div class="odds">${ODDS_H}${rows(s.total, "Total")}${rows(s.home, H)}${rows(s.away, A)}</div></div>`;
+    return sect(`${esc(s.label)} · se esperan ${s.total_mean.toFixed(1)}`, `${s.verif === false || s.ref_factor ? `<p class="note mkt-n">${[s.ref_factor && `Árbitro ×${s.ref_factor}.`, s.verif === false && "En esta liga no siempre se publica el dato final: puede que no se liquide sola."].filter(Boolean).join(" ")}</p>` : ""}
+      <div class="odds">${ODDS_H}${rows(s.total, "Total")}${rows(s.home, H)}${rows(s.away, A)}</div>`, `<a data-k="${k}">Otra línea</a>`);
   }).join("");
   $$("[data-k]", body).forEach((c) => (c.onclick = () => {
     const s = x.stats[c.dataset.k];
@@ -707,8 +782,7 @@ function paintForm(box, e, f) {
     return ten ? `<tr>${day}${who}<td class="fs">${esc(r[4])}</td>${letter(r[2] ? "G" : "P")}</tr>`
       : `<tr>${day}<td class="fl ${r[2] ? "h" : "a"}">${r[2] ? "L" : "V"}</td>${who}<td class="fs num">${r[4]}–${r[5]}${extra(r)}</td>${letter(r[4] > r[5] ? "G" : r[4] < r[5] ? "P" : "E")}</tr>`;
   };
-  const team = (name, url, l) => `<div class="mkt"><div class="mkt-h"><span class="who">${logo(url, name)}${esc(name)}</span></div>
-    ${l.length ? `<table class="f5${ten ? " ten" : e.sport === "nba" ? " big" : ""}"><tbody>${l.map(game).join("")}</tbody></table>` : `<p class="note">Sin partidos guardados.</p>`}</div>`;
+  const team = (name, url, l, key) => sect(`<span class="who">${logo(url, name)}${esc(name)}</span>`, l.length ? `<table class="f5${ten ? " ten" : e.sport === "nba" ? " big" : ""}"><tbody>${l.map(game).join("")}</tbody></table>` : `<p class="note">Sin partidos guardados.</p>`, "", key);
 
   const rate = (lab, ok) => { const k = [H, A].map((l) => l.filter(ok).length); return cmpRow(lab, H.length ? k[0] / H.length : null, A.length ? k[1] / A.length : null, false, false, 1, [`${k[0]} de ${H.length}`, `${k[1]} de ${A.length}`]); };
   const mean = (lab, of, low) => {   // sin dato en al menos tres partidos no se enseña
@@ -732,45 +806,45 @@ function paintForm(box, e, f) {
       <td class="${y[2] > x[2] ? "w" : ""}"><div>${logo(y[1], y[0])}<span>${esc(y[0])}</span></div></td></tr>`;
   };
   const since = at(`${m.s}-15`) ? `en los datos, que empiezan en ${fmt(at(`${m.s}-15`), { month: "long", year: "numeric" })}` : "guardados";
-  box.innerHTML = `${n ? `<div class="f5s">${team(e.home, e.homeLogo, H)}${team(e.away, e.awayLogo, A)}</div>
+  box.innerHTML = `${n ? `<div class="f5s">${team(e.home, e.homeLogo, H, "Local")}${team(e.away, e.awayLogo, A, "Visitante")}</div>
     <p class="note f5-n">${ten ? "" : "L: en casa, V: fuera. "}G: ganó, ${ties ? "E: empató, " : ""}P: perdió. ${ten ? "Los sets empiezan por los suyos." : `El marcador empieza por ${unit === "goles" || e.sport === "futbol" ? "los goles" : unit === "carreras" ? "las carreras" : "los puntos"} del equipo.`}</p>
-    <div class="mkt"><div class="mkt-h"><span>En esos ${n === 1 ? "partidos" : `${n} partidos`}</span></div>
-      <div class="cmp-head"><span>${esc(e.home)}</span><span>${esc(e.away)}</span></div>${sum.join("")}
-      <p class="note">Cinco partidos son pocos: sirven de contexto. Los porcentajes de Mercados ya cuentan toda la temporada.</p></div>` : ""}
-    <div class="mkt"><div class="mkt-h"><span>Entre ellos</span></div>
-      ${V.length ? `<div class="cmp-head vs-h"><span>${esc(e.home)} ganó ${won}</span>${ties ? `<span>${plural(eq, "empate", "empates")}</span>` : ""}<span>${esc(e.away)} ganó ${lost}</span></div>
+    ${sect(`En esos ${n === 1 ? "partidos" : `${n} partidos`}`, `<div class="cmp-head"><span>${esc(e.home)}</span><span>${esc(e.away)}</span></div>${sum.join("")}
+      <p class="note">Cinco partidos son pocos: sirven de contexto. Los porcentajes de Mercados ya cuentan toda la temporada.</p>`, "", "Resumen")}` : ""}
+    ${sect("Entre ellos", V.length ? `<div class="cmp-head vs-h"><span>${esc(e.home)} ganó ${won}</span>${ties ? `<span>${plural(eq, "empate", "empates")}</span>` : ""}<span>${esc(e.away)} ganó ${lost}</span></div>
       <div class="cmp-bar">${[[won, "h"], [eq, "d"], [lost, "a"]].map(([k, c]) => (k ? `<i class="${c}" style="width:${(k / V.length) * 100}%"></i>` : "")).join("")}</div>
-      <table class="f5 vs5${ten ? " ten" : ""}"><tbody>${V.map(met).join("")}</tbody></table>` : `<p class="note">Sin enfrentamientos ${since}.</p>`}</div>`;
+      <table class="f5 vs5${ten ? " ten" : ""}"><tbody>${V.map(met).join("")}</tbody></table>` : `<p class="note">Sin enfrentamientos ${since}.</p>`)}`;
 }
 
 function lineupsBlock(e) {
   const L = e.raw.lineups;
   if (!L) return `<p class="note">Las alineaciones aparecen aquí cuando se confirman (~1 h antes del partido; la página se actualiza cada hora).</p>`;
   const col = (side, name) => `<div><b>${esc(name)}</b> <span class="note">${esc(L[side].formation || "")}</span><ol class="xi">${L[side].xi.map((n) => `<li>${esc(n)}</li>`).join("")}</ol></div>`;
-  return `<div class="mkt"><div class="mkt-h"><span>Alineaciones confirmadas</span></div><div class="xi-grid">${col("home", e.home)}${col("away", e.away)}</div></div>`;
+  return sect("Alineaciones confirmadas", `<div class="xi-grid">${col("home", e.home)}${col("away", e.away)}</div>`);
 }
 function futPlayers(body, e) {
   const ps = e.raw.player_shots;
   if (!ps) { body.innerHTML = lineupsBlock(e) + `<div class="empty">Sin tiros por jugador en este partido. Venían de una prueba gratuita que solo cubría unas pocas ligas, y cuando se quedan viejos dejan de mostrarse.</div>`; return; }
   const until = [ps.home?.until, ps.away?.until].filter(Boolean).sort()[0];
   const lab = { shots: "Tiros", sot: "Tiros al arco" }, { stat, side } = plPick(e, Object.keys(lab)), tabs = plTabs(e, Object.keys(lab), lab), draw = () => futPlayers(body, e);
-  const rows = ["home", "away"].filter((k) => !side || k === side).flatMap((k) => (ps[k]?.players || []).map((p) => ({ ...p, side: e[k], lg: e[`${k}Logo`] })))
-    .sort((a, b) => b[stat].mean - a[stat].mean);
+  const over = (L) => (p) => (p[stat].mean > 0 ? nbOver(p[stat].mean, p[stat].disp, L) : null); // sin ninguno en sus partidos no hay de dónde sacar una probabilidad
+  const last = (p) => (stat === "shots" ? p.l5_shots : p.l5_sot), lines = [0.5, 1.5, 2.5];
+  const cols = [["name", "Jugador", (p) => p.name], ["min", "Min", (p) => p.min], ["mean", "Proy.", (p) => p[stat].mean], ...lines.map((L) => [`o${L}`, `Más de ${L}`, over(L)]), ["last", "Últimos 5", (p) => avg(last(p))]];
+  const rows = plSort(["home", "away"].filter((k) => !side || k === side).flatMap((k) => (ps[k]?.players || []).map((p) => ({ ...p, side: e[k], lg: e[`${k}Logo`] })))
+    .sort((a, b) => b[stat].mean - a[stat].mean), cols);
   if (!rows.length) { body.innerHTML = `${lineupsBlock(e)}${tabs}<div class="empty">Sin tiros por jugador de ${esc(side ? e[side] : "este partido")}.</div>`; bindPl(body, draw); return; }
   const ref = stat === "shots" ? 1.5 : 0.5;
   body.innerHTML = `${lineupsBlock(e)}${tabs}
-    <div class="scroll pl"><table><tr><th>Jugador</th><th class="r">Min</th><th class="r">Proy.</th><th class="r">Más de 0.5</th><th class="r">Más de 1.5</th><th class="r">Más de 2.5</th><th>Últimos 5</th></tr>
-    ${rows.map((p, i) => { const st = p[stat], l5 = stat === "shots" ? p.l5_shots : p.l5_sot, some = st.mean > 0; // sin ninguno en sus partidos no hay de dónde sacar una probabilidad
-      const over = (L) => `<td class="r">${some ? pct(nbOver(st.mean, st.disp, L), 0) : "—"}</td>`;
+    <div class="scroll pl"><table>${plHead(cols)}
+    ${plCut(rows).map((p, i) => { const st = p[stat], some = st.mean > 0;
       return `<tr class="${some ? "click" : ""}${p.starter === false ? " bench" : ""}" data-i="${i}"><td>${who(p, p.name, p.pos)}${p.starter === true ? ' <span class="badge-ok" title="Titular confirmado">XI</span>' : p.starter === false ? ' <span class="warn" title="No sale de titular: si entra, jugará pocos minutos">suplente</span>' : ""}</td><td class="r">${Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(2)}</b></td>
-      ${[0.5, 1.5, 2.5].map(over).join("")}
-      <td class="l10">${l5.map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>
-    <p class="note">Tiros por 90 minutos ponderados por recencia × minutos recientes × lo que concede el rival. En verde, los partidos en que superó ${ref}. Toca un jugador para probar la línea y la cuota de tu casa.${until ? ` Datos hasta el ${fmt(`${until}T12:00:00-05:00`, { day: "numeric", month: "long" })}: lo de después no está contado.` : ""}</p>`;
+      ${lines.map((L) => `<td class="r">${some ? pct(over(L)(p), 0) : "—"}</td>`).join("")}
+      <td class="l10">${last(p).map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>${plMore(rows)}
+    <p class="note">${PL_HOW} «Últimos 5» se ordena por su promedio.</p><p class="note">Tiros por 90 minutos ponderados por recencia × minutos recientes × lo que concede el rival. En verde, los partidos en que superó ${ref}. Toca un jugador para probar la línea y la cuota de tu casa.${until ? ` Datos hasta el ${fmt(`${until}T12:00:00-05:00`, { day: "numeric", month: "long" })}: lo de después no está contado.` : ""}</p>`;
   bindPl(body, draw);
   $$("tr.click", body).forEach((tr) => (tr.onclick = () => {
     const p = rows[+tr.dataset.i], st = p[stat];
     lineCalc({ title: `${p.name} · ${lab[stat]}`, sub: `${p.side} · ${p.min} min recientes · media proyectada ${st.mean}`, line: ref,
-      l10: stat === "shots" ? p.l5_shots : p.l5_sot, over: (L) => nbOver(st.mean, st.disp, L) });
+      l10: last(p), over: (L) => nbOver(st.mean, st.disp, L) });
   }));
 }
 
@@ -1041,6 +1115,7 @@ $("#open-calc").onclick = () => openModal(`<h3>Calculadoras</h3>
 });
 
 $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona</h3>
+  <h4>Ordenar la página</h4><p>La estrella deja un partido o una liga al principio de la lista; los partidos se quitan solos a los dos días. Dentro de un partido, toca el título de una sección para plegarla o abrirla. En «Jugadores», toca el título de una columna para ordenar por ella, y otra vez para invertir el orden. Las estrellas y lo plegado se recuerdan en este navegador.</p>
   <h4>Fútbol: goles</h4><p>Cada equipo tiene una fuerza de ataque y de defensa, calculada con más peso en los partidos recientes y mezclando goles con xG cuando existe. Un modelo Poisson con corrección Dixon-Coles da la probabilidad de cada marcador, y de ahí salen todos los mercados de goles.</p>
   <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas bajan en partidos muy desparejos (unas 9% menos en el cuarto más desigual, según el backtest). En las ligas británicas, donde hay dato, también cuenta el árbitro, a media fuerza (entero no mejoraba la predicción).</p>
   <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Cuando hay cuotas, la primera mitad sale de la línea del partido completo, porque en 1.442 partidos acertó más que el modelo. Los props de jugador son minutos proyectados × producción por minuto × lo que concede el rival.</p>
