@@ -2689,5 +2689,281 @@
 "score": 0.7096
 },
 "odds_assumed": true
+},
+"6157f8c0a3b1": {
+"kind": "simple",
+"created": "2026-12-24T14:57+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Modena vs Palermo",
+"league": "Serie B",
+"when": "2026-12-27T06:30:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.4,
+"prob": 0.306,
+"mkt_prob": 0.306,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I2",
+"home": "Modena",
+"away": "Palermo",
+"when": "2026-12-27T06:30:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.4,
+"prob": 0.306,
+"min_odds": 3.37,
+"status": "pending",
+"ev": 0.04,
+"warning": null,
+"consensus": false
+},
+"517b6726c5bb": {
+"kind": "simple",
+"created": "2026-12-24T14:57+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Celtic vs Motherwell",
+"league": "Premiership",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "1X2",
+"pick": "1 Celtic",
+"odds": 1.22,
+"prob": 0.851,
+"mkt_prob": 0.851,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "SC0",
+"home": "Celtic",
+"away": "Motherwell",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 1.22,
+"prob": 0.851,
+"min_odds": 1.21,
+"status": "pending",
+"ev": 0.038,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"consensus": false
+},
+"25c8d089424b": {
+"kind": "simple",
+"created": "2026-12-24T14:57+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Club Brugge vs Charleroi",
+"league": "Jupiler Pro League",
+"when": "2026-12-26T07:30:00-05:00",
+"market": "1X2",
+"pick": "1 Club Brugge",
+"odds": 1.44,
+"prob": 0.719,
+"mkt_prob": 0.719,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "B1",
+"home": "Club Brugge",
+"away": "Charleroi",
+"when": "2026-12-26T07:30:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 1.44,
+"prob": 0.719,
+"min_odds": 1.43,
+"status": "pending",
+"ev": 0.035,
+"warning": null,
+"consensus": false
+},
+"e4843c15a5a4": {
+"kind": "simple",
+"created": "2026-12-24T14:57+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Sudtirol vs Carrarese",
+"league": "Serie B",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.1,
+"prob": 0.334,
+"mkt_prob": 0.334,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I2",
+"home": "Sudtirol",
+"away": "Carrarese",
+"when": "2026-12-27T09:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.1,
+"prob": 0.334,
+"min_odds": 3.08,
+"status": "pending",
+"ev": 0.035,
+"warning": null,
+"consensus": false
+},
+"8e333d081fad": {
+"kind": "simple",
+"created": "2026-12-24T14:57+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Gil Vicente vs Arouca",
+"league": "Liga Portugal",
+"when": "2026-12-28T13:45:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.4,
+"prob": 0.304,
+"mkt_prob": 0.304,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "P1",
+"home": "Gil Vicente",
+"away": "Arouca",
+"when": "2026-12-28T13:45:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.4,
+"prob": 0.304,
+"min_odds": 3.39,
+"status": "pending",
+"ev": 0.034,
+"warning": null,
+"consensus": false
+},
+"db7d38339998": {
+"kind": "simple",
+"created": "2026-12-24T14:57+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Notts County vs Cambridge",
+"league": "League One",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.6,
+"prob": 0.286,
+"mkt_prob": 0.286,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E2",
+"home": "Notts County",
+"away": "Cambridge",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.6,
+"prob": 0.286,
+"min_odds": 3.6,
+"status": "pending",
+"ev": 0.03,
+"warning": null,
+"consensus": false
+},
+"b0f91e3b1e3b": {
+"kind": "sugerida",
+"created": "2026-12-24T14:57+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Modena vs Palermo",
+"when": "2026-12-27T06:30:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.4,
+"prob": 0.306,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I2",
+"home": "Modena",
+"away": "Palermo",
+"when": "2026-12-27T06:30:00-05:00"
+},
+"tier": 1
+},
+{
+"sport": "Fútbol",
+"event": "Club Brugge vs Charleroi",
+"when": "2026-12-26T07:30:00-05:00",
+"market": "1X2",
+"pick": "1 Club Brugge",
+"odds": 1.44,
+"prob": 0.719,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "B1",
+"home": "Club Brugge",
+"away": "Charleroi",
+"when": "2026-12-26T07:30:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 4.9,
+"prob": 0.22,
+"min_odds": 4.68,
+"status": "pending",
+"ev": 0.077
 }
 }
