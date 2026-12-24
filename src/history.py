@@ -614,7 +614,7 @@ def track_events(nba, fut, extra, ten) -> None:
         r = safe(result, k, e)
         if r:
             e["res"] = {k2: v for k2, v in r.items() if k2 != "done"}
-    # Partidos en juego o por jugar: dónde le pregunta la página a ESPN el marcador sin esperar a la próxima actualización
+    # Partidos en juego o por jugar: dónde pregunta la página el marcador sin esperar a la próxima actualización
     live = {}
     for k, e in ev.items():
         if "res" in e or not now - VOID_AFTER < _t(e["when"]) < now + timedelta(hours=30):
@@ -624,6 +624,10 @@ def track_events(nba, fut, extra, ten) -> None:
             continue   # ESPN no conoce ese id
         if e["sport"] in US_PATH:
             live[k] = [US_PATH[e["sport"]], str(ids["eid"])]
+        elif str(ids.get("div")).startswith("sdb."):
+            r = safe(R.own_row, ids)
+            if r:
+                live[k] = ["sdb", str(r["id"])]
         elif e["sport"] == "Fútbol":
             if not ids.get("eid"):
                 r = safe(R.espn_row, ids, False)

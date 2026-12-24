@@ -866,7 +866,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>NFL, NHL y MLB</h4><p>Regresión de ataque, defensa y localía con más peso en lo reciente (parámetros elegidos por backtest). NFL usa distribución normal; NHL goles Poisson y MLB carreras binomial negativa, con prórroga o entradas extra si empatan. En la probabilidad final el mercado pesa entre 85% y 100%.</p>
   <h4>Props de NFL y NHL</h4><p>Boxscores de cada partido de la temporada: promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y TD se acercan al promedio de la liga porque son eventos raros. Calibrado con los últimos 45 días: cuando el modelo dice 75%, pasa entre 72% y 78%.</p>
   <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–88% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada ≈ 1.45–1.60. Como esos mercados no tienen cuota en los datos, se juegan solo si tu casa paga la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
-  <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador a ESPN cada minuto y pone ✓ o ✗ en cuanto la selección queda decidida. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Las ligas que ESPN no lleva y los props de jugadores esperan a esa actualización.</p>
+  <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
   <h4>Calendario y banca</h4><p>Cada apuesta cuenta en el día en que se jugó el partido que la decidió, hora de Ecuador. La banca empieza con $100 y sigue la combinada del día de «Todos los mercados», pagada a su cuota mínima; cada vez que llega a la meta, la meta y el monto se multiplican por diez. En «Mis apuestas» cuenta lo que jugaste de verdad, con la cuota que te dieron.</p>
   <h4>Titulares y lesiones</h4><p>MLB: el lanzador abridor probable ajusta las carreras del rival según su nivel frente a los abridores habituales de su equipo. NHL: igual con el portero titular. NFL: si el QB titular figura fuera, −3 puntos. NBA: cada jugador de rotación fuera resta puntos según su producción. El peso del modelo en cada deporte sale del backtest contra la cuota de cierre (ver Rendimiento).</p>
   <h4>Tenis</h4><p>Elo general y por superficie con todos los partidos ATP y WTA desde 2023 (acierta mejor que el azar: log-loss 0.63 contra 0.69). Solo se muestran Grand Slams, Masters / WTA 1000 y Finales. De la probabilidad del partido salen el resultado en sets, el total de sets y el hándicap de sets.</p>
@@ -935,11 +935,11 @@ function specFor(key, label, ev) {
 }
 function evalSpec(sp, r) {
   if (!sp || !r) return null;
-  if (sp.t === "prop") return r.props?.[`${sp.pid}|${sp.stat}|${sp.line}|${sp.over ? "mas" : "menos"}`] || null;
+  const cmp = (v, line, over) => (v == null ? "void" : v === line ? "void" : (v > line) === over ? "won" : "lost");
+  if (sp.t === "prop") return r.props?.[`${sp.pid}|${sp.stat}|${sp.line}|${sp.over ? "mas" : "menos"}`] || (r.box?.[sp.pid] ? cmp(r.box[sp.pid][sp.stat] || 0, sp.line, sp.over) : null);
   if (sp.t === "tml") return r.ret ? "void" : r.winner === sp.p ? "won" : "lost";
   const hs = r.hs, as = r.as;
   if (hs == null) return null;
-  const cmp = (v, line, over) => (v == null ? "void" : v === line ? "void" : (v > line) === over ? "won" : "lost");
   switch (sp.t) {
     case "res": return ({ 1: hs > as, X: hs === as, 2: hs < as, "1X": hs >= as, X2: hs <= as, 12: hs !== as })[sp.k] ? "won" : "lost";
     case "score": return ({ home_scores: hs > 0, away_scores: as > 0, btts: hs > 0 && as > 0, nbtts: !(hs > 0 && as > 0) })[sp.k] ? "won" : "lost";
@@ -955,9 +955,9 @@ function evalSpec(sp, r) {
   return null;
 }
 // ---------- marcadores en vivo ----------
-// Mientras se juega, la página le pregunta a ESPN directamente (data/live.json dice dónde está cada partido), sin
-// esperar a la siguiente actualización. Se liquida con las mismas reglas que el servidor (src/history.py).
-const LIVE = {}; // clave del partido -> lo último que dijo ESPN
+// Mientras se juega, la página pregunta ella misma (data/live.json dice dónde está cada partido), sin esperar a la siguiente
+// actualización: a ESPN y, en las ligas que ESPN no tiene, a TheSportsDB. Mismas reglas que el servidor (src/history.py).
+const LIVE = {}; // clave del partido -> lo último que dijo su fuente
 const ORD = ["", "1.er", "2.º", "3.er", "4.º"];
 function liveTxt(path, { type: t, period: p, displayClock: k = "" }) {
   const n = t.name || "", sp = path.split("/")[0], clk = /^[\d.]+$/.test(k) ? `${k} s` : esc(k);
@@ -1010,6 +1010,35 @@ function readLive(path, j) {
   }
   return r;
 }
+// TheSportsDB solo da el marcador y la parte del partido. En la prórroga ya no dice cómo iba a los 90 minutos
+const SDB = { NS: "por empezar", "NOT STARTED": "por empezar", TBD: "por empezar", "1H": "1.er tiempo", HT: "descanso", "2H": "2.º tiempo", LIVE: "en juego", INT: "interrumpido",
+  SUSP: "suspendido", ABD: "suspendido", ABANDONED: "suspendido", PST: "aplazado", POSTPONED: "aplazado", CANC: "cancelado", CANCELLED: "cancelado",
+  ET: "prórroga", BT: "prórroga", P: "penales", FT: "final", "MATCH FINISHED": "final", AET: "final", PEN: "final", AP: "final" };
+function readSdb(j) {
+  const e = j?.events?.[0], st = String(e?.strStatus ?? "").trim().toUpperCase(), txt = SDB[st];
+  if (!txt) return null;
+  const et = /^(ET|BT|P|AET|PEN|AP)$/.test(st), end = txt === "final", on = /^([12]H|HT|LIVE|INT|ET|BT|P)$/.test(st);
+  const pts = [e.intHomeScore, e.intAwayScore].map((v) => (/^\d{1,2}$/.test(v) ? +v : null)), ok = (on || end) && !et && !pts.includes(null);
+  return { txt, on, end, over: end || et, et, hs: ok ? pts[0] : null, as: ok ? pts[1] : null, stats: {} };
+}
+// Lo que lleva cada jugador en el informe de ESPN, con las mismas cuentas que src/props.py
+function readBox(path, j) {
+  if (!Array.isArray(j?.boxscore?.players)) return null;
+  const out = {}, nfl = path === "football/nfl", n = (v) => parseFloat(String(v).split("-")[0]) || 0;
+  for (const t of j.boxscore.players) for (const g of t.statistics || []) for (const a of g.athletes || []) {
+    if (!a.stats?.length || !a.athlete?.id) continue;
+    const v = Object.fromEntries((g.keys || []).map((k, i) => [k, a.stats[i]])), s = (out[a.athlete.id] ??= {});
+    if (!nfl) Object.assign(s, g.name === "goalies" ? { saves: n(v.saves), on: v.timeOnIce } : { goals: n(v.goals), ast: n(v.assists), pts: n(v.goals) + n(v.assists), sog: n(v.shotsTotal), blk: n(v.blockedShots), hits: n(v.hits), on: v.timeOnIce });
+    else if (g.name === "passing") { const [c, att] = String(v["completions/passingAttempts"] || "0/0").split("/"); Object.assign(s, { pass_yds: n(v.passingYards), pass_td: n(v.passingTouchdowns), cmp: n(c), pass_att: n(att) }); }
+    else if (g.name === "rushing") Object.assign(s, { rush_yds: n(v.rushingYards), rush_att: n(v.rushingAttempts), rush_td: n(v.rushingTouchdowns) });
+    else if (g.name === "receiving") Object.assign(s, { rec: n(v.receptions), rec_yds: n(v.receivingYards), rec_td: n(v.receivingTouchdowns), tgt: n(v.receivingTargets) });
+  }
+  for (const [id, s] of Object.entries(out)) {
+    if (nfl ? !(s.pass_att || s.rush_att || s.tgt || s.rec) : !/[1-9]/.test(s.on)) delete out[id]; // no jugó: lo decide el servidor
+    else if (nfl) Object.assign(s, { rr_yds: (s.rush_yds || 0) + (s.rec_yds || 0), td: (s.rush_td || 0) + (s.rec_td || 0) });
+  }
+  return out;
+}
 // Resultado de una selección con lo que se sabe: al terminar, o antes si ya no puede cambiar (línea superada, gol marcado…)
 function decided(sp, r) {
   if (!sp || !r) return null;
@@ -1018,7 +1047,7 @@ function decided(sp, r) {
   if (r.hs == null) return null;
   if (sp.t === "cs") return r.hs > sp.h || r.as > sp.a ? "lost" : null;
   if (sp.t === "score") return x === (sp.k === "nbtts" ? "lost" : "won") ? x : null;
-  if (sp.t === "ou") return x === (sp.over ? "won" : "lost") ? x : null;
+  if (sp.t === "ou" || sp.t === "prop") return x === (sp.over ? "won" : "lost") ? x : null;
   return null;
 }
 // Busca un partido por su clave; si le cambiaron la hora, vale el mismo partido más cercano
@@ -1034,11 +1063,13 @@ const UNIT = { corners: ["córner", "córners"], cards: ["tarjeta", "tarjetas"],
 // Cómo va una pata ahora mismo: resultado (guardado o en directo), marcador, dato de la selección y momento del partido
 function legNow(l) {
   const r = LIVE[legKey(l)], sp = l.spec, res = l.result || decided(sp, r), on = started(l.when), h = (Date.now() - Date.parse(l.when)) / 36e5;
-  const st = r?.stats[sp?.stat], v = l.val ?? (st && sp.t === "ou" ? { total: st[0] + st[1], home: st[0], away: st[1] }[sp.side] : null);
-  const val = v == null ? "" : sp?.t === "prop" ? `hizo ${v}` : UNIT[sp?.stat] ? `${v} ${UNIT[sp.stat][v === 1 ? 0 : 1]}` : "";
+  const st = r?.stats[sp?.stat], v = l.val ?? (sp?.t === "prop" ? r?.box?.[sp.pid]?.[sp.stat] : st && sp.t === "ou" ? { total: st[0] + st[1], home: st[0], away: st[1] }[sp.side] : null);
+  const val = v == null ? "" : sp?.t === "prop" ? `${r?.on && !l.result ? "lleva" : "hizo"} ${v}` : UNIT[sp?.stat] ? `${v} ${UNIT[sp.stat][v === 1 ? 0 : 1]}` : "";
   const end = l.et || r?.et ? "final (90')" : "final";
   const txt = l.result ? (l.result === "void" ? "nula" : end) : !on ? `${dayTag(l.when)} ${hhmm(l.when)}` : !sp ? "márcala tú" : r ? (r.over ? (res ? end : "falta el dato") : r.txt) : h < 2.5 ? "en juego" : "esperando resultado";
-  return { res, score: l.score || pair(l, r), val, txt, live: !l.result && !!sp && on && (r ? r.on && !r.over : h < 2.5), icon: res ? RES[res] : !on || sp ? RES.pending : RES.manual };
+  // decidida con el partido en juego: se cierra ya, aunque el marcador siga
+  const early = !l.result && res && !r.over ? { won: `<b class="pos">ya ganada</b>`, lost: `<b class="neg">ya perdida</b>` }[res] || "" : "";
+  return { res, score: l.score || pair(l, r), val, txt, early, live: !l.result && !!sp && on && (r ? r.on && !r.over : h < 2.5), icon: res ? RES[res] : !on || sp ? RES.pending : RES.manual };
 }
 // Cómo va una apuesta entera: { st, txt, cls }
 function comboNow(legs, status) {
@@ -1046,6 +1077,14 @@ function comboNow(legs, status) {
   const st = status && status !== "pending" ? status : rs.includes("lost") ? "lost" : !rs.every(Boolean) ? "pending" : won ? "won" : "void";
   const txt = { won: "ganada", lost: "perdida", void: "nula" }[st] || (!legs.some((l) => started(l.when)) ? "pendiente" : legs.length > 1 && won ? `${won} de ${legs.length} ${won > 1 ? "acertadas" : "acertada"}` : legs.some((l) => legNow(l).live) ? "en juego" : "pendiente");
   return { st, txt, cls: st === "won" ? "pos" : st === "lost" ? "neg" : "" };
+}
+// Registro pendiente que los marcadores en directo ya decidieron, con su ganancia (las mismas cuentas que src/history.py)
+function liveDone(e) {
+  if (e.status !== "pending") return e;
+  const { st } = comboNow(e.legs, e.status), won = e.legs.filter((l) => legNow(l).res === "won");
+  if (st === "pending") return e;
+  const odds = won.length === e.legs.length ? e.odds : won.reduce((a, l) => a * (l.odds || e.odds ** (1 / e.legs.length)), 1);
+  return { ...e, status: st, profit: st === "lost" ? -1 : odds - 1 };
 }
 const vkeyOf = (l) => (l.sport ? `${l.sport}|${l.event}` : l.evKey.slice(0, l.evKey.lastIndexOf("|")));
 function legLogos(l) {
@@ -1063,35 +1102,57 @@ function legCard(l, nums) {
   const n = legNow(l), lg = legLogos(l);
   return `<div class="leg"><span class="leg-i">${n.icon}</span><div class="leg-p"><b>${esc(pickTxt(l))}</b>${tag(l)}</div>${nums}
     <div class="leg-g">${sides(l).map((t, i) => `<div class="ev-team">${logo(lg?.[i], t)}<span title="${esc(t)}">${esc(t)}</span>${n.score ? `<b class="num">${n.score[i]}</b>` : ""}</div>`).join("")}</div>
-    <span class="leg-s${n.live ? " live" : ""}">${n.txt}${n.val ? `<br>${n.val}` : ""}</span></div>`;
+    <span class="leg-s${n.live ? " live" : ""}">${[n.early, n.txt, n.val].filter(Boolean).join("<br>")}</span></div>`;
 }
 // pata en una línea (Historial, Mis apuestas, Guía…)
 function legLine(l, right = "", market = "") {
-  const n = legNow(l), lg = legLogos(l), [a, b] = sides(l), how = [n.res && n.txt === "final" ? "" : n.txt, n.val].filter(Boolean).join(" · "), img = (i) => (lg ? logo(lg[i], i ? b : a) : "");
+  const n = legNow(l), lg = legLogos(l), [a, b] = sides(l), how = [n.early, n.res && n.txt === "final" ? "" : n.txt, n.val].filter(Boolean).join(" · "), img = (i) => (lg ? logo(lg[i], i ? b : a) : "");
   return `<div class="ll"><span class="leg-i">${n.icon}</span><div><b>${esc(pickTxt(l))}</b>${market && market !== "Ganador" ? ` <span class="note">${esc(market)}</span>` : ""}&ensp;${tag(l)}<div class="ll-g">${img(0)}<span>${esc(a)}</span>${b == null ? "" : `${n.score ? `<b class="num">${n.score.join(" – ")}</b>` : `<i>${l.event.includes(" @ ") ? "@" : "–"}</i>`}<span>${esc(b)}</span>${img(1)}`}${how ? `<span class="${n.live ? "live" : "ll-s"}">${how}</span>` : ""}</div></div><span class="num">${right}</span></div>`;
 }
 const dailyCombos = () => { const d = S.data.picks?.daily; return [d, d?.all, d?.multi].flatMap((x) => [x?.best, x?.prev]).filter(Boolean); };
-const live = { ix: null, at: 0, busy: false, wait: 0 };
+const live = { ix: null, at: 0, busy: false, wait: {}, last: {}, sdb: [] };
+const getJson = async (url) => { const r = await fetch(url, { signal: AbortSignal.timeout?.(15000) }); return r.ok ? r.json() : null; };
+const isProp = (l) => l.spec?.t === "prop";
+// TheSportsDB corta al que pregunta más de diez veces por minuto: ocho como mucho, y cada partido una vez
+function sdbTurn(k) {
+  const t = Date.now();
+  live.sdb = live.sdb.filter((x) => x > t - 6e4);
+  if (live.sdb.length > 7 || live.last[k] > t - 45e3) return false;
+  live.sdb.push(live.last[k] = t);
+  return true;
+}
+// Pregunta por un partido. Devuelve [fuente, ¿contestó?], o null si no había a quién preguntar o no toca todavía
+async function askLive(k, legs) {
+  const [path, id] = [].concat(byKey(live.ix, k) || []), sdb = path === "sdb", src = sdb ? "sdb" : "espn", old = LIVE[k];
+  if (!/^\d+$/.test(id) || !(sdb || /^(soccer|basketball|football|hockey|baseball)\/[\w.]+$/.test(path)) || Date.now() < live.wait[src] || (sdb && !sdbTurn(k))) return null;
+  const espn = `https://site.api.espn.com/apis/site/v2/sports/${path}/`;
+  try {
+    const box = !sdb && legs.some(isProp) && getJson(`${espn}summary?event=${id}`).then((j) => readBox(path, j)).catch(() => null);
+    // sin «t» pueden devolver una copia guardada de hace rato
+    let x = sdb ? readSdb(await getJson(`https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=${id}&t=${Math.floor(Date.now() / 3e4)}`)) : readLive(path, await getJson(`${espn}scoreboard/${id}`));
+    if (!x) return [src, false];
+    if (box) x.box = (await box) || old?.box;
+    // en la prórroga, si la fuente no dice cómo iba a los 90 minutos, sigue valiendo lo que ya se había visto antes
+    if (x.et && x.hs == null && old?.hs != null) x = { ...x, hs: old.hs, as: old.as, over: false, txt: x.end ? "falta el dato" : x.txt };
+    LIVE[k] = x;
+    return [src, true];
+  } catch { return [src, false]; }
+}
 // Pregunta solo por los partidos empezados de lo que se está viendo: combinadas del día y la ventana abierta (S.watch)
 async function liveTick() {
-  if (document.hidden || live.busy || Date.now() < live.wait) return;
-  const keys = new Set([...dailyCombos().flatMap((c) => c.legs), ...(S.watch?.() || [])]
-    .filter((l) => l.when && started(l.when) && !l.result && Date.parse(l.when) > Date.now() - 4 * 864e5).map(legKey).filter((k) => !LIVE[k]?.end));
-  if (!keys.size) return;
+  if (document.hidden || live.busy) return;
+  const want = {}; // partido -> sus patas sin resultado
+  for (const l of [...dailyCombos().flatMap((c) => c.legs), ...(S.watch?.() || [])]) {
+    if (l.when && started(l.when) && !l.result && Date.parse(l.when) > Date.now() - 4 * 864e5) (want[legKey(l)] ??= []).push(l);
+  }
+  const keys = Object.keys(want).filter((k) => !LIVE[k]?.end || (!LIVE[k].box && want[k].some(isProp))).sort((a, b) => (live.last[a] || 0) - (live.last[b] || 0));
+  if (!keys.length) return;
   live.busy = true;
   try {
     if (!live.ix || Date.now() - live.at > 3 * 36e5) { live.ix = (await load("live")) || {}; live.at = Date.now(); }
-    const got = await Promise.all([...keys].map(async (k) => {
-      const [path, id] = byKey(live.ix, k) || [];
-      if (!/^(soccer|basketball|football|hockey|baseball)\/[\w.]+$/.test(path) || !/^\d+$/.test(id)) return null;
-      try {
-        const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard/${id}`, { signal: AbortSignal.timeout?.(15000) }), x = r.ok && readLive(path, await r.json());
-        if (x) LIVE[k] = x;
-        return !!x;
-      } catch { return false; }
-    }));
-    if (got.some(Boolean)) paintLive();
-    else if (got.includes(false)) live.wait = Date.now() + 5 * 6e4; // ESPN no responde: sin insistir
+    const got = (await Promise.all(keys.map((k) => askLive(k, want[k])))).filter(Boolean);
+    if (got.some(([, ok]) => ok)) paintLive();
+    for (const s of ["espn", "sdb"]) if (got.some(([n]) => n === s) && !got.some(([n, ok]) => n === s && ok)) live.wait[s] = Date.now() + 5 * 6e4; // no responde: sin insistir
   } finally { live.busy = false; }
 }
 function paintLive() {
@@ -1631,6 +1692,7 @@ function trackingBlock(tk) {
 // un registro del Historial: cabecera con el resultado y sus patas. En el calendario lleva otro título y el monto de ese nivel
 const kindTxt = (k) => ({ simple: "Pick de value", sugerida: "Combinada sugerida" }[k] || KIND[k] || k);
 function histRow(e, title = "", k = 1) {
+  e = liveDone(e);
   const c = comboNow(e.legs, e.status), one = e.legs.length === 1, odds = `<b>${dec(e.odds)}</b>${e.odds_assumed ? ' <span class="note">mín.</span>' : ""}`;
   return `<div class="combo"><div class="combo-h"><span>${title || `${cap(dayOf(e.day))} · ${esc(kindTxt(e.kind))}`}${e.warning ? ` <span class="warn" title="${esc(e.warning)}">${ico("warn", "Con aviso")}</span>` : ""}</span>
       <b class="${c.cls}">${e.status === "won" || e.status === "lost" ? money(e.profit * k) : c.txt}</b></div>
@@ -1673,7 +1735,7 @@ async function openHist(view) {
   ${view === "all" || view === cur?.id ? trackingBlock(tk) : ""}
   <details class="alt"><summary>Cómo se cuenta</summary><p class="note">Cada pick de value y cada combinada se registran al publicarse, con su cuota de ese momento, y se liquidan solos. Es una simulación: supone el mismo monto en todos los registros. Lo que apuestas de verdad está en «Mis apuestas».</p>
   <p class="note">De cada partido y equipo cuenta solo el primer pick simple, porque el ganador y los hándicaps del mismo equipo casi siempre se ganan o se pierden juntos. Y cada pick cuenta en una sola combinada sugerida y en una sola combinada del día, la primera que se publica.</p>
-  <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima. Los ✓ y ✗ salen en cuanto termina cada partido; los totales se suman en la siguiente actualización, cada hora.</p></details></div>`, (el) => {
+  <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima. Cada ✓ o ✗ sale apenas se decide esa selección, aunque el partido siga; los totales de arriba se suman en la siguiente actualización, cada hora.</p></details></div>`, (el) => {
     bindStake(el);
     $("#hist-cal", el).onclick = opens(() => openCal("todo"));
     $$("[data-st]", el).forEach((b) => (b.onclick = () => openHist(b.dataset.st)));
@@ -1733,14 +1795,28 @@ function cash(v) {
 $("#open-cal").onclick = opens(() => openCal());
 async function openCal(view = "dia") {
   S.calView = view;
-  const mine = view === "mias", [h, bets] = await Promise.all([mine ? null : load("history"), mine ? settleBets() : []]);
+  const mine = view === "mias";
+  let [h, bets] = await Promise.all([mine ? null : load("history"), mine ? settleBets() : []]);
   if (S.calView !== view) return; // tocó otra vista mientras cargaba
   if (!mine && !h?.days) return openModal(`<h3>Calendario</h3><p>${NO_DATA}</p>`);
-  const days = {}, today = ecDay(Date.now()), months = {}; // día → [ganadas, perdidas, nulas, pendientes, unidades]
-  const add = (d, x) => /^\d{4}-\d\d-\d\d$/.test(d) && (days[d] = (days[d] || [0, 0, 0, 0, 0]).map((v, i) => v + (x[i] || 0)));
-  if (mine) bets.forEach((b) => add(betDay(b), [...["won", "lost", "void", "pending"].map((s) => +(b.status === s)), betProfit(b)]));
-  else Object.entries(h.days).forEach(([d, kinds]) => Object.entries(kinds || {}).forEach(([k, x]) => (view === "todo" || k === "dia_todos") && Array.isArray(x) && add(d, x)));
-  const list = Object.keys(days).sort(), first = [list[0] || today, today].sort()[0], last = [list.at(-1) || today, today].sort()[1];
+  const today = ecDay(Date.now()), months = {}, of = (e) => e && (view === "todo" || e.kind === "dia_todos");
+  let days, list; // día → [ganadas, perdidas, nulas, pendientes, unidades]
+  const fill = () => {
+    days = {};
+    const add = (d, x) => /^\d{4}-\d\d-\d\d$/.test(d) && (days[d] = (days[d] || [0, 0, 0, 0, 0]).map((v, i) => v + (x[i] || 0)));
+    if (mine) bets.forEach((b) => add(betDay(b), [...["won", "lost", "void", "pending"].map((s) => +(b.status === s)), betProfit(b)]));
+    else {
+      Object.entries(h.days).forEach(([d, kinds]) => Object.entries(kinds || {}).forEach(([k, x]) => (view === "todo" || k === "dia_todos") && Array.isArray(x) && add(d, x)));
+      // lo que ya se decidió en directo y la próxima actualización todavía no sumó
+      Object.values(months).forEach((mon) => Object.entries(mon || {}).forEach(([d, es]) => [].concat(es || []).filter(of).forEach((e) => attempt(() => {
+        const x = liveDone(e);
+        if (x !== e) add(d, [...["won", "lost", "void"].map((s) => +(x.status === s)), -1, x.profit]);
+      }))));
+    }
+    list = Object.keys(days).sort();
+  };
+  fill();
+  const first = [list[0] || today, today].sort()[0], last = [list.at(-1) || today, today].sort()[1];
   const settled = (d) => (days[d] ? days[d][0] + days[d][1] : 0);
   let m = today.slice(0, 7), sel = "", run = null, shown = 8;
   // al abrir un mes se elige el último día jugado; si todavía no hay ninguno, el primero que venga
@@ -1792,7 +1868,7 @@ async function openCal(view = "dia") {
       if (!d) { rows = []; box.innerHTML = ""; return; }
       if (!mine) months[mon] ??= await load(`historial-${mon}`);
       if (d !== sel) return; // tocó otro día mientras cargaba
-      rows = mine ? bets.filter((b) => betDay(b) === d) : [].concat(months[mon]?.[d] || []).filter((e) => e && (view === "todo" || e.kind === "dia_todos"));
+      rows = mine ? bets.filter((b) => betDay(b) === d) : [].concat(months[mon]?.[d] || []).filter(of);
       const one = rows.length === 1, k = run?.k[d] || 1, name = dayName(d);
       const card = (e) => attempt(() => (mine ? betCard(e, one ? name : cap(dayTag(e.created))) : histRow(e, [one && name, (!one || view === "todo") && esc(kindTxt(e.kind))].filter(Boolean).join(" · "), k))) || "";
       box.innerHTML = !rows.length ? `<p class="note">No se pudo cargar lo que se jugó el ${name.toLowerCase()}. Vuelve a tocar el día en un momento.</p>`
@@ -1807,9 +1883,16 @@ async function openCal(view = "dia") {
     $$("[data-v]", el).forEach((b) => (b.onclick = opens(() => openCal(b.dataset.v))));
     bindStake(el, () => { draw(); detail(); });
     S.watch = () => rows.filter((e) => e.status === "pending").flatMap((e) => e.legs);
-    S.onLive = detail;
+    // con cada marcador nuevo; los días solo se vuelven a pintar si alguno cambió
+    S.onLive = async () => {
+      if (mine) bets = await settleBets();
+      const was = JSON.stringify(days);
+      fill();
+      if (JSON.stringify(days) !== was) draw();
+      detail();
+    };
     pick(); draw();
-    detail().then(liveTick);
+    detail().then(() => { S.onLive?.(); liveTick(); });
   }, true);
 }
 
