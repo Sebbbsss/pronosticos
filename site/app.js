@@ -1715,7 +1715,7 @@ function renderSide() {
     : `<div class="empty">Hacen falta al menos dos picks con value en partidos distintos.</div>`);
   renderSlip();
   const meta = S.data.meta;
-  if (meta) $("#updated").innerHTML = `Actualizado ${dayLabel(meta.updated).toLowerCase()} a las ${hhmm(meta.updated)}${meta.errors?.length ? " · hubo errores en la última actualización" : ""}${meta.coverage?.length ? ` · ${ico("warn")} ${meta.coverage.length} partidos programados sin modelo` : ""}`;
+  if (meta) $("#updated").innerHTML = `Actualizado ${dayLabel(meta.updated).toLowerCase()} a las ${hhmm(meta.updated)}${meta.errors?.length ? " · hubo errores en la última actualización" : ""}${meta.missing?.length ? ` · falta la clave de ${esc(meta.missing.join(" y "))} en GitHub` : ""}${meta.coverage?.length ? ` · ${ico("warn")} ${meta.coverage.length} partidos programados sin modelo` : ""}`;
   if (meta?.coverage?.length) $("#updated").title = "Partidos programados en ligas seguidas que la página no muestra (ESPN, TheSportsDB o Wikipedia):\n" + meta.coverage.join("\n");
 }
 
@@ -1803,6 +1803,7 @@ function sourceNotes(d) {
   for (const [n, s] of Object.entries(d.meta?.sources || {})) {
     if (SOURCES[n] && gap(s?.since) >= GAP_MIN) out.push(`<b>${n} no responde desde ${dayTag(s.since)} a las ${hhmm(s.since)}.</b> ${SOURCES[n]}`);
   }
+  for (const n of d.meta?.missing || []) if (SOURCES[n]) out.push(`<b>Falta la clave de ${n} en GitHub.</b> ${SOURCES[n]}`);
   return out;
 }
 function renderStale(published = null, now = Date.now()) {

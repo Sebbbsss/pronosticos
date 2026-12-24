@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from contextlib import contextmanager
 
-from common import CONFIG, SITE_DATA, failure, now_ec, skipped, write_json
+from common import CONFIG, SITE_DATA, env, failure, now_ec, skipped, write_json
 from odds_api import SPORT_KEY as KEYS
 
 MIN_EV = 0.03         # valor esperado mínimo para destacar un pick
@@ -30,6 +30,7 @@ except (OSError, ValueError, KeyError):
     pass
 MODEL_WEIGHT = SPORT_WEIGHT["NBA"]
 US = ("nfl", "nhl", "mlb")
+SECRETS = {"ODDS_API_KEY": "The Odds API", "API_FOOTBALL_KEY": "API-Football"}   # en GitHub: Settings > Secrets > Actions
 MANY_BAD = 25   # registros ilegibles en una actualización a partir de los que se avisa: una fuente cambió de formato
 DEFAULT_FOOTBALL_WEIGHT = 0.1
 try:
@@ -328,9 +329,12 @@ def main() -> None:
         print("Registros ilegibles que se saltaron:", dict(skipped))
     if sum(skipped.values()) >= MANY_BAD:
         errors.append(f"Datos ilegibles: {sum(skipped.values())}")
+    missing = [n for k, n in SECRETS.items() if not env(k)]   # sin clave esa fuente no se usa: que se sepa
+    if missing:
+        print("FALTA LA CLAVE de", " y ".join(missing))
     import net
     write_json(SITE_DATA / "meta.json", {"updated": now_ec().isoformat(timespec="minutes"), "errors": errors, "coverage": coverage,
-                                         "sources": net.report()})
+                                         "missing": missing, "sources": net.report()})
     if nba is None and fut is None:
         raise SystemExit(1)
 
