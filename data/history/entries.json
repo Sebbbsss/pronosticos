@@ -2059,13 +2059,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/min.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/mil.png"
-]
+],
+"score": [
+104,
+96
+],
+"result": "won"
 }
 ],
 "odds": 1.5,
 "prob": 0.685,
 "min_odds": 1.5,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -2121,7 +2126,9 @@
 "min_odds": 1.5,
 "score": 0.745222
 },
-"odds_assumed": true
+"odds_assumed": true,
+"profit": 0.5,
+"settled": "2026-12-24T04:42+00:00"
 },
 "ae4d60d80e7f": {
 "kind": "dia_varios",
@@ -2180,13 +2187,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/min.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/mil.png"
-]
+],
+"score": [
+104,
+96
+],
+"result": "won"
 }
 ],
 "odds": 1.5,
 "prob": 0.685,
 "min_odds": 1.5,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -2243,7 +2255,9 @@
 "score": 0.745222
 },
 "odds_assumed": true,
-"repeat": true
+"repeat": true,
+"profit": 0.5,
+"settled": "2026-12-24T04:42+00:00"
 },
 "da66f77de8b8": {
 "kind": "simple",
@@ -2274,16 +2288,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/okc.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/no.png"
-]
+],
+"score": [
+108,
+98
+],
+"result": "won"
 }
 ],
 "odds": 1.96,
 "prob": 0.54,
 "min_odds": 1.91,
-"status": "pending",
+"status": "won",
 "ev": 0.058,
 "warning": null,
-"consensus": true
+"consensus": true,
+"profit": 0.96,
+"settled": "2026-12-24T04:42+00:00"
 },
 "846187af1559": {
 "kind": "dia_cuotas",
@@ -2314,7 +2335,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/por.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/bos.png"
-]
+],
+"score": [
+104,
+107
+],
+"result": "won"
 },
 {
 "sport": "NBA",
@@ -2340,13 +2366,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/min.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/mil.png"
-]
+],
+"score": [
+104,
+96
+],
+"result": "won"
 }
 ],
 "odds": 1.538,
 "prob": 0.624,
 "min_odds": 1.65,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -2410,6 +2441,8 @@
 "same_book": false
 },
 "odds_assumed": false,
-"repeat": true
+"repeat": true,
+"profit": 0.538,
+"settled": "2026-12-24T04:42+00:00"
 }
 }
