@@ -2,7 +2,7 @@
 
 Wikipedia publica cada ronda con sus cruces, fecha (a veces hora) y resultado. Se leen tres formatos: «Football box»,
 «OneLegResult» y tablas. La fuerza de los equipos sale de sus ligas (TheSportsDB) más los resultados de la copa.
-Caché en data/wikicups/{copa}_{temporada}.json; cada página se pide como mucho cada 6 h.
+Caché en data/wikicups/{copa}_{temporada}.json; cada página se pide como mucho cada 6 h (cada hora si falta un resultado).
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ API = "https://en.wikipedia.org/w/api.php"
 UA = {"User-Agent": "LineaJusta/1.0 (personal football stats page; python-requests)"}
 DIR = DATA / "wikicups"
 REFRESH_H = 6
+PLAY_H = 2.5   # horas desde el inicio hasta dar por terminado un partido (incluye una prórroga)
 
 # clave -> (país, nombre en la página, título en Wikipedia con {s} = temporada, zona horaria, ligas de apoyo TheSportsDB)
 CUPS = {
@@ -172,11 +173,16 @@ def update(keys=None) -> dict[str, list[dict]]:
         for s, y in seasons(now):
             f = DIR / f"{k}_{s}.json"
             c = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-            old = c.get("fetched") and (now - datetime.fromisoformat(c["fetched"])) < timedelta(hours=REFRESH_H)
+            ended = any(not m["done"] and timedelta(hours=PLAY_H) < now - datetime.fromisoformat(m["date"]) < timedelta(days=3)
+                        for m in c.get("matches", []))
+            old = c.get("fetched") and (now - datetime.fromisoformat(c["fetched"])) < timedelta(hours=0.7 if ended else REFRESH_H)
             # temporada anterior terminada: no se vuelve a pedir
             if not old and not (c.get("matches") and s == seasons(now)[0][0] and all(m["done"] for m in c["matches"])):
                 w = _wikitext(title.format(s=s, y=y))
                 c = {"fetched": now.isoformat(), "matches": parse(w, tz) if w else c.get("matches", [])}
+                for m in c["matches"]:   # hay quien escribe el marcador durante el partido: no es el final
+                    if m["done"] and datetime.fromisoformat(m["date"]) + timedelta(hours=PLAY_H) > now:
+                        m.update(done=False, hg=None, ag=None)
                 f.write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
             rows += c.get("matches", [])
         out[k] = rows

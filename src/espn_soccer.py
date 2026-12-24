@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-from common import DATA, american_to_decimal
+from common import DATA, american_to_decimal, espn_ended
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 DIR = DATA / "espn_soccer"
@@ -172,7 +172,7 @@ def _compact(e: dict) -> dict | None:
     if "home" not in side or "away" not in side:
         return None
     st = e["status"]["type"]
-    row = {"id": e["id"], "date": e["date"], "state": st.get("state"), "done": bool(st.get("completed")),
+    row = {"id": e["id"], "date": e["date"], "state": st.get("state"), "done": espn_ended(st),
            "detail": st.get("name"), "home": side["home"]["team"]["displayName"], "away": side["away"]["team"]["displayName"],
            "home_id": side["home"]["team"]["id"], "away_id": side["away"]["team"]["id"],
            "home_logo": side["home"]["team"].get("logo"), "away_logo": side["away"]["team"].get("logo")}
@@ -211,13 +211,18 @@ def _load(slug):
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"events": {}, "fetched": {}}
 
 
-def _update_slug(slug: str) -> tuple[str, int, int]:
+def _update_slug(slug: str, results: bool = False) -> tuple[str, int, int]:
+    """`results`: liga que solo hace falta para liquidar (el modelo usa football-data): bastan los últimos días."""
     data = _load(slug)
-    sb = _get(f"{slug}/scoreboard")
-    if not sb or not sb.get("leagues"):
-        return slug, 0, 0
     today = datetime.now(timezone.utc).date()
-    dates = set(_dates(sb["leagues"][0])) | {(today + timedelta(days=d)).isoformat() for d in range(-2, 4)}
+    if results:
+        dates = {(today + timedelta(days=d)).isoformat() for d in range(-4, 2)}
+    else:
+        sb = _get(f"{slug}/scoreboard")
+        if not sb or not sb.get("leagues"):
+            return slug, 0, 0
+        dates = set(_dates(sb["leagues"][0])) | {(today + timedelta(days=d)).isoformat() for d in range(-2, 4)}
+        data["league_name"] = sb["leagues"][0].get("name")
     calls = 0
     for d in sorted(dates):
         dd = datetime.fromisoformat(d).date()
@@ -235,7 +240,8 @@ def _update_slug(slug: str) -> tuple[str, int, int]:
             if row:
                 data["events"][row["id"]] = row
         data["fetched"][d] = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    data["league_name"] = sb["leagues"][0].get("name")
+    if results and not data["events"]:
+        return slug, calls, 0   # ESPN no lleva esta liga: no se guarda un archivo vacío
     DIR.mkdir(parents=True, exist_ok=True)
     txt = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     for i in range(4):  # en Windows el archivo puede quedar bloqueado un instante
@@ -251,10 +257,12 @@ def _update_slug(slug: str) -> tuple[str, int, int]:
 
 
 def update() -> None:
+    from history import DIV_ESPN
     slugs = sorted(set(SLUGS.values()) | {x for v in SUPPORT.values() for x in v})
+    only = sorted(set(DIV_ESPN.values()) - set(slugs))
     with ThreadPoolExecutor(8) as ex:
-        res = list(ex.map(_update_slug, slugs))
-    print(f"ESPN fútbol: {len(slugs)} competencias, {sum(r[1] for r in res)} consultas, "
+        res = list(ex.map(_update_slug, slugs)) + list(ex.map(lambda s: _update_slug(s, True), only))
+    print(f"ESPN fútbol: {len(slugs)} competencias (y {len(only)} solo para resultados), {sum(r[1] for r in res)} consultas, "
           f"{sum(r[2] for r in res)} partidos en caché")
 
 
@@ -277,8 +285,72 @@ def upcoming(slug: str, days: int = 3) -> list[dict]:
     return _UP[slug]
 
 
+def _clean(rows: list[dict]) -> list[dict]:
+    """ESPN rellena con ceros las estadísticas que no tiene, y el modelo se los creía (Costa Rica, Chipre, Uruguay...:
+    «menos de 3.5 tarjetas, 81%»). Un partido sin un solo tiro, córner o falta no existe: es un dato que falta. Sin
+    amarillas sí los hay (hasta un 15%): ese cero solo vale donde, en los partidos de esas fechas, casi siempre hay."""
+    done = sorted((r for r in rows if r.get("done")), key=lambda r: r["date"])
+
+    def tot(r, k):
+        return (r.get(f"h_{k}") or 0) + (r.get(f"a_{k}") or 0)
+
+    def drop(r, *ks):
+        for k in ks:
+            r.pop(f"h_{k}", None), r.pop(f"a_{k}", None)
+    for r in done:
+        if tot(r, "shots") == 0:
+            drop(r, "shots", "sot", "fouls", "corners")
+        drop(r, *(k for k in ("corners", "sot", "fouls") if tot(r, k) == 0))
+    cards = [r for r in done if "h_yellow" in r]
+    zero, shots = [tot(r, "yellow") == 0 for r in cards], ["h_shots" in r for r in cards]
+    bad = []
+    for i, r in enumerate(cards):
+        if zero[i]:
+            near = range(max(0, i - 20), min(len(cards), i + 21))
+            same = [zero[j] for j in near if shots[j]] if shots[i] else [zero[j] for j in near]
+            if len(same) < 8 or sum(same) / len(same) > (0.3 if shots[i] else 0.2):
+                bad.append(r)
+    for r in bad:
+        drop(r, "yellow", "red")
+    return rows
+
+
 def load(slug: str) -> list[dict]:
-    return list(_load(slug)["events"].values())
+    return _clean(list(_load(slug)["events"].values()))
+
+
+def coverage(slug: str, last: int = 40) -> dict[str, float]:
+    """Parte de los últimos partidos terminados en la que ESPN sí publicó cada estadística (para poder liquidarla)."""
+    done = sorted((r for r in load(slug) if r.get("done")), key=lambda r: r["date"])[-last:]
+    return {k: sum(f"h_{c}" in r for r in done) / len(done) if done else 0.0
+            for k, c in (("corners", "corners"), ("cards", "yellow"), ("sot", "sot"), ("shots", "shots"), ("fouls", "fouls"))}
+
+
+def find(rows: list[dict], home: str, away: str, when: datetime, hours: float = 36) -> dict | None:
+    """El partido de ESPN que corresponde a uno de otra fuente: los dos nombres (con sus alias) y la fecha."""
+    from logos import ALIAS
+    from odds_api import _sim
+    best, sc = None, 0.0
+    for r in rows:
+        if abs((datetime.fromisoformat(r["date"].replace("Z", "+00:00")) - when).total_seconds()) > hours * 3600:
+            continue
+        s = min(max(_sim(x, r[k]), _sim(ALIAS.get(x, x), r[k])) for x, k in ((home, "home"), (away, "away")))
+        if s > sc:
+            best, sc = r, s
+    return best if sc >= 0.6 else None
+
+
+def attach_ids(matches: list[dict]) -> int:
+    """Id de ESPN en los partidos de football-data: con él la página pide el marcador en vivo y se liquida sin dudas."""
+    from history import DIV_ESPN
+    n = 0
+    for m in matches:
+        if m.get("div") in DIV_ESPN and not m.get("espn_id"):
+            r = find(upcoming(DIV_ESPN[m["div"]]), m["home"], m["away"], datetime.fromisoformat(m["kickoff"]), 6)
+            if r:
+                m["espn_id"] = r["id"]
+                n += 1
+    return n
 
 
 def pool_of(slug: str, support: bool = True) -> list[str]:

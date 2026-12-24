@@ -4,8 +4,9 @@ Tipos: simple (pick de value), sugerida (combinada de 2-3 picks de value), dia_c
 cuotas reales) y dia_todos (combinada del día de todos los mercados; sin cuota en los datos: se liquida a su
 cuota mínima, que es lo que pagaría tu casa como poco si la juegas solo cuando cumple).
 Apuesta plana de 1 unidad. Las combinadas del día se fijan con la primera publicación del día (hora Ecuador).
-Resultados: ESPN (NBA, NFL, NHL, MLB, tenis, fútbol de ESPN y ligas de football-data por nombre) y
-football-data como respaldo. Si un partido no aparece 4 días después, la selección queda nula.
+Resultados: ESPN (NBA, NFL, NHL, MLB, tenis y fútbol), en cuanto da el partido por terminado; en las ligas que ESPN no
+lleva, TheSportsDB, Wikipedia o API-Football, y football-data como último respaldo. Si un partido no aparece 4 días
+después, la selección queda nula. Mientras tanto la página pregunta ella misma a ESPN (site/data/live.json).
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ DIV_ESPN = {"E0": "eng.1", "E1": "eng.2", "E2": "eng.3", "E3": "eng.4", "SP1": "
             "MEX": "mex.1", "USA": "usa.1", "AUT": "aut.1", "SWZ": "sui.1", "DNK": "den.1", "NOR": "nor.1",
             "SWE": "swe.1", "POL": "pol.1", "ROU": "rou.1", "RUS": "rus.1", "JPN": "jpn.1", "CHN": "chn.1",
             "IRL": "irl.1", "FIN": "fin.1"}
+US_PATH = {"NBA": "basketball/nba", "NFL": "football/nfl", "NHL": "hockey/nhl", "MLB": "baseball/mlb"}
 
 
 def _t(s):
@@ -105,16 +107,38 @@ def record(h: dict, value: list, parlays: list) -> None:
             h[i] = _entry("sugerida", legs, c["odds"], c["prob"], c["min_odds"], {"ev": c.get("ev")})
 
 
+OUTCOME = ("result", "score", "val", "et")
+
+
+def _logos(l: dict) -> list | None:
+    """Escudos de la pata; se guardan con ella la primera vez."""
+    if not l.get("logos"):
+        l["logos"] = results().logos(l)
+    return l["logos"]
+
+
+def _shown(e: dict) -> dict:
+    """Combinada del día tal como se publicó, con lo que pasó en cada pata y sus escudos (cuando empieza el partido, la
+    página ya no lo tiene en la lista)."""
+    legs = [{**d, **{k: l[k] for k in OUTCOME if k in l}, "logos": _logos(l)} for d, l in zip(e["display"]["legs"], e["legs"])]
+    return {**e["display"], "legs": legs, "locked": e["created"], "day": e["day"], "status": e["status"], "repeat": bool(e.get("repeat"))}
+
+
 def lock_daily(h: dict, dd: dict | None) -> dict | None:
     """La combinada del día queda fija con la primera publicación del día (las tres variantes). Si comparte un pick con
-    otra ya registrada (de hoy o de otro día) se guarda igual, para que siga fija, pero con `repeat`: no cuenta."""
+    otra ya registrada (de hoy o de otro día) se guarda igual, para que siga fija, pero con `repeat`: no cuenta.
+    `prev` es la del último día anterior, para poder ver cómo terminó."""
     if not dd:
         return dd
-    today = datetime.now(timezone.utc).astimezone(ECUADOR).date().isoformat()
+    now = datetime.now(timezone.utc).astimezone(ECUADOR)
+    today, since = now.date().isoformat(), (now - timedelta(days=3)).date().isoformat()
     for kind, holder in (("dia_cuotas", dd), ("dia_todos", dd.get("all") or {}), ("dia_varios", dd.get("multi") or {})):
+        old = [e for e in h.values() if e["kind"] == kind and since <= e["day"] < today]
+        if old:
+            holder["prev"] = _shown(max(old, key=lambda e: e["day"]))
         locked = next((e for e in h.values() if e["kind"] == kind and e["day"] == today), None)
         if locked:
-            holder["best"] = {**locked["display"], "locked": locked["created"], "repeat": bool(locked.get("repeat"))}
+            holder["best"] = _shown(locked)
             continue
         b = holder.get("best")
         if b and all(l.get("spec") for l in b["legs"]):
@@ -124,11 +148,32 @@ def lock_daily(h: dict, dd: dict | None) -> dict | None:
                       for e in h.values())
             h[i] = _entry(kind, b["legs"], odds, b["prob"], b["min_odds"],
                           {"display": b, "odds_assumed": not b.get("odds"), **({"repeat": True} if rep else {})})
-            holder["best"] = {**b, "locked": h[i]["created"], "repeat": rep}
+            holder["best"] = _shown(h[i])
     return dd
 
 
 # ------------------------------------------------------------------ resultados
+_R = None
+
+
+def results() -> "Results":
+    """Los resultados se leen una sola vez por actualización."""
+    global _R
+    _R = _R or Results()
+    return _R
+
+
+def _country(div: str) -> str | None:
+    if div.startswith("sdb."):
+        import sportsdb
+        return sportsdb.TARGETS.get(div[4:], (None,))[0]
+    if div.startswith("wiki."):
+        import wikicups
+        return wikicups.CUPS.get(div[5:], (None,))[0]
+    import football
+    return (football.MAIN.get(div) or football.NEW.get(div) or (None,))[0]
+
+
 class Results:
     def __init__(self):
         self._cache = {}
@@ -167,47 +212,65 @@ class Results:
         m = (ms or {}).get(str(mid))
         return m if m and m.get("done") else None
 
-    def football(self, ids):
-        """Resultado a los 90 minutos. Si hubo prórroga y no se conoce el marcador a los 90, None (acaba en nula)."""
+    def espn_row(self, ids, done=True) -> dict | None:
+        """El partido en ESPN (terminado, o como esté si done=False). Con el id no hay duda; si no, por nombres y fecha."""
         import espn_soccer as E
-        from odds_api import _sim
-        div, when = ids.get("div"), _t(ids["when"])
-        if str(div).startswith("wiki."):  # copas leídas de Wikipedia
-            import wikicups
-            rows = self._get(div, lambda: wikicups.update([div[5:]])[div[5:]]) or []
-            for r in rows:
-                if r["done"] and not r.get("et") and abs((_t(r["date"]) - when).total_seconds()) <= 48 * 3600 \
-                        and _sim(ids["home"], r["home"]) >= 0.9 and _sim(ids["away"], r["away"]) >= 0.9:
-                    return {"done": True, "hs": r["hg"], "as": r["ag"], "stats": {}}
-            return None
-        if str(div).startswith("sdb."):  # ligas de TheSportsDB (solo goles)
-            import sportsdb
-            for r in self._get(div, lambda: sportsdb.load(div[4:])) or []:
-                if r["done"] and not r.get("et") and abs((_t(r["date"]) - when).total_seconds()) <= 36 * 3600 \
-                        and _sim(ids["home"], r["home"]) >= 0.9 and _sim(ids["away"], r["away"]) >= 0.9:
-                    return {"done": True, "hs": r["hg"], "as": r["ag"], "stats": {}}
+        div = str(ids.get("div"))
+        if div.startswith(("sdb.", "wiki.")):
             return None
         slug = DIV_ESPN.get(div, div)
         rows = self._get("espn_" + slug, lambda: E.load(slug)) or []
-        best, sc = None, 0.0
-        for r in rows:
-            if not r.get("done") or r.get("hg") is None or abs((_t(r["date"]) - when).total_seconds()) > 36 * 3600:
-                continue
-            s = min(_sim(ids["home"], r["home"]), _sim(ids["away"], r["away"]))
-            if s > sc:
-                best, sc = r, s
-        if best and sc >= 0.6:
-            g = lambda k: best.get(k)  # noqa: E731
-            cards = lambda s: (g(f"{s}_yellow") or 0) + (g(f"{s}_red") or 0) if g(f"{s}_yellow") is not None else None  # noqa: E731
-            if best.get("et"):  # córners, tarjetas y tiros incluyen la prórroga: no sirven para liquidar
-                return {"done": True, "hs": best["hg"], "as": best["ag"], "stats": {}}
-            return {"done": True, "hs": best["hg"], "as": best["ag"],
-                    "stats": {"corners": (g("h_corners"), g("a_corners")), "cards": (cards("h"), cards("a")),
-                              "sot": (g("h_sot"), g("a_sot")), "shots": (g("h_shots"), g("a_shots"))}}
-        # respaldo: football-data
+        ok = [r for r in rows if not done or (r.get("done") and r.get("hg") is not None)]
+        return next((r for r in ok if ids.get("eid") and r["id"] == str(ids["eid"])), None) or E.find(ok, ids["home"], ids["away"], _t(ids["when"]))
+
+    def own_row(self, ids) -> dict | None:
+        """El partido en TheSportsDB o Wikipedia, cuando la liga sale de ahí."""
+        from odds_api import _sim
+        div, when = str(ids.get("div")), _t(ids["when"])
+        if div.startswith("wiki."):
+            import wikicups
+            rows, hours = self._get(div, lambda: wikicups.update([div[5:]])[div[5:]]), 48
+        elif div.startswith("sdb."):
+            import sportsdb
+            rows, hours = self._get(div, lambda: sportsdb.load(div[4:])), 36
+        else:
+            return None
+        return next((r for r in rows or [] if abs((_t(r["date"]) - when).total_seconds()) <= hours * 3600
+                     and _sim(ids["home"], r["home"]) >= 0.9 and _sim(ids["away"], r["away"]) >= 0.9), None)
+
+    def football(self, ids):
+        """Resultado a los 90 minutos, o None si todavía no se sabe. `et`: hubo prórroga, y entonces los córners, las
+        tarjetas y los tiros la incluyen y no sirven para liquidar."""
+        div, when = str(ids.get("div")), _t(ids["when"])
+        r = self.espn_row(ids)
+        if r:
+            def pair(k):
+                return r.get(f"h_{k}"), r.get(f"a_{k}")
+            if r.get("et"):
+                return {"done": True, "hs": r["hg"], "as": r["ag"], "stats": {}, "et": True}
+            y, red = pair("yellow"), pair("red")
+            stats = {"corners": pair("corners"), "cards": (None, None) if None in y else (y[0] + (red[0] or 0), y[1] + (red[1] or 0)),
+                     "sot": pair("sot"), "shots": pair("shots")}
+            if div in DIV_ESPN and any(None in v for v in stats.values()):   # lo que ESPN no publicó puede traerlo football-data
+                fd = (self._football_data(div, ids, when) or {}).get("stats") or {}
+                stats = {k: fd.get(k, v) if None in v else v for k, v in stats.items()}
+            return {"done": True, "hs": r["hg"], "as": r["ag"], "stats": stats}
+        o = self.own_row(ids)
+        if o and o["done"] and not o.get("et") and (div.startswith("wiki.") or self._firm(o)):
+            return {"done": True, "hs": o["hg"], "as": o["ag"], "stats": {}}
+        import api_football
+        return api_football.result(_country(div), ids["home"], ids["away"], when) or self._football_data(div, ids, when)
+
+    def _firm(self, row):
+        import sportsdb
+        return sportsdb.firm(row)
+
+    def _football_data(self, div, ids, when):
         import football
-        res = self._get("fd", football.load_results) or {}
-        df = res.get(div)
+        from odds_api import _sim
+        if (div not in football.MAIN and div not in football.NEW) or when + timedelta(hours=20) > datetime.now(timezone.utc):
+            return None   # publica con uno o varios días de retraso: antes no vale la pena bajarlo todo
+        df = (self._get("fd", football.load_results) or {}).get(div)
         if df is None:
             return None
         d = when.astimezone(ECUADOR).date()
@@ -219,6 +282,24 @@ class Results:
                                   "sot": (v("HST"), v("AST")), "shots": (v("HS"), v("AS"))}}
         return None
 
+    def logos(self, l) -> list | None:
+        """Escudos de una pata, en el orden del nombre del partido."""
+        ids, sport = l.get("ids") or {}, l["sport"]
+        try:
+            if sport == "Fútbol":
+                r = self.espn_row(ids, done=False) or self.own_row(ids) or {}
+                c = self._get("logos", lambda: json.loads((DATA / "logos.json").read_text(encoding="utf-8"))) or {}
+                out = [r.get(f"{s}_logo") or c.get(f"{ids.get('div')}|{ids[s]}") for s in ("home", "away")]
+            elif sport == "NBA":
+                out = [f"https://a.espncdn.com/i/teamlogos/nba/500/{t.lower()}.png" for t in l["event"].split(" @ ")]
+            else:
+                import us_sports
+                g = (self._get(sport, lambda: us_sports.load(sport.lower())["games"]) or {}).get(str(ids.get("eid"))) or {}
+                out = [g.get("away_logo"), g.get("home_logo")]
+            return out if any(out) else None
+        except (KeyError, OSError, ValueError):
+            return None
+
 
 def _cmp(value, line, over):
     if value is None:
@@ -228,27 +309,42 @@ def _cmp(value, line, over):
     return "won" if (value > line) == over else "lost"
 
 
+def _n(v):
+    return int(v) if float(v).is_integer() else v
+
+
 def settle_leg(l: dict, R: Results) -> str | None:
-    """won / lost / void, o None si aún no hay resultado."""
+    """won / lost / void, o None si aún no hay resultado. Deja en la pata lo que pasó: `score` (marcador, en el orden del
+    nombre del partido), `val` (córners, tarjetas, yardas...) y `et` (hubo prórroga: el marcador es el de los 90')."""
     sp, ids, sport = l.get("spec"), l.get("ids", {}), l.get("sport")
     if not sp:
         return "void"
     t = sp["t"]
-    if t == "prop":
-        b = R.box(sport, ids.get("eid"))
-        if not b:
-            return None
-        row = next((s for pid, n, tm, g, s in b["p"] if pid == sp["pid"]), None)
-        return "void" if row is None else _cmp(row.get(sp["stat"], 0), sp["line"], sp["over"])
     if t == "tml":
         m = R.tennis(ids.get("tour", "atp"), ids.get("eid"))
         if not m:
             return None
+        s = [x for x in zip(*(m.get("sets") or [])) if None not in x]
+        if s:
+            l["score"] = [sum(a > b for a, b in s), sum(b > a for a, b in s)]
         return "void" if m.get("ret") else ("won" if m["winner"] == sp["p"] else "lost")
     r = R.football(ids) if sport == "Fútbol" else R.team(sport, ids.get("eid"))
+    if t == "prop":
+        b = R.box(sport, ids.get("eid"))
+        if not b or not r:
+            return None
+        l["score"] = [_n(r["as"]), _n(r["hs"])]
+        row = next((s for pid, n, tm, g, s in b["p"] if pid == sp["pid"]), None)
+        if row is None:
+            return "void"
+        l["val"] = _n(row.get(sp["stat"], 0))
+        return _cmp(l["val"], sp["line"], sp["over"])
     if not r:
         return None
     hs, as_ = r["hs"], r["as"]
+    l["score"] = [_n(hs), _n(as_)] if sport == "Fútbol" else [_n(as_), _n(hs)]
+    if r.get("et"):
+        l["et"] = True
     if t == "res":
         ok = {"1": hs > as_, "X": hs == as_, "2": hs < as_, "1X": hs >= as_, "X2": hs <= as_, "12": hs != as_}[sp["k"]]
         return "won" if ok else "lost"
@@ -268,33 +364,34 @@ def settle_leg(l: dict, R: Results) -> str | None:
         else:
             h, a = (r.get("stats") or {}).get(sp["stat"], (None, None))
             if h is None or a is None:
-                return "void"
+                return "void" if r.get("et") else None   # la estadística puede llegar más tarde que el marcador
             v = {"total": h + a, "home": h, "away": a}[sp["side"]]
+            l["val"] = _n(v)
         return _cmp(v, sp["line"], sp["over"])
     return "void"
 
 
 def settle(h: dict) -> int:
-    R = Results()
+    R = results()
     now = datetime.now(timezone.utc)
     n = 0
     for e in h.values():
+        # Todas las patas, también las de una combinada ya perdida: cada una tiene que enseñar cómo quedó
+        for l in e["legs"]:
+            late = _t(l["when"]) + VOID_AFTER < now
+            if not late:
+                _logos(l)
+            if _t(l["when"]) > now or ("result" in l and ("score" in l or late)):
+                continue
+            r = settle_leg(l, R)
+            if "result" not in l and (r or late):
+                l["result"] = r or "void"
         if e["status"] != "pending":
             continue
-        res = []
-        for l in e["legs"]:
-            if "result" not in l:
-                if _t(l["when"]) + timedelta(hours=3) > now:
-                    continue
-                r = settle_leg(l, R)
-                if r is None and _t(l["when"]) + VOID_AFTER < now:
-                    r = "void"
-                if r:
-                    l["result"] = r
-            res.append(l.get("result"))
+        res = [l.get("result") for l in e["legs"]]
         if any(r == "lost" for r in res):
             e["status"], e["profit"] = "lost", -1.0
-        elif len(res) == len(e["legs"]) and all(res):
+        elif all(res):
             odds = 1.0
             for l in e["legs"]:
                 if l["result"] == "won":
@@ -339,8 +436,8 @@ def _stats(es: list) -> dict:
     sports = sorted({e["legs"][0]["sport"] for e in es if e["kind"] == "simple"})
     by_sport = {s: agg([e for e in es if e["kind"] == "simple" and e["legs"][0]["sport"] == s]) for s in sports}
     simple = [e for e in es if e["kind"] == "simple"]
-    by_cons = {"Con doble confirmación ✓✓": agg([e for e in simple if e.get("consensus")]),
-               "Solo vs Pinnacle": agg([e for e in simple if not e.get("consensus")])}
+    by_cons = {"Con doble confirmación": agg([e for e in simple if e.get("consensus")]),
+               "Solo contra Pinnacle": agg([e for e in simple if not e.get("consensus")])}
     markets = sorted({e["legs"][0]["market"] for e in es if e["kind"] == "simple"})
     by_market = {m: agg([e for e in es if e["kind"] == "simple" and e["legs"][0]["market"] == m]) for m in markets}
     curve, acc = [], 0.0
@@ -349,7 +446,8 @@ def _stats(es: list) -> dict:
         curve.append([(datetime.fromisoformat(e["settled"]) - timedelta(hours=5)).strftime("%Y-%m-%d"), e["kind"], round(acc, 2)])
     recent = sorted(es, key=lambda e: e["created"], reverse=True)[:120]
     slim = [{k: e.get(k) for k in ("kind", "created", "day", "odds", "prob", "min_odds", "status", "profit", "odds_assumed", "warning")}
-            | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "result", "when")} for l in e["legs"]]}
+            | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "when", "spec", "logos", *OUTCOME) if l.get(k) is not None}
+                        for l in e["legs"]]}
             for e in recent]
     return {"total": agg(es), "by_kind": by_kind,
             "by_sport": by_sport, "by_market": by_market, "by_consensus": by_cons, "curve": curve, "recent": slim}
@@ -392,12 +490,15 @@ def track_events(nba, fut, extra, ten) -> None:
     for m in (fut or {}).get("matches", []):
         ev.setdefault(_ek(f"Fútbol|{m['home']} vs {m['away']}", m["kickoff"]),
                       {"sport": "Fútbol", "when": m["kickoff"], "ids": {"div": m.get("div"), "home": m["home"], "away": m["away"], "when": m["kickoff"]}})
+        if m.get("espn_id"):
+            ev[_ek(f"Fútbol|{m['home']} vs {m['away']}", m["kickoff"])]["ids"]["eid"] = str(m["espn_id"])
     for m in (ten or {}).get("matches", []):
         ev.setdefault(_ek(f"Tenis|{m['p1']} vs {m['p2']}", m["date"]), {"sport": "Tenis", "when": m["date"], "ids": {"eid": m["id"], "tour": m["tour"]}})
     now = datetime.now(timezone.utc)
-    R = Results()
+    R = results()
     for k, e in ev.items():
-        if "res" in e or _t(e["when"]) + timedelta(hours=3) > now or _t(e["when"]) + VOID_AFTER < now:
+        # se vuelve a mirar unos días: las estadísticas llegan después del marcador y a veces la fuente lo corrige
+        if _t(e["when"]) > now or _t(e["when"]) + VOID_AFTER < now:
             continue
         r = None
         if e["sport"] == "Fútbol":
@@ -411,6 +512,22 @@ def track_events(nba, fut, extra, ten) -> None:
             e["res"] = {k2: v for k2, v in r.items() if k2 != "done"}
     ev = {k: e for k, e in ev.items() if _t(e["when"]) > now - timedelta(days=KEEP_DAYS)}
     EVENTS.parent.mkdir(parents=True, exist_ok=True)
+    # Partidos en juego o por jugar: dónde le pregunta la página a ESPN el marcador sin esperar a la próxima actualización
+    live = {}
+    for k, e in ev.items():
+        if "res" in e or not now - VOID_AFTER < _t(e["when"]) < now + timedelta(hours=30):
+            continue
+        ids = e["ids"]
+        if e["sport"] in US_PATH:
+            live[k] = [US_PATH[e["sport"]], str(ids["eid"])]
+        elif e["sport"] == "Fútbol":
+            if not ids.get("eid"):
+                r = R.espn_row(ids, done=False)
+                if r:
+                    ids["eid"] = r["id"]
+            if ids.get("eid"):
+                live[k] = [f"soccer/{DIV_ESPN.get(ids['div'], ids['div'])}", str(ids["eid"])]
+    (SITE_DATA / "live.json").write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     EVENTS.write_text(json.dumps(ev, ensure_ascii=False), encoding="utf-8")
     out = {k: e["res"] for k, e in ev.items() if "res" in e}
     # Apuestas de jugadores de las combinadas publicadas: su resultado, para que «Mis apuestas» también las liquide
@@ -509,8 +626,8 @@ def track_model(nba, fut, extra, ten) -> None:
             tr[k] = r
     ev = json.loads(EVENTS.read_text(encoding="utf-8")) if EVENTS.exists() else {}
     for k, r in tr.items():
-        if "y" in r or k not in ev or "res" not in ev[k]:
-            continue
+        if k not in ev or "res" not in ev[k]:
+            continue   # los que ya tenían resultado se repasan: la fuente pudo corregirlo
         r["y"] = {n: _outcome(r, n, ev[k]["res"]) for n in r["pred"]}
     tr = {k: r for k, r in tr.items() if "y" in r or _t(r["when"]) + VOID_AFTER > now}
     TRACK.write_text(json.dumps(tr, ensure_ascii=False), encoding="utf-8")

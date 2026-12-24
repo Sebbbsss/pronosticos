@@ -82,7 +82,17 @@ def _to_ec(d: str, t: str | float) -> str:
         return ""
 
 
+_loaded: dict[str, pd.DataFrame] = {}
+
+
 def load_results() -> dict[str, pd.DataFrame]:
+    """Se baja una sola vez por actualización (son ~70 archivos): el historial usa lo mismo que el modelo."""
+    if not _loaded:
+        _loaded.update(_download())
+    return _loaded
+
+
+def _download() -> dict[str, pd.DataFrame]:
     out = {}
     for div in MAIN:
         parts = []
@@ -384,9 +394,10 @@ def espn_fixtures(fixtures: list[dict], results: dict) -> tuple[list[dict], list
     próximos 3 días y que no están en ese archivo se agregan aquí, con los nombres de equipo de football-data."""
     import espn_soccer as E
     from concurrent.futures import ThreadPoolExecutor
+    from difflib import SequenceMatcher
     from history import DIV_ESPN
     from logos import ALIAS
-    from odds_api import _sim
+    from odds_api import _n, _sim
     divs = [d for d in results if d in DIV_ESPN]
     with ThreadPoolExecutor(12) as ex:
         ups = dict(zip(divs, ex.map(lambda d: E.upcoming(DIV_ESPN[d]), divs)))
@@ -395,8 +406,10 @@ def espn_fixtures(fixtures: list[dict], results: dict) -> tuple[list[dict], list
         teams = sorted(set(results[div]["home"]) | set(results[div]["away"]))
         have = [(r["home"], r["away"]) for r in fixtures if r["div"] == div]
         def name(x):
-            sc = sorted(((max(_sim(t, x), _sim(ALIAS.get(t, t), x)), t) for t in teams), reverse=True)
-            return sc[0][1] if sc and sc[0][0] >= 0.6 and (len(sc) < 2 or sc[0][0] > sc[1][0]) else None
+            # el segundo número desempata cuando un nombre contiene a otro: Dundee / Dundee United, Club Brugge / Cercle Brugge
+            sc = sorted(((max(_sim(t, x), _sim(ALIAS.get(t, t), x)),
+                          max(SequenceMatcher(None, _n(n), _n(x)).ratio() for n in (t, ALIAS.get(t, t))), t) for t in teams), reverse=True)
+            return sc[0][2] if sc and sc[0][0] >= 0.6 and (len(sc) < 2 or sc[0][:2] > sc[1][:2]) else None
         for e in ups[div]:
             h, a = name(e["home"]), name(e["away"])
             if not h or not a:

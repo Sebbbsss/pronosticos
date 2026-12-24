@@ -19,7 +19,7 @@ import requests
 from scipy.stats import nbinom, norm, poisson
 
 import store
-from common import DATA, ECUADOR, american_to_decimal, devig, ev, r3
+from common import DATA, ECUADOR, american_to_decimal, devig, espn_ended, ev, r3
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports"
 SPORTS = {
@@ -89,7 +89,7 @@ def _compact(e: dict) -> dict | None:
     if (c.get("type") or {}).get("abbreviation") in ("ALLSTAR", "PRO"):
         return None
     h, a = side["home"]["team"], side["away"]["team"]
-    row = {"id": e["id"], "date": e["date"], "state": st.get("state"), "done": bool(st.get("completed")),
+    row = {"id": e["id"], "date": e["date"], "state": st.get("state"), "done": espn_ended(st),
            "season_type": (e.get("season") or {}).get("type"),
            "home": h.get("abbreviation"), "away": a.get("abbreviation"),
            "home_name": h.get("displayName"), "away_name": a.get("displayName"),

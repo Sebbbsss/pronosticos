@@ -56,16 +56,36 @@ def _seasons(current: str) -> list[str]:
     return [str(int(current) - 1), current]
 
 
+# TheSportsDB publica el marcador mientras se juega: con «hay marcador» no basta para darlo por terminado (así quedaron
+# guardados como finales un 2-0 que acabó 5-2 y un 0-0 que acabó 2-2). Manda el estado del partido.
+FINAL = {"FT", "AET", "PEN", "AP", "MATCH FINISHED"}
+NOT_FINAL = {"NS", "NOT STARTED", "TBD", "POSTPONED", "PST", "CANC", "CANCELLED", "ABD", "ABANDONED", "AWD", "WO", "SUSP", "INT",
+             "1H", "HT", "2H", "ET", "BT", "P", "LIVE"}
+CHECK_FROM = "2026-12-20"   # desde esta fecha también se descargaba durante los partidos: lo guardado sin estado se vuelve a pedir
+
+
+def firm(x: dict) -> bool:
+    """Marcador final comprobado (no uno descargado con el partido en juego)."""
+    return x["done"] and ("st" in x or x["date"][:10] < CHECK_FROM)
+
+
+def _closed(x: dict, now: datetime) -> bool:
+    """Partido que ya no hace falta volver a pedir."""
+    return ("st" in x or x["date"][:10] < CHECK_FROM) and (x["done"] or datetime.fromisoformat(x["date"]) < now - timedelta(days=4))
+
+
 def _row(e: dict) -> dict:
     hs, as_ = e.get("intHomeScore"), e.get("intAwayScore")
     when = e.get("strTimestamp") or f"{e.get('dateEvent')}T{e.get('strTime') or '12:00:00'}"
     when = when.replace(" ", "T")
     if not when.endswith("Z") and "+" not in when[10:]:
         when += "+00:00"
-    done = hs not in (None, "") and as_ not in (None, "") and (e.get("strStatus") or "FT") not in ("NS", "Not Started", "Postponed")
+    st = str(e.get("strStatus") or "").strip().upper()
+    old = datetime.fromisoformat(when.replace("Z", "+00:00")) < datetime.now(timezone.utc) - timedelta(hours=4)
+    done = hs not in (None, "") and as_ not in (None, "") and st not in NOT_FINAL and (st in FINAL or old)
     return {"id": e["idEvent"], "date": when.replace("Z", "+00:00"), "home": e["strHomeTeam"], "away": e["strAwayTeam"],
             "hg": int(hs) if done else None, "ag": int(as_) if done else None, "done": bool(done),
-            **({"et": True} if str(e.get("strStatus") or "").upper() in ("AET", "PEN", "AP", "ET", "P") else {}),
+            "st": st, **({"et": True} if st in ("AET", "PEN", "AP") else {}),
             "round": e.get("intRound"), "home_logo": e.get("strHomeTeamBadge"), "away_logo": e.get("strAwayTeamBadge")}
 
 
@@ -93,7 +113,7 @@ def update_league(lid: str, current: str, max_round: int = 50, cup: bool = False
             for r in (CUP_ROUNDS if cup else range(1, max_round + 1)):
                 k = str(r)
                 have = cache.get(k)
-                if have and all(x["done"] or datetime.fromisoformat(x["date"]) < now - timedelta(days=4) for x in have):
+                if have and all(_closed(x, now) for x in have):
                     empty = 0
                     continue
                 if not have and empties.get(k) == today:
@@ -225,17 +245,19 @@ def update(budget_s: int = 600, extra_sync: list[str] = ()) -> list[str]:
         s["next"] = _row(ev[0])["date"] if ev else None
         s["checked"] = today
         STATE.write_text(json.dumps(st, indent=0), encoding="utf-8")
-    def pending(lid):  # partidos ya jugados cuyo resultado todavía no bajó (para liquidar el historial)
-        return any(not r["done"] and now - timedelta(days=4) <= datetime.fromisoformat(r["date"]) <= now for r in load(lid))
+    def pending(lid, wait=0.0):  # partidos ya jugados cuyo resultado todavía no bajó (para liquidar el historial)
+        return any(not _closed(r, now) and datetime.fromisoformat(r["date"]) + timedelta(hours=wait) <= now for r in load(lid))
     active = [lid for lid in TARGETS if ((st.get(lid) or {}).get("next")
               and datetime.fromisoformat(st[lid]["next"]) <= now + timedelta(days=ACTIVE_DAYS)) or pending(lid)]
-    for lid in active + ["_extra"]:
+    ended = {lid for lid in active if pending(lid, 1.8)}   # ya deberían haber terminado: primero estas y en cada actualización
+    for lid in sorted(active, key=lambda x: x not in ended) + ["_extra"]:
         for x in ([lid] + TARGETS[lid][2]) if lid in TARGETS else list(extra_sync):
             if time.time() - t0 > budget_s:
                 print("TheSportsDB: tiempo agotado, sigue en la próxima actualización")
                 break
             s = st.setdefault(x, {})
-            every = 6 if x == lid else 24   # la competencia que juega cada 6 h; sus ligas de apoyo una vez al día
+            # la competencia que juega cada 6 h (cada hora si espera un resultado); sus ligas de apoyo una vez al día
+            every = 0.7 if x in ended else 6 if x == lid else 24
             if s.get("synced") and (now - datetime.fromisoformat(s["synced"])).total_seconds() < every * 3600:
                 continue
             season = _season_of(x)

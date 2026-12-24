@@ -151,7 +151,7 @@ def coverage_check(fut) -> list[str]:
     for slug, evs in ups.items():
         for e in evs:
             t = datetime.fromisoformat(e["date"].replace("Z", "+00:00"))
-            if t < now + timedelta(minutes=15):
+            if not now + timedelta(minutes=15) <= t <= now + timedelta(hours=71):   # más allá, la página aún no los calcula
                 continue
             ok = any(abs((t - k).total_seconds()) < 6 * 3600 and
                      max(_sim(e["home"], h), _sim(e["home"], ALIAS.get(h, h))) >= 0.6 and
@@ -219,6 +219,7 @@ def main() -> None:
             fut["matches"] = sorted(fut["matches"] + espn_extra, key=lambda m: m["kickoff"])
             import logos
             print("Escudos de fútbol:", logos.attach(fut))
+            print("Partidos de football-data con id de ESPN:", espn_soccer.attach_ids(fut["matches"]))
             import lineups
             lineups.attach(fut)
             coverage = coverage_check(fut)

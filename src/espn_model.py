@@ -17,6 +17,7 @@ from common import CONFIG, ECUADOR, devig, ev, fair_odds, r3, devig_1x2
 from football import MATCH_STATS, fit_counts, fit_goals, goal_markets, score_matrix, stat_markets
 
 MIN_GAMES = 30
+MIN_COVER = 0.6   # parte de los partidos de la liga con estadísticas en ESPN para poder comprobar una apuesta
 CALIB = json.loads((CONFIG / "small_calib.json").read_text(encoding="utf-8"))
 FAM_1X2 = ("1", "X", "2", "1X", "X2", "12")
 FAM_TEAM = ("home_scores", "away_scores", "home_o15", "away_o15")   # goles de un equipo: corrección más suave
@@ -152,12 +153,13 @@ def run() -> list[dict]:
         fits = fits_cache[pool]
         if not fits:
             continue
-        gf = fits["goals"]
+        gf, cov = fits["goals"], None
         for r in upcoming:
             home, away = r["home"], r["away"]
             if home not in gf["idx"] or away not in gf["idx"]:
                 continue
             i, j = gf["idx"][home], gf["idx"][away]
+            cov = cov or E.coverage(slug)
             neutral = slug in ("fifa.world", "uefa.euro", "conmebol.america", "concacaf.gold", "caf.nations",
                                "fifa.cwc", "uefa.super_cup", "fifa.intercontinental_cup", "esp.super_cup", "ita.super_cup")
             ha = 0.0 if neutral else gf["home"]
@@ -171,6 +173,8 @@ def run() -> list[dict]:
                 if f:
                     s = stat_markets(f, home, away, spec, None, fav=abs(gm["1"] - gm["2"]))
                     if s:
+                        if cov[k] < MIN_COVER:   # se calcula con otros partidos, pero de este quizá no se sepa el dato final
+                            s["verif"] = False
                         stats[k] = s
             picks, mkt = _picks(gm, r.get("odds") or {}, home, away)
             out.append({

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -45,6 +46,14 @@ def get(url: str, params: dict | None = None, tries: int = 4, timeout: int = 30)
             last = e
         time.sleep(1.5 * (i + 1))
     raise last  # type: ignore[misc]
+
+
+_OFF = re.compile("CANCEL|POSTPON|ABANDON|SUSPEND|FORFEIT")
+
+
+def espn_ended(st: dict) -> bool:
+    """Partido de ESPN jugado hasta el final. Uno cancelado o suspendido no vale aunque ESPN lo dé por cerrado."""
+    return bool(st.get("completed")) and not _OFF.search(st.get("name") or "")
 
 
 def now_ec() -> datetime:

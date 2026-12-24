@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 
 import requests
 
@@ -19,7 +20,10 @@ ALIAS = {"Ath Bilbao": "Athletic Club", "Ath Madrid": "Atlético Madrid", "Socie
          "M'gladbach": "Borussia Mönchengladbach", "Ein Frankfurt": "Eintracht Frankfurt", "Leverkusen": "Bayer Leverkusen",
          "FC Koln": "FC Cologne", "Paris SG": "Paris Saint-Germain", "Inter": "Internazionale", "Milan": "AC Milan",
          "Sp Lisbon": "Sporting CP", "Sp Braga": "Braga", "Univ. Craiova": "Universitatea Craiova", "Otelul": "Otelul Galati",
-         "PSV Eindhoven": "PSV Eindhoven", "Celta B": "RC Celta Fortuna"}
+         "PSV Eindhoven": "PSV Eindhoven", "Celta B": "RC Celta Fortuna",
+         "Hearts": "Heart of Midlothian", "Buyuksehyr": "Istanbul Basaksehir", "La Coruna": "Deportivo", "Rennes": "Stade Rennais",
+         "UNAM Pumas": "Pumas UNAM", "Los Angeles FC": "LAFC", "New York Red Bulls": "Red Bull New York",
+         "Oud-Heverlee Leuven": "OH Leuven", "SK Rapid": "Rapid Vienna", "Aarhus": "AGF", "FC Copenhagen": "F.C. København", "HamKam": "Hamarkameratene"}
 
 # Equipos que no están en ESPN ni en TheSportsDB: escudo de Wikipedia, comprobado a mano ("div|equipo")
 MANUAL = {
@@ -64,6 +68,20 @@ def _league_teams(slug, cache):
     return cache[slug]
 
 
+def _cup_teams(cup):
+    """Escudos de los equipos de las ligas en las que se apoya una copa de Wikipedia. En algunas jornadas TheSportsDB
+    los trae cambiados de equipo: vale el que más se repite."""
+    import sportsdb
+    import wikicups
+    seen: dict[str, Counter] = {}
+    for x in wikicups.CUPS[cup][4]:
+        for r in sportsdb.load(x):
+            for s in ("home", "away"):
+                if r.get(f"{s}_logo"):
+                    seen.setdefault(r[s], Counter())[r[f"{s}_logo"]] += 1
+    return {t: c.most_common(1)[0][0] for t, c in seen.items()}
+
+
 def _ok_suffix(a, b):
     """Un equipo B / sub-21 / femenino solo toma el escudo de otro igual (y al revés)."""
     return {x.upper() for x in RESERVE.findall(a)} == {x.upper() for x in RESERVE.findall(b)}
@@ -84,11 +102,15 @@ def attach(fut: dict | None) -> int:
                 m[f"{s}_logo"] = MANUAL[key]
                 n += 1
                 continue
-            if key not in cache:
+            if not cache.get(key):   # los que no se encontraron se vuelven a buscar
                 idx = idx if idx is not None else _index()
                 slug = DIV_ESPN.get(m.get("div"), m.get("div") or "")
+                if slug.startswith("wiki."):   # copas de Wikipedia: escudos de su liga (TheSportsDB) y de ESPN del mismo país
+                    own, slug = _cup_teams(slug[5:]), slug[5:].split("_")[0] + ".1"
+                    pools = [(own, 0.85), (_league_teams(slug, teams), 0.85)]
+                else:
+                    pools = [(_league_teams(slug, teams), 0.8), (idx.get(slug, {}), 0.8)]
                 country = slug.split(".")[0]
-                pools = [(_league_teams(slug, teams), 0.8), (idx.get(slug, {}), 0.8)]
                 pools += [(pool, 0.85) for sl, pool in idx.items() if sl.split(".")[0] == country and sl != slug]
                 pools += [(pool, 0.92) for sl, pool in idx.items() if sl.startswith(INTL)]
                 best = None

@@ -138,7 +138,7 @@ def all_legs(nba, fut, extra, days=0) -> list[dict]:
                 out.append(_cand("Fútbol", ev_, m["kickoff"], "Goles / resultado", lab, p, src, tier, sp, fids))
         for k in STAT_OK:
             s = (m.get("stats") or {}).get(k)
-            if not s:
+            if not s or s.get("verif") is False:   # si luego no se puede comprobar, no entra
                 continue
             best = None
             for side, who in (("total", "total"), ("home", m["home"]), ("away", m["away"])):
