@@ -85,7 +85,7 @@ def _leg(p):
     return {"sport": p["sport"], "event": p["event"], "league": p.get("league"), "when": p["when"], "market": p["market"],
             "pick": p["pick"], "odds": p["odds"], "book": p.get("book"), "prob": p["prob"],
             "prob_model": p.get("prob_model"), "mkt_prob": p["mkt_prob"], "fair": round(1 / p["prob"], 2),
-            "ev": round(p["prob"] * p["odds"] - 1, 3), "spec": p.get("spec"), "ids": p.get("ids")}
+            "ev": round(p["prob"] * p["odds"] - 1, 3), "tier": p.get("tier"), "spec": p.get("spec"), "ids": p.get("ids")}
 
 
 # ------------------------------------------------------------------ todos los mercados del modelo

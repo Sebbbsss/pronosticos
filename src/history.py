@@ -37,7 +37,7 @@ US_PATH = {"NBA": "basketball/nba", "NFL": "football/nfl", "NHL": "hockey/nhl", 
 
 
 def _leg(l: dict) -> dict:
-    keep = ("sport", "event", "league", "when", "market", "pick", "odds", "book", "prob", "mkt_prob", "spec", "ids", "src")
+    keep = ("sport", "event", "league", "when", "market", "pick", "odds", "book", "prob", "mkt_prob", "spec", "ids", "src", "tier")
     return {k: l[k] for k in keep if l.get(k) is not None}
 
 
@@ -468,6 +468,14 @@ def summary(h: dict) -> dict:
     return {"updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), **_stats(es), "stages": stages}
 
 
+def _tier(e: dict, l: dict) -> int:
+    """1 = mercado + modelo, 2 = solo modelo. Los registros de antes del 24-12-2026 no lo guardaban: las sugeridas y la de
+    cuotas reales solo salen de picks con referencia de mercado, y las demás dejaron `src` o `mkt_prob`."""
+    if l.get("tier"):
+        return l["tier"]
+    return 1 if e["kind"] in ("sugerida", "dia_cuotas") or l.get("mkt_prob") is not None or str(l.get("src")).startswith("mercado") else 2
+
+
 def _stats(es: list) -> dict:
     es = [e for e in es if not e.get("repeat")]
 
@@ -494,7 +502,7 @@ def _stats(es: list) -> dict:
     recent = sorted(es, key=lambda e: e["created"], reverse=True)[:120]
     slim = [{k: e.get(k) for k in ("kind", "created", "day", "odds", "prob", "min_odds", "status", "profit", "odds_assumed", "warning")}
             | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "when", "spec", "logos", *OUTCOME) if l.get(k) is not None}
-                        for l in e["legs"]]}
+                        | {"tier": _tier(e, l)} for l in e["legs"]]}
             for e in recent]
     return {"total": agg(es), "by_kind": by_kind,
             "by_sport": by_sport, "by_market": by_market, "by_consensus": by_cons, "curve": curve, "recent": slim}

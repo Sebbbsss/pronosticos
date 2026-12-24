@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 import net
 from common import env, safe, when
 
-URL = "https://v3.football.api-sports.io/fixtures"
+BASE = "https://v3.football.api-sports.io"
 DONE = {"FT", "AET", "PEN"}
 # país en la página -> país en API-Football
 COUNTRY = {"Alemania": "Germany", "Arabia Saudita": "Saudi-Arabia", "Argentina": "Argentina", "Australia": "Australia", "Austria": "Austria",
@@ -66,13 +66,24 @@ def day(d: str) -> list[dict]:
     if d not in _days:
         _days[d] = []
         key = env("API_FOOTBALL_KEY")
-        j = net.try_fetch(URL, {"date": d}, headers={"x-apisports-key": key}, timeout=(6, 40)) if key else None
+        j = net.try_fetch(f"{BASE}/fixtures", {"date": d}, headers={"x-apisports-key": key}, timeout=(6, 40)) if key else None
         if j and j.get("errors"):   # contesta 200 también cuando se acabó la cuota o la fecha está fuera del plan
             print("API-Football:", d, j["errors"])
             net.odd("API-Football", "sin cuota o fuera del plan gratis")
         elif j:
             _days[d] = [r for f in j.get("response") or [] if (r := safe(_row, f))]
     return _days[d]
+
+
+def check() -> None:
+    """Una vez al día mira que la clave siga valiendo (no gasta consultas): esto solo se usa cuando otra fuente falla, y si
+    estuviera roto no se notaría hasta entonces. La respuesta trae datos de la cuenta: ni se guarda ni se imprime."""
+    key, last = env("API_FOOTBALL_KEY"), net.last_ok("API-Football")
+    if not key or (last and datetime.now(timezone.utc) - last < timedelta(hours=20)):
+        return
+    j = net.try_fetch(f"{BASE}/status", headers={"x-apisports-key": key}, tries=1)   # si no, mañana será otro día: no se espera
+    if j and (j.get("errors") or not j.get("response")):
+        net.odd("API-Football", "clave rechazada")
 
 
 def result(country: str | None, home: str, away: str, at: datetime) -> dict | None:

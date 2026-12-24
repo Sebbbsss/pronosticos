@@ -79,6 +79,7 @@ def blended(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: 
         p["spec"], p["ids"] = specs.spec_of(p), specs.ids_of(p)
         # Mezcla modelo + mercado sin margen (el mercado ya incluye lesiones y noticias que el modelo no ve).
         p["prob_model"], p["ev_model"] = p["prob"], p["ev"]
+        p["tier"] = 2 if p.get("mkt_prob") is None else 1   # 1 = mercado + modelo, 2 = solo modelo (la etiqueta de color de la página)
         if p.get("mkt_prob") is not None:
             ev_mkt = p["mkt_prob"] * p["odds"] - 1
             if ev_mkt > 0.15:
@@ -329,6 +330,9 @@ def main() -> None:
         print("Registros ilegibles que se saltaron:", dict(skipped))
     if sum(skipped.values()) >= MANY_BAD:
         errors.append(f"Datos ilegibles: {sum(skipped.values())}")
+    with step("API-Football", errors):
+        import api_football
+        api_football.check()
     missing = [n for k, n in SECRETS.items() if not env(k)]   # sin clave esa fuente no se usa: que se sepa
     if missing:
         print("FALTA LA CLAVE de", " y ".join(missing))
