@@ -285,11 +285,14 @@ def main() -> None:
     import daily
     import history
     import odds_api
-    fixed, house = None, None
+    fixed, house, again = None, None, set()
     with step("Combinada del día", errors):
         fixed = history.fixed("dia_todos")
+    with step("Precio de 1xBet", errors):
+        import onexbet
+        again = onexbet.Prices(nba, extra).late(fixed["display"]["legs"]) if fixed else again
     with step("The Odds API", errors):  # mejores cuotas entre casas
-        odds_api.update(combo=not fixed)
+        odds_api.update(combo=not fixed, again=again)
     with step("Cuotas de varias casas", errors):   # con las recién pedidas o, si no responde, con las últimas guardadas
         print(f"The Odds API: {odds_api.enrich_nba(nba)} NBA y {odds_api.enrich_football(fut)} fútbol con cuotas de varias casas")
         print("The Odds API:", {k: odds_api.enrich_nba(v, KEYS[k]) for k, v in extra.items()}, "tenis", odds_api.enrich_tennis(ten))
@@ -320,7 +323,6 @@ def main() -> None:
     with step("Combinada del día", errors):
         dd.update(daily.double(allp))
     with step("Precio de 1xBet", errors):   # sin él, la combinada se elige como si no hubiera precios
-        import onexbet
         house = onexbet.prices(nba, fut, extra, fixed)
     with step("Combinada del día", errors):
         dd["all"] = daily.all_markets(nba, fut, extra, house=house)

@@ -30,12 +30,13 @@ de la actualización anterior (`*.bak`).
 
 `src/onexbet.py` busca lo que paga 1xBet, la única casa de las que se usan que está en los datos. Entre los pares que tienen
 precio, la combinada de «Todos los mercados» es el que mejor paga para su probabilidad; sin precios, el más probable. La pareja
-queda fija con la primera publicación del día, pero la probabilidad, la mínima y el precio se renuevan cada hora hasta que
-empieza el primer partido, siempre los tres del mismo momento. El Historial cuenta la mínima de la primera publicación y apunta
-al lado lo que pagaba 1xBet.
+queda fija con la primera publicación del día, pero en la última hora y media antes del primer partido se vuelven a pedir sus
+cuotas y cambian la probabilidad, la mínima y el precio, siempre los tres del mismo momento. El Historial cuenta la mínima de la
+primera publicación y apunta al lado lo que pagaba 1xBet.
 
 Los 500 créditos del mes se reparten por días de Ecuador (sábado y domingo, el doble) y, antes de elegir la combinada, hasta un
-tercio de los de hoy se guarda para preguntar partido a partido.
+tercio de los de hoy se guarda para preguntar partido a partido. La consulta de antes del partido se hace aunque ya no queden
+para ese día (6 créditos como mucho).
 
 ## Correr en local
 

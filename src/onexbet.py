@@ -10,6 +10,9 @@ el mejor pierde 5 de cada 100 y el del medio 9. A la mínima (1.03) no llegaba n
 
 Un precio solo se puede juzgar con la probabilidad de ese mismo momento: si un equipo pierde a un titular su cuota sube, y con
 la probabilidad de antes parecería que la casa paga de más. Por eso los dos tienen que ser de la misma tanda (SYNC).
+
+La combinada sale a las 06:43 y las cuotas de una liga no se repiten hasta seis horas después, así que las de sus partidos se
+piden otra vez poco antes de que empiece el primero (LAST), aunque se pase del reparto del día: son 6 créditos como mucho.
 """
 from __future__ import annotations
 
@@ -23,7 +26,8 @@ from common import DATA, intact, read_json, safe, when, write_json
 KEY, NAME = "onexbet", "1xBet"
 FILE = DATA / "odds" / "casa" / "onexbet.json"   # en su carpeta: data/odds/*.json son las cuotas de cada liga
 OLD = timedelta(hours=15)   # un precio de hace más ya no dice nada
-SYNC = timedelta(hours=2)   # entre el precio de 1xBet y las cuotas de las que sale la probabilidad
+SYNC = timedelta(minutes=80)   # entre el precio de 1xBet y las cuotas de las que sale la probabilidad
+LAST = timedelta(minutes=90)   # con una actualización por hora, siempre cae al menos una dentro. Más que SYNC: también se pregunta otra vez
 ASK = {"double_chance": "double_chance", "totals": "alternate_totals", "btts": "btts"}   # lo que se pregunta partido a partido
 # Las otras líneas de goles solo las tiene donde menos cobra: 3 de 3 partidos de la Premier League y 0 de 19 de las demás
 LINES = 1.04
@@ -85,6 +89,16 @@ class Prices:
         e = self._event(l)
         return bool(e and safe(_market, l, e))
 
+    def open(self, legs: list[dict]) -> bool:
+        """¿Siguen sin empezar todos sus partidos y puede tener 1xBet el precio de todos? Si falta uno, el otro no dice nada."""
+        return all(when(l["when"]) > self.now and self.has(l) for l in legs)
+
+    def late(self, legs: list[dict]) -> set:
+        """Ligas de una combinada que toca pedir otra vez: empieza pronto y sus cuotas ya tienen un rato."""
+        if not self.open(legs) or min(when(l["when"]) for l in legs) - self.now > LAST:
+            return set()
+        return {e["sport_key"] for e in map(self._event, legs) if self.now - when(e["_at"]) > LAST}
+
     def _quotes(self, e: dict) -> list[tuple[str, str, list]]:
         """[(mercado, hora, resultados)] de 1xBet en un partido."""
         b = next((b for b in e["bookmakers"] if b["key"] == KEY), {"markets": []})
@@ -127,9 +141,9 @@ class Prices:
         h = next((outs for k, _, outs in self._quotes(e) if k == "h2h"), [])
         return sum(1 / o["price"] for o in h) if len(h) > 1 else None
 
-    def ask(self, legs: list[dict]) -> None:
+    def ask(self, legs: list[dict], least: int = 0) -> None:
         """Pregunta lo que falta para estas selecciones, primero en los partidos donde menos margen cobra, con los créditos
-        que quedan para hoy."""
+        que quedan para hoy (`least`: con estos aunque hoy ya no queden)."""
         need: dict = {}
         for l in legs:
             e = self._event(l)
@@ -139,7 +153,7 @@ class Prices:
                 continue
             if ASK[w[0]] not in {k for k, _, _ in self._quotes(e)}:   # si ya se preguntó y no lo tiene, no se repite
                 need.setdefault(e["id"], (mg, e, set()))[2].add(ASK[w[0]])
-        left = first = min(odds_api.ASK_MAX, odds_api.credits())
+        left = first = min(odds_api.ASK_MAX, odds_api.credits(least))
         n, remaining = 0, None
         for _, e, mks in sorted(need.values(), key=lambda x: x[0])[:MAX_CALLS]:
             if left < 1:
@@ -170,8 +184,8 @@ def prices(nba: dict | None, fut: dict | None, extra: dict | None, fixed: dict |
     selecciones entre las que se va a elegir."""
     import daily
     p = Prices(nba, extra)
-    legs = fixed["display"]["legs"] if fixed else daily.all_legs(nba, fut, extra)
-    # de la que ya salió hace falta el precio de todas: si una no lo puede tener, el de la otra no dice nada
-    if not fixed or all(when(l["when"]) > p.now and p.has(l) for l in legs):
-        p.ask(legs)
+    if not fixed:
+        p.ask(daily.all_legs(nba, fut, extra))
+    elif p.open(legs := fixed["display"]["legs"]):
+        p.ask(legs, least=len(legs))
     return p

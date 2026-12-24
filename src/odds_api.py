@@ -71,12 +71,12 @@ def _today(now: datetime) -> str:
     return now.astimezone(ECUADOR).date().isoformat()
 
 
-def credits() -> int:
-    """Los que quedan para hoy después de lo ya pedido; 0 si no se sabe."""
+def credits(least: int = 0) -> int:
+    """Los que quedan para hoy después de lo ya pedido; 0 si no se sabe. `least`: los que se pueden usar aunque hoy no queden."""
     st, now = _state(), datetime.now(timezone.utc)
     if not _key() or not isinstance(st.get("left"), int):
         return 0
-    return _budget(now, st["left"], st["spent"].get(_today(now), 0))
+    return max(_budget(now, st["left"], st["spent"].get(_today(now), 0)), min(least, st["left"] - RESERVE))
 
 
 def charge(cost: int, remaining: int | None) -> None:
@@ -87,8 +87,9 @@ def charge(cost: int, remaining: int | None) -> None:
     write_json(STATE, st)
 
 
-def update(combo: bool = False) -> None:
-    """`combo`: hoy todavía hay que elegir la combinada del día, y se guardan créditos para preguntar cuánto la paga 1xBet."""
+def update(combo: bool = False, again=()) -> None:
+    """`combo`: hoy todavía hay que elegir la combinada del día, y se guardan créditos para preguntar cuánto la paga 1xBet.
+    `again`: ligas que se piden otra vez ya, aunque se pase del reparto de hoy (los días siguientes tocan a algo menos)."""
     if not _key():
         print("The Odds API: sin clave, se omite"); return
     st = _state()
@@ -108,7 +109,7 @@ def update(combo: bool = False) -> None:
     for k in keys:
         last = safe(when, st["fetched"].get(k)) if st["fetched"].get(k) else None
         age = (now - last).total_seconds() / 3600 if last else 999
-        if age < REFRESH_H:
+        if age < REFRESH_H and k not in again:
             continue
         try:
             evs, _ = _get(f"/sports/{k}/events", commenceTimeTo=horizon)
@@ -117,13 +118,13 @@ def update(combo: bool = False) -> None:
         n = len(evs or [])
         if n:
             # primero lo que hoy no se ha pedido, por prioridad; repetir algo, solo si sobra presupuesto
-            cand.append((last is not None and _today(last) == today, PRIORITY.get(k, 5 if k.startswith("tennis") else 9), -n, k))
+            cand.append((k not in again, last is not None and _today(last) == today, PRIORITY.get(k, 5 if k.startswith("tennis") else 9), -n, k))
     cand.sort()
     spent = 0
-    for _, _, _, k in cand:
+    for *_, k in cand:
         markets = ("h2h,spreads,totals" if k in SPORT_KEY.values() else "h2h" if k.startswith("tennis") else "h2h,totals")
         cost = len(markets.split(","))
-        if spent + cost > budget:
+        if spent + cost > budget and (k not in again or cost > remaining - RESERVE):
             continue
         try:
             data, rem = _get(f"/sports/{k}/odds", regions=REGION, markets=markets, oddsFormat="decimal",

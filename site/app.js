@@ -1939,9 +1939,12 @@ const houseCls = (c) => { const o = housePays(c); return !o ? "" : o >= c.min_od
 function houseNote(c) {
   if (!c.house) return "";
   const o = housePays(c), k = houseCls(c), lose = Math.round((1 - c.prob * o) * 100), at = c.house.at;
+  // onexbet.py (LAST) pide otra vez las cuotas en los 90 minutos antes del primer partido, si las que hay ya tienen un rato
+  const first = Math.min(...c.legs.map((l) => Date.parse(l.when))), again = Date.now() < first - 90 * 60e3 && Date.parse(at) < first - 180 * 60e3;
   if (!o) return `<p class="house">1xBet ${c.legs.some((l) => l.house) ? "solo tiene precio para una de las dos" : "no tiene precio en los datos para estos partidos"}. Compara tu casa con la mínima.</p>`;
   return `<p class="house"><b class="${k}">1xBet ${k === "pos" ? "llega" : k ? "no llega" : "no llega por poco"}: paga ${dec(o)}</b>${Date.parse(at) ? ` (${isToday(at) ? "" : "ayer "}a las ${hhmm(at)})` : ""}.${
-    k === "pos" ? "" : k ? ` A ese precio se ${lose > 1 ? `pierden unos $${lose}` : "pierde $1 o menos"} de cada $100 a la larga.` : " A ese precio, a la larga ni ganas ni pierdes."}</p>`;
+    k === "pos" ? "" : k ? ` A ese precio se ${lose > 1 ? `pierden unos $${lose}` : "pierde $1 o menos"} de cada $100 a la larga.` : " A ese precio, a la larga ni ganas ni pierdes."}${
+    again ? " Se vuelve a mirar cerca de una hora antes del primer partido." : ""}</p>`;
 }
 // «La aposté» de una combinada del día: con la cuota de 1xBet si se sabe y no sueles apostar en otra casa
 function betDaily(c, odds) {
@@ -1982,7 +1985,7 @@ function drawDaily(d) {
         + note(`${TAGS[2]} No hay cuotas del mercado para esa selección y la probabilidad sale solo del modelo. En 5.265 partidos pasados de ligas sin cuotas, prometían 83% y se cumplió el 82%.`)
         + note(m === "multi" ? "Los datos no traen la cuota de tu casa para estos mercados: por eso se da la mínima (Mín.)."
           : "1xBet es la única de tus casas que está en los datos. Tiene la NBA y las ligas medianas y grandes, pero no «Marca el…», córners, tarjetas ni jugadores. Con las demás, compara tú con la mínima (Mín.).")
-        + (m === "multi" ? "" : note("Hasta que empieza el primer partido, la probabilidad, la mínima y el precio se renuevan cada hora: si un equipo llega peor, su cuota sube y la mínima también."))}${note(`Queda fija con su primera publicación de la mañana y se liquida sola en el Historial${m === "all" ? ", a la mínima de esa primera publicación" : ""}.`)}</details>`;
+        + (m === "multi" ? "" : note("Cerca de una hora antes del primer partido se vuelven a mirar la probabilidad, la mínima y el precio: si un equipo llega peor, su cuota sube y la mínima también. Es el mejor momento para decidir."))}${note(`Queda fija con su primera publicación de la mañana y se liquida sola en el Historial${m === "all" ? ", a la mínima de esa primera publicación" : ""}.`)}</details>`;
   $$(".daily-seg button", box).forEach((x) => (x.onclick = () => { S.dailyMode = x.dataset.m; renderDaily(d); }));
   if ($("#daily-bet")) $("#daily-bet").onclick = () => betDaily(b, odds);
   if ($("#daily-add")) $("#daily-add").onclick = () => b.legs.forEach((l) => {
