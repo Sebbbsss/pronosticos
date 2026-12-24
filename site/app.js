@@ -46,8 +46,9 @@ const FLAGS = { "Inglaterra": "gb-eng", "Escocia": "gb-sct", "Gales": "gb-wls", 
   "Moldavia": "md", "Kazajistán": "kz", "Catar": "qa", "Emiratos Árabes Unidos": "ae", "Egipto": "eg", "Canadá": "ca", "Nicaragua": "ni", "Chipre": "cy",
   "Israel": "il", "Costa Rica": "cr", "Sudáfrica": "za" };
 const flag = (c) => (FLAGS[c] ? `<img class="flag" src="https://flagcdn.com/w40/${FLAGS[c]}.png" data-n="${esc(initials(c))}" alt="" loading="lazy">` : "");
-// versión ligera de cada escudo (los originales pesan 40-100 KB y tardaban en salir)
-const small = (u) => (/^https:\/\/a\.espncdn\.com\/i\//.test(u) ? `https://a.espncdn.com/combiner/i?img=${u.slice("https://a.espncdn.com".length)}&w=80&h=80` : /^https:\/\/r2\.thesportsdb\.com\/.*\.png$/.test(u) ? u + "/tiny" : u);
+// versión ligera de cada escudo (los originales pesan 40-100 KB y tardaban en salir) y, en ESPN, la de fondo oscuro: Juventus o Tottenham no se veían
+const noDark = new Set(); // los que no la tienen
+const small = (u) => (/^https:\/\/a\.espncdn\.com\/i\//.test(u) ? `https://a.espncdn.com/combiner/i?img=${u.slice("https://a.espncdn.com".length).replace("/500/", noDark.has(u) ? "/500/" : "/500-dark/")}&w=80&h=80` : /^https:\/\/r2\.thesportsdb\.com\/.*\.png$/.test(u) ? u + "/tiny" : u);
 const hue = (n) => [...String(n)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
 const dot = (n) => `<span class="dot" style="--h:${hue(n)}">${esc(initials(n))}</span>`;
 const logo = (url, name) => (url ? `<img class="logo" src="${esc(small(url))}" data-n="${esc(name)}" data-o="${esc(url)}" alt="" decoding="async">` : dot(name));
@@ -55,7 +56,8 @@ const logo = (url, name) => (url ? `<img class="logo" src="${esc(small(url))}" d
 document.addEventListener("error", (e) => { const i = e.target;
   if (i.matches?.("img.flag")) return i.replaceWith(i.dataset.n);
   if (!i.matches?.("img.logo")) return;
-  if (i.dataset.o && i.src !== i.dataset.o) { i.src = i.dataset.o; delete i.dataset.o; } else i.outerHTML = dot(i.dataset.n); }, true);
+  if (/500-dark/.test(i.src)) { noDark.add(i.dataset.o); i.src = small(i.dataset.o); }
+  else if (i.dataset.o && i.src !== i.dataset.o) { i.src = i.dataset.o; delete i.dataset.o; } else i.outerHTML = dot(i.dataset.n); }, true);
 // escudos de un partido a partir de su clave "deporte|partido" (vacío si ya no está en la lista)
 const crests = (key) => {
   const e = S.events?.find((x) => x.vkey === key), two = e && (e.homeLogo || e.awayLogo) ? [logo(e.homeLogo, e.home), logo(e.awayLogo, e.away)] : [];
@@ -345,11 +347,11 @@ function select(id, scroll = true) {
 
 // ---------- detalle ----------
 function viewsOf(e) {
-  const last = ["Últimos 5", formTab], value = ["Value", valueTab], players = ["Jugadores", nbaPlayers];
-  const VIEWS = { nba: [["Mercados", nbaMarkets], last, players, value],
-    futbol: [["Mercados", futMarkets], last, ["Bet Builder", futBuilder], ["Estadísticas", futStats], ["Jugadores", futPlayers], value],
+  const last = ["Últimos 5", formTab], table = ["Posiciones", tableTab], value = ["Value", valueTab], players = ["Jugadores", nbaPlayers];
+  const VIEWS = { nba: [["Mercados", nbaMarkets], last, table, players, value],
+    futbol: [["Mercados", futMarkets], last, table, ["Bet Builder", futBuilder], ["Estadísticas", futStats], ["Jugadores", futPlayers], value],
     tenis: [["Mercados", tenMarkets], last, value] };
-  return VIEWS[e.sport] || [["Mercados", usMarkets], last, ...(e.raw.players ? [players] : []), value];
+  return VIEWS[e.sport] || [["Mercados", usMarkets], last, table, ...(e.raw.players ? [players] : []), value];
 }
 function renderDetail(e) {
   const [h, d, a] = e.p;
@@ -370,10 +372,12 @@ function renderDetail(e) {
     <div class="d-body" id="d-body"></div>`;
   paintHead(e);
   $("#back").onclick = () => document.body.classList.remove("show-detail");
+  const bar = $(".tabs"), more = () => bar.classList.toggle("more", bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 14);
+  bar.onscroll = more; new ResizeObserver(more).observe(bar); document.fonts?.ready.then(more);
   const body = $("#d-body"), show = (i) => attempt(() => { S.view = `${e.sport}|${tabs[i]}`; conf[i][1](body, e); houseBar(body, e); secAll(); }, body);
   $$(".tabs button").forEach((b) => (b.onclick = () => {
     $$(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-    const bar = b.parentElement, l = b.offsetLeft - bar.offsetLeft, r = l + b.offsetWidth + 24; // entera, y que asome la siguiente
+    const l = b.offsetLeft - bar.offsetLeft, r = l + b.offsetWidth + 52; // entera, sin que la tape el desvanecido
     if (l < bar.scrollLeft) bar.scrollLeft = l - 24; else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = r - bar.clientWidth;
     show(+b.dataset.t);
   }));
@@ -667,8 +671,8 @@ const plTabs = (e, stats, labels) => `<div class="seg pl-seg" role="group" aria-
 // otro toque la invierte. Los que no tienen dato van siempre al final, y los empates, por la proyección
 const PL_TOP = 10, PL_HOW = "Toca el título de una columna para ordenar por ella; otro toque la invierte.";
 const avg = (l) => (l?.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
-function plSort(rows, cols) {
-  const { by, up } = S.pl, of = (cols.find((c) => c[0] === by) || cols[2])[2], no = (v) => v == null || v !== v;
+function plSort(rows, cols, { by, up } = S.pl) {
+  const of = (cols.find((c) => c[0] === by) || cols[2])[2], no = (v) => v == null || v !== v;
   return rows.map((r) => [of(r), r]).sort(([x], [y]) => no(x) - no(y) || (no(x) ? 0 : (typeof x === "string" ? x.localeCompare(y, "es") : x - y) * (up ? 1 : -1))).map((r) => r[1]);
 }
 const plHead = (cols) => `<tr>${cols.map(([k, t], i) => { const on = k === S.pl.by;
@@ -755,14 +759,19 @@ function futStats(body, e) {
 // ---------- últimos partidos y enfrentamientos ----------
 // form.json se pide al abrir la pestaña: t son los equipos [nombre, escudo], c las competiciones y m los partidos, con los últimos
 // de cada uno (h y a), los que jugaron entre ellos (v) y desde cuándo hay datos (s). Las filas las explica src/form.py
-async function formTab(body, e) {
+const formTab = (body, e) => lazyTab(body, e, "form", "Cargando resultados…", paintForm);
+// pestaña con datos propios: se piden la primera vez que se abre
+async function lazyTab(body, e, name, wait, paint) {
   const box = document.createElement("div");
-  box.innerHTML = `<div class="empty">Cargando resultados…</div>`;
+  box.innerHTML = `<div class="empty">${wait}</div>`;
   body.replaceChildren(box);
-  const f = await (S.form ??= load("form"));
-  if (!f) S.form = null; // se vuelve a intentar la próxima vez que se abra
-  if (box.isConnected) attempt(() => paintForm(box, e, f), box);
+  const f = await (LAZY[name] ??= load(name));
+  if (!f) delete LAZY[name]; // se vuelve a intentar la próxima vez que se abra
+  if (box.isConnected) attempt(() => paint(box, e, f), box);
 }
+const LAZY = {};
+// en form.json y tables.json, de los escudos de ESPN solo va el número
+const crestUrl = (id) => (/^\d+$/.test(id) ? `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png` : /^https:/.test(id) ? id : "");
 function paintForm(box, e, f) {
   const m = f?.m?.[e.key], ten = e.sport === "tenis", num = Number.isFinite, at = (d) => Date.parse(`${d}T12:00:00Z`);
   const rows = (l) => (Array.isArray(l) ? l : []).filter((r) => Array.isArray(r) && at(r[0]) && (ten ? typeof r[4] === "string" : num(r[4]) && num(r[5])));
@@ -776,7 +785,7 @@ function paintForm(box, e, f) {
   const extra = (r) => (r[6] === 1 ? sub("prórr.", "Hubo prórroga") : r[6] === 2 ? sub("pen.", "Se decidió en los penales") : "");
   const letter = (k) => `<td class="l10"><span class="${{ G: "hit", E: "eq" }[k] || ""}">${k}</span></td>`;
   const game = (r) => {
-    const t = f.t?.[r[3]], name = word(t?.[0]) || "?", id = word(t?.[1]), url = /^\d+$/.test(id) ? `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png` : /^https:/.test(id) ? id : "";
+    const t = f.t?.[r[3]], name = word(t?.[0]) || "?", url = crestUrl(word(t?.[1]));
     const day = `<td class="fd">${date(r[0])}${sub(Date.parse(e.when) - at(r[0]) > 300 * 864e5 ? r[0].slice(0, 4) : "")}</td>`;
     const who = `<td><div>${ten ? "" : logo(url, name)}<span title="${esc(name)}">${esc(name)}${sub(comp(r))}</span></div></td>`;
     return ten ? `<tr>${day}${who}<td class="fs">${esc(r[4])}</td>${letter(r[2] ? "G" : "P")}</tr>`
@@ -813,6 +822,94 @@ function paintForm(box, e, f) {
     ${sect("Entre ellos", V.length ? `<div class="cmp-head vs-h"><span>${esc(e.home)} ganó ${won}</span>${ties ? `<span>${plural(eq, "empate", "empates")}</span>` : ""}<span>${esc(e.away)} ganó ${lost}</span></div>
       <div class="cmp-bar">${[[won, "h"], [eq, "d"], [lost, "a"]].map(([k, c]) => (k ? `<i class="${c}" style="width:${(k / V.length) * 100}%"></i>` : "")).join("")}</div>
       <table class="f5 vs5${ten ? " ten" : ""}"><tbody>${V.map(met).join("")}</tbody></table>` : `<p class="note">Sin enfrentamientos ${since}.</p>`)}`;
+}
+
+// ---------- tabla de posiciones ----------
+// tables.json: las filas las explica src/standings.py. Cada columna: título, qué es, cómo se enseña y, si no es ese número, por qué se ordena
+const signed = (v, d = 0) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`;
+const TB_COL = {
+  pj: ["PJ", "Partidos jugados"], g: ["G", "Ganados"], e: ["E", "Empatados"], p: ["P", "Perdidos"], pp: ["PP", "Perdidos en la prórroga o en los penales: dan 1 punto"],
+  gf: ["Goles", "Goles a favor y en contra", (x) => `${x.gf}:${x.gc}`], dg: ["DG", "Diferencia de goles", (x) => signed(x.dg)], pts: ["Pts", "Puntos", (x) => `<b>${x.pts}</b>`],
+  pct: ["%", "Porcentaje de partidos ganados", (x) => `<b>${pct(x.pct, 0)}</b>`], gb: ["Dist.", "Partidos de distancia con el mejor de la tabla", (x) => x.gb || "—"],
+  run: ["Racha", "Partidos seguidos ganados (G) o perdidos (P)", (x) => esc(x.run || "—"), (x) => (+/\d+/.exec(x.run)?.[0] || 0) * (/^G/.test(x.run) ? 1 : /^P/.test(x.run) ? -1 : 0)],
+  l10: ["Últ. 10", "Ganados y perdidos de los 10 últimos", (x) => esc(x.l10 || "—"), (x) => { const [g, p] = String(x.l10 || "").split("-"); return p == null ? null : g - p; }],
+  dif: ["Dif.", "", (x) => signed(x.dif, x.avg ? 1 : 0)] };
+const TB_COLS = { futbol: ["pj", "g", "e", "p", "gf", "dg", "pts"], nba: ["g", "p", "pct", "gb", "run", "l10", "dif"], nfl: ["g", "p", "e", "pct", "run", "dif"],
+  nhl: ["pj", "g", "p", "pp", "pts", "run", "l10", "dif"], mlb: ["g", "p", "pct", "gb", "run", "l10", "dif"] };
+const TB_WIDE = ["gf", "l10", "dif"], TB_MIN = 5; // columnas que no caben en el celular, y desde cuántos equipos escondidos compensa recortar la tabla
+const TB_HOW = { nba: "«Dist.»: partidos de distancia con el mejor de la tabla. «Racha»: G3, tres ganados seguidos; P3, tres perdidos.", nfl: "«Racha»: G3, tres ganados seguidos; P3, tres perdidos.",
+  nhl: "«PP»: perdidos en la prórroga o en los penales, que dan 1 punto. «Racha»: G3, tres ganados seguidos; P3, tres perdidos." };
+TB_HOW.mlb = TB_HOW.nba;
+const tableTab = (body, e) => lazyTab(body, e, "tables", "Cargando la tabla…", paintTables);
+// los números de un equipo: en todos los partidos, solo en casa («h») o solo fuera («a»)
+function tbNums(r, at, sport) {
+  if (sport === "futbol") {
+    const all = r.slice(4, 10), h = r.slice(10, 16), [pj, g, e, p, gf, gc] = !at ? all : at === "h" ? h : r.length > 16 ? r.slice(16) : all.map((n, i) => n - h[i]);
+    return { pj, g, e, p, gf, gc, dg: gf - gc, pts: at ? 3 * g + e : r[3] };
+  }
+  const [g, p, e = 0] = at ? r[at === "h" ? 12 : 13] : r.slice(4, 7), pj = g + p + (e || 0), nhl = sport === "nhl";
+  return { pj, g, p, e, pp: e, pct: pj ? (g + (e || 0) / 2) / pj : null, pts: nhl ? (at ? 2 * g + e : r[7]) : null, gb: r[8], run: r[9], l10: r[10], dif: r[11], avg: sport === "nba" };
+}
+function paintTables(box, e, f) {
+  const fut = e.sport === "futbol", m = f?.m?.[e.key], mine = ["h", "a"].filter((s) => Array.isArray(f?.g?.[m?.[s]?.[0]]?.r?.[m[s][1]]));
+  if (!mine.length) {
+    box.innerHTML = `<div class="empty">${f ? "No hay tabla de posiciones para este partido." : "No se pudo cargar la tabla. Toca otra vez «Posiciones» para volver a intentarlo."}</div>`;
+    return;
+  }
+  if (S.tb?.id !== e.id) S.tb = { id: e.id, by: "pos", up: true, at: "" };
+  const list = [...new Set(mine.map((s) => m[s][0]))], split = list.every((i) => !fut || f.g[i].r.every((r) => r.length > 10));
+  if (!split) S.tb.at = "";
+  const { at, by, up } = S.tb, unit = S.data[e.sport]?.unit || "puntos";
+  const table = (i, n) => {
+    const t = f.g[i], who = Object.fromEntries(mine.filter((s) => m[s][0] === i).map((s) => [m[s][1], s]));
+    const rows = t.r.map((r, j) => ({ i: j, name: String((fut && who[j] && (who[j] === "h" ? e.home : e.away)) || r[0]), logo: crestUrl(r[1]), z: at ? null : t.z[r[2]], st: fut ? 0 : r[3], who: who[j] || "", pos: j + 1, ...tbNums(r, at, e.sport) }));
+    if (at) rows.sort((x, y) => (fut || e.sport === "nhl" ? y.pts - x.pts : y.pct - x.pct) || (y.dg || 0) - (x.dg || 0) || (y.gf ?? y.g) - (x.gf ?? x.g)).forEach((x, j) => (x.pos = j + 1));
+    const keys = TB_COLS[e.sport].filter((k) => (k !== "e" || fut || rows.some((x) => x.e)) && !(at && (["gb", "run", "l10"].includes(k) || (k === "dif" && !fut))));
+    const cols = [["pos", "#", (x) => x.pos, "Puesto en la tabla"], ["name", "Equipo", (x) => x.name, "Nombre del equipo"],
+      ...keys.map((k) => [k, TB_COL[k][0], TB_COL[k][3] || ((x) => x[k]), TB_COL[k][1] || `${unit[0].toUpperCase()}${unit.slice(1)} a favor menos en contra${e.sport === "nba" ? ", por partido" : ""}`])];
+    const on = cols.some((c) => c[0] === by) ? by : "pos", asc = on === by ? up : true, sorted = plSort(rows, cols, { by: on, up: asc });
+    // recortada: el primero y los dos equipos con sus vecinos. Un hueco de un solo equipo ocuparía lo mismo que el equipo
+    const near = sorted.map((x, j) => !j || sorted.slice(j - 1, j + 2).some((y) => y.who)), show = near.map((x, j) => x || (near[j - 1] && near[j + 1] !== false));
+    const over = show.filter((x) => !x).length >= TB_MIN, cut = over && !S.tbAll, wide = keys.filter((k) => TB_WIDE.includes(k)).length, run = keys.includes("run"), cls = (k) => `c-${k}${TB_WIDE.includes(k) ? " w" : ""}`;
+    const line = (x) => `<tr class="${x.who}" data-i="${x.i}"><td class="c-pos"><span${x.z ? ` class="z-${esc(x.z[1])}" title="${esc(x.z[0])}"` : ""}>${x.pos}</span></td>
+      <td class="c-name"><div>${logo(x.logo, x.name)}<span${x.st === 2 ? ' class="out" title="Ya no puede entrar en los playoffs"' : ""}>${esc(x.name)}</span>${x.st === 1 ? ico("ok", "Ya está en los playoffs") : ""}</div></td>
+      ${keys.map((k) => `<td class="${cls(k)}">${TB_COL[k][2] ? TB_COL[k][2](x) : x[k]}</td>`).join("")}</tr>`;
+    let gap = 0;
+    const body = sorted.map((x, j) => {
+      if (!cut || show[j]) return line(x);
+      gap++;
+      if (show[j + 1] === false) return "";
+      const g = gap; gap = 0;
+      // las columnas que se esconden en pantallas pequeñas van en celdas aparte: si no, el hueco le quita sitio al nombre
+      return `<tr class="gap"><td colspan="${cols.length - wide - (run ? 1 : 0)}"><button data-all>${ico("down")}${plural(g, "equipo", "equipos")} más</button></td>${run ? `<td class="c-run"></td>` : ""}${wide ? `<td class="w" colspan="${wide}"></td>` : ""}</tr>`;
+    }).join("");
+    // debajo, solo lo que explica las filas que se ven
+    const seen = cut ? sorted.filter((_, j) => show[j]) : sorted, used = t.z.filter((z) => seen.some((x) => x.z === z)), plus = (x) => (fut && !at ? x.pts - 3 * x.g - x.e : 0);
+    const pens = (ok, txt) => { const l = seen.filter((x) => ok(plus(x))); return l.length ? `<p class="note">${txt}: ${l.map((x) => `${esc(x.name)} (${signed(plus(x))})`).join(", ")}.</p>` : ""; };
+    return sect(esc(t.n), `<div class="tb"><table aria-label="Posiciones: ${esc(t.n)}"><thead><tr>${cols.map(([k, title, , tip]) => `<th class="${cls(k)}"${k === on ? ` aria-sort="${asc ? "ascending" : "descending"}"` : ""}><button data-by="${k}" title="${tip}. Toca para ordenar por esta columna">${k === on && !(k === "pos" && asc) ? ico(asc ? "rise" : "drop") : ""}${title}</button></th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
+      ${over && !cut ? `<button class="btn-sm pl-more" data-all>Acortar la tabla</button>` : ""}
+      ${used.length || seen.some((x) => x.st) ? `<p class="tb-z">${used.map((z) => `<span><i class="z-${esc(z[1])}"></i>${esc(z[0])}</span>`).join("")}${seen.some((x) => x.st === 1) ? `<span>${ico("ok")}Ya clasificado</span>` : ""}${seen.some((x) => x.st === 2) ? `<span class="out">En gris, ya eliminado</span>` : ""}</p>` : ""}
+      ${rows.every(plus) ? `<p class="note">Aquí los puntos no salen solo de G y E: la competición suma o recorta puntos aparte.</p>`
+        : pens((v) => v < 0, "Con puntos de menos, normalmente por una sanción") + pens((v) => v > 0, "Con puntos extra, normalmente por ganar en los penales")}`, "", n ? "Tabla del visitante" : "Tabla");
+  };
+  const none = mine.length < 2 ? `De ${esc(mine[0] === "h" ? e.away : e.home)} no hay tabla.` : "";
+  const made = list.map((i) => f.g[i]), day = (d) => fmt(d, { day: "numeric", month: "short" });
+  const from = [...new Set(made.map((t) => (t.at ? `Tabla oficial, puesta al día el ${day(t.at)} a las ${hhmm(t.at)}.`
+    : `Calculada con los resultados guardados${t.to ? ` hasta el ${day(`${t.to}T12:00:00-05:00`)}` : ""}: no cuenta sanciones ni los desempates propios de la liga.`)))].join(" ");
+  box.innerHTML = `${split ? `<div class="seg pl-seg tb-seg" role="group" aria-label="Partidos que cuentan">${[["", "Todos"], ["h", "En casa"], ["a", "Fuera"]].map(([k, t]) => `<button data-at="${k}" class="${k === at ? "on" : ""}" aria-pressed="${k === at}">${t}</button>`).join("")}</div>` : ""}
+    ${m.o || none ? `<p class="note tb-n">${m.o ? "Esta copa no tiene tabla: así van en su liga. " : ""}${none}</p>` : ""}${list.map(table).join("")}${TB_HOW[e.sport] ? `<p class="note">${TB_HOW[e.sport]}</p>` : ""}<p class="note">${from} ${PL_HOW}</p>`;
+  // se rehace todo y el foco vuelve al mismo botón de la misma tabla
+  const again = (b, sel) => { const n = $$(".mkt", box).indexOf(b.closest(".mkt")); paintTables(box, e, f); const sec = $$(".mkt", box)[n] || box; $(sel, sec)?.focus({ preventScroll: true }); return sec; };
+  $$("[data-at]", box).forEach((b) => (b.onclick = () => { S.tb.at = b.dataset.at; again(b, `[data-at="${b.dataset.at}"]`); }));
+  $$("[data-by]", box).forEach((b) => (b.onclick = () => { const k = b.dataset.by; Object.assign(S.tb, { by: k, up: k === by ? !up : k === "pos" || k === "name" }); again(b, `[data-by="${k}"]`); }));
+  $$("[data-all]", box).forEach((b) => (b.onclick = () => {
+    const prev = b.closest("tr")?.previousElementSibling, y = prev?.getBoundingClientRect().top;
+    S.tbAll = !S.tbAll;
+    const sec = again(b, "[data-all]");
+    // al abrirla, lo que ya se veía no se mueve; al acortarla, que los equipos del partido queden a la vista
+    if (prev) $("#detail").scrollTop += $(`tr[data-i="${prev.dataset.i}"]`, sec).getBoundingClientRect().top - y;
+    else $("tr:is(.h, .a)", sec)?.scrollIntoView({ block: "nearest" });
+  }));
 }
 
 function lineupsBlock(e) {
@@ -1125,6 +1222,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
   <p>El marcador y el minuto salen también en la lista de partidos, y «En juego» deja solo los que se están jugando. «Sin señal» quiere decir que la fuente dejó de actualizar ese partido: el marcador en gris es el último que dio. Los porcentajes son siempre los de antes de empezar.</p>
   <h4>Últimos 5</h4><p>Los cinco partidos anteriores de cada equipo, en cualquier competición, y sus enfrentamientos de los últimos cinco años. En fútbol, si hubo prórroga o penales lo dice debajo del marcador. Es información para leer el partido: no cambia ningún porcentaje.</p>
+  <h4>Posiciones</h4><p>La tabla de la liga, con los dos equipos del partido marcados. La oficial la da ESPN, con sus zonas (Champions, descenso, playoffs), y se pone al día cada hora. En las ligas que ESPN no tiene se calcula con los resultados guardados, y lo dice debajo. «En casa» y «Fuera» salen de esos resultados y solo aparecen si cuadran con la oficial. En las copas sin tabla se ve cómo va cada equipo en su liga. Tampoco cambia ningún porcentaje.</p>
   <h4>Calendario y banca</h4><p>Cada apuesta cuenta en el día en que se jugó el partido que la decidió, hora de Ecuador. La banca empieza con $100 y sigue la combinada del día de «Todos los mercados», pagada a su cuota mínima; cada vez que llega a la meta, la meta y el monto se multiplican por diez. En «Mis apuestas» cuenta lo que jugaste de verdad, con la cuota que te dieron.</p>
   <h4>Titulares y lesiones</h4><p>MLB: el lanzador abridor probable ajusta las carreras del rival según su nivel frente a los abridores habituales de su equipo. NHL: igual con el portero titular. NFL: si el QB titular figura fuera, −3 puntos. NBA: cada jugador de rotación fuera resta puntos según su producción. El peso del modelo en cada deporte sale del backtest contra la cuota de cierre (ver Rendimiento).</p>
   <h4>Tenis</h4><p>Elo general y por superficie con todos los partidos ATP y WTA desde 2023 (acierta mejor que el azar: log-loss 0.63 contra 0.69). Solo se muestran Grand Slams, Masters / WTA 1000 y Finales. De la probabilidad del partido salen el resultado en sets, el total de sets y el hándicap de sets.</p>

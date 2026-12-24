@@ -153,12 +153,11 @@ button.comp-h { width: 100%; border: 0; text-align: left; cursor: pointer; } but
 .d-line b { display: block; font-size: 32px; line-height: 1; font-weight: 700; font-stretch: 70%; }
 .d-line span { display: block; font-size: 12px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.tabs { display: flex; gap: 4px; padding: 0 10px; border-block: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; overflow-x: auto; scrollbar-width: none; container-type: inline-size; }
+.tabs { display: flex; gap: 4px; padding: 0 10px; border-block: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; overflow-x: auto; scrollbar-width: none; }
 .tabs button { flex: none; white-space: nowrap; background: none; border: 0; border-bottom: 2px solid transparent; padding: 11px 10px; cursor: pointer; color: var(--text-2); font-weight: 500; }
 .tabs button:hover { color: var(--text); }
 .tabs button.on { color: var(--text); font-weight: 650; border-bottom-color: var(--accent); }
-@container (min-width: 354px) and (max-width: 382px) { .tabs button { padding-inline: 7px; } }   /* que asome la pestaña siguiente: sin eso no se nota que hay más */
-@container (min-width: 441px) and (max-width: 516px) { .tabs button { padding-inline: 6px; font-size: 13px; } }   /* las seis pestañas caben justas */
+.tabs.more::after { content: ""; position: sticky; right: -10px; flex: none; width: 48px; margin-left: -52px; background: linear-gradient(90deg, #0d0f1300, var(--bg) 90%); pointer-events: none; } /* quedan pestañas a la derecha */
 .d-body { padding: 14px 20px 24px; }
 
 .mkt { margin-bottom: 14px; }
@@ -390,6 +389,22 @@ button.cal-d { cursor: pointer; } button.cal-d:hover { background: var(--surface
 .f5-n { margin: -4px 0 12px; } .f5s:has(> .off:last-child) + .f5-n { margin-top: 10px; }
 .vs-h { gap: 12px; } .vs-h span:nth-child(2):not(:last-child) { flex: none; } .vs-h span:last-child { text-align: right; }
 .vs5 { margin-top: 4px; } .vs5 .fd { width: 78px; } .vs5 .fs { width: 58px; text-align: center; } .vs5 .vh > div { justify-content: flex-end; text-align: right; } .vs5 td { color: var(--text-2); } .vs5 .w, .vs5 .fs { color: var(--text); } .vs5 .w { font-weight: 650; } .vs5.ten .fs { text-align: right; }
+/* posiciones: columnas de ancho fijo, y el nombre se queda con lo que sobra. El cuadro del puesto dice la zona (Champions, descenso...) */
+.tb { container-type: inline-size; } .seg.tb-seg button { flex: 1 1 0; } .tb-n { margin: 0 0 14px; }
+.tb table { table-layout: fixed; } .tb table :is(th, td) { padding: 0 5px 0 0; text-align: right; font-variant-numeric: tabular-nums; } .tb td { height: 36px; }
+.tb th button { position: relative; width: 100%; padding: 11px 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; white-space: nowrap; cursor: pointer; } .tb th button:hover, .tb th[aria-sort] { color: var(--text); }
+.tb th .ico { position: absolute; margin: 3px 0 0 -11px; width: 10px; height: 10px; stroke-width: 2; color: var(--accent); }
+.tb table .c-pos { width: 36px; padding: 0 7px 0 5px; text-align: center; } .tb .c-pos span { display: block; border-radius: 2px; line-height: 22px; }
+.tb table .c-name { text-align: left; } .tb .c-name div { display: flex; align-items: center; gap: 7px; } .tb .c-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .tb .c-name > div > .ico { flex: none; width: 12px; height: 12px; }
+.tb :is(.c-pj, .c-g, .c-e, .c-p, .c-pp) { width: 27px; } .tb .c-pts { width: 32px; } .tb .c-dg { width: 36px; } .tb .c-pct { width: 42px; } .tb .c-gb { width: 38px; } .tb .c-run { width: 41px; } .tb .c-gf { width: 60px; } .tb :is(.c-l10, .c-dif) { width: 52px; }
+.tb tr.h td { background: #5c9dff29; } .tb tr.a td { background: #ff9a4d29; } .tb tr:is(.h, .a) { scroll-margin: 60px 0; } .tb tr:is(.h, .a) .c-name { font-weight: 650; }
+.tb .gap button { display: flex; align-items: center; gap: 12px; width: 100%; height: 35px; padding: 0 0 0 9px; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; } .tb .gap button:hover { color: var(--text); }
+.z-a { background: var(--bar); color: #0b0f17; } .z-b { background: #43c3d973; } .z-c { background: #43c3d938; } .z-d { background: var(--draw); } .z-x { background: var(--neg); color: #0b0f17; } .z-y { background: #ff7a7359; }
+.tb-z { display: flex; flex-wrap: wrap; gap: 5px 16px; margin: 10px 0 0; color: var(--text-2); font-size: 12px; } .tb-z > span { display: inline-flex; align-items: center; gap: 6px; } .tb-z i { flex: none; width: 12px; height: 12px; border-radius: 2px; } .tb-z .ico { width: 12px; height: 12px; }
+.out { color: var(--muted); }
+@container (max-width: 479px) { .tb .w { display: none; } }
+@container (min-width: 480px) { .tb :is(.c-pj, .c-g, .c-e, .c-p, .c-pp) { width: 36px; } .tb .c-pts { width: 42px; } .tb :is(.c-dg, .c-pct, .c-gb) { width: 50px; } .tb :is(.c-run, .c-dif) { width: 56px; } .tb :is(.c-gf, .c-l10) { width: 66px; } }
+@container (max-width: 325px) { .tb :is(.c-pj, .c-g, .c-e, .c-p, .c-pp) { width: 24px; } .tb table .c-pos { width: 30px; padding: 0 4px; } .tb .c-run { display: none; } }
 .comp-ico img.flag { width: 20px; height: 14px; object-fit: cover; display: block; }
 .badge-ok { color: #3ddc91; font-weight: 700; font-size: 12px; }
 .row-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }

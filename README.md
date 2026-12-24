@@ -5,8 +5,10 @@ https://sebbbsss.github.io/pronosticos/
 
 - `src/`: descarga de datos y modelos (Python). `run_all.py` corre todo y genera `site/data/*.json`
 - `site/`: la página (HTML + JS, sin servidor). `data/historial-AAAA-MM.json` trae lo jugado cada día de ese mes para el Calendario
-  y `data/form.json` los últimos partidos de cada equipo y sus enfrentamientos (`src/form.py`: salen de los resultados ya guardados;
-  a ESPN solo se le pide, una vez por partido, lo que jugaron entre ellos otros años)
+  `data/form.json` los últimos partidos de cada equipo y sus enfrentamientos (`src/form.py`: salen de los resultados ya guardados;
+  a ESPN solo se le pide, una vez por partido, lo que jugaron entre ellos otros años) y `data/tables.json` la tabla de posiciones
+  de las ligas que juegan esos días (`src/standings.py`: la oficial de ESPN o, donde ESPN no la tiene, calculada con los resultados
+  guardados; la última buena queda 4 días en `data/standings.json`)
 - `config/`: ligas fijadas, casas y ajustes medidos con backtest
 - `data/`: lo descargado y lo propio (Historial, seguimiento del modelo, valor de cierre)
 - `.github/workflows/`: `reloj.yml` lanza `actualizar.yml` cada hora entre las 06:00 y las 23:00 de Ecuador; esta corre los
@@ -19,9 +21,9 @@ cortas, reintentos, un tope de tiempo por fuente y otro para toda la actualizaci
 
 | Fuente | Para qué | Si no responde |
 |---|---|---|
-| ESPN | calendario, resultados y estadísticas de todos los deportes; marcador en vivo | lo guardado, y `src/respaldo.py`: NHL y MLB (sus propias ligas), nflverse (NFL), The Odds API (NBA), API-Football (fútbol) |
+| ESPN | calendario, resultados, estadísticas y tablas de posiciones de todos los deportes; marcador en vivo | lo guardado, y `src/respaldo.py`: NHL y MLB (sus propias ligas), nflverse (NFL), The Odds API (NBA), API-Football (fútbol) |
 | football-data.co.uk | 33 ligas de fútbol: resultados, cuotas (dos veces por semana) y estadísticas | lo guardado; el calendario, los resultados y las cuotas (DraftKings) también están en ESPN |
-| TheSportsDB, Wikipedia | ligas y copas que las otras no traen; de TheSportsDB, también el marcador en vivo | lo guardado |
+| TheSportsDB, Wikipedia | ligas y copas que las otras no traen; de TheSportsDB, también el marcador en vivo y los escudos de las ligas que no están en ESPN | lo guardado |
 | The Odds API | cuotas de varias casas y lo que paga 1xBet (500 créditos al mes) | sin cuotas de hoy no se marca «value» ni se sabe el precio de 1xBet; las probabilidades siguen |
 | API-Football | ligas que faltan y respaldo del fútbol (100 consultas al día) | lo guardado |
 

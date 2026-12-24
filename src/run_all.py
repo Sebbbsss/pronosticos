@@ -235,11 +235,11 @@ def football_block(errors: list) -> tuple[dict | None, list]:
     with step("Wikipedia", errors):
         more += espn_model.run_wikicups({k: cups[k] for k in act})
     fut["matches"] = sorted(fut["matches"] + more, key=lambda m: m["kickoff"])
-    with step("Escudos", errors):
-        import logos
-        print("Escudos de fútbol:", logos.attach(fut))
     with step("Cuotas de ESPN", errors):
         print("Partidos de football-data con id de ESPN: {}, y con cuotas de ESPN: {}".format(*espn_soccer.attach(fut["matches"])))
+    with step("Escudos", errors):   # después: el id de ESPN dice qué equipo es cada uno
+        import logos
+        print("Escudos de fútbol:", logos.attach(fut))
     with step("Alineaciones", errors):
         import lineups
         lineups.attach(fut)
@@ -363,6 +363,9 @@ def main() -> None:
     with step("Últimos partidos", errors):
         import form
         form.run()
+    with step("Posiciones", errors):
+        import standings
+        standings.run()
     if skipped:
         print("Registros ilegibles que se saltaron:", dict(skipped))
     if sum(skipped.values()) >= MANY_BAD:

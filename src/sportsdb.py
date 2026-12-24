@@ -283,12 +283,13 @@ def update(budget_s: int = 600, extra_sync: list[str] = ()) -> list[str]:
 
 
 def load(lid: str) -> list[dict]:
-    """Partidos guardados de una liga. `q` dice en qué consulta (liga/jornada/temporada) viene cada uno."""
+    """Partidos guardados de una liga. `q` dice en qué consulta (liga/jornada/temporada) viene cada uno. Un marcador que se
+    descargó con el partido en juego no cuenta como final para nadie hasta que se vuelve a pedir."""
     out = {}
     for f in DIR.glob(f"{lid}_*.json"):
         for k, v in _rounds(f).items():
             if k.startswith("_"):
                 continue
             for x in v:
-                out[x["id"]] = {**x, "q": f"{lid}/{k}/{f.stem.split('_', 1)[1]}"}
+                out[x["id"]] = {**x, **({} if firm(x) else {"done": False, "hg": None, "ag": None}), "q": f"{lid}/{k}/{f.stem.split('_', 1)[1]}"}
     return list(out.values())
