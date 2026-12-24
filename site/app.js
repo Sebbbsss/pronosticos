@@ -71,7 +71,7 @@ const ICO = {
   mlb: '<circle cx="8" cy="8" r="6.2"/><path d="M4 3.300c1.900 2.600 1.900 6.800 0 9.400M12 3.300c-1.900 2.600-1.900 6.800 0 9.400"/>',
   tenis: '<circle cx="8" cy="8" r="6.2"/><path d="M2 6.500c4 .4 7-1 7.700-4.400M14 9.500c-4-.4-7 1-7.700 4.400"/>',
   save: '<path d="M4 2h8v12l-4-3.200L4 14Z"/>', x: '<path d="m4 4 8 8M12 4l-8 8"/>', ok: '<path d="m3 8.500 3.300 3.300L13 5"/>',
-  ok2: '<path d="m1 8.500 3 3L10 5M7.500 11l.6.500L15 5"/>', dash: '<path d="M3.500 8h9"/>', back: '<path d="M9.500 3.500 5 8l4.500 4.500"/>', next: '<path d="M6.500 3.500 11 8l-4.500 4.500"/>',
+  ok2: '<path d="m1 8.500 3 3L10 5M7.500 11l.6.500L15 5"/>', dash: '<path d="M3.500 8h9"/>', down: '<path d="M3.500 5.800 8 10.300l4.500-4.500"/>', back: '<path d="M9.500 3.500 5 8l4.500 4.500"/>', next: '<path d="M6.500 3.500 11 8l-4.500 4.500"/>',
   wait: '<circle cx="8" cy="8" r="6.2"/><path d="M8 4.500V8l2.400 1.600"/>', hand: '<path d="M3 13.200 3.600 10.500 10.800 3.300l2 2-7.200 7.200Z"/>',
   warn: '<path d="M8 2.200 14.300 13.500H1.700ZM8 6.500v3.300M8 11.600v.2"/>',
 };
@@ -80,6 +80,7 @@ const RES = { won: `<span class="pos">${ico("ok", "Ganada")}</span>`, lost: `<sp
 
 // ---------- distribuciones ----------
 function nbOver(mean, disp, line) {
+  if (!(mean > 0)) return 0;
   const k = Math.floor(line);
   let cdf = 0;
   if (disp <= 1.02) { let p = Math.exp(-mean); for (let i = 0; i <= k; i++) { cdf += p; p *= mean / (i + 1); } }
@@ -166,8 +167,25 @@ function renderFilter() {
   const box = $("#list-filter");
   if (S.sport !== "futbol") { box.innerHTML = ""; return; }
   const leagues = [...new Set(S.events.filter((e) => e.sport === "futbol").map((e) => `${e.compSub} · ${e.comp}`))].sort();
-  box.innerHTML = `<select id="league" aria-label="Competición"><option value="">Todas las competiciones</option>${leagues.map((l) => `<option ${l === S.league ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  box.innerHTML = `<select id="league" aria-label="Competición"><option value="">Todas las competiciones</option>${leagues.map((l) => `<option ${l === S.league ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="btn-sm" id="fold-all"></button>`;
   $("#league").onchange = (e) => { S.league = e.target.value; renderList(); };
+}
+
+// ligas plegadas: se recuerdan en este navegador, aparte en cada deporte y en «Value»
+const folded = new Set((() => { try { return [].concat(JSON.parse(store.get("lj_fold") || "[]")); } catch { return []; } })());
+const saveFolds = () => store.set("lj_fold", JSON.stringify([...folded].slice(-300)));
+const isOff = (h) => h.getAttribute("aria-expanded") === "false";
+function fold(h, off, keep = true) {
+  h.parentElement.classList.toggle("off", off);
+  h.setAttribute("aria-expanded", !off);
+  if (keep) folded[off ? "add" : "delete"](`${S.sport}|${h.dataset.k}`);
+}
+function foldAll() {
+  const b = $("#fold-all"), hs = $$("button.comp-h"), open = hs.some((h) => !isOff(h));
+  if (!b) return;
+  b.hidden = hs.length < 2;
+  b.textContent = open ? "Plegar todas" : "Abrir todas";
+  b.onclick = () => { hs.forEach((h) => fold(h, open)); saveFolds(); foldAll(); };
 }
 
 function evRow(e) {
@@ -200,20 +218,37 @@ function renderList() {
   }
   const groups = new Map();
   for (const e of evs) { const k = `${e.compSub} · ${e.comp}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
-  box.innerHTML = [...groups].map(([k, list]) => `<div class="comp${list.some((e) => e.p[1]) ? "" : " no-x"}">
-      <div class="comp-h"><span class="comp-ico">${list[0].compIco.startsWith("<") ? list[0].compIco : esc(list[0].compIco)}</span><div><div class="comp-name">${esc(list[0].comp)}</div><div class="comp-sub">${esc(list[0].compSub)}</div></div><span class="ev-c">1</span>${list.some((e) => e.p[1]) ? '<span class="ev-c">X</span>' : ""}<span class="ev-c">2</span></div>
-      ${list.map(evRow).join("")}</div>`).join("");
+  const solo = groups.size < 2; // con una sola liga no hay nada que plegar
+  box.innerHTML = [...groups].map(([k, list]) => {
+    const x = list.some((e) => e.p[1]), off = !solo && folded.has(`${S.sport}|${k}`), ic = list[0].compIco, tag = solo ? "div" : "button";
+    const val = S.sport === "value" ? 0 : list.filter((e) => e.values.length).length;
+    return `<div class="comp${x ? "" : " no-x"}${off ? " off" : ""}">
+      <${tag} class="comp-h"${solo ? "" : ` data-k="${esc(k)}" aria-expanded="${!off}" title="Plegar o abrir esta liga"`}><span class="comp-ico">${solo ? "" : `<i class="chev">${ico("down")}</i>`}${ic.startsWith("<") ? ic : esc(ic)}</span><span class="comp-t"><span class="comp-name">${esc(list[0].comp)}</span><span class="comp-sub">${esc(list[0].compSub)}</span></span>${
+        (x ? ["1", "X", "2"] : ["1", "2"]).map((t) => `<span class="ev-c" aria-hidden="true">${t}</span>`).join("")}<span class="comp-n">${val ? `<b class="pos">${val} con value</b> · ` : ""}${plural(list.length, "partido", "partidos")}</span></${tag}>
+      ${list.map(evRow).join("")}</div>`;
+  }).join("");
+  $$("button.comp-h", box).forEach((h) => (h.onclick = () => {
+    const off = !isOff(h);
+    fold(h, off); saveFolds(); foldAll();
+    // la cabecera va pegada arriba: al plegar una liga larga desde la mitad, que no se pierda de vista
+    const up = h.parentElement.getBoundingClientRect().top - parseFloat(getComputedStyle(h).top);
+    if (off && up < 0) window.scrollBy(0, up);
+  }));
+  foldAll();
   $$(".ev", box).forEach((el) => {
     const go = () => select(el.dataset.id);
     el.onclick = go;
     el.onkeydown = (k) => { if (k.key === "Enter") go(); };
   });
-  if (!S.sel || !evs.find((e) => e.id === S.sel)) { if (window.innerWidth > 820) select(evs[0].id, false); }
+  if (!S.sel || !evs.find((e) => e.id === S.sel)) { if (window.innerWidth > 820) select($(".comp:not(.off) .ev", box)?.dataset.id || evs[0].id, false); }
 }
 
 function select(id, scroll = true) {
   S.sel = id;
   $$(".ev").forEach((el) => el.classList.toggle("sel", el.dataset.id === id));
+  // si lo abriste desde otra parte y su liga está plegada, se abre para que lo veas en la lista (sin cambiar lo guardado)
+  const shut = scroll && $(".comp.off .ev.sel")?.parentElement;
+  if (shut) { fold($(".comp-h", shut), false, false); foldAll(); }
   const e = S.events.find((x) => x.id === id);
   if (!e) return;
   renderDetail(e);
@@ -501,23 +536,36 @@ const PROPS_NOTE = {
   nhl: " Los porteros solo cuentan si son titulares (se confirma poco antes del partido). Revisa las líneas de tu casa: muchos props de hockey se liquidan incluyendo la prórroga.",
 };
 const who = (p, name, pos) => `<span class="who" title="${esc(p.side)}">${logo(p.lg, p.side)}<span>${esc(name)}${pos ? ` <span class="note">${esc(pos)}</span>` : ""}</span></span>`;
+// lo elegido en «Jugadores» (estadística y equipo) se mantiene mientras miras el mismo partido
+function plPick(e, stats) {
+  if (S.pl?.id !== e.id) S.pl = { id: e.id, side: "" };
+  if (!stats.includes(S.pl.stat)) S.pl.stat = stats[0];
+  return S.pl;
+}
+const plTabs = (e, stats, labels) => `<div class="seg pl-seg" role="group" aria-label="Equipo">${[["", "Ambos"], ["home", e.home, e.homeLogo], ["away", e.away, e.awayLogo]].map(([k, n, u]) => `<button data-side="${k}" class="${k === S.pl.side ? "on" : ""}" aria-pressed="${k === S.pl.side}" title="${esc(k ? `Solo ${n}` : "Los dos equipos")}">${k ? logo(u, n) : ""}<span>${esc(n)}</span></button>`).join("")}</div>
+    <div class="chips">${stats.map((s) => `<button data-s="${s}" class="${s === S.pl.stat ? "on" : ""}" aria-pressed="${s === S.pl.stat}">${esc(labels[s])}</button>`).join("")}</div>`;
+function bindPl(body, draw) {
+  const set = (k, v, sel) => { S.pl[k] = v; draw(); $(sel, body)?.focus({ preventScroll: true }); };
+  $$(".pl-seg button", body).forEach((b) => (b.onclick = () => set("side", b.dataset.side, `.pl-seg [data-side="${b.dataset.side}"]`)));
+  $$(".chips button", body).forEach((b) => (b.onclick = () => set("stat", b.dataset.s, `.chips [data-s="${b.dataset.s}"]`)));
+}
 const NBA_STATS = ["pts", "reb", "ast", "fg3m", "pra", "pr", "pa", "ra", "stl", "blk"];
-function nbaPlayers(body, e, stat) {
+function nbaPlayers(body, e) {
   const g = e.raw, labels = S.data[e.sport].stat_labels;
-  const all = [...g.players.home.map((p) => ({ ...p, side: g.home, lg: e.homeLogo })), ...g.players.away.map((p) => ({ ...p, side: g.away, lg: e.awayLogo }))];
+  const all = [...g.players.home.map((p) => ({ ...p, k: "home", side: g.home, lg: e.homeLogo })), ...g.players.away.map((p) => ({ ...p, k: "away", side: g.away, lg: e.awayLogo }))];
   const list = e.sport === "nba" ? NBA_STATS : Object.keys(labels).filter((s) => all.some((p) => p.stats[s]));
-  stat = stat || list[0];
-  if (!stat) { body.innerHTML = `<div class="empty">Sin jugadores proyectados para este partido.</div>`; return; }
-  const rows = all.filter((p) => p.stats[stat]).sort((a, b) => b.stats[stat].mean - a.stats[stat].mean);
-  const minLab = e.sport === "nfl" ? "PJ" : "Min", dp = rows[0].stats[stat].mean >= 10 ? 1 : 2;
-  body.innerHTML = `<div class="chips">${list.map((s) => `<button data-s="${s}" class="${s === stat ? "on" : ""}">${esc(labels[s])}</button>`).join("")}</div>
-    <div class="scroll"><table><tr><th>Jugador</th><th class="r">${minLab}</th><th class="r">Proy.</th><th class="r">L85</th><th class="r">L75</th><th class="r">Mediana</th><th>Últimos 10</th></tr>
+  if (!list.length) { body.innerHTML = `<div class="empty">Sin jugadores proyectados para este partido.</div>`; return; }
+  const { stat, side } = plPick(e, list), both = all.filter((p) => p.stats[stat]).sort((a, b) => b.stats[stat].mean - a.stats[stat].mean), rows = both.filter((p) => !side || p.k === side);
+  const minLab = e.sport === "nfl" ? "PJ" : "Min", dp = both[0]?.stats[stat].mean >= 10 ? 1 : 2, tabs = plTabs(e, list, labels), draw = () => nbaPlayers(body, e);
+  if (!rows.length) { body.innerHTML = `${tabs}<div class="empty">Sin proyección de «${esc(labels[stat])}» para ${esc(side ? e[side] : "este partido")}.</div>`; bindPl(body, draw); return; }
+  body.innerHTML = `${tabs}
+    <div class="scroll pl"><table><tr><th>Jugador</th><th class="r">${minLab}</th><th class="r">Proy.</th><th class="r">L85</th><th class="r">L75</th><th class="r">Mediana</th><th>Últimos 10</th></tr>
     ${rows.map((p, i) => { const st = p.stats[stat], ref = st.l75 ?? st.l50 ?? 0.5;
       return `<tr class="click" data-i="${i}"><td>${who(p, p.player)}${p.status ? ` <span class="badge warn">${esc(p.status)}</span>` : ""}</td>
       <td class="r">${e.sport === "nfl" ? p.games : p.min == null ? "—" : Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(dp)}</b></td><td class="r">${st.l85 ?? "—"}</td><td class="r">${st.l75 ?? "—"}</td><td class="r">${st.l50 ?? "—"}</td>
       <td class="l10">${st.l10.map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>
     <p class="note">L85 y L75 son las líneas más altas que supera con 85% y 75% de probabilidad. En verde, los partidos en que superó L75. Toca un jugador para probar la línea y la cuota de tu casa.${e.sport === "nba" ? "" : PROPS_NOTE[e.sport]}</p>`;
-  $$(".chips button", body).forEach((b) => (b.onclick = () => nbaPlayers(body, e, b.dataset.s)));
+  bindPl(body, draw);
   $$("tr.click", body).forEach((tr) => (tr.onclick = () => {
     const p = rows[+tr.dataset.i], st = p.stats[stat];
     lineCalc({ title: `${p.player} · ${labels[stat]}`, sub: `Contra ${p.opp} · ${p.min != null && e.sport !== "nfl" ? p.min + " min · " : ""}media ${st.mean}`, line: st.l50 ?? 0.5, l10: st.l10,
@@ -570,22 +618,24 @@ function lineupsBlock(e) {
   const col = (side, name) => `<div><b>${esc(name)}</b> <span class="note">${esc(L[side].formation || "")}</span><ol class="xi">${L[side].xi.map((n) => `<li>${esc(n)}</li>`).join("")}</ol></div>`;
   return `<div class="mkt"><div class="mkt-h"><span>Alineaciones confirmadas</span></div><div class="xi-grid">${col("home", e.home)}${col("away", e.away)}</div></div>`;
 }
-function futPlayers(body, e, stat = "shots") {
+function futPlayers(body, e) {
   const ps = e.raw.player_shots;
   if (!ps) { body.innerHTML = lineupsBlock(e) + `<div class="empty">Sin tiros por jugador en este partido. Venían de una prueba gratuita que solo cubría unas pocas ligas, y cuando se quedan viejos dejan de mostrarse.</div>`; return; }
   const until = [ps.home?.until, ps.away?.until].filter(Boolean).sort()[0];
-  const lab = { shots: "Tiros", sot: "Tiros al arco" };
-  const rows = ["home", "away"].flatMap((side) => (ps[side]?.players || []).map((p) => ({ ...p, side: side === "home" ? e.home : e.away, lg: side === "home" ? e.homeLogo : e.awayLogo })))
+  const lab = { shots: "Tiros", sot: "Tiros al arco" }, { stat, side } = plPick(e, Object.keys(lab)), tabs = plTabs(e, Object.keys(lab), lab), draw = () => futPlayers(body, e);
+  const rows = ["home", "away"].filter((k) => !side || k === side).flatMap((k) => (ps[k]?.players || []).map((p) => ({ ...p, side: e[k], lg: e[`${k}Logo`] })))
     .sort((a, b) => b[stat].mean - a[stat].mean);
+  if (!rows.length) { body.innerHTML = `${lineupsBlock(e)}${tabs}<div class="empty">Sin tiros por jugador de ${esc(side ? e[side] : "este partido")}.</div>`; bindPl(body, draw); return; }
   const ref = stat === "shots" ? 1.5 : 0.5;
-  body.innerHTML = lineupsBlock(e) + `<div class="chips">${Object.keys(lab).map((k) => `<button data-s="${k}" class="${k === stat ? "on" : ""}">${lab[k]}</button>`).join("")}</div>
-    <div class="scroll"><table><tr><th>Jugador</th><th class="r">Min</th><th class="r">Proy.</th><th class="r">Más de 0.5</th><th class="r">Más de 1.5</th><th class="r">Más de 2.5</th><th>Últimos 5</th></tr>
-    ${rows.map((p, i) => { const st = p[stat], l5 = stat === "shots" ? p.l5_shots : p.l5_sot;
-      return `<tr class="click${p.starter === false ? " bench" : ""}" data-i="${i}"><td>${who(p, p.name, p.pos)}${p.starter === true ? ' <span class="badge-ok" title="Titular confirmado">XI</span>' : p.starter === false ? ' <span class="warn" title="No sale de titular: si entra, jugará pocos minutos">suplente</span>' : ""}</td><td class="r">${Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(2)}</b></td>
-      <td class="r">${pct(nbOver(st.mean, st.disp, 0.5), 0)}</td><td class="r">${pct(nbOver(st.mean, st.disp, 1.5), 0)}</td><td class="r">${pct(nbOver(st.mean, st.disp, 2.5), 0)}</td>
+  body.innerHTML = `${lineupsBlock(e)}${tabs}
+    <div class="scroll pl"><table><tr><th>Jugador</th><th class="r">Min</th><th class="r">Proy.</th><th class="r">Más de 0.5</th><th class="r">Más de 1.5</th><th class="r">Más de 2.5</th><th>Últimos 5</th></tr>
+    ${rows.map((p, i) => { const st = p[stat], l5 = stat === "shots" ? p.l5_shots : p.l5_sot, some = st.mean > 0; // sin ninguno en sus partidos no hay de dónde sacar una probabilidad
+      const over = (L) => `<td class="r">${some ? pct(nbOver(st.mean, st.disp, L), 0) : "—"}</td>`;
+      return `<tr class="${some ? "click" : ""}${p.starter === false ? " bench" : ""}" data-i="${i}"><td>${who(p, p.name, p.pos)}${p.starter === true ? ' <span class="badge-ok" title="Titular confirmado">XI</span>' : p.starter === false ? ' <span class="warn" title="No sale de titular: si entra, jugará pocos minutos">suplente</span>' : ""}</td><td class="r">${Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(2)}</b></td>
+      ${[0.5, 1.5, 2.5].map(over).join("")}
       <td class="l10">${l5.map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>
     <p class="note">Tiros por 90 minutos ponderados por recencia × minutos recientes × lo que concede el rival. En verde, los partidos en que superó ${ref}. Toca un jugador para probar la línea y la cuota de tu casa.${until ? ` Datos hasta el ${fmt(`${until}T12:00:00-05:00`, { day: "numeric", month: "long" })}: lo de después no está contado.` : ""}</p>`;
-  $$(".chips button", body).forEach((b) => (b.onclick = () => futPlayers(body, e, b.dataset.s)));
+  bindPl(body, draw);
   $$("tr.click", body).forEach((tr) => (tr.onclick = () => {
     const p = rows[+tr.dataset.i], st = p[stat];
     lineCalc({ title: `${p.name} · ${lab[stat]}`, sub: `${p.side} · ${p.min} min recientes · media proyectada ${st.mean}`, line: ref,
