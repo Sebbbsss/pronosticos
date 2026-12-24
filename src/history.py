@@ -479,6 +479,37 @@ def _tier(e: dict, l: dict) -> int:
     return 1 if e["kind"] in ("sugerida", "dia_cuotas") or l.get("mkt_prob") is not None or str(l.get("src")).startswith("mercado") else 2
 
 
+def _slim(e: dict) -> dict:
+    """Lo que la página necesita de un registro."""
+    return ({k: e.get(k) for k in ("kind", "created", "day", "odds", "prob", "min_odds", "status", "profit", "odds_assumed", "warning")}
+            | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "when", "spec", "logos", *OUTCOME) if l.get(k) is not None}
+                        | {"tier": _tier(e, l)} for l in e["legs"]]})
+
+
+def _decided(e: dict) -> str:
+    """Día (hora de Ecuador) en que se decidió: el del partido que la perdió o, si no, el del último. La hora de la
+    liquidación no sirve: en los partidos de la noche ya es del día siguiente."""
+    lost = [_t(l["when"]) for l in e["legs"] if e["status"] == "lost" and l.get("result") == "lost"]
+    return (min(lost) if lost else max(_t(l["when"]) for l in e["legs"])).astimezone(ECUADOR).date().isoformat()
+
+
+def calendar(h: dict) -> tuple[dict, dict]:
+    """Para el calendario de la página, desde el primer día: {día: {tipo: [ganadas, perdidas, nulas, pendientes, unidades]}} y los
+    registros completos de cada mes, que van en su propio archivo y se piden al tocar un día."""
+    days, months = {}, {}
+
+    def one(e):
+        d, row = _decided(e), _slim(e)
+        x = days.setdefault(d, {}).setdefault(e["kind"], [0, 0, 0, 0, 0.0])
+        x[("won", "lost", "void", "pending").index(e["status"])] += 1
+        x[4] = round(x[4] + (e.get("profit") or 0), 4)
+        months.setdefault(d[:7], {}).setdefault(d, []).append(row)
+    for e in sorted(h.values(), key=lambda e: e["created"]):
+        if not e.get("repeat"):
+            safe(one, e)
+    return dict(sorted(days.items())), months
+
+
 def _stats(es: list) -> dict:
     es = [e for e in es if not e.get("repeat")]
 
@@ -488,7 +519,7 @@ def _stats(es: list) -> dict:
         pnl = sum(e["profit"] for e in st)
         exp = sum(e["prob"] for e in st)
         return {"n": len(st), "won": won, "hit": round(won / len(st), 3) if st else None, "expected_hit": round(exp / len(st), 3) if st else None,
-                "units": round(pnl, 2), "roi": round(pnl / len(st), 4) if st else None,
+                "units": round(pnl, 4), "roi": round(pnl / len(st), 4) if st else None,
                 "pending": sum(e["status"] == "pending" for e in es), "void": sum(e["status"] == "void" for e in es)}
     by_kind = {k: agg([e for e in es if e["kind"] == k]) for k in ("simple", "sugerida", "dia_cuotas", "dia_todos", "dia_varios")}
     sports = sorted({e["legs"][0]["sport"] for e in es if e["kind"] == "simple"})
@@ -503,12 +534,8 @@ def _stats(es: list) -> dict:
         acc += e["profit"]
         curve.append([(datetime.fromisoformat(e["settled"]) - timedelta(hours=5)).strftime("%Y-%m-%d"), e["kind"], round(acc, 2)])
     recent = sorted(es, key=lambda e: e["created"], reverse=True)[:120]
-    slim = [{k: e.get(k) for k in ("kind", "created", "day", "odds", "prob", "min_odds", "status", "profit", "odds_assumed", "warning")}
-            | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "when", "spec", "logos", *OUTCOME) if l.get(k) is not None}
-                        | {"tier": _tier(e, l)} for l in e["legs"]]}
-            for e in recent]
     return {"total": agg(es), "by_kind": by_kind,
-            "by_sport": by_sport, "by_market": by_market, "by_consensus": by_cons, "curve": curve, "recent": slim}
+            "by_sport": by_sport, "by_market": by_market, "by_consensus": by_cons, "curve": curve, "recent": [_slim(e) for e in recent]}
 
 
 def run(value, parlays, dd) -> None:
@@ -519,6 +546,9 @@ def run(value, parlays, dd) -> None:
     lock_daily(h, dd)
     write_own(FILE, h, indent=0)
     s = summary(h)
+    s["days"], months = calendar(h)
+    for m, rows in months.items():
+        write_json(SITE_DATA / f"historial-{m}.json", rows)
     write_json(SITE_DATA / "history.json", s)
     print(f"Historial: {len(h)} registros, {n} liquidados ahora, {s['total']['pending']} pendientes")
 

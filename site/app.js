@@ -71,7 +71,7 @@ const ICO = {
   mlb: '<circle cx="8" cy="8" r="6.2"/><path d="M4 3.300c1.900 2.600 1.900 6.800 0 9.400M12 3.300c-1.900 2.600-1.900 6.800 0 9.400"/>',
   tenis: '<circle cx="8" cy="8" r="6.2"/><path d="M2 6.500c4 .4 7-1 7.700-4.400M14 9.500c-4-.4-7 1-7.700 4.400"/>',
   save: '<path d="M4 2h8v12l-4-3.200L4 14Z"/>', x: '<path d="m4 4 8 8M12 4l-8 8"/>', ok: '<path d="m3 8.500 3.300 3.300L13 5"/>',
-  ok2: '<path d="m1 8.500 3 3L10 5M7.500 11l.6.500L15 5"/>', dash: '<path d="M3.500 8h9"/>', back: '<path d="M9.500 3.500 5 8l4.500 4.500"/>',
+  ok2: '<path d="m1 8.500 3 3L10 5M7.500 11l.6.500L15 5"/>', dash: '<path d="M3.500 8h9"/>', back: '<path d="M9.500 3.500 5 8l4.500 4.500"/>', next: '<path d="M6.500 3.500 11 8l-4.500 4.500"/>',
   wait: '<circle cx="8" cy="8" r="6.2"/><path d="M8 4.500V8l2.400 1.600"/>', hand: '<path d="M3 13.200 3.600 10.500 10.800 3.300l2 2-7.200 7.200Z"/>',
   warn: '<path d="M8 2.200 14.300 13.500H1.700ZM8 6.500v3.300M8 11.600v.2"/>',
 };
@@ -791,13 +791,14 @@ $("#slip-fab").onclick = () => openModal(`<h3>Mi combinada</h3><div class="slip-
 
 // ---------- modal / calculadoras ----------
 // El título de la ventana pasa a su cabecera, que no se mueve al bajar: la X queda siempre a mano
-function openModal(html, ready) {
+function openModal(html, ready, wide = false) {
   const box = $("#modal"), body = $("#modal-body"), head = $("#modal-t"), was = box.classList.contains("hidden") ? null : head.textContent, y = body.scrollTop;
   body.innerHTML = html;
   const h = $("h3", body);
   head.textContent = h?.textContent || "";
   h?.remove();
   S.watch = S.onLive = null; // qué partidos mirar en vivo y qué redibujar mientras está abierta
+  box.classList.toggle("wide", wide);
   box.classList.remove("hidden");
   body.scrollTop = was === head.textContent ? y : 0; // si es la misma ventana redibujada, no salta arriba
   ready && ready(body);
@@ -866,6 +867,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Props de NFL y NHL</h4><p>Boxscores de cada partido de la temporada: promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y TD se acercan al promedio de la liga porque son eventos raros. Calibrado con los últimos 45 días: cuando el modelo dice 75%, pasa entre 72% y 78%.</p>
   <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–88% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada ≈ 1.45–1.60. Como esos mercados no tienen cuota en los datos, se juegan solo si tu casa paga la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
   <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador a ESPN cada minuto y pone ✓ o ✗ en cuanto la selección queda decidida. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Las ligas que ESPN no lleva y los props de jugadores esperan a esa actualización.</p>
+  <h4>Calendario y banca</h4><p>Cada apuesta cuenta en el día en que se jugó el partido que la decidió, hora de Ecuador. La banca empieza con $100 y sigue la combinada del día de «Todos los mercados», pagada a su cuota mínima; cada vez que llega a la meta, la meta y el monto se multiplican por diez. En «Mis apuestas» cuenta lo que jugaste de verdad, con la cuota que te dieron.</p>
   <h4>Titulares y lesiones</h4><p>MLB: el lanzador abridor probable ajusta las carreras del rival según su nivel frente a los abridores habituales de su equipo. NHL: igual con el portero titular. NFL: si el QB titular figura fuera, −3 puntos. NBA: cada jugador de rotación fuera resta puntos según su producción. El peso del modelo en cada deporte sale del backtest contra la cuota de cierre (ver Rendimiento).</p>
   <h4>Tenis</h4><p>Elo general y por superficie con todos los partidos ATP y WTA desde 2023 (acierta mejor que el azar: log-loss 0.63 contra 0.69). Solo se muestran Grand Slams, Masters / WTA 1000 y Finales. De la probabilidad del partido salen el resultado en sets, el total de sets y el hándicap de sets.</p>
   <h4>De dónde salen los datos</h4><p>Todo viene de fuentes gratuitas, y cualquiera puede fallar un rato. Cada dato se guarda al llegar, así que si una fuente no responde se usa lo último guardado, y a las 2 horas aparece un aviso arriba. Además hay respaldos: si ESPN falla, los partidos y resultados se completan con API-Football (fútbol), las páginas oficiales de NHL y MLB, nflverse (NFL) y The Odds API (NBA). El tenis solo tiene ESPN: si falla, sus resultados esperan. Las cuotas de fútbol salen de The Odds API y football-data y, donde esas no llegan, de DraftKings a través de ESPN. Una selección solo se anula si el partido no se jugó: si la fuente está caída, el Historial la espera hasta 21 días.</p>
@@ -1376,6 +1378,13 @@ async function openBets() {
     liveTick();
   });
 }
+// una apuesta guardada: cabecera con el resultado, sus patas y la cuota que te dieron
+function betCard(x, title, acts = "") {
+  const c = comboNow(x.legs, x.status), one = x.legs.length === 1;
+  return `<div class="combo"><div class="combo-h"><span>${title}${x.book ? ` · ${esc(x.book)}` : ""} · ${x.units} u</span><b class="${c.cls}">${x.status === "won" || x.status === "lost" ? money(betProfit(x)) : c.txt}</b></div>
+      ${x.legs.map((l) => legLine(l, one ? dec(x.odds) : "")).join("")}
+      ${one ? "" : `<div class="ll ll-t"><span></span><span>Cuota de la combinada</span><b class="num">${dec(x.odds)}</b></div>`}${acts}</div>`;
+}
 function fillBets(b) {
   const el = $("#bets");
   if (!el) return;
@@ -1392,14 +1401,10 @@ function fillBets(b) {
     ${Object.keys(by).length > 1 ? `<h4>Por casa</h4>${Object.entries(by).map(([k, v]) => `<div class="kv"><span>${esc(k)} · ${nBets(v[0])}</span>${money(v[1])}</div>`).join("")}` : ""}
     ${[["Pendientes", (x) => x.status === "pending"], ["Terminadas", (x) => x.status !== "pending"]].map(([title, is]) => (b.some(is) ? `<h4>${title} (${b.filter(is).length})</h4>` + b.map((x, i) => {
     if (!is(x)) return "";
-    const c = comboNow(x.legs, x.status), one = x.legs.length === 1;
     // a mano solo hace falta si alguna pata no se puede comprobar o si pasó mucho tiempo sin resultado
     const hand = x.status === "pending" && (x.legs.some((l) => !l.spec) || x.legs.every((l) => l.when && Date.parse(l.when) < Date.now() - 6 * 36e5));
     const acts = `<div class="row-btns">${x.status === "pending" ? mk(i, "won", "Ganada") + mk(i, "lost", "Perdida") + mk(i, "void", "Nula") : mk(i, "pending", "Reabrir")}<button class="btn-sm" data-del="${i}">Borrar</button></div>`;
-    return `<div class="combo"><div class="combo-h"><span>${cap(dayTag(x.created))}${x.book ? ` · ${esc(x.book)}` : ""} · ${x.units} u</span><b class="${c.cls}">${x.status === "won" || x.status === "lost" ? money(betProfit(x)) : c.txt}</b></div>
-      ${x.legs.map((l) => legLine(l, one ? dec(x.odds) : "")).join("")}
-      ${one ? "" : `<div class="ll ll-t"><span></span><span>Cuota de la combinada</span><b class="num">${dec(x.odds)}</b></div>`}
-      ${hand ? acts : `<details class="alt"><summary>${x.status === "pending" ? "Marcar a mano o borrar" : "Reabrir o borrar"}</summary>${acts}</details>`}</div>`;
+    return betCard(x, cap(dayTag(x.created)), hand ? acts : `<details class="alt"><summary>${x.status === "pending" ? "Marcar a mano o borrar" : "Reabrir o borrar"}</summary>${acts}</details>`);
   }).join("") : "")).join("")}
     ${b.some((x) => x.legs.some((l) => !l.spec && !l.result)) ? `<p class="note">${RES.manual} = no se puede comprobar sola: mira el resultado y márcala tú.</p>` : ""}`;
   $$("details", el).forEach((x, i) => (x.open = !!open[i]));
@@ -1583,30 +1588,21 @@ $("#open-guide").onclick = opens(openGuide);
 // ---------- monto por apuesta (editable, guardado solo en este navegador) ----------
 const loadStake = () => { const v = parseFloat(store.get("lj_stake")); return v > 0 ? v : 10; };
 const parseStake = (t) => { const v = /^\d+([.,]\d*)?$/.test(t.trim()) ? parseFloat(t.trim().replace(",", ".")) : NaN; return v > 0 && v <= 100000 ? v : null; };
-const usd = (v, sign = true) => { const r = Math.round(v * 100) / 100 || 0; return `${r < 0 ? "−" : sign && r > 0 ? "+" : ""}$${Math.abs(r).toFixed(2)}`; };
+const thousands = (t) => String(t).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const usd = (v, sign = true) => { const r = Math.round(v * 100) / 100 || 0; return `${r < 0 ? "−" : sign && r > 0 ? "+" : ""}$${thousands(Math.abs(r).toFixed(2))}`; };
 // importe en dólares que se recalcula al cambiar el monto: u = unidades
 const money = (u, sign = true) => `<span class="num ${sign ? evCls(u || null) : ""}" data-usd="${u}" data-sg="${sign ? 1 : ""}">${usd(u * loadStake(), sign)}</span>`;
 const stakeInput = (t = "Monto por apuesta") => `<label class="kv stake"><span>${t}</span><span>$ <input type="text" class="stake-in" inputmode="decimal" autocomplete="off" maxlength="9" value="${loadStake()}"></span></label>`;
-function bindStake(el) {
+function bindStake(el, after) {
   const inp = $(".stake-in", el);
   inp.oninput = () => {
     const v = parseStake(inp.value);
     if (!v) return;
     store.set("lj_stake", v);
     $$("[data-usd]", el).forEach((x) => (x.textContent = usd(+x.dataset.usd * v, !!x.dataset.sg)));
+    after?.();
   };
   inp.onblur = () => { inp.value = loadStake(); };
-}
-// resultado de cada día a partir de la curva acumulada [día, tipo, unidades acumuladas]
-function byDay(curve) {
-  const days = [];
-  curve.forEach(([d, , acc], i) => {
-    const u = acc - (i ? curve[i - 1][2] : 0);
-    if (days.at(-1)?.d !== d) days.push({ d, n: 0, u: 0, acc: 0 });
-    const x = days.at(-1);
-    x.n++; x.u += u; x.acc = acc;
-  });
-  return days.reverse();
 }
 
 // ---------- historial ----------
@@ -1632,11 +1628,12 @@ function trackingBlock(tk) {
   return intro + rel + `<table class="ht"><tr><th></th><th class="r">Casos</th><th class="r">Prometido</th><th class="r">Real</th><th class="r">Error mod.</th><th class="r">Error merc.</th></tr>${rows}</table>
     <p class="note">Error (log-loss): más bajo = mejor. Mercado en rojo: acierta más que el modelo, así que ahí manda la cuota. ${tk.n_events} partidos liquidados y ${tk.pending} pendientes; con menos de ~200 casos por fila las diferencias son ruido.</p>`;
 }
-// un registro del Historial: cabecera con el resultado y sus patas
-function histRow(e) {
+// un registro del Historial: cabecera con el resultado y sus patas. En el calendario lleva otro título y el monto de ese nivel
+const kindTxt = (k) => ({ simple: "Pick de value", sugerida: "Combinada sugerida" }[k] || KIND[k] || k);
+function histRow(e, title = "", k = 1) {
   const c = comboNow(e.legs, e.status), one = e.legs.length === 1, odds = `<b>${dec(e.odds)}</b>${e.odds_assumed ? ' <span class="note">mín.</span>' : ""}`;
-  return `<div class="combo"><div class="combo-h"><span>${cap(dayOf(e.day))} · ${esc({ simple: "Pick de value", sugerida: "Combinada sugerida" }[e.kind] || KIND[e.kind] || e.kind)}${e.warning ? ` <span class="warn" title="${esc(e.warning)}">${ico("warn", "Con aviso")}</span>` : ""}</span>
-      <b class="${c.cls}">${e.status === "won" || e.status === "lost" ? money(e.profit) : c.txt}</b></div>
+  return `<div class="combo"><div class="combo-h"><span>${title || `${cap(dayOf(e.day))} · ${esc(kindTxt(e.kind))}`}${e.warning ? ` <span class="warn" title="${esc(e.warning)}">${ico("warn", "Con aviso")}</span>` : ""}</span>
+      <b class="${c.cls}">${e.status === "won" || e.status === "lost" ? money(e.profit * k) : c.txt}</b></div>
     ${e.legs.map((l) => legLine(l, one ? odds : dec(l.odds), /^dia_(todos|varios)$/.test(e.kind) ? "" : l.market)).join("")}
     <div class="ll ll-t"><span></span><span>Probabilidad ${pct(e.prob, 0)}</span>${one ? "" : `<span class="num">cuota ${odds}</span>`}</div></div>`;
 }
@@ -1663,10 +1660,10 @@ async function openHist(view) {
   <div class="kv"><span>Combinada del día · todos los mercados</span><span class="num nw">${day.n ? `${plural(day.won, "ganada", "ganadas")} de ${day.n} · <b>${money(day.units)}</b>` : day.pending ? "pendiente" : "—"}</span></div>
   <div class="kv"><span>Todos los registros juntos</span><span class="num nw">${t.n ? `${plural(t.won, "ganada", "ganadas")} de ${t.n} · <b>${money(t.units)}</b>` : "—"}</span></div>
   <div class="kv"><span>Pendientes</span><span class="num">${t.pending}</span></div>
+  <div class="row-btns"><button class="btn-sm" id="hist-cal">Ver día por día en el calendario</button></div>
   <div class="mkt-h hist-h"><h4>Registros</h4>${kinds.length > 1 ? `<select id="hist-kind" aria-label="Tipo de registro"><option value="">Todos los tipos</option>${kinds.map((k) => `<option value="${k}">${esc(KIND[k])}</option>`).join("")}</select>` : ""}</div>
   <div id="hist-list"></div>
   ${curveSvg(h.curve)}
-  ${h.curve.length ? `<h4>Día a día</h4><table class="ht d"><tr><th></th><th class="r">Liquid.</th><th class="r">Resultado</th><th class="r">Acumulado</th></tr>${byDay(h.curve).slice(0, 31).map((x) => `<tr><td>${cap(dayOf(x.d))}</td><td class="r">${x.n}</td><td class="r">${money(x.u)}</td><td class="r">${money(x.acc)}</td></tr>`).join("")}</table>` : ""}
   ${split && view === "all" ? `<h4>Antes y después</h4>${tbl(Object.fromEntries(st.map((s, i) => [names[i], s.total])))}` : ""}
   ${t.n || t.pending ? `<h4>Por tipo</h4>${tbl(h.by_kind, KIND)}` : ""}
   ${h.by_kind.simple.n || h.by_kind.simple.pending ? `${h.by_consensus ? `<h4>Picks simples: doble confirmación o solo Pinnacle</h4>${tbl(h.by_consensus)}` : ""}
@@ -1678,6 +1675,7 @@ async function openHist(view) {
   <p class="note">De cada partido y equipo cuenta solo el primer pick simple, porque el ganador y los hándicaps del mismo equipo casi siempre se ganan o se pierden juntos. Y cada pick cuenta en una sola combinada sugerida y en una sola combinada del día, la primera que se publica.</p>
   <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima. Los ✓ y ✗ salen en cuanto termina cada partido; los totales se suman en la siguiente actualización, cada hora.</p></details></div>`, (el) => {
     bindStake(el);
+    $("#hist-cal", el).onclick = opens(() => openCal("todo"));
     $$("[data-st]", el).forEach((b) => (b.onclick = () => openHist(b.dataset.st)));
     let n = 8;
     const list = () => {
@@ -1692,6 +1690,127 @@ async function openHist(view) {
     S.onLive = list;
     liveTick();
   });
+}
+
+// ---------- calendario: lo ganado o perdido cada día y hasta dónde llega la banca ----------
+const CAL = { dia: "Combinada del día", todo: "Todo el Historial", mias: "Mis apuestas" };
+const BANK = 100; // con cuánto empieza la banca. La meta es multiplicarla por diez y, al llegar, otra vez por diez
+const calDate = (d, o) => cap(new Date(`${d}T12:00:00Z`).toLocaleDateString("es-EC", { timeZone: "UTC", ...o }).replace(",", ""));
+const dayName = (d) => calDate(d, { weekday: "long", day: "numeric", month: "long" });
+const usd0 = (v) => `$${thousands(Number.isInteger(v) ? v : v.toFixed(2))}`; // sin centavos si es entero
+// día en que se decidió una apuesta tuya: el del partido que la perdió o, si no, el del último (la misma regla que history.py)
+function betDay(x) {
+  const at = (legs) => legs.map((l) => Date.parse(l.when)).filter((t) => t > 0), lost = x.status === "lost" ? at(x.legs.filter((l) => l.result === "lost")) : [], all = at(x.legs);
+  return ecDay(lost.length ? Math.min(...lost) : all.length ? Math.max(...all) : x.settled || x.created);
+}
+// Recorre los días y lleva la banca. Con tus apuestas solo suma (real). En la combinada del día apuesta siempre el mismo monto:
+// al llegar a la meta se multiplican por diez la meta y el monto, y si se queda en cero empieza otro intento.
+function bankRun(list, stake, real) {
+  const r = { bank: BANK, from: BANK, goal: BANK * 10, bet: stake, tries: 1, out: "", usd: {}, k: {} };
+  for (const [d, [won, lost, , , units]] of list) {
+    if (!(won + lost)) continue;
+    const bet = real ? stake : Math.min(r.bet, r.bank);
+    r.k[d] = bet / stake;
+    r.bank += r.usd[d] = units * bet;
+    while (r.bank >= r.goal) { r.from = r.goal; r.goal *= 10; r.bet *= 10; }
+    if (!real && r.bank < 0.01) Object.assign(r, { bank: BANK, from: BANK, goal: BANK * 10, bet: stake, tries: r.tries + 1, out: d });
+  }
+  return r;
+}
+function bankBlock(r, real, first) {
+  const won = r.bank - BANK, w = Math.max(0, Math.min(100, (r.bank / r.goal) * 100));
+  return `<div class="bank"><span>Banca</span><span class="r">Meta</span><b class="num">${usd(r.bank, false)}</b><b class="num goal r">${usd0(r.goal)}</b>
+    <div class="bank-bar" role="img" aria-label="${w.toFixed(0)}% de la meta"><i class="${won < 0 ? "dn" : won ? "up" : ""}" style="width:${w.toFixed(1)}%"></i><u></u></div>
+    <span class="${evCls(won)}">${won ? `${usd(won)} desde los ${usd0(BANK)}` : `Empieza con ${usd0(BANK)}`}</span><span class="r">Faltan ${usd(r.goal - r.bank, false)}</span>
+    ${real ? "" : `<p class="note">${r.tries > 1 ? `<b>Intento ${r.tries}.</b> ${r.tries > 2 ? `Los ${r.tries - 1} anteriores se quedaron` : "El anterior se quedó"} sin banca: ${usd0((r.tries - 1) * BANK)} perdidos${r.tries > 2 ? ", los últimos" : ""} el ${dayName(r.out).toLowerCase()}. ` : `Simulación desde el ${calDate(first, { day: "numeric", month: "long", year: "numeric" })}. `}De ${usd0(r.from)} a ${usd0(r.goal)} apostando ${usd0(r.bet)} al día; después, hasta ${usd0(r.goal * 10)}.</p>`}</div>`;
+}
+// importe de una celda: entero y con centavos si caben; en el celular, redondeado
+function cash(v) {
+  const a = Math.abs(Math.round(v * 100) / 100), s = `${v < 0 ? "−" : v > 0 ? "+" : ""}$`, k = (x) => (x >= 1e6 ? `${(x / 1e6).toFixed(1)}M` : `${(x / 1e3).toFixed(1)}k`).replace(".0", "");
+  const full = a >= 1e5 ? k(a) : thousands(a.toFixed(Number.isInteger(a) || a >= 1000 ? 0 : 2));
+  return `<b class="num ${evCls(v)}"><span class="c-full">${s}${full}</span><span class="c-mini">${s}${a >= 1000 ? k(a) : a < 10 ? full : Math.round(a)}</span></b>`;
+}
+$("#open-cal").onclick = opens(() => openCal());
+async function openCal(view = "dia") {
+  S.calView = view;
+  const mine = view === "mias", [h, bets] = await Promise.all([mine ? null : load("history"), mine ? settleBets() : []]);
+  if (S.calView !== view) return; // tocó otra vista mientras cargaba
+  if (!mine && !h?.days) return openModal(`<h3>Calendario</h3><p>${NO_DATA}</p>`);
+  const days = {}, today = ecDay(Date.now()), months = {}; // día → [ganadas, perdidas, nulas, pendientes, unidades]
+  const add = (d, x) => /^\d{4}-\d\d-\d\d$/.test(d) && (days[d] = (days[d] || [0, 0, 0, 0, 0]).map((v, i) => v + (x[i] || 0)));
+  if (mine) bets.forEach((b) => add(betDay(b), [...["won", "lost", "void", "pending"].map((s) => +(b.status === s)), betProfit(b)]));
+  else Object.entries(h.days).forEach(([d, kinds]) => Object.entries(kinds || {}).forEach(([k, x]) => (view === "todo" || k === "dia_todos") && Array.isArray(x) && add(d, x)));
+  const list = Object.keys(days).sort(), first = [list[0] || today, today].sort()[0], last = [list.at(-1) || today, today].sort()[1];
+  const settled = (d) => (days[d] ? days[d][0] + days[d][1] : 0);
+  let m = today.slice(0, 7), sel = "", run = null, shown = 8;
+  // al abrir un mes se elige el último día jugado; si todavía no hay ninguno, el primero que venga
+  const pick = () => { const ds = list.filter((d) => d.startsWith(m)); sel = ds.filter((d) => d <= today).at(-1) || ds[0] || ""; };
+  openModal(`<div class="prose"><h3>Calendario</h3>
+    <div class="seg daily-seg">${Object.entries(CAL).map(([k, t]) => `<button data-v="${k}" class="${k === view ? "on" : ""}" aria-pressed="${k === view}">${t}</button>`).join("")}</div>
+    ${mine && !bets.length ? `<p class="note">Todavía no guardaste apuestas. Cuando juegues la combinada toca «La aposté» y escribe la cuota que te dieron: aquí verás tu dinero de verdad, día por día.</p>` : ""}
+    <div id="cal-bank"></div>
+    ${stakeInput(mine ? "Valor de 1 unidad" : "Monto por apuesta")}
+    <div class="cal-nav"><button id="cal-prev" aria-label="Mes anterior">${ico("back")}</button><h4 id="cal-m" aria-live="polite"></h4><button id="cal-next" aria-label="Mes siguiente">${ico("next")}</button><button class="btn-sm" id="cal-now">Hoy</button><span id="cal-sum"></span></div>
+    <div id="cal" class="cal"></div>
+    <div id="cal-day"></div>
+    <details class="alt"><summary>Cómo se cuenta</summary>
+      <p class="note">Cada apuesta cuenta en el día en que se jugó el partido que la decidió, hora de Ecuador. ${mine ? "Aquí solo está lo que guardaste con «La aposté» en este navegador, con la cuota que te dieron." : `Es una simulación desde el primer día con registros. La combinada del día es la de «Todos los mercados» y se paga a su cuota mínima: si tu casa te pagó menos, ganaste menos. Lo que jugaste de verdad está en «Mis apuestas».`}</p>
+      ${view === "dia" ? `<p class="note">La banca empieza con ${usd0(BANK)} y apuesta cada día el monto que pongas. Al llegar a ${usd0(BANK * 10)} la meta pasa a ${usd0(BANK * 100)} y el monto también se multiplica por diez, y así en cada nivel. Si queda menos que el monto, apuesta lo que queda; en cero, empieza otro intento.</p>
+      <p class="note">Es un camino largo: en 20.000 simulaciones con $10 al día y selecciones como las de aquí, cobrando siempre la cuota mínima se llega a ${usd0(BANK * 10)} en 7 de cada 10 intentos y se tarda unos 7 años. Con lo que paga de media una casa, casi nunca se llega.</p>` : ""}</details></div>`, (el) => {
+    const draw = () => {
+      const stake = loadStake();
+      run = view === "todo" ? null : bankRun(list.map((d) => [d, days[d]]), stake, mine);
+      const val = (d) => (run ? run.usd[d] || 0 : days[d][4] * stake);
+      const total = (ds) => { const on = ds.filter(settled), n = on.reduce((a, d) => a + settled(d), 0); return n ? { n, won: on.reduce((a, d) => a + days[d][0], 0), v: on.reduce((a, d) => a + val(d), 0) } : null; };
+      const cell = (d) => {
+        const x = days[d], n = d && settled(d), cls = `cal-d${d === today ? " now" : ""}`, num = d ? `<i>${+d.slice(8)}</i>` : "";
+        if (!x) return `<div class="${cls}${!d || d < first ? " off" : ""}">${num}</div>`;
+        const v = val(d), how = n > 1 ? `${x[0]} de ${n}` : n ? (x[0] ? "ganada" : "perdida") : x[3] ? "" : "nula", wait = x[3] ? `${x[3]} ${x[3] === 1 ? "pendiente" : "pendientes"}` : "";
+        return `<button class="${cls}${n && v ? (v > 0 ? " up" : " dn") : ""}" data-d="${d}" aria-pressed="${d === sel}" aria-label="${[dayName(d), n && usd(v), how, wait].filter(Boolean).join(", ")}">${num}${n ? cash(v) : ""}${how ? `<small>${how}</small>` : ""}${wait ? `<em title="${wait}">${ico("wait")}</em>` : ""}</button>`;
+      };
+      const len = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(), lead = (new Date(`${m}-01T12:00:00Z`).getUTCDay() + 6) % 7;
+      const all = Array.from({ length: Math.ceil((lead + len) / 7) * 7 }, (_, i) => (i < lead || i >= lead + len ? "" : `${m}-${String(i - lead + 1).padStart(2, "0")}`));
+      const weeks = Array.from({ length: all.length / 7 }, (_, i) => all.slice(i * 7, i * 7 + 7)), sum = total(all.filter(Boolean));
+      $("#cal", el).innerHTML = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do", `<span class="c-full">Semana</span><span class="c-mini">Sem.</span>`].map((t) => `<div class="cal-h">${t}</div>`).join("")
+        + weeks.map((w) => { const t = total(w.filter(Boolean)); return w.map(cell).join("") + `<div class="cal-d wk">${t ? `${cash(t.v)}<small>${t.won} de ${t.n}</small>` : ""}</div>`; }).join("");
+      $("#cal-bank", el).innerHTML = run ? bankBlock(run, mine, first) : "";
+      $("#cal-m", el).textContent = calDate(`${m}-15`, { month: "long", year: "numeric" }).replace(" de ", " ");
+      $("#cal-sum", el).innerHTML = sum ? `<b class="num ${evCls(sum.v)}">${usd(sum.v)}</b> <span class="note">${plural(sum.won, "ganada", "ganadas")} de ${sum.n}</span>` : `<span class="note">Sin resultados</span>`;
+      $("#cal-prev", el).disabled = m <= first.slice(0, 7);
+      $("#cal-next", el).disabled = m >= last.slice(0, 7);
+      $("#cal-now", el).hidden = m === today.slice(0, 7);
+      $$("[data-d]", el).forEach((b) => (b.onclick = () => {
+        sel = b.dataset.d; shown = 8;
+        $$("[data-d]", el).forEach((x) => x.setAttribute("aria-pressed", x === b));
+        detail().then(() => $("#cal-day", el).firstElementChild?.scrollIntoView({ block: "nearest" })); // que asome sin tapar el mes
+      }));
+    };
+    // lo que se jugó el día tocado
+    let rows = [];
+    const detail = async () => {
+      const box = $("#cal-day", el), d = sel, mon = d.slice(0, 7);
+      if (!d) { rows = []; box.innerHTML = ""; return; }
+      if (!mine) months[mon] ??= await load(`historial-${mon}`);
+      if (d !== sel) return; // tocó otro día mientras cargaba
+      rows = mine ? bets.filter((b) => betDay(b) === d) : [].concat(months[mon]?.[d] || []).filter((e) => e && (view === "todo" || e.kind === "dia_todos"));
+      const one = rows.length === 1, k = run?.k[d] || 1, name = dayName(d);
+      const card = (e) => attempt(() => (mine ? betCard(e, one ? name : cap(dayTag(e.created))) : histRow(e, [one && name, (!one || view === "todo") && esc(kindTxt(e.kind))].filter(Boolean).join(" · "), k))) || "";
+      box.innerHTML = !rows.length ? `<p class="note">No se pudo cargar lo que se jugó el ${name.toLowerCase()}. Vuelve a tocar el día en un momento.</p>`
+        : (one ? "" : `<h4>${name} · ${rows.length} ${mine ? "apuestas" : "registros"}</h4>`) + rows.slice(0, shown).map(card).join("") + (rows.length > shown ? `<button class="btn-sm" id="cal-more">Ver más (${rows.length - shown})</button>` : "");
+      if (rows.length > shown) $("#cal-more", el).onclick = () => { shown += 20; detail(); };
+    };
+    const go = (to) => { m = to; shown = 8; pick(); draw(); detail(); };
+    const step = (n) => { const d = new Date(`${m}-15T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); go(d.toISOString().slice(0, 7)); };
+    $("#cal-prev", el).onclick = () => step(-1);
+    $("#cal-next", el).onclick = () => step(1);
+    $("#cal-now", el).onclick = () => go(today.slice(0, 7));
+    $$("[data-v]", el).forEach((b) => (b.onclick = opens(() => openCal(b.dataset.v))));
+    bindStake(el, () => { draw(); detail(); });
+    S.watch = () => rows.filter((e) => e.status === "pending").flatMap((e) => e.legs);
+    S.onLive = detail;
+    pick(); draw();
+    detail().then(liveTick);
+  }, true);
 }
 
 // ---------- lateral ----------
@@ -1768,10 +1887,10 @@ function drawDaily(d) {
   });
 }
 
+const ecDay = (t) => new Date(new Date(t).getTime() - 5 * 3600e3).toISOString().slice(0, 10); // AAAA-MM-DD, hora de Ecuador
 function dayTag(w) {
   if (isNaN(Date.parse(w))) return "";
-  const ec = (x) => new Date(new Date(x).getTime() - 5 * 3600e3).toISOString().slice(0, 10);
-  const d = Math.round((new Date(ec(w)) - new Date(ec(Date.now()))) / 864e5);
+  const d = Math.round((new Date(ecDay(w)) - new Date(ecDay(Date.now()))) / 864e5);
   return { 0: "hoy", 1: "mañana", "-1": "ayer" }[d] || new Date(w).toLocaleDateString("es-EC", { weekday: "short", day: "numeric", month: "short", timeZone: TZ }).replace(/[,.]/g, "");
 }
 
