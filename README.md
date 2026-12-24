@@ -20,11 +20,22 @@ cortas, reintentos, un tope de tiempo por fuente y otro para toda la actualizaci
 | ESPN | calendario, resultados y estadísticas de todos los deportes; marcador en vivo | lo guardado, y `src/respaldo.py`: NHL y MLB (sus propias ligas), nflverse (NFL), The Odds API (NBA), API-Football (fútbol) |
 | football-data.co.uk | 33 ligas de fútbol: resultados, cuotas (dos veces por semana) y estadísticas | lo guardado; el calendario, los resultados y las cuotas (DraftKings) también están en ESPN |
 | TheSportsDB, Wikipedia | ligas y copas que las otras no traen; de TheSportsDB, también el marcador en vivo | lo guardado |
-| The Odds API | cuotas de varias casas (500 créditos al mes) | sin cuotas de hoy no se marca «value»; las probabilidades siguen |
+| The Odds API | cuotas de varias casas y lo que paga 1xBet (500 créditos al mes) | sin cuotas de hoy no se marca «value» ni se sabe el precio de 1xBet; las probabilidades siguen |
 | API-Football | ligas que faltan y respaldo del fútbol (100 consultas al día) | lo guardado |
 
 El tenis no tiene respaldo gratis. El Historial espera un resultado hasta 21 días antes de darlo por perdido y guarda una copia
 de la actualización anterior (`*.bak`).
+
+## Precio de 1xBet en la combinada del día
+
+`src/onexbet.py` busca lo que paga 1xBet, la única casa de las que se usan que está en los datos. Entre los pares que tienen
+precio, la combinada de «Todos los mercados» es el que mejor paga para su probabilidad; sin precios, el más probable. La pareja
+queda fija con la primera publicación del día, pero la probabilidad, la mínima y el precio se renuevan cada hora hasta que
+empieza el primer partido, siempre los tres del mismo momento. El Historial cuenta la mínima de la primera publicación y apunta
+al lado lo que pagaba 1xBet.
+
+Los 500 créditos del mes se reparten por días de Ecuador (sábado y domingo, el doble) y, antes de elegir la combinada, hasta un
+tercio de los de hoy se guarda para preguntar partido a partido.
 
 ## Correr en local
 

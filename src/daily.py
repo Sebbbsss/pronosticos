@@ -10,6 +10,7 @@ Ojo (Monte Carlo): si las patas no tienen value, la combinada pierde más rápid
 from __future__ import annotations
 
 import heapq
+import math
 from datetime import datetime, timedelta, timezone
 from itertools import combinations
 
@@ -115,18 +116,19 @@ def _cand(sport, event, when, market, pick, p, src, tier, spec=None, ids=None):
             "ids": {"sport": sport, "when": str(when), **(ids or {})}}
 
 
-def all_legs(nba, fut, extra, days=0) -> list[dict]:
+def all_legs(nba, fut, extra, days=0, lo=P_LO, hi=P_HI) -> list[dict]:
+    """Todas las selecciones con probabilidad entre `lo` y `hi`."""
     now = datetime.now(timezone.utc)
     out = []
     for m in (fut or {}).get("matches", []):
-        out += safe(_football_legs, m, now, days) or []
+        out += safe(_football_legs, m, now, days, lo, hi) or []
     for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
         for g in (data or {}).get("games", []):
-            out += safe(_us_legs, lab, data, g, now, days) or []
+            out += safe(_us_legs, lab, data, g, now, days, lo, hi) or []
     return out
 
 
-def _football_legs(m: dict, now, days: int) -> list[dict]:
+def _football_legs(m: dict, now, days: int, lo: float, hi: float) -> list[dict]:
     from props import _over
     out = []
     if m.get("low_data") or m.get("time_tbd") or not _in_window(m["kickoff"], now, days):   # sin hora confirmada podría haber empezado ya
@@ -140,7 +142,7 @@ def _football_legs(m: dict, now, days: int) -> list[dict]:
     vals.update({"u2.5": 1 - g["o2.5"], "u3.5": 1 - g["o3.5"], "u4.5": 1 - g["o4.5"], "nbtts": 1 - g["btts"]})
     fids = {"div": m.get("div"), "home": m["home"], "away": m["away"]}
     for k, p in vals.items():
-        if p is not None and P_LO <= p <= P_HI:
+        if p is not None and lo <= p <= hi:
             lab = GOAL_PICKS[k].replace("local", m["home"]).replace("visitante", m["away"])
             if k in ("1X", "X2", "12", "1", "2"):
                 sp = {"t": "res", "k": k}
@@ -159,7 +161,7 @@ def _football_legs(m: dict, now, days: int) -> list[dict]:
             for L in [x + 0.5 for x in range(0, int(mean * 2) + 3)]:
                 for over in (True, False):
                     p = _over(mean, disp, L) if over else 1 - _over(mean, disp, L)
-                    if P_LO <= p <= P_HI and (best is None or abs(p - 0.84) < abs(best[0] - 0.84)):
+                    if lo <= p <= hi and (best is None or abs(p - 0.84) < abs(best[0] - 0.84)):
                         best = (p, f"{s['label']} {'' if side == 'total' else who + ' '}{'más' if over else 'menos'} de {L}",
                                 {"t": "ou", "stat": k, "side": side, "line": L, "over": over})
         if best:
@@ -167,7 +169,7 @@ def _football_legs(m: dict, now, days: int) -> list[dict]:
     return out
 
 
-def _us_legs(lab: str, data: dict, g: dict, now, days: int) -> list[dict]:
+def _us_legs(lab: str, data: dict, g: dict, now, days: int, lo: float, hi: float) -> list[dict]:
     from props import _over
     out = []
     if g.get("low_data") or not _in_window(g["date"], now, days):
@@ -177,7 +179,7 @@ def _us_legs(lab: str, data: dict, g: dict, now, days: int) -> list[dict]:
     ph = (mdl.get("final") or {}).get("p_home")
     if ph is not None:
         for side, team, p in (("home", g["home"], ph), ("away", g["away"], 1 - ph)):
-            if P_LO <= p <= P_HI:
+            if lo <= p <= hi:
                 out.append(_cand(lab, ev_, g["date"], "Ganador", f"Gana {team}", p, "mercado + modelo", 1,
                                  {"t": "ml", "side": side}, {"eid": g["event_id"]}))
     if lab in ("NFL", "NHL") and not is_backup(g["event_id"]):   # sin el id de ESPN no hay cómo comprobar lo que hizo el jugador
@@ -191,7 +193,7 @@ def _us_legs(lab: str, data: dict, g: dict, now, days: int) -> list[dict]:
                         continue
                     for L in {v.get("l85"), v.get("l75")} - {None}:
                         p = _over(v["mean"], v["disp"], L)
-                        if P_LO <= p <= P_HI:
+                        if lo <= p <= hi:
                             out.append(_cand(lab, ev_, g["date"], "Jugador",
                                              f"{pl['player']} más de {L} {labels.get(st, st).lower()}", p, "props calibrados", 2,
                                              {"t": "prop", "pid": pl["player_id"], "stat": st, "line": L, "over": True},
@@ -209,20 +211,45 @@ def _score(a: dict, b: dict) -> float:
     return a["prob"] * b["prob"] + sum(0.03 * (l["tier"] == 1) + EXTRA.get(l["market"], 0) for l in (a, b))
 
 
-def all_markets(nba, fut, extra, days=0, skip: dict | None = None) -> dict:
+def _combo(legs: list[dict], house=None) -> dict:
+    pr = math.prod(l["prob"] for l in legs)
+    c = {"legs": legs, "prob": round(pr, 3), "fair": round(1 / pr, 2), "min_odds": round(1.03 / pr, 2)}
+    if house:
+        house.put(c)
+    return c
+
+
+def all_markets(nba, fut, extra, days=0, skip: dict | None = None, house=None) -> dict:
     """El mejor par de partidos distintos con cuota justa entre FAIR_LO y FAIR_HI, y otros tres con partidos que no se repiten.
     `skip`: otra combinada cuyos partidos no se usan, para que las dos no salgan iguales.
+    `house`: lo que paga 1xBet (onexbet.Prices). Los pares con precio van delante, del que más devuelve por cada unidad apostada
+    al que menos, redondeado al punto; a igualdad y entre los que no tienen precio, el más probable.
     Se comparan todas las selecciones: quedarse antes con la más probable de cada partido dejaba sin combinada los días de
     muchos partidos (y los de muy pocos), porque dos muy probables juntas pagan menos de lo que se busca."""
     no = {l["event"] for l in (skip or {}).get("legs", [])}
     legs_ = [l for l in all_legs(nba, fut, extra, days) if l["event"] not in no]
-    ok = ((_score(a, b), a, b) for a, b in combinations(legs_, 2)
-          if a["event"] != b["event"] and FAIR_LO <= 1 / (a["prob"] * b["prob"]) <= FAIR_HI)
+    back = {id(l): p[0] * l["prob"] for l in legs_ if (p := house.of(l))} if house else {}   # lo que devuelve de media cada unidad
+    ok = [(round(back.get(id(a), 0) * back.get(id(b), 0), 2), _score(a, b), a, b) for a, b in combinations(legs_, 2)
+          if a["event"] != b["event"] and FAIR_LO <= 1 / (a["prob"] * b["prob"]) <= FAIR_HI]
     pairs, used = [], set()
-    for s, a, b in heapq.nlargest(3000, ok, key=lambda x: x[0]):
+    for _, _, a, b in heapq.nlargest(3000, ok, key=lambda x: x[:2]):
         if used.isdisjoint((a["event"], b["event"])):
             used |= {a["event"], b["event"]}
-            pr = a["prob"] * b["prob"]
-            pairs.append({"legs": [a, b], "prob": round(pr, 3), "fair": round(1 / pr, 2), "min_odds": round(1.03 / pr, 2), "score": round(s, 4)})
-    return {"best": pairs[0] if pairs else None, "alternatives": pairs[1:4], "candidates": len(legs_),
+            pairs.append(_combo([a, b], house))
+    if house:
+        n, top = sum(x[0] > 0 for x in ok), max(ok, key=lambda x: x[:2], default=(0,))[0]
+        print(f"1xBet: precio para {len(back)} de {len(legs_)} selecciones y {n} de {len(ok)} pares" + (f"; el mejor devuelve {top:.2f}" if n else ""))
+    return {"best": pairs[0] if pairs else None, "alternatives": pairs[1:4], "candidates": len(legs_), "priced": len(back),
             "days": days, "rules": {"p_lo": P_LO, "p_hi": P_HI, "fair_lo": FAIR_LO, "fair_hi": FAIR_HI}}
+
+
+def refresh(c: dict, nba, fut, extra, house=None) -> dict:
+    """Una combinada ya publicada con la probabilidad, la mínima y el precio de ahora. La mínima no puede quedarse en la de la
+    mañana: si el mercado deja de confiar en un equipo, su cuota sube y parecería que la casa paga de más."""
+    cur = all_legs(nba, fut, extra, lo=0.02, hi=0.98)
+    legs = []
+    for l in c["legs"]:
+        same = [x for x in cur if (x["event"], x["spec"], x["tier"]) == (l["event"], l["spec"], l["tier"])]
+        x = min(same, key=lambda x: x["when"] != l["when"], default=l)
+        legs.append({**l, "house": None, **{k: x[k] for k in ("prob", "fair", "min_odds")}})
+    return _combo(legs, house)

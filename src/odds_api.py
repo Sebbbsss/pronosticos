@@ -1,7 +1,8 @@
 """The Odds API: cuotas de varias casas (región eu: Pinnacle, 1xBet, Betfair, William Hill, Marathon...).
 
 Plan gratis = 500 créditos/mes. Cada consulta de cuotas cuesta (mercados × regiones); la lista de eventos es gratis.
-Presupuesto diario = créditos restantes / días que quedan del mes (menos una reserva).
+Lo que queda del mes (menos una reserva) se reparte entre los días que faltan: sábado y domingo, el doble. El día es el de
+Ecuador, para que la primera actualización de la mañana, que elige la combinada del día, tenga el presupuesto entero.
 """
 from __future__ import annotations
 
@@ -9,16 +10,17 @@ import calendar
 import difflib
 import re
 import unicodedata
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import net
-from common import DATA, devig, ev, r3, env, devig_1x2, read_json, safe, when, write_json
+from common import DATA, ECUADOR, devig, ev, r3, env, devig_1x2, read_json, safe, when, write_json
 
 BASE = "https://api.the-odds-api.com/v4"
 DIR = DATA / "odds"
 STATE = DIR / "state.json"
 REGION = "eu"
 RESERVE = 15
+ASK_MAX = 20   # créditos al día, como mucho, para lo que paga 1xBet partido a partido (onexbet.py); nunca más de un tercio del día
 REFRESH_H = 6  # se vuelve a pedir un deporte cada 6 h si el presupuesto diario alcanza (créditos que no se usan se pierden a fin de mes)
 SHARP = ("pinnacle", "betfair_ex_eu", "matchbook")
 EXCHANGES = {"betfair_ex_eu", "betfair_ex_uk", "matchbook", "smarkets", "betfair"}  # cobran comisión: solo referencia
@@ -27,7 +29,10 @@ CONS_ALPHA = 0.03
 # Casas que liquidan el hockey con prórroga y penales incluidos (mercado de EE. UU.) + las sharp
 OT_BOOKS = {"pinnacle", "betonlineag", "mybookieag", "betanysports", "gtbets", "everygame", "lowvig", "bovada",
             "betus", "draftkings", "fanduel", "betmgm", "williamhill_us", "betrivers", "matchbook", "betfair_ex_eu"}
-PRIORITY = {"basketball_nba": 0, "americanfootball_nfl": 1, "icehockey_nhl": 2, "baseball_mlb": 3}
+# Orden en que se piden: primero donde 1xBet cobra menos margen (NBA y las cinco ligas grandes), que es de donde puede salir
+# una combinada del día bien pagada
+BIG5 = ("soccer_epl", "soccer_spain_la_liga", "soccer_italy_serie_a", "soccer_germany_bundesliga", "soccer_france_ligue_one")
+PRIORITY = {"basketball_nba": 0, **dict.fromkeys(BIG5, 1), "americanfootball_nfl": 2, "icehockey_nhl": 3, "baseball_mlb": 4}
 SPORT_KEY = {"nba": "basketball_nba", "nfl": "americanfootball_nfl", "nhl": "icehockey_nhl", "mlb": "baseball_mlb"}
 SKIP = {"soccer_germany_liga3", "soccer_germany_bundesliga_women", "soccer_england_league2"}
 
@@ -40,26 +45,61 @@ def _state() -> dict:
     return read_json(STATE, {"fetched": {}, "spent": {}})
 
 
+def header(r, name: str) -> int | None:
+    """Un número de las cabeceras: créditos que quedan (`x-requests-remaining`) o que costó la consulta (`x-requests-last`)."""
+    try:
+        return int(float(r.headers.get(name)))
+    except (TypeError, ValueError):
+        return None
+
+
 def _get(path, **params):
     """(lista recibida, créditos que quedan este mes). Lanza `net.Down` si la fuente no responde."""
     body, r = net.fetch(f"{BASE}{path}", {"apiKey": _key(), **params}, read=net.as_list, full=True)
-    try:
-        return body, int(float(r.headers.get("x-requests-remaining")))
-    except (TypeError, ValueError):
-        return body, None
+    return body, header(r, "x-requests-remaining")
 
 
-def update() -> None:
+def _budget(now: datetime, remaining: int, spent: int) -> int:
+    """Créditos que aún se pueden gastar hoy. La cuota se renueva el día 1 a las 00:00 UTC, 19:00 del día anterior en Ecuador:
+    esa noche el día sigue siendo el mismo, así que no se gasta de golpe la del mes nuevo."""
+    day, end = now.astimezone(ECUADOR).date(), date(now.year, now.month, calendar.monthrange(now.year, now.month)[1])
+    w = [2 if (day + timedelta(n)).weekday() > 4 else 1 for n in range((end - day).days + 1)]
+    return max(0, (remaining + spent - RESERVE) * w[0] // sum(w) - spent)
+
+
+def _today(now: datetime) -> str:
+    return now.astimezone(ECUADOR).date().isoformat()
+
+
+def credits() -> int:
+    """Los que quedan para hoy después de lo ya pedido; 0 si no se sabe."""
+    st, now = _state(), datetime.now(timezone.utc)
+    if not _key() or not isinstance(st.get("left"), int):
+        return 0
+    return _budget(now, st["left"], st["spent"].get(_today(now), 0))
+
+
+def charge(cost: int, remaining: int | None) -> None:
+    """Apunta lo que costó una consulta hecha fuera de `update`."""
+    st, d = _state(), _today(datetime.now(timezone.utc))
+    st["spent"] = {d: st["spent"].get(d, 0) + cost}
+    st["left"] = remaining if remaining is not None else st.get("left", 0) - cost
+    write_json(STATE, st)
+
+
+def update(combo: bool = False) -> None:
+    """`combo`: hoy todavía hay que elegir la combinada del día, y se guardan créditos para preguntar cuánto la paga 1xBet."""
     if not _key():
         print("The Odds API: sin clave, se omite"); return
     st = _state()
     now = datetime.now(timezone.utc)
-    today = now.date().isoformat()
+    today = _today(now)
     sports, remaining = _get("/sports")
     if sports is None or remaining is None:
         print("The Odds API: no responde"); return
-    days_left = calendar.monthrange(now.year, now.month)[1] - now.day + 1
-    budget = max(0, (remaining - RESERVE) // days_left - st["spent"].get(today, 0))
+    budget = _budget(now, remaining, st["spent"].get(today, 0))
+    if combo:
+        budget -= min(ASK_MAX, budget // 3)
     keys = [s["key"] for s in sports if isinstance(s, dict) and s.get("key") and s.get("active") and not s.get("has_outrights")
             and (s["key"] in PRIORITY or s.get("group") in ("Soccer", "Tennis")) and s["key"] not in SKIP]
     # eventos próximos (gratis) para decidir qué vale la pena pedir
@@ -76,12 +116,12 @@ def update() -> None:
             break
         n = len(evs or [])
         if n:
-            # primero lo que nunca se pidió hoy (>20 h), luego por prioridad; los ya frescos solo si sobra presupuesto
-            cand.append((age < 20, PRIORITY.get(k, 5 if k.startswith("tennis") else 9), -n, k))
+            # primero lo que hoy no se ha pedido, por prioridad; repetir algo, solo si sobra presupuesto
+            cand.append((last is not None and _today(last) == today, PRIORITY.get(k, 5 if k.startswith("tennis") else 9), -n, k))
     cand.sort()
     spent = 0
     for _, _, _, k in cand:
-        markets = ("h2h,spreads,totals" if k in PRIORITY else "h2h" if k.startswith("tennis") else "h2h,totals")
+        markets = ("h2h,spreads,totals" if k in SPORT_KEY.values() else "h2h" if k.startswith("tennis") else "h2h,totals")
         cost = len(markets.split(","))
         if spent + cost > budget:
             continue
@@ -96,7 +136,7 @@ def update() -> None:
         write_json(DIR / f"{k}.json", {"fetched": now.isoformat(timespec="minutes"), "events": data})
         st["fetched"][k] = now.isoformat(timespec="minutes")
         remaining = rem if rem is not None else remaining - cost
-    st["spent"] = {today: st["spent"].get(today, 0) + spent}
+    st["spent"], st["left"] = {today: st["spent"].get(today, 0) + spent}, remaining
     write_json(STATE, st)
     print(f"The Odds API: {spent} créditos hoy en esta corrida (presupuesto {budget}), quedan {remaining} este mes")
 
@@ -130,9 +170,12 @@ def _event(e: dict) -> dict:
 
 def _events() -> list[dict]:
     """Partidos por jugar con las últimas cuotas guardadas (como mucho de hace día y medio: solo se piden los de 36 h)."""
-    now = datetime.now(timezone.utc)
-    got = [safe(_event, e) for f in sorted(DIR.glob("*.json")) if f.name != "state.json" for e in read_json(f, {"events": []})["events"]]
-    return [e for e in got if e and e["_t"] > now]
+    now, got = datetime.now(timezone.utc), []
+    for f in sorted(DIR.glob("*.json")):
+        if f.name != "state.json":
+            j = read_json(f, {"events": []})
+            got += [{**e, "_at": j.get("fetched")} for x in j["events"] if (e := safe(_event, x))]
+    return [e for e in got if e["_t"] > now]
 
 
 def find(evts: list[dict], home: str, away: str, at: str) -> dict | None:

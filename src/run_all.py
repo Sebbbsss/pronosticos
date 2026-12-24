@@ -282,9 +282,14 @@ def main() -> None:
     with step("Saque y resto", errors):
         import tennis_serve
         print("Saque/resto tenis:", tennis_serve.attach(ten), "partidos")
+    import daily
+    import history
     import odds_api
+    fixed, house = None, None
+    with step("Combinada del día", errors):
+        fixed = history.fixed("dia_todos")
     with step("The Odds API", errors):  # mejores cuotas entre casas
-        odds_api.update()
+        odds_api.update(combo=not fixed)
     with step("Cuotas de varias casas", errors):   # con las recién pedidas o, si no responde, con las últimas guardadas
         print(f"The Odds API: {odds_api.enrich_nba(nba)} NBA y {odds_api.enrich_football(fut)} fútbol con cuotas de varias casas")
         print("The Odds API:", {k: odds_api.enrich_nba(v, KEYS[k]) for k, v in extra.items()}, "tenis", odds_api.enrich_tennis(ten))
@@ -310,19 +315,20 @@ def main() -> None:
         import clv
         c = clv.update(value, allp)
         print(f"CLV: {c['n']} picks cerrados, media {c['mean']}, pendientes {c['pending']}")
-    import daily
     # vacía de partida: si hoy no se puede calcular, la ya publicada sigue saliendo del historial
     dd = {**daily.double([]), "all": daily.all_markets(None, None, {}), "multi": daily.all_markets(None, None, {}, days=2)}
     with step("Combinada del día", errors):
         dd.update(daily.double(allp))
+    with step("Precio de 1xBet", errors):   # sin él, la combinada se elige como si no hubiera precios
+        import onexbet
+        house = onexbet.prices(nba, fut, extra, fixed)
     with step("Combinada del día", errors):
-        dd["all"] = daily.all_markets(nba, fut, extra)
+        dd["all"] = daily.all_markets(nba, fut, extra, house=house)
     with step("Combinada del día", errors):
         dd["multi"] = daily.all_markets(nba, fut, extra, days=2, skip=dd["all"]["best"])
-    import history
     saved = False
     with step("Historial", errors):
-        history.run(value, combos, dd)
+        history.run(value, combos, dd, lambda c: daily.refresh(c, nba, fut, extra, house))
         saved = True
     if not saved:
         with step("Combinada del día", errors):

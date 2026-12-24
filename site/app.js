@@ -865,7 +865,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Cuando hay cuotas, la primera mitad sale de la línea del partido completo, porque en 1.442 partidos acertó más que el modelo. Los props de jugador son minutos proyectados × producción por minuto × lo que concede el rival.</p>
   <h4>NFL, NHL y MLB</h4><p>Regresión de ataque, defensa y localía con más peso en lo reciente (parámetros elegidos por backtest). NFL usa distribución normal; NHL goles Poisson y MLB carreras binomial negativa, con prórroga o entradas extra si empatan. En la probabilidad final el mercado pesa entre 85% y 100%.</p>
   <h4>Props de NFL y NHL</h4><p>Boxscores de cada partido de la temporada: promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y TD se acercan al promedio de la liga porque son eventos raros. Calibrado con los últimos 45 días: cuando el modelo dice 75%, pasa entre 72% y 78%.</p>
-  <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–88% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada ≈ 1.45–1.60. Como esos mercados no tienen cuota en los datos, se juegan solo si tu casa paga la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
+  <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–89% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada de 1.45 a 1.62. Si 1xBet tiene precio para esos partidos, sale el par que mejor paga y la página dice si llega a la mínima. En las demás casas, juégala solo si pagan la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
   <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
   <h4>Calendario y banca</h4><p>Cada apuesta cuenta en el día en que se jugó el partido que la decidió, hora de Ecuador. La banca empieza con $100 y sigue la combinada del día de «Todos los mercados», pagada a su cuota mínima; cada vez que llega a la meta, la meta y el monto se multiplican por diez. En «Mis apuestas» cuenta lo que jugaste de verdad, con la cuota que te dieron.</p>
   <h4>Titulares y lesiones</h4><p>MLB: el lanzador abridor probable ajusta las carreras del rival según su nivel frente a los abridores habituales de su equipo. NHL: igual con el portero titular. NFL: si el QB titular figura fuera, −3 puntos. NBA: cada jugador de rotación fuera resta puntos según su producción. El peso del modelo en cada deporte sale del backtest contra la cuota de cierre (ver Rendimiento).</p>
@@ -1630,13 +1630,14 @@ async function openGuide() {
     const day = () => {
       const c = S.data.picks?.daily?.all?.best, alt = g.combo !== c && g.combo, now = c && comboNow(c.legs, c.status), box = $("#g-day", el), st = $(".gs-s", box.closest(".gs"));
       const legs = (x) => x.legs.map((l) => legLine(l, `<span class="note">mín.</span> ${dec(l.min_odds)}`)).join("");
-      const need = (x) => `<p class="note">Las dos juntas: ${pct(x.prob, 0)} de probabilidad. Juégala solo si tu casa paga <b>${dec(x.min_odds)}</b> o más.</p>`;
-      st.textContent = !c ? "hoy no hay" : isOpen(c) ? `mín. ${dec(c.min_odds)}` : now.txt;
-      st.className = `gs-s ${c && isOpen(c) ? "" : now?.cls || ""}`;
+      const need = (x) => `<p class="note">Las dos juntas: ${pct(x.prob, 0)} de probabilidad. Juégala solo si tu casa paga <b>${dec(x.min_odds)}</b> o más.</p>${houseNote(x)}`;
+      const pays = c && isOpen(c) && houseCls(c) === "pos";
+      st.textContent = !c ? "hoy no hay" : pays ? "1xBet llega" : isOpen(c) ? `mín. ${dec(c.min_odds)}` : now.txt;
+      st.className = `gs-s ${pays ? "pos" : c && isOpen(c) ? "" : now?.cls || ""}`;
       box.innerHTML = !c ? `<p class="note">Ningún par de partidos de hoy cumple las reglas.</p>`
         : `${c.day && dayOf(c.day) !== "hoy" ? `<p class="note">Es la de ${dayOf(c.day)}. ${NEW_DAY}</p>` : ""}${legs(c)}${isOpen(c) ? `${need(c)}<div class="row-btns"><button class="btn-sm btn-bet" id="g-combo">La aposté</button></div>` : ""}
           ${alt ? `<details class="alt"><summary>Otra opción de hoy que sigue abierta (no entra en el Historial)</summary>${legs(alt)}${need(alt)}<div class="row-btns"><button class="btn-sm" id="g-alt">La aposté</button></div></details>` : ""}`;
-      [["#g-combo", c], ["#g-alt", alt]].forEach(([id, x]) => { if ($(id, el)) $(id, el).onclick = () => betDialog(x.legs.map(legFromServer), x.prob, x.min_odds); });
+      [["#g-combo", c], ["#g-alt", alt]].forEach(([id, x]) => { if ($(id, el)) $(id, el).onclick = () => betDaily(x); });
     };
     day();
     S.onLive = day;
@@ -1693,7 +1694,7 @@ function trackingBlock(tk) {
 const kindTxt = (k) => ({ simple: "Pick de value", sugerida: "Combinada sugerida" }[k] || KIND[k] || k);
 function histRow(e, title = "", k = 1) {
   e = liveDone(e);
-  const c = comboNow(e.legs, e.status), one = e.legs.length === 1, odds = `<b>${dec(e.odds)}</b>${e.odds_assumed ? ' <span class="note">mín.</span>' : ""}`;
+  const c = comboNow(e.legs, e.status), one = e.legs.length === 1, odds = `<b>${dec(e.odds)}</b>${e.odds_assumed ? ` <span class="note">mín.${e.house ? ` · 1xBet ${dec(e.house)}` : ""}</span>` : ""}`;
   return `<div class="combo"><div class="combo-h"><span>${title || `${cap(dayOf(e.day))} · ${esc(kindTxt(e.kind))}`}${e.warning ? ` <span class="warn" title="${esc(e.warning)}">${ico("warn", "Con aviso")}</span>` : ""}</span>
       <b class="${c.cls}">${e.status === "won" || e.status === "lost" ? money(e.profit * k) : c.txt}</b></div>
     ${e.legs.map((l) => legLine(l, one ? odds : dec(l.odds), /^dia_(todos|varios)$/.test(e.kind) ? "" : l.market)).join("")}
@@ -1720,6 +1721,7 @@ async function openHist(view) {
   ${seg}
   ${stakeInput()}
   <div class="kv"><span>Combinada del día · todos los mercados</span><span class="num nw">${day.n ? `${plural(day.won, "ganada", "ganadas")} de ${day.n} · <b>${money(day.units)}</b>` : day.pending ? "pendiente" : "—"}</span></div>
+  ${h.house?.n ? `<div class="kv"><span>La misma, a lo que pagaba 1xBet</span><span class="num nw">${plural(h.house.n, "día", "días")} · <b>${money(h.house.units)}</b></span></div>` : ""}
   <div class="kv"><span>Todos los registros juntos</span><span class="num nw">${t.n ? `${plural(t.won, "ganada", "ganadas")} de ${t.n} · <b>${money(t.units)}</b>` : "—"}</span></div>
   <div class="kv"><span>Pendientes</span><span class="num">${t.pending}</span></div>
   <div class="row-btns"><button class="btn-sm" id="hist-cal">Ver día por día en el calendario</button></div>
@@ -1735,7 +1737,7 @@ async function openHist(view) {
   ${view === "all" || view === cur?.id ? trackingBlock(tk) : ""}
   <details class="alt"><summary>Cómo se cuenta</summary><p class="note">Cada pick de value y cada combinada se registran al publicarse, con su cuota de ese momento, y se liquidan solos. Es una simulación: supone el mismo monto en todos los registros. Lo que apuestas de verdad está en «Mis apuestas».</p>
   <p class="note">De cada partido y equipo cuenta solo el primer pick simple, porque el ganador y los hándicaps del mismo equipo casi siempre se ganan o se pierden juntos. Y cada pick cuenta en una sola combinada sugerida y en una sola combinada del día, la primera que se publica.</p>
-  <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» no tiene cuota en los datos: se liquida a su cuota mínima. Cada ✓ o ✗ sale apenas se decide esa selección, aunque el partido siga; los totales de arriba se suman en la siguiente actualización, cada hora.</p></details></div>`, (el) => {
+  <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» se liquida a la cuota mínima de esa primera publicación; si se sabía, al lado sale lo que pagaba 1xBet. Cada ✓ o ✗ sale apenas se decide esa selección, aunque el partido siga; los totales de arriba se suman en la siguiente actualización, cada hora.</p></details></div>`, (el) => {
     bindStake(el);
     $("#hist-cal", el).onclick = opens(() => openCal("todo"));
     $$("[data-st]", el).forEach((b) => (b.onclick = () => openHist(b.dataset.st)));
@@ -1931,13 +1933,29 @@ S.dailyMode = "all";
 const DAILY = { all: "Todos los mercados", multi: "Varios días", odds: "Con cuotas reales" };
 const isOpen = (c) => c.legs.every((l) => !started(l.when));
 const NEW_DAY = "La de hoy sale entre las 6:00 y las 7:15.";
+// Lo que paga 1xBet por la combinada del día. Su precio, la probabilidad y la mínima son siempre del mismo momento
+const housePays = (c) => (typeof c.house?.odds === "number" && c.house.odds > 1 ? c.house.odds : 0);
+const houseCls = (c) => { const o = housePays(c); return !o ? "" : o >= c.min_odds ? "pos" : c.prob * o < 1 ? "neg" : ""; };
+function houseNote(c) {
+  if (!c.house) return "";
+  const o = housePays(c), k = houseCls(c), lose = Math.round((1 - c.prob * o) * 100), at = c.house.at;
+  if (!o) return `<p class="house">1xBet ${c.legs.some((l) => l.house) ? "solo tiene precio para una de las dos" : "no tiene precio en los datos para estos partidos"}. Compara tu casa con la mínima.</p>`;
+  return `<p class="house"><b class="${k}">1xBet ${k === "pos" ? "llega" : k ? "no llega" : "no llega por poco"}: paga ${dec(o)}</b>${Date.parse(at) ? ` (${isToday(at) ? "" : "ayer "}a las ${hhmm(at)})` : ""}.${
+    k === "pos" ? "" : k ? ` A ese precio se ${lose > 1 ? `pierden unos $${lose}` : "pierde $1 o menos"} de cada $100 a la larga.` : " A ese precio, a la larga ni ganas ni pierdes."}</p>`;
+}
+// «La aposté» de una combinada del día: con la cuota de 1xBet si se sabe y no sueles apostar en otra casa
+function betDaily(c, odds) {
+  const h = !odds && housePays(c) && ["", "1xBet"].includes(store.get("lj_book") || "") ? c.house : null;
+  betDialog(c.legs.map(legFromServer), c.prob, h ? h.odds : odds ? c.odds : c.min_odds, h ? "1xBet" : "");
+}
 // tablero de una combinada: columnas alineadas, marcador de cada partido y ✓ o ✗ por pata
 function comboCard(c, odds, title) {
-  const now = comboNow(c.legs, c.status), nums = (p, v) => `<span class="num">${pct(p, 0)}</span><b class="num">${v}</b>`;
-  return `<div class="combo"><div class="combo-h"><b>${title}</b><b class="${now.cls}">${now.txt === "pendiente" ? "" : now.txt}</b></div>
-    <div class="leg leg-h" aria-hidden="true"><span>Prob.</span><span>${odds ? "Cuota" : "Mín."}</span></div>
-    ${c.legs.map((l) => legCard(l, nums(l.prob, dec(odds ? l.odds : l.min_odds)))).join("")}
-    <div class="leg leg-t"><b>${c.legs.length === 2 ? "Las dos juntas" : `Las ${c.legs.length} juntas`}</b>${nums(c.prob, dec(odds ? c.odds : c.min_odds))}</div></div>`;
+  const x3 = !odds && c.legs.some((l) => l.house), now = comboNow(c.legs, c.status);
+  const nums = (p, v, h) => `<span class="num">${pct(p, 0)}</span><b class="num">${v}</b>${x3 ? h : ""}`;
+  return `<div class="combo${x3 ? " x3" : ""}"><div class="combo-h"><b>${title}</b><b class="${now.cls}">${now.txt === "pendiente" ? "" : now.txt}</b></div>
+    <div class="leg leg-h" aria-hidden="true"><span>Prob.</span><span>${odds ? "Cuota" : "Mín."}</span>${x3 ? "<span>1xBet</span>" : ""}</div>
+    ${c.legs.map((l) => legCard(l, nums(l.prob, dec(odds ? l.odds : l.min_odds), `<span class="num">${l.house ? dec(l.house) : "—"}</span>`))).join("")}
+    <div class="leg leg-t"><b>${c.legs.length === 2 ? "Las dos juntas" : `Las ${c.legs.length} juntas`}</b>${nums(c.prob, dec(odds ? c.odds : c.min_odds), `<b class="num ${houseCls(c)}">${housePays(c) ? dec(housePays(c)) : "—"}</b>`)}</div></div>`;
 }
 const renderDaily = (d) => attempt(() => drawDaily(d), $("#side-daily"));
 function drawDaily(d) {
@@ -1948,7 +1966,7 @@ function drawDaily(d) {
   const list = (t, legs, sub) => (legs?.length ? `<details class="alt"><summary>${t} (${legs.length})</summary>${legs.map((l) => legLine(l, dec(l.odds)) + (sub && l.why ? `<p class="note warn-note">${esc(l.why)}</p>` : "")).join("")}</details>` : "");
   const main = !b ? `<div class="empty">${odds ? "Hoy no hay dos selecciones con cuota real que cumplan las reglas. Mira «Todos los mercados»." : "Hoy no hay pares que cumplan las reglas."}</div>`
     : comboCard(b, odds, b.day ? cap(dayOf(b.day)) : "Hoy")
-    + (isOpen(b) ? `<div class="row-btns"><button class="btn-sm btn-bet" id="daily-bet">La aposté</button><button class="btn-sm" id="daily-add">Pasar a Mi combinada</button></div>
+    + (isOpen(b) ? `${houseNote(b)}<div class="row-btns"><button class="btn-sm btn-bet" id="daily-bet">La aposté</button><button class="btn-sm" id="daily-add">Pasar a Mi combinada</button></div>
         ${note(odds ? `${b.ev >= 0 ? "Con value a estas cuotas." : "Sin value: la casa cobra margen."} Juégala solo si tu casa paga <b>${dec(b.min_odds)}</b> o más por las dos juntas.${b.same_book ? "" : " Estas cuotas son de casas distintas: búscala entera en una sola."}`
       : `Juégala solo si tu casa paga <b>${dec(b.min_odds)}</b> o más por las dos juntas.${b.legs.some((l) => tierOf(l) === 2) ? " «Solo modelo» no es un aviso: es que no hay cuotas del mercado con que comparar esa selección." : ""}`)}`
       : b.day && dayOf(b.day) !== "hoy" ? note(NEW_DAY) : m === "multi" ? note("Se paga cuando termina el último partido.") : "")
@@ -1958,12 +1976,15 @@ function drawDaily(d) {
     ${a.alternatives?.length ? `<details class="alt"><summary>Más opciones${m === "multi" ? "" : " de hoy"} (${a.alternatives.length})</summary>${a.alternatives.map((c, i) => comboCard(c, odds, `Opción ${i + 2}`)).join("")}</details>` : ""}
     ${odds && !b ? list("Califican", d.legs) + list("Casi califican", d.near, true) : ""}
     <details class="alt"><summary>Cómo se elige</summary>${odds ? note(`Cada pata con cuota de ${r.min_odd} a ${r.max_odd}, modelo y mercado de acuerdo (ambos con ${pct(r.min_prob, 0)} o más y a menos de ${Math.round(r.max_diff * 100)} puntos), sin avisos y solo partidos de hoy que aún no empiezan.`)
-      : note(`Dos selecciones de partidos distintos${a.candidates ? `, entre ${a.candidates} candidatas` : ""} de todos los mercados (goles, doble oportunidad, córners, tarjetas, tiros al arco, ganador y props de NFL/NHL), con ${pct(r.p_lo, 0)} a ${pct(r.p_hi, 0)} de probabilidad cada una. Sale el par más probable con cuota justa de ${dec(r.fair_lo)} a ${dec(r.fair_hi)}, con ventaja para lo que respalda el mercado. ${m === "multi" ? "Mezcla partidos de hoy, mañana y pasado mañana, sin usar los de «Todos los mercados»." : "Solo partidos de hoy (hora de Ecuador) y con la hora confirmada."}`)
+      : note(`Dos selecciones de partidos distintos${a.candidates ? `, entre ${a.candidates} candidatas` : ""} de todos los mercados (goles, doble oportunidad, córners, tarjetas, tiros al arco, ganador y props de NFL/NHL), con ${pct(r.p_lo, 0)} a ${pct(r.p_hi, 0)} de probabilidad cada una y cuota justa de ${dec(r.fair_lo)} a ${dec(r.fair_hi)} entre las dos. ${m === "multi" ? "Sale el par más probable, con ventaja para lo que respalda el mercado. Mezcla partidos de hoy, mañana y pasado mañana, sin usar los de «Todos los mercados»."
+        : "Si 1xBet tiene precio, sale el par que mejor paga para su probabilidad; si no, el más probable, con ventaja para lo que respalda el mercado. Solo partidos de hoy (hora de Ecuador) y con la hora confirmada."}`)
         + note(`${TAGS[1]} La probabilidad mezcla el modelo con las cuotas del mercado. En 5.000 partidos pasados, las selecciones así prometían 83% y se cumplió el 83%.`)
         + note(`${TAGS[2]} No hay cuotas del mercado para esa selección y la probabilidad sale solo del modelo. En 5.265 partidos pasados de ligas sin cuotas, prometían 83% y se cumplió el 82%.`)
-        + note("Los datos no traen la cuota de tu casa para estos mercados: por eso se da la mínima (Mín.).")}${note("Queda fija con su primera publicación de la mañana y se liquida sola en el Historial.")}</details>`;
+        + note(m === "multi" ? "Los datos no traen la cuota de tu casa para estos mercados: por eso se da la mínima (Mín.)."
+          : "1xBet es la única de tus casas que está en los datos. Tiene la NBA y las ligas medianas y grandes, pero no «Marca el…», córners, tarjetas ni jugadores. Con las demás, compara tú con la mínima (Mín.).")
+        + (m === "multi" ? "" : note("Hasta que empieza el primer partido, la probabilidad, la mínima y el precio se renuevan cada hora: si un equipo llega peor, su cuota sube y la mínima también."))}${note(`Queda fija con su primera publicación de la mañana y se liquida sola en el Historial${m === "all" ? ", a la mínima de esa primera publicación" : ""}.`)}</details>`;
   $$(".daily-seg button", box).forEach((x) => (x.onclick = () => { S.dailyMode = x.dataset.m; renderDaily(d); }));
-  if ($("#daily-bet")) $("#daily-bet").onclick = () => betDialog(b.legs.map(legFromServer), b.prob, odds ? b.odds : b.min_odds);
+  if ($("#daily-bet")) $("#daily-bet").onclick = () => betDaily(b, odds);
   if ($("#daily-add")) $("#daily-add").onclick = () => b.legs.forEach((l) => {
     const ev = S.events.find((e) => e.vkey === `${l.sport}|${l.event}`);
     if (ev) addLeg(ev, `d:${l.market}:${l.pick}`, odds ? `${l.pick} (${l.market})` : l.pick, l.prob, l.spec);

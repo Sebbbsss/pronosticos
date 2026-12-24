@@ -3,7 +3,9 @@
 Tipos: simple (pick de value), sugerida (combinada de 2-3 picks de value), dia_cuotas (combinada del día con
 cuotas reales) y dia_todos (combinada del día de todos los mercados; sin cuota en los datos: se liquida a su
 cuota mínima, que es lo que pagaría tu casa como poco si la juegas solo cuando cumple).
-Apuesta plana de 1 unidad. Las combinadas del día se fijan con la primera publicación del día (hora Ecuador).
+Apuesta plana de 1 unidad. Las combinadas del día se fijan con la primera publicación del día (hora Ecuador): el Historial
+cuenta esa cuota mínima. En dia_todos, `now` guarda la probabilidad, la mínima y el precio de 1xBet de la última
+actualización antes de que empiece, que son los que enseña la página.
 Resultados: ESPN (NBA, NFL, NHL, MLB, tenis y fútbol), en cuanto da el partido por terminado; en las ligas que ESPN no
 lleva, TheSportsDB, Wikipedia o API-Football, y football-data como último respaldo. Si un partido no aparece 4 días
 después y su fuente sí ha respondido, la selección queda nula; si la fuente está caída, se la espera hasta 21 días.
@@ -13,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import datetime, timedelta, timezone
 
 import net
@@ -119,10 +122,30 @@ def _logos(l: dict) -> list | None:
 
 
 def _shown(e: dict) -> dict:
-    """Combinada del día tal como se publicó, con lo que pasó en cada pata y sus escudos (cuando empieza el partido, la
-    página ya no lo tiene en la lista)."""
-    legs = [{**d, **{k: l[k] for k in OUTCOME if k in l}, "logos": _logos(l)} for d, l in zip(e["display"]["legs"], e["legs"])]
-    return {**e["display"], "legs": legs, "locked": e["created"], "day": e["day"], "status": e["status"], "repeat": bool(e.get("repeat"))}
+    """Combinada del día tal como se publicó, con sus últimos números, lo que pasó en cada pata y sus escudos (cuando empieza
+    el partido, la página ya no lo tiene en la lista)."""
+    now = e.get("now") or {}
+    legs = [{**d, **n, **{k: l[k] for k in OUTCOME if k in l}, "logos": _logos(l)}
+            for d, n, l in zip(e["display"]["legs"], now.get("legs") or [{}] * len(e["legs"]), e["legs"])]
+    return {**e["display"], **now, "legs": legs, "locked": e["created"], "day": e["day"], "status": e["status"], "repeat": bool(e.get("repeat"))}
+
+
+def fixed(kind: str) -> dict | None:
+    """La combinada de hoy de esa clase, si ya salió."""
+    return _today(read_own(FILE), kind)
+
+
+def _today(h: dict, kind: str) -> dict | None:
+    today = datetime.now(timezone.utc).astimezone(ECUADOR).date().isoformat()
+    return next((e for e in h.values() if e["kind"] == kind and e["day"] == today), None)
+
+
+def _renew(e: dict, fresh) -> None:
+    """Mientras no empiece ninguno de sus partidos, los números de la combinada siguen al mercado."""
+    now = datetime.now(timezone.utc)
+    if all(_t(l["when"]) > now for l in e["legs"]):
+        c, keep = fresh(e["display"]), ("prob", "fair", "min_odds", "house")
+        e["now"] = {**{k: c.get(k) for k in keep}, "at": now.isoformat(timespec="minutes"), "legs": [{k: l.get(k) for k in keep} for l in c["legs"]]}
 
 
 def _fix(holder: dict, best: dict) -> None:
@@ -131,8 +154,12 @@ def _fix(holder: dict, best: dict) -> None:
     holder["best"], holder["alternatives"] = best, [c for c in rest if mine.isdisjoint(l["event"] for l in c["legs"])][:3]
 
 
-def lock_daily(h: dict, dd: dict) -> None:
-    """La combinada del día queda fija con la primera publicación del día (las tres variantes)."""
+def lock_daily(h: dict, dd: dict, fresh=None) -> None:
+    """La combinada del día queda fija con la primera publicación del día (las tres variantes). `fresh`: cómo se renuevan los
+    números de la que se juega."""
+    e = _today(h, "dia_todos")
+    if e and fresh:
+        safe(_renew, e, fresh)
     for kind, holder in (("dia_todos", dd["all"]), ("dia_cuotas", dd), ("dia_varios", dd["multi"])):   # primero la que se juega
         safe(_lock, h, kind, holder)
 
@@ -146,7 +173,7 @@ def _lock(h: dict, kind: str, holder: dict) -> None:
     old = [e for e in h.values() if e["kind"] == kind and since <= e["day"] < today]
     if old:
         holder["prev"] = _shown(max(old, key=lambda e: e["day"]))
-    locked = next((e for e in h.values() if e["kind"] == kind and e["day"] == today), None)
+    locked = _today(h, kind)
     if locked:
         return _fix(holder, _shown(locked))
     b = holder.get("best")
@@ -479,9 +506,24 @@ def _tier(e: dict, l: dict) -> int:
     return 1 if e["kind"] in ("sugerida", "dia_cuotas") or l.get("mkt_prob") is not None or str(l.get("src")).startswith("mercado") else 2
 
 
+def _house(e: dict) -> float | None:
+    """Lo último que pagaba 1xBet por la combinada antes de empezar; None si no se sabía."""
+    return ((e.get("now") or e.get("display") or {}).get("house") or {}).get("odds")
+
+
+def _paid(es: list) -> dict:
+    """Lo que habría dado la combinada que se juega cobrando lo que pagaba 1xBet de verdad, los días en que se sabe."""
+    def one(e):
+        legs = (e.get("now") or e["display"])["legs"]
+        return math.prod(n["house"] for n, l in zip(legs, e["legs"]) if l["result"] == "won") - 1 if e["status"] == "won" else -1.0
+    got = [u for e in es if e["kind"] == "dia_todos" and e["status"] in ("won", "lost") and _house(e) and (u := safe(one, e)) is not None]
+    return {"n": len(got), "units": round(sum(got), 4)}
+
+
 def _slim(e: dict) -> dict:
     """Lo que la página necesita de un registro."""
     return ({k: e.get(k) for k in ("kind", "created", "day", "odds", "prob", "min_odds", "status", "profit", "odds_assumed", "warning")}
+            | ({"house": o} if (o := _house(e)) else {})
             | {"legs": [{k: l.get(k) for k in ("sport", "event", "market", "pick", "odds", "when", "spec", "logos", *OUTCOME) if l.get(k) is not None}
                         | {"tier": _tier(e, l)} for l in e["legs"]]})
 
@@ -534,16 +576,16 @@ def _stats(es: list) -> dict:
         acc += e["profit"]
         curve.append([(datetime.fromisoformat(e["settled"]) - timedelta(hours=5)).strftime("%Y-%m-%d"), e["kind"], round(acc, 2)])
     recent = sorted(es, key=lambda e: e["created"], reverse=True)[:120]
-    return {"total": agg(es), "by_kind": by_kind,
+    return {"total": agg(es), "by_kind": by_kind, "house": _paid(es),
             "by_sport": by_sport, "by_market": by_market, "by_consensus": by_cons, "curve": curve, "recent": [_slim(e) for e in recent]}
 
 
-def run(value, parlays, dd) -> None:
+def run(value, parlays, dd, fresh=None) -> None:
     """Liquida, registra lo nuevo y fija en `dd` la combinada del día."""
     h = read_own(FILE)
     n = settle(h)
     record(h, value, parlays)
-    lock_daily(h, dd)
+    lock_daily(h, dd, fresh)
     write_own(FILE, h, indent=0)
     s = summary(h)
     s["days"], months = calendar(h)
