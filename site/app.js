@@ -968,6 +968,10 @@ function readLive(path, j) {
   const soccer = path.startsWith("soccer/"), et = soccer && (s.period > 2 || /_(AET|PEN)$/.test(t.name));
   const end = !!t.completed && !/CANCEL|POSTPON|ABANDON|SUSPEND|FORFEIT/.test(t.name); // cancelado o suspendido no es terminado
   const r = { txt: liveTxt(path, s), on: t.state === "in", end, over: end || et, et, hs: null, as: null, stats: {} };
+  if (path.startsWith("basketball/") && t.name === "STATUS_IN_PROGRESS") { // a veces ESPN deja el reloj parado y el marcador sigue: se dice solo el cuarto
+    const p = Math.max(s.period, ...T.map((x) => x.linescores?.length || 0)), q = T.reduce((a, x) => a + (x.linescores?.[p - 1]?.value || 0), 0);
+    if (p > s.period || q > 8 + ((p > 4 ? 300 : 720) - s.clock) / 4) r.txt = p > 4 ? "prórroga" : `${ORD[p]} cuarto`;
+  }
   const pts = T.map((x) => parseInt(x.score, 10)), det = c.details || [], who = (d) => T.findIndex((x) => x.team?.id === d.team?.id);
   if ((!r.on && !r.end) || pts.some(isNaN)) return r;
   if (et) { // las casas liquidan a los 90 minutos: se quitan los goles del 91 en adelante; si el detalle no cuadra, no se sabe
