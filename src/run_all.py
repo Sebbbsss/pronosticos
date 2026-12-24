@@ -316,6 +316,9 @@ def main() -> None:
             fair.nba(v, SPORT_WEIGHT[k.upper()], TOTAL_WEIGHT[k.upper()])
         fair.tennis(ten, SPORT_WEIGHT["Tenis"])
         final_ev(nba, fut, extra, ten)
+    with step("Fotos", errors):
+        import photos
+        photos.run(fut, ten)
     if fut:
         fut["min_ev"] = MIN_EV
     for name, data in (("nba", nba), ("futbol", fut), ("tenis", ten), *extra.items()):

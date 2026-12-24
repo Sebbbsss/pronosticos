@@ -21,11 +21,11 @@ cortas, reintentos, un tope de tiempo por fuente y otro para toda la actualizaci
 
 | Fuente | Para qué | Si no responde |
 |---|---|---|
-| ESPN | calendario, resultados, estadísticas y tablas de posiciones de todos los deportes; marcador en vivo | lo guardado, y `src/respaldo.py`: NHL y MLB (sus propias ligas), nflverse (NFL), The Odds API (NBA), API-Football (fútbol) |
+| ESPN | calendario, resultados, estadísticas, tablas de posiciones y fotos de todos los deportes; marcador en vivo | lo guardado, y `src/respaldo.py`: NHL y MLB (sus propias ligas), nflverse (NFL), The Odds API (NBA), API-Football (fútbol) |
 | football-data.co.uk | 33 ligas de fútbol: resultados, cuotas (dos veces por semana) y estadísticas | lo guardado; el calendario, los resultados y las cuotas (DraftKings) también están en ESPN |
-| TheSportsDB, Wikipedia | ligas y copas que las otras no traen; de TheSportsDB, también el marcador en vivo y los escudos de las ligas que no están en ESPN | lo guardado |
+| TheSportsDB, Wikipedia | ligas y copas que las otras no traen; de TheSportsDB, también el marcador en vivo y los escudos de las ligas que no están en ESPN, y las fotos de los tenistas menos conocidos | lo guardado |
 | The Odds API | cuotas de varias casas y lo que paga 1xBet (500 créditos al mes) | sin cuotas de hoy no se marca «value» ni se sabe el precio de 1xBet; las probabilidades siguen |
-| API-Football | ligas que faltan y respaldo del fútbol (100 consultas al día) | lo guardado |
+| API-Football | ligas que faltan, respaldo del fútbol y fotos de los futbolistas (100 consultas al día) | lo guardado |
 
 El tenis no tiene respaldo gratis. El Historial espera un resultado hasta 21 días antes de darlo por perdido y guarda una copia
 de la actualización anterior (`*.bak`).
@@ -45,6 +45,18 @@ portada.
 Los 500 créditos del mes se reparten por días de Ecuador (sábado y domingo, el doble) y, antes de elegir la combinada, hasta un
 tercio de los de hoy se guarda para preguntar partido a partido. La consulta de antes del partido se hace aunque ya no queden
 para ese día (6 créditos como mucho).
+
+## Fotos de los jugadores
+
+Las de NBA, NFL, NHL y MLB las pide la página a ESPN con el número del jugador. Las de fútbol y tenis las busca `src/photos.py`,
+una vez por jugador, y las apunta en `data/photos.json`:
+
+- Fútbol: la plantilla del equipo sale de API-Football (vale 60 días; se piden hasta 8 por actualización, de los partidos de las
+  próximas 36 horas, y siempre quedan 45 consultas del día para el respaldo). Cada titular se reconoce por el nombre y el dorsal.
+- Tenis: ESPN tiene a los más conocidos; los demás se buscan por el nombre en TheSportsDB, 6 por actualización.
+
+Si no está claro de quién es una foto no se pone, y salen las iniciales. No se guarda ninguna imagen: la página las enseña desde
+su sitio de origen.
 
 ## Correr en local
 

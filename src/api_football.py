@@ -1,4 +1,5 @@
-"""API-Football (plan gratis, 100 consultas al día): respaldo del calendario y los resultados de fútbol.
+"""API-Football (plan gratis, 100 consultas al día y 10 por minuto): respaldo del calendario y los resultados de fútbol, y las
+fotos de los jugadores (photos.py).
 
 Una sola consulta por fecha trae todos los partidos del mundo con su estado y el marcador a los 90 minutos. El plan
 gratis solo deja ver ayer, hoy y mañana (hora UTC): sirve para liquidar y, si ESPN no responde, para el calendario
@@ -7,6 +8,7 @@ gratis solo deja ver ayer, hoy y mañana (hora UTC): sirve para liquidar y, si E
 from __future__ import annotations
 
 import difflib
+import html
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -49,6 +51,25 @@ LEAGUES = {39: "eng.1", 40: "eng.2", 41: "eng.3", 42: "eng.4", 45: "eng.fa", 48:
            32: "fifa.worldq.uefa", 33: "fifa.worldq.ofc", 34: "fifa.worldq.conmebol", 37: "fifa.wcq.ply"}
 OTHER = re.compile(r"women|femen|femin|feminine|dam(en|er)|frauen|\bu-?\d\d\b|youth|junior|reserve|primavera", re.I)
 _days: dict[str, list] = {}
+left: int | None = None   # consultas que quedan hoy, según la última respuesta
+
+
+def _ask(path: str, params: dict) -> list | None:
+    """Lo que contesta; None si no hay clave, cuota o respuesta."""
+    global left
+    key = env("API_FOOTBALL_KEY")
+    try:
+        got = net.fetch(BASE + path, params, headers={"x-apisports-key": key}, timeout=(6, 40), full=True) if key else (None, None)
+    except net.Down:
+        return None
+    j, r = got
+    n = str(r.headers.get("x-ratelimit-requests-remaining") if r is not None else "")
+    left = int(n) if n.isdigit() else left
+    if j and j.get("errors"):   # contesta 200 también cuando se acabó la cuota o la fecha está fuera del plan
+        print("API-Football:", *params.values(), j["errors"])
+        net.odd("API-Football", "sin cuota o fuera del plan gratis")
+        return None
+    return j.get("response") or [] if j else None
 
 
 def _row(f: dict) -> dict | None:
@@ -57,22 +78,22 @@ def _row(f: dict) -> dict | None:
         return None
     ft = (f.get("score") or {}).get("fulltime") or {}
     return {"id": f["fixture"]["id"], "date": when(f["fixture"]["date"]), "state": f["fixture"]["status"]["short"], "country": lg["country"],
-            "league": lg["id"], "home": h, "away": a, "home_logo": f["teams"]["home"].get("logo"), "away_logo": f["teams"]["away"].get("logo"),
+            "league": lg["id"], "home": h, "away": a, "home_id": f["teams"]["home"].get("id"), "away_id": f["teams"]["away"].get("id"),
+            "home_logo": f["teams"]["home"].get("logo"), "away_logo": f["teams"]["away"].get("logo"),
             "hg": ft.get("home"), "ag": ft.get("away")}
 
 
 def day(d: str) -> list[dict]:
     """Partidos de una fecha UTC («2026-12-24»); lista vacía si no hay clave, cuota o respuesta."""
     if d not in _days:
-        _days[d] = []
-        key = env("API_FOOTBALL_KEY")
-        j = net.try_fetch(f"{BASE}/fixtures", {"date": d}, headers={"x-apisports-key": key}, timeout=(6, 40)) if key else None
-        if j and j.get("errors"):   # contesta 200 también cuando se acabó la cuota o la fecha está fuera del plan
-            print("API-Football:", d, j["errors"])
-            net.odd("API-Football", "sin cuota o fuera del plan gratis")
-        elif j:
-            _days[d] = [r for f in j.get("response") or [] if (r := safe(_row, f))]
+        _days[d] = [r for f in _ask("/fixtures", {"date": d}) or [] if (r := safe(_row, f))]
     return _days[d]
+
+
+def squad(team: int) -> list | None:
+    """Plantilla actual de un equipo: [[número del jugador, nombre, dorsal], …]; None si no contesta."""
+    got = _ask("/players/squads", {"team": team})
+    return None if got is None else [[p["id"], html.unescape(p["name"]), p.get("number")] for t in got for p in t.get("players") or [] if p.get("id") and p.get("name")]
 
 
 def check() -> None:

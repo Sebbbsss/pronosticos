@@ -266,11 +266,11 @@ def qb_status() -> dict:
             last[t] = b
     out = {}
     for t, b in last.items():
-        qbs = [(s.get("pass_att", 0), name) for pid, name, team, grp, s in b["p"] if team == t and grp == "QB"]
+        qbs = [(s.get("pass_att", 0), name, pid) for pid, name, team, grp, s in b["p"] if team == t and grp == "QB"]
         if qbs:
-            name = max(qbs)[1]
+            _, name, pid = max(qbs)
             st = inj.get(name, "")
-            out[t] = {"name": name, "status": "" if st.lower() == "active" else st, "out": st.lower().startswith(QB_OUT)}
+            out[t] = {"id": pid, "name": name, "status": "" if st.lower() == "active" else st, "out": st.lower().startswith(QB_OUT)}
     return out
 
 
@@ -323,8 +323,8 @@ def starter_adj(sport, R, g):
     pb = g["probables"]
     fa, ia = starters.adjust(sport, R, g["away"], (pb.get("a") or {}).get("id"))  # titular visitante -> goles del local
     fh, ih = starters.adjust(sport, R, g["home"], (pb.get("h") or {}).get("id"))
-    info = {"home": ih or ({"name": pb["h"]["name"], "new": True} if pb.get("h") else None),
-            "away": ia or ({"name": pb["a"]["name"], "new": True} if pb.get("a") else None)}
+    info = {"home": ih or ({"id": pb["h"]["id"], "name": pb["h"]["name"], "new": True} if pb.get("h") else None),
+            "away": ia or ({"id": pb["a"]["id"], "name": pb["a"]["name"], "new": True} if pb.get("a") else None)}
     return (fa, fh), info
 
 

@@ -345,6 +345,9 @@ class Results:
                 out = [r.get(f"{s}_logo") or c.get(f"{ids.get('div')}|{ids[s]}") for s in ("home", "away")]
             elif sport == "NBA":
                 out = [f"https://a.espncdn.com/i/teamlogos/nba/500/{t.lower()}.png" for t in l["event"].split(" @ ")]
+            elif sport == "Tenis":   # en tenis, la foto de cada uno
+                import photos
+                out = photos.of(self.tennis(ids["tour"], ids["eid"])["pid"])
             else:
                 g = self.game(l)
                 out = [g.get("away_logo"), g.get("home_logo")]

@@ -198,6 +198,18 @@ def try_fetch(url: str, params: dict | None = None, **k):
         return None
 
 
+def size(url: str) -> int:
+    """Lo que pesa un archivo, sin descargarlo; 0 si no existe. Va aparte de las fuentes: las fotos están en otros servidores, y
+    que uno falle no quiere decir que falle la fuente."""
+    try:
+        r = _session().head(url, timeout=(4, 8))
+    except requests.RequestException as e:
+        raise Down(f"{urlsplit(url).hostname}: {type(e).__name__}")
+    if r.status_code not in (200, 404):
+        raise Down(f"{urlsplit(url).hostname}: HTTP {r.status_code}")
+    return int(r.headers.get("Content-Length") or 1) if r.status_code == 200 else 0
+
+
 # ---------- estado de cada fuente ----------
 def odd(name: str, why: str) -> None:
     """Contestó, pero con algo que no es lo que publica siempre: cuenta como fallo sin dejar de preguntarle."""

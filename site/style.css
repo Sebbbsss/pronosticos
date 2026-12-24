@@ -117,7 +117,7 @@ button.comp-h { width: 100%; border: 0; text-align: left; cursor: pointer; } but
 .ev.sel .ev-time { color: var(--text-2); }
 .ev-teams { min-width: 0; }
 .ev-team { display: flex; align-items: center; gap: 7px; height: 20px; font-weight: 500; }
-.ev-team > span:not(.dot) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-team > span:not(.dot, .face) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ev-team b { margin-left: auto; padding: 0 4px; font-size: 15px; font-weight: 700; } .ev-team b:empty { display: none; }
 .ev-team b.old { color: var(--muted); } .ev-team b.new { background: var(--warn); color: #0b0f17; border-radius: 3px; }
 #live-n { color: var(--warn); } .seg button.on #live-n { color: inherit; } #live-n:empty { display: none; }
@@ -129,6 +129,16 @@ button.comp-h { width: 100%; border: 0; text-align: left; cursor: pointer; } but
 .ev-p.fav { font-weight: 700; } .ev-p.fav.h { background: #5c9dff2b; color: #a5c9ff; } .ev-p.fav.a { background: #ff9a4d2b; color: #ffc08f; } .ev-p.fav.d { background: var(--draw); color: var(--text); }
 .crests { display: inline-flex; gap: 3px; margin-right: 6px; vertical-align: -3px; }
 .logo { width: 18px; height: 18px; object-fit: contain; flex: none; }
+/* foto de un jugador: disco claro, igual para todas las fuentes, con la cara acercada; sin foto, sus iniciales. El escudo va en la esquina */
+.face { --s: 28px; position: relative; flex: none; display: inline-block; width: var(--s); height: var(--s); vertical-align: middle; }
+.face > span { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; isolation: isolate; border-radius: 50%; background: var(--surface-2); color: var(--text-2); font-size: max(8px, calc(var(--s) * .36)); font-weight: 600; line-height: 1; }
+.face > span > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform-origin: 50% 0; opacity: 0; }
+.face[class*=" f-"] > span { background: #d5dbe4; } .face[class*=" f-"] > span > img { opacity: 1; }
+.f-e > span > img { transform: scale(1.36); } .f-t > span > img { transform: scale(1.7); } .f-a > span > img { mix-blend-mode: multiply; }
+.face > :is(.logo, .dot) { position: absolute; right: -5px; bottom: -3px; width: 15px; height: 15px; font-size: 7px; filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)); }
+.face.big { --s: 56px; } .face.big > :is(.logo, .dot) { width: 24px; height: 24px; font-size: 10px; }
+.ev-team .face, .crests .face, .ll-g .face { --s: 18px; } .d-team .face { --s: 44px; }
+.leg-p > .face, .ll > div > .face { --s: 22px; margin: -3px 6px -2px 0; }
 .dot { width: 18px; height: 18px; border-radius: 50%; background: hsl(var(--h, 215) 50% 32%); flex: none; display: grid; place-items: center; font-size: 9px; color: #fff; font-weight: 600; }
 .pbar { display: flex; height: 6px; overflow: hidden; background: var(--surface-2); }
 .pbar i { display: block; height: 100%; }
@@ -213,7 +223,9 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .pl-more { margin-top: 10px; padding-block: 7px; }
 .pl table { border-collapse: separate; border-spacing: 0; } .pl :is(th, td):first-child { position: sticky; left: 0; background: var(--bg); } .pl tr.click:hover td:first-child { background: var(--surface-2); }
 .note + .chips { margin-top: 10px; }
-.who { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; } 
+.who { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; } .pl .who { gap: 10px; } .pl td:has(.face) { padding-block: 5px; }
+.kv.st { align-items: center; } .kv.st > :last-child { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.lc-p { display: flex; align-items: center; gap: 16px; } .lc-p .note { margin: 0; font-size: 13px; }
 .l10 span { display: inline-block; min-width: 19px; text-align: center; border-radius: 3px; margin-right: 2px; font-size: 11px; padding: 1px 2px; background: #ff7a731f; color: #ffa8a3; }
 .l10 span.hit { background: #3ddc911f; color: #7deab5; }
 .pos { color: var(--pos); } .neg { color: var(--neg); } .warn { color: var(--warn); }
@@ -413,8 +425,12 @@ button.cal-d { cursor: pointer; } button.cal-d:hover { background: var(--surface
 .bet-mini { cursor: pointer; margin-left: 4px; opacity: .75; } .bet-mini:hover { opacity: 1; }
 .modal input[type=number], .modal input[type=text] { width: 120px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #3ddc91; color: #0b0d12; font-weight: 600; padding: 8px 14px; border-radius: 4px; z-index: 99; }
-.xi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; }
-ol.xi { margin: 4px 0 0; padding-left: 18px; color: var(--text-2); } ol.xi li { padding: 1px 0; }
+.xi-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; margin-top: 8px; container-type: inline-size; }
+.xi-h { display: flex; align-items: center; gap: 7px; padding-bottom: 7px; border-bottom: 1px solid var(--line); } .xi-h b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .xi-h .note { flex: none; margin: 0 0 0 auto; }
+.xi { margin: 0; padding: 4px 0 0; list-style: none; } .xi li { display: grid; grid-template-columns: 28px 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 3px 0; }
+.xi li.ln { margin-top: 4px; padding-top: 7px; border-top: 1px solid var(--line); } .xi li > b { text-align: right; font-weight: 500; color: var(--muted); } .xi li > span:not(.face) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xi small { font-size: 12px; color: var(--muted); } .xi i { font-style: normal; } .xi i + i { display: none; }
+@container (max-width: 480px) { .xi li { grid-template-columns: 28px 17px minmax(0, 1fr); gap: 6px; font-size: 13px; } .xi li > span:not(.face) { font-stretch: 84%; } .xi i { display: none; } .xi i + i { display: inline; } .xi small { display: none; } }
 tr.bench td:not(:first-child), tr.bench td:first-child > * { opacity: .5; }
 
 .rel{margin:6px 0 10px}

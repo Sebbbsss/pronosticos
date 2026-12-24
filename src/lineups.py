@@ -19,6 +19,12 @@ USUAL_N = 5
 EFFECT = CONFIG / "lineup_effect.json"
 
 
+def line(pos) -> str:
+    """Puesto de ESPN («CD-L», «AM») -> P portero, D defensa, M medio o F delantero."""
+    p = str(pos or "").upper().split("-")[0]
+    return "P" if p == "G" else "D" if p in ("D", "SW", "WB", "LWB", "RWB") or p.endswith("B") or p == "CD" else "M" if p.endswith("M") else "F" if p else ""
+
+
 def _rosters(j: dict) -> dict:
     out = {}
     for t in j.get("rosters") or []:
@@ -26,7 +32,10 @@ def _rosters(j: dict) -> dict:
         st = [p["athlete"]["id"] for p in first]
         names = {p["athlete"]["id"]: p["athlete"].get("displayName") or p["athlete"].get("fullName") for p in first}
         if len(st) >= 11:
-            out[t["team"]["displayName"]] = {"xi": st, "names": names, "formation": t.get("formation"), "side": t.get("homeAway")}
+            who = [[names[p["athlete"]["id"]], int(k) if (k := str(p.get("jersey") or "")).isdigit() else None,
+                    line((p.get("position") or {}).get("abbreviation")), str(p["athlete"]["id"])] for p in first]
+            who.sort(key=lambda w: "PDMF".find(w[2]) if w[2] else 9)
+            out[t["team"]["displayName"]] = {"xi": st, "names": names, "formation": t.get("formation"), "side": t.get("homeAway"), "who": who}
     return out
 
 
@@ -168,7 +177,8 @@ def attach(fut) -> int:
         if "home" not in ro or "away" not in ro:   # por el lado y no por el nombre: «Man United» en ESPN es «Manchester United»
             continue
         n += 1
-        m["lineups"] = {s: {"formation": ro[s]["formation"], "xi": [ro[s]["names"][i] for i in ro[s]["xi"]]} for s in ("home", "away")}
+        # «who»: [nombre, dorsal, puesto, número de ESPN]; photos.py cambia el número por la foto
+        m["lineups"] = {s: {"formation": ro[s]["formation"], "xi": [w[0] for w in ro[s]["who"]], "who": ro[s]["who"]} for s in ("home", "away")}
         ps = m.get("player_shots") or {}
         for side in ("home", "away"):
             xi = m["lineups"][side]["xi"]

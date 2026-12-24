@@ -225,7 +225,7 @@ def run() -> dict:
             bo = 5 if (tour == "atp" and m["major"]) else 3
             mk = set_markets(pm, bo)
             out.append({"id": m["id"], "tour": tour.upper(), "event": m["event"], "round": m["round"], "date": m["date"],
-                        "surface": s, "best_of": bo, "p1": m["p"][0], "p2": m["p"][1], "flags": m["flag"],
+                        "surface": s, "best_of": bo, "p1": m["p"][0], "p2": m["p"][1], "pid": m["pid"], "flags": m["flag"],
                         "elo": [round(R.get(a, 1500)), round(R.get(b, 1500))],
                         "matches": [N.get(a, 0), N.get(b, 0)], "fatigue_sets": list(fat), "model": mk, "mkt": {}, "picks": [],
                         "low_data": min(N.get(a, 0), N.get(b, 0)) < 10})
