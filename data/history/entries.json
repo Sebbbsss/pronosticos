@@ -2716,7 +2716,11 @@
 "away": "Palermo",
 "when": "2026-12-27T06:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/2573.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/2923.png"
+]
 }
 ],
 "odds": 3.4,
@@ -2753,7 +2757,11 @@
 "away": "Motherwell",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/256.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/266.png"
+]
 }
 ],
 "odds": 1.22,
@@ -2790,7 +2798,11 @@
 "away": "Charleroi",
 "when": "2026-12-26T07:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/570.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/3616.png"
+]
 }
 ],
 "odds": 1.44,
@@ -2827,7 +2839,11 @@
 "away": "Carrarese",
 "when": "2026-12-27T09:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/11139.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/3988.png"
+]
 }
 ],
 "odds": 3.1,
@@ -2864,7 +2880,11 @@
 "away": "Arouca",
 "when": "2026-12-28T13:45:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/3699.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/15784.png"
+]
 }
 ],
 "odds": 3.4,
@@ -2901,7 +2921,11 @@
 "away": "Cambridge",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/340.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/351.png"
+]
 }
 ],
 "odds": 3.6,
@@ -2936,7 +2960,11 @@
 "away": "Palermo",
 "when": "2026-12-27T06:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/2573.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/2923.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -2957,7 +2985,11 @@
 "away": "Charleroi",
 "when": "2026-12-26T07:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/570.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/3616.png"
+]
 }
 ],
 "odds": 4.9,
