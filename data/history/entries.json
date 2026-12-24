@@ -3031,7 +3031,11 @@
 "away": "DEN",
 "when": "2026-12-26T03:30Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/den.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/gs.png"
+]
 }
 ],
 "odds": 2.58,
@@ -3067,7 +3071,11 @@
 "away": "DEN",
 "when": "2026-12-26T03:30Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/den.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/gs.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -3088,7 +3096,11 @@
 "away": "Carrarese",
 "when": "2026-12-27T09:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/11139.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/3988.png"
+]
 }
 ],
 "odds": 8.0,
@@ -3096,5 +3108,41 @@
 "min_odds": 7.56,
 "status": "pending",
 "ev": 0.09
+},
+"3a73fa58c856": {
+"kind": "simple",
+"created": "2026-12-24T21:47+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "NFL",
+"event": "CIN @ IND",
+"when": "2026-12-26T21:30Z",
+"market": "Ganador",
+"pick": "IND",
+"odds": 4.1,
+"prob": 0.258,
+"mkt_prob": 0.235,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NFL",
+"eid": "401873145",
+"home": "IND",
+"away": "CIN",
+"when": "2026-12-26T21:30Z"
+},
+"tier": 1
+}
+],
+"odds": 4.1,
+"prob": 0.258,
+"min_odds": 3.99,
+"status": "pending",
+"ev": 0.056,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"consensus": false
 }
 }
