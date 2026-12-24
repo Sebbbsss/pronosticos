@@ -52,7 +52,7 @@ button { font: inherit; color: inherit; }
 .sports button:hover:not(:disabled) { color: var(--text); }
 .sports button.on { color: var(--text); font-weight: 650; border-bottom-color: var(--accent); }
 .sports button:disabled { opacity: .38; cursor: default; }
-.sports button:focus-visible, .tabs button:focus-visible, .ev:focus-visible, .cal-d:focus-visible { outline-offset: -3px; }
+.sports button:focus-visible, .tabs button:focus-visible, .ev:focus-visible, .cal-d:focus-visible, .pl th button:focus-visible { outline-offset: -3px; }
 .ghost { background: none; border: 0; border-radius: var(--r); padding: 7px 9px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
 .ghost:hover { color: var(--text); background: var(--surface-2); }
 
