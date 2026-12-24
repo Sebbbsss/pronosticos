@@ -30,6 +30,28 @@ def env(name: str) -> str | None:
                 return v.strip().strip('"').strip("'")
     return None
 
+
+
+SECRETS = ("ODDS_API_KEY", "API_FOOTBALL_KEY", "THESTATSAPI_KEY", "DATASPORTSAPI_KEY", "GH_TOKEN", "GITHUB_TOKEN")
+
+
+def redact(text: str) -> str:
+    """Quita cualquier clave de un texto: los errores de red llevan la dirección completa, con la clave dentro, y lo que
+    se escribe en site/data es público."""
+    for v in filter(None, map(env, SECRETS)):
+        text = text.replace(v, "***")
+    return re.sub(r"(?i)((?:api_?-?key|token|secret|password|authorization)[\"']?\s*[=:]\s*[\"']?(?:Bearer )?)[^\s&\"')]+", r"\1***", text)
+
+
+def failure(label: str, errors: list) -> None:
+    """Apunta un fallo: el detalle solo en el registro de la actualización; en la página, una línea sin direcciones."""
+    import sys
+    import traceback
+    e = sys.exc_info()[1]
+    print(redact(f"{label}: {traceback.format_exc(limit=3)}"))
+    errors.append(f"{label}: {type(e).__name__}")
+
+
 _session = requests.Session()
 _session.headers["User-Agent"] = "Mozilla/5.0 (pronosticos-estadisticos)"
 

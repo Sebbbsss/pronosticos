@@ -1,11 +1,9 @@
 """Corre todo: descarga, modelos y genera los JSON que lee la página (site/data)."""
 from __future__ import annotations
 
-import traceback
-
 import json
 
-from common import CONFIG, SITE_DATA, now_ec, write_json
+from common import CONFIG, SITE_DATA, failure, now_ec, write_json
 
 MIN_EV = 0.03         # valor esperado mínimo para destacar un pick
 MAX_GAP = 0.12        # si modelo y mercado difieren más que esto, probablemente falta info (lesión, rotación)
@@ -197,8 +195,7 @@ def main() -> None:
         print(f"NBA: {len(nba['games'])} partidos próximos modelados")
         log_nba_odds(nba)
     except Exception:
-        errors.append("NBA: " + traceback.format_exc(limit=3))
-        print(errors[-1])
+        failure("NBA", errors)
     try:
         import football
         fut = football.run()
@@ -214,8 +211,7 @@ def main() -> None:
                 espn_extra += espn_model.run_sportsdb(sportsdb.update(budget_s=150, extra_sync=sup))
                 espn_extra += espn_model.run_wikicups({k: cups[k] for k in act})
             except Exception:
-                errors.append("TheSportsDB: " + traceback.format_exc(limit=3))
-                print(errors[-1])
+                failure("TheSportsDB", errors)
             fut["matches"] = sorted(fut["matches"] + espn_extra, key=lambda m: m["kickoff"])
             import logos
             print("Escudos de fútbol:", logos.attach(fut))
@@ -224,12 +220,10 @@ def main() -> None:
             lineups.attach(fut)
             coverage = coverage_check(fut)
         except Exception:
-            errors.append("ESPN fútbol: " + traceback.format_exc(limit=3))
-            print(errors[-1])
+            failure("ESPN fútbol", errors)
         write_json(SITE_DATA / "futbol.json", fut)
     except Exception:
-        errors.append("Fútbol: " + traceback.format_exc(limit=3))
-        print(errors[-1])
+        failure("Fútbol", errors)
     extra, ten = {}, None
     for sp in US:  # NFL, NHL, MLB (ESPN)
         try:
@@ -245,19 +239,16 @@ def main() -> None:
                     box = props.update(sp, list(us_sports.load(sp)["games"].values()))
                     print(f"Props {sp.upper()}: {props.attach(sp, extra[sp], box)} jugadores proyectados")
                 except Exception:
-                    errors.append(f"Props {sp.upper()}: " + traceback.format_exc(limit=3))
-                    print(errors[-1])
+                    failure(f"Props {sp.upper()}", errors)
         except Exception:
-            errors.append(f"{sp.upper()}: " + traceback.format_exc(limit=3))
-            print(errors[-1])
+            failure(f"{sp.upper()}", errors)
     try:
         import tennis
         ten = tennis.run()
         import tennis_serve
         print("Saque/resto tenis:", tennis_serve.attach(ten), "partidos")
     except Exception:
-        errors.append("Tenis: " + traceback.format_exc(limit=3))
-        print(errors[-1])
+        failure("Tenis", errors)
     try:  # mejores cuotas entre casas (The Odds API)
         import odds_api
         odds_api.update()
@@ -268,8 +259,7 @@ def main() -> None:
         if fut:
             write_json(SITE_DATA / "futbol.json", fut)
     except Exception:
-        errors.append("The Odds API: " + traceback.format_exc(limit=3))
-        print(errors[-1])
+        failure("The Odds API", errors)
     try:  # probabilidad final y cuota mínima por mercado
         import fair
         fair.football(fut, weight_for)
@@ -283,8 +273,7 @@ def main() -> None:
             fut["min_ev"] = MIN_EV
             write_json(SITE_DATA / "futbol.json", fut)
     except Exception:
-        errors.append("Cuota mínima: " + traceback.format_exc(limit=3))
-        print(errors[-1])
+        failure("Cuota mínima", errors)
     for k, v in extra.items():
         write_json(SITE_DATA / f"{k}.json", v)
     if ten:
@@ -295,14 +284,14 @@ def main() -> None:
         combos = fair.parlays(value)
     except Exception:
         combos = []
-        errors.append("Combinadas: " + traceback.format_exc(limit=3))
+        failure("Combinadas", errors)
     allp = blended(nba, fut, extra, ten)
     try:
         import clv
         c = clv.update(value, allp)
         print(f"CLV: {c['n']} picks cerrados, media {c['mean']}, pendientes {c['pending']}")
     except Exception:
-        errors.append("CLV: " + traceback.format_exc(limit=3))
+        failure("CLV", errors)
     try:
         import daily
         dd = daily.double(allp)
@@ -310,15 +299,14 @@ def main() -> None:
         dd["multi"] = daily.all_markets(nba, fut, extra, days=2)
     except Exception:
         dd = None
-        errors.append("Combinada del día: " + traceback.format_exc(limit=3))
+        failure("Combinada del día", errors)
     try:
         import history
         dd = history.run(value, combos, dd)
         history.track_events(nba, fut, extra, ten)
         history.track_model(nba, fut, extra, ten)
     except Exception:
-        errors.append("Historial: " + traceback.format_exc(limit=3))
-        print(errors[-1])
+        failure("Historial", errors)
     write_json(SITE_DATA / "picks.json", {"value": value, "parlays": combos, "daily": dd, "arbs": arbitrages(nba, fut, extra, ten),
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT, "total_weights": TOTAL_WEIGHT,
