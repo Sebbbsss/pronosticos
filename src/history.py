@@ -25,6 +25,7 @@ from respaldo import is_backup
 
 FILE = DATA / "history" / "entries.json"
 VOID_AFTER = timedelta(days=4)
+LISTED = timedelta(hours=5)   # lo que puede seguir en la lista un partido ya empezado (ver `run_all.playing`)
 GIVE_UP = timedelta(days=21)   # ni con la fuente caída se espera más
 # Etapas del modelo: cada pick pertenece a la etapa en la que se publicó. Al cambiar cálculos que muevan las
 # probabilidades, añadir una fila con la hora (UTC) en que quedó publicado; la última es el modelo actual.
@@ -663,10 +664,16 @@ def track_events(nba, fut, extra, ten) -> None:
         r = safe(result, k, e)
         if r:
             e["res"] = {k2: v for k2, v in r.items() if k2 != "done"}
-    # Partidos en juego o por jugar: dónde pregunta la página el marcador sin esperar a la próxima actualización
+    # Partidos en juego o por jugar: dónde pregunta la página el marcador sin esperar a la próxima actualización. Los que
+    # acaban de terminar siguen un rato en la lista: de esos, el resultado
     live = {}
     for k, e in ev.items():
-        if "res" in e or not now - VOID_AFTER < _t(e["when"]) < now + timedelta(hours=30):
+        if "res" in e:
+            r = e["res"]
+            if _t(e["when"]) > now - LISTED and r.get("hs") is not None and r.get("as") is not None and not r.get("et"):
+                live[k] = ["fin", int(r["hs"]), int(r["as"])]
+            continue
+        if not now - VOID_AFTER < _t(e["when"]) < now + timedelta(hours=30):
             continue
         ids = e["ids"]
         if is_backup(ids.get("eid")):
@@ -676,7 +683,7 @@ def track_events(nba, fut, extra, ten) -> None:
         elif str(ids.get("div")).startswith("sdb."):
             r = safe(R.own_row, ids)
             if r:
-                live[k] = ["sdb", str(r["id"])]
+                live[k] = ["sdb", str(r["id"])] + ([r["q"]] if r.get("q") else [])
         elif e["sport"] == "Fútbol":
             if not ids.get("eid"):
                 r = safe(R.espn_row, ids, False)

@@ -150,15 +150,15 @@ function buildEvents() {
   }
   // El value de cada fila es el mismo del listado (mezcla modelo + mercado), no el EV crudo del modelo
   const vals = S.data.picks?.value || [];
-  for (const e of ev) e.values = vals.filter((v) => `${v.sport}|${v.event}` === e.vkey);
+  for (const e of ev) { e.values = vals.filter((v) => `${v.sport}|${v.event}` === e.vkey); e.key = evKey(e.vkey, e.when); }
   S.events = ev.filter((e) => e.home && e.away && !isNaN(Date.parse(e.when)) && e.p.every((x) => x >= 0 && x <= 1));
 }
 
 // ---------- lista ----------
-function filtered() {
-  return S.events.filter((e) =>
-    (S.sport === "value" ? e.values.length : e.sport === S.sport) &&
-    (S.day === "all" || dayOffset(e.when) === +S.day) &&
+const inTab = (e) => (S.sport === "value" ? e.values.length : e.sport === S.sport);
+function filtered(day = S.day) {
+  return S.events.filter((e) => inTab(e) &&
+    (day === "live" ? evNow(e).on : day === "all" || dayOffset(e.when) === +day) &&
     (!S.onlyValue || e.values.length) &&
     (!S.league || `${e.compSub} · ${e.comp}` === S.league));
 }
@@ -188,23 +188,55 @@ function foldAll() {
   b.onclick = () => { hs.forEach((h) => fold(h, open)); saveFolds(); foldAll(); };
 }
 
+// Cómo va un partido de la lista: si se está jugando, su marcador [local, visitante], el momento y las dos líneas cortas de la hora
+const LASTS = { futbol: 2, nba: 2.7, nfl: 3.4, nhl: 2.8, mlb: 3.3, tenis: 3 }; // horas que suele durar: sin marcador, pasadas esas se da por jugado
+const BRIEF = { descanso: "desc.", penales: "pen.", "por empezar": "en breve", interrumpido: "parado", suspendido: "susp.", aplazado: "aplaz.", cancelado: "canc." };
+function evNow(e) {
+  const tbd = e.raw?.time_tbd, hour = tbd ? '<span title="Hora por confirmar">a conf.</span>' : hhmm(e.when), fin = [].concat(live.ix?.[e.key] || []);
+  const r = LIVE[e.key] || (fin[0] === "fin" && { txt: "final", on: false, pts: [+fin[1], +fin[2]] }), amber = (t) => `<span class="live">${t}</span>`;
+  const mid = Date.now() - Date.parse(e.when) < LASTS[e.sport] * 36e5;
+  if (r && (r.pts || !r.on)) { // empezado y sin marcador: por la hora
+    const t = r.txt.replace(" tiempo", " T").replace(" cuarto", " C").replace(" periodo", " P").replace(" entrada", " ent.").replace("prórroga", "prórr.");
+    const two = /^(.+?) ([\d:.]+(?: s)?)$/.exec(t) || /^(fin) del (.+)$/.exec(t), b = BRIEF[t] || t;
+    if (r.old) return { on: mid, old: true, txt: "sin señal", score: r.pts, time: `${hour}<br><span title="La fuente dejó de actualizarlo: es el último marcador que dio">sin señal</span>` };
+    return { on: r.on, txt: r.txt, score: r.pts || null, time: two ? amber(`${two[1]}<br>${two[2]}`) : `${hour}<br>${r.on ? amber(b) : b}` };
+  }
+  if (tbd || !started(e.when)) return { on: false, time: `${hour}<br>${dayLabel(e.when) === "Hoy" ? "" : esc(dayLabel(e.when).replace(/^(\S+?),? (\d+) .*/, "$1 $2"))}` };
+  return { on: mid, time: `${hour}<br>${mid ? amber("en juego") : "jugado"}` };
+}
+const compN = (list) => { // lo que dice una liga plegada
+  const val = S.sport === "value" ? 0 : list.filter((e) => e.values.length).length, on = list.filter((e) => evNow(e).on).length;
+  return [val && `<b class="pos">${val} con value</b>`, on && `<b class="live">${on} en juego</b>`, !(val && on) && plural(list.length, "partido", "partidos")].filter(Boolean).join(" · ");
+};
+
 function evRow(e) {
   const [h, d, a] = e.p, top = Math.max(h, d, a);
   const best = e.values.slice().sort((x, y) => y.ev - x.ev)[0];
   const cell = (p, who, c) => `<span class="ev-p num ${c}${p === top ? " fav" : ""}" title="${who}">${pct(p, 0)}</span>`;
+  const n = evNow(e), pts = (i) => `<b class="num${n.old ? " old" : ""}">${n.score ? n.score[i] : ""}</b>`;
   return `<div class="ev ${S.sel === e.id ? "sel" : ""}" data-id="${esc(e.id)}" role="button" tabindex="0">
-    <div class="ev-time num">${e.raw?.time_tbd ? '<span title="Hora por confirmar">a conf.</span>' : hhmm(e.when)}<br>${started(e.when) ? (Date.now() - Date.parse(e.when) < 3 * 36e5 ? '<span class="live">en juego</span>' : "jugado") : dayLabel(e.when) === "Hoy" ? "" : esc(dayLabel(e.when).replace(/^(\S+?),? (\d+) .*/, "$1 $2"))}</div>
+    <div class="ev-time num">${n.time}</div>
     <div class="ev-teams">
-      <div class="ev-team">${logo(e.homeLogo, e.home)}<span>${esc(e.home)}</span></div>
-      <div class="ev-team">${logo(e.awayLogo, e.away)}<span>${esc(e.away)}</span></div>
+      <div class="ev-team">${logo(e.homeLogo, e.home)}<span>${esc(e.home)}</span>${pts(0)}</div>
+      <div class="ev-team">${logo(e.awayLogo, e.away)}<span>${esc(e.away)}</span>${pts(1)}</div>
       ${best ? `<div class="ev-val"><b class="num">${evTxt(best.ev)}</b> ${esc(best.pick)}</div>` : e.lowData ? `<div class="ev-low">pocos datos</div>` : ""}
     </div>
     ${cell(h, "Gana " + esc(e.home), "h")}${d ? cell(d, "Empate", "d") : ""}${cell(a, "Gana " + esc(e.away), "a")}</div>`;
 }
 
-function renderList() {
+const put = (el, html) => { if (el && el.innerHTML !== String(html)) el.innerHTML = html; };
+const paintCount = () => put($("#live-n"), filtered("live").length || "");
+// keep: redibujada sola porque empezó o acabó un partido; lo que se está leyendo no se toca
+function renderList(keep) {
   const evs = filtered().sort((a, b) => Date.parse(a.when) - Date.parse(b.when));
   const box = $("#list");
+  paintCount();
+  if (!evs.length && S.day === "live") {
+    const next = S.events.filter((e) => inTab(e) && !started(e.when) && !e.raw?.time_tbd).sort((a, b) => Date.parse(a.when) - Date.parse(b.when))[0];
+    box.innerHTML = `<div class="empty">Ahora no hay ninguno en juego.${next ? ` El próximo: <b>${esc(next.home)}</b> contra <b>${esc(next.away)}</b>, ${dayTag(next.when) || "hoy"} a las ${hhmm(next.when)}.` : ""}</div>`;
+    foldAll();
+    return;
+  }
   if (!evs.length) {
     const none = S.sport !== "value" && !S.events.some((e) => e.sport === S.sport);
     box.innerHTML = `<div class="empty">${!S.data[S.sport === "value" ? "picks" : S.sport] ? NO_DATA
@@ -218,13 +250,12 @@ function renderList() {
   }
   const groups = new Map();
   for (const e of evs) { const k = `${e.compSub} · ${e.comp}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
-  const solo = groups.size < 2; // con una sola liga no hay nada que plegar
+  const solo = groups.size < 2 || S.day === "live"; // con una sola liga no hay nada que plegar; lo que está en juego se ve siempre
   box.innerHTML = [...groups].map(([k, list]) => {
     const x = list.some((e) => e.p[1]), off = !solo && folded.has(`${S.sport}|${k}`), ic = list[0].compIco, tag = solo ? "div" : "button";
-    const val = S.sport === "value" ? 0 : list.filter((e) => e.values.length).length;
     return `<div class="comp${x ? "" : " no-x"}${off ? " off" : ""}">
       <${tag} class="comp-h"${solo ? "" : ` data-k="${esc(k)}" aria-expanded="${!off}" title="Plegar o abrir esta liga"`}><span class="comp-ico">${solo ? "" : `<i class="chev">${ico("down")}</i>`}${ic.startsWith("<") ? ic : esc(ic)}</span><span class="comp-t"><span class="comp-name">${esc(list[0].comp)}</span><span class="comp-sub">${esc(list[0].compSub)}</span></span>${
-        (x ? ["1", "X", "2"] : ["1", "2"]).map((t) => `<span class="ev-c" aria-hidden="true">${t}</span>`).join("")}<span class="comp-n">${val ? `<b class="pos">${val} con value</b> · ` : ""}${plural(list.length, "partido", "partidos")}</span></${tag}>
+        (x ? ["1", "X", "2"] : ["1", "2"]).map((t) => `<span class="ev-c" aria-hidden="true">${t}</span>`).join("")}<span class="comp-n">${compN(list)}</span></${tag}>
       ${list.map(evRow).join("")}</div>`;
   }).join("");
   $$("button.comp-h", box).forEach((h) => (h.onclick = () => {
@@ -240,7 +271,29 @@ function renderList() {
     el.onclick = go;
     el.onkeydown = (k) => { if (k.key === "Enter") go(); };
   });
-  if (!S.sel || !evs.find((e) => e.id === S.sel)) { if (window.innerWidth > 820) select($(".comp:not(.off) .ev", box)?.dataset.id || evs[0].id, false); }
+  if (!keep && (!S.sel || !evs.find((e) => e.id === S.sel))) { if (window.innerWidth > 820) select($(".comp:not(.off) .ev", box)?.dataset.id || evs[0].id, false); }
+}
+// Cada minuto: hora, marcador y cuántos se están jugando, sin rehacer la lista
+function paintList() {
+  const rows = $$("#list .ev"), byId = new Map(S.events.map((e) => [e.id, e]));
+  if (S.day === "live" && filtered().map((e) => e.id).sort().join() !== rows.map((r) => r.dataset.id).sort().join()) renderList(true);
+  else for (const c of $$("#list .comp")) {
+    const list = $$(".ev", c).map((row) => {
+      const e = byId.get(row.dataset.id), n = evNow(e);
+      put($(".ev-time", row), n.time);
+      $$(".ev-team b", row).forEach((b, i) => {
+        const v = String(n.score?.[i] ?? "");
+        b.classList.toggle("old", !!n.old);
+        if (b.textContent === v) return;
+        if (b.textContent && n.on && e.sport !== "nba") { b.classList.add("new"); setTimeout(() => b.classList.remove("new"), 15000); } // acaba de marcar
+        b.textContent = v;
+      });
+      return e;
+    });
+    put($(".comp-n", c), compN(list));
+  }
+  paintCount();
+  if (byId.has(S.sel)) paintHead(byId.get(S.sel));
 }
 
 function select(id, scroll = true) {
@@ -274,11 +327,13 @@ function renderDetail(e) {
       <div class="d-comp"><span>${esc(e.compSub)} · ${esc(e.comp)}${isT && e.raw.round ? ` · ${esc(e.raw.round)}` : ""}${e.raw.referee ? ` · Árbitro ${esc(e.raw.referee)}` : ""}${e.raw.lineups ? ' · <span class="pos">alineaciones confirmadas</span>' : ""}</span>
         <span class="d-when num">${esc(dayLabel(e.when))} · ${e.raw?.time_tbd ? "hora por confirmar" : hhmm(e.when)}</span></div>
       <div class="d-match"><div class="d-team">${logo(e.homeLogo, e.home)}<span>${esc(e.home)}</span></div><b class="d-proj num">${e.proj[0]}</b>
-        <div class="d-team">${logo(e.awayLogo, e.away)}<span>${esc(e.away)}</span></div><b class="d-proj num">${e.proj[1]}</b><small class="d-lab">${e.projLabel}</small></div>
+        <div class="d-team">${logo(e.awayLogo, e.away)}<span>${esc(e.away)}</span></div><b class="d-proj num">${e.proj[1]}</b><small class="d-exp"></small><small class="d-lab">${e.projLabel}</small></div>
       <div class="d-line">${[[h, "h", isT ? e.home : "Local"], ...(d ? [[d, "d", "Empate"]] : []), [a, "a", isT ? e.away : "Visitante"]].map(([p, k, t]) => `<div class="${k}" style="flex-grow:${Math.round(p * 1000)}"><b class="num">${pct(p, 0)}</b><span>${esc(t)}</span></div>`).join("")}</div>
+      <p class="d-note live" hidden>Probabilidades de antes de empezar: no las compares con cuotas en vivo.</p>
     </div>
     <div class="tabs" role="tablist">${tabs.map((t, i) => `<button data-t="${i}" class="${i ? "" : "on"}">${t}</button>`).join("")}</div>
     <div class="d-body" id="d-body"></div>`;
+  paintHead(e);
   $("#back").onclick = () => document.body.classList.remove("show-detail");
   const body = $("#d-body"), show = (i) => attempt(() => { conf[i][1](body, e); houseBar(body, e); }, body);
   $$(".tabs button").forEach((b) => (b.onclick = () => {
@@ -286,6 +341,15 @@ function renderDetail(e) {
     show(+b.dataset.t);
   }));
   show(0);
+}
+
+// Ya empezado, el número grande es el marcador y lo que se esperaba baja a una línea
+function paintHead(e) {
+  const n = evNow(e), s = n.score;
+  $$(".d-proj").forEach((b, i) => put(b, s ? s[i] : e.proj[i]));
+  put($(".d-lab"), s ? `<b${n.on ? ' class="live"' : ""}>${n.txt}</b>` : e.projLabel);
+  $(".d-note").hidden = !n.on;
+  put($(".d-exp"), s ? `Antes de empezar: ${e.proj.join(" – ")} ${e.projLabel}` : "");
 }
 
 // ---------- cuota de tu casa en cada mercado (se guarda solo en este navegador) ----------
@@ -917,6 +981,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Props de NFL y NHL</h4><p>Boxscores de cada partido de la temporada: promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y TD se acercan al promedio de la liga porque son eventos raros. Calibrado con los últimos 45 días: cuando el modelo dice 75%, pasa entre 72% y 78%.</p>
   <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–89% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada de 1.45 a 1.62. Si 1xBet tiene precio para esos partidos, sale el par que mejor paga y la página dice si llega a la mínima. En las demás casas, juégala solo si pagan la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
   <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
+  <p>El marcador y el minuto salen también en la lista de partidos, y «En juego» deja solo los que se están jugando. «Sin señal» quiere decir que la fuente dejó de actualizar ese partido: el marcador en gris es el último que dio. Los porcentajes son siempre los de antes de empezar.</p>
   <h4>Calendario y banca</h4><p>Cada apuesta cuenta en el día en que se jugó el partido que la decidió, hora de Ecuador. La banca empieza con $100 y sigue la combinada del día de «Todos los mercados», pagada a su cuota mínima; cada vez que llega a la meta, la meta y el monto se multiplican por diez. En «Mis apuestas» cuenta lo que jugaste de verdad, con la cuota que te dieron.</p>
   <h4>Titulares y lesiones</h4><p>MLB: el lanzador abridor probable ajusta las carreras del rival según su nivel frente a los abridores habituales de su equipo. NHL: igual con el portero titular. NFL: si el QB titular figura fuera, −3 puntos. NBA: cada jugador de rotación fuera resta puntos según su producción. El peso del modelo en cada deporte sale del backtest contra la cuota de cierre (ver Rendimiento).</p>
   <h4>Tenis</h4><p>Elo general y por superficie con todos los partidos ATP y WTA desde 2023 (acierta mejor que el azar: log-loss 0.63 contra 0.69). Solo se muestran Grand Slams, Masters / WTA 1000 y Finales. De la probabilidad del partido salen el resultado en sets, el total de sets y el hándicap de sets.</p>
@@ -1018,7 +1083,7 @@ function liveTxt(path, { type: t, period: p, displayClock: k = "" }) {
   if (t.completed) return "final";
   if (/DELAY/.test(n)) return "interrumpido";
   if (/HALFTIME/.test(n)) return "descanso";
-  if (sp === "soccer") return esc(k) || "en juego";
+  if (sp === "soccer") return /SHOOTOUT/.test(n) ? "penales" : esc(k) || "en juego";
   if (sp === "baseball") return `${p}.ª entrada`;
   const ice = sp === "hockey", u = ice ? "periodo" : "cuarto";
   if (/shootout|\bSO\b/i.test(t.detail)) return "penales";
@@ -1026,11 +1091,11 @@ function liveTxt(path, { type: t, period: p, displayClock: k = "" }) {
   return /END_PERIOD/.test(n) || /^0?0:00$|^0\.0$/.test(k) ? `fin del ${ORD[p]} ${u}` : `${ORD[p]} ${u} ${clk}`;
 }
 const COUNTS = { corners: "wonCorners", shots: "totalShots", sot: "shotsOnTarget", fouls: "foulsCommitted" };
-// { txt, on: en juego, end: terminado, over: ya vale para liquidar, et: hubo prórroga, hs, as, stats }
+// { txt, on: en juego, end: terminado, over: ya vale para liquidar, et: hubo prórroga, pts: marcador, hs, as: el de los 90 minutos, stats }
 function readLive(path, j) {
   const c = j?.competitions?.[0], s = c?.status || j?.status, t = s?.type;
   const T = ["home", "away"].map((h) => c?.competitors?.find((x) => x.homeAway === h));
-  if (!t || !T[0] || !T[1]) return null;
+  if (!t?.state || !T[0] || !T[1]) return null;
   const soccer = path.startsWith("soccer/"), et = soccer && (s.period > 2 || /_(AET|PEN)$/.test(t.name));
   const end = !!t.completed && !/CANCEL|POSTPON|ABANDON|SUSPEND|FORFEIT/.test(t.name); // cancelado o suspendido no es terminado
   const r = { txt: liveTxt(path, s), on: t.state === "in", end, over: end || et, et, hs: null, as: null, stats: {} };
@@ -1040,6 +1105,7 @@ function readLive(path, j) {
   }
   const pts = T.map((x) => parseInt(x.score, 10)), det = c.details || [], who = (d) => T.findIndex((x) => x.team?.id === d.team?.id);
   if ((!r.on && !r.end) || pts.some(isNaN)) return r;
+  r.pts = pts;
   if (et) { // las casas liquidan a los 90 minutos: se quitan los goles del 91 en adelante; si el detalle no cuadra, no se sabe
     const all = [0, 0], late = [0, 0];
     for (const d of det.filter((x) => x.scoringPlay && !x.shootout)) {
@@ -1065,11 +1131,13 @@ const SDB = { NS: "por empezar", "NOT STARTED": "por empezar", TBD: "por empezar
   SUSP: "suspendido", ABD: "suspendido", ABANDONED: "suspendido", PST: "aplazado", POSTPONED: "aplazado", CANC: "cancelado", CANCELLED: "cancelado",
   ET: "prórroga", BT: "prórroga", P: "penales", FT: "final", "MATCH FINISHED": "final", AET: "final", PEN: "final", AP: "final" };
 function readSdb(j) {
-  const e = j?.events?.[0], st = String(e?.strStatus ?? "").trim().toUpperCase(), txt = SDB[st];
+  const e = j?.events?.[0], st = String(e?.strStatus ?? "").trim().toUpperCase(), min = (Date.now() - Date.parse(`${e?.strTimestamp}Z`)) / 6e4;
+  // a veces se queda parado: sigue «por empezar» o en una parte que ya tuvo que acabar. El marcador es el último que dio
+  const old = min > { NS: 15, "NOT STARTED": 15, TBD: 15, "1H": 65, HT: 80, "2H": 130 }[st], txt = old ? "en juego" : SDB[st];
   if (!txt) return null;
-  const et = /^(ET|BT|P|AET|PEN|AP)$/.test(st), end = txt === "final", on = /^([12]H|HT|LIVE|INT|ET|BT|P)$/.test(st);
+  const et = /^(ET|BT|P|AET|PEN|AP)$/.test(st), end = txt === "final", on = old || /^([12]H|HT|LIVE|INT|ET|BT|P)$/.test(st);
   const pts = [e.intHomeScore, e.intAwayScore].map((v) => (/^\d{1,2}$/.test(v) ? +v : null)), ok = (on || end) && !et && !pts.includes(null);
-  return { txt, on, end, over: end || et, et, hs: ok ? pts[0] : null, as: ok ? pts[1] : null, stats: {} };
+  return { txt, on, old, end, over: end || et, et, pts: (on || end) && !pts.includes(null) ? pts : null, hs: ok ? pts[0] : null, as: ok ? pts[1] : null, stats: {} };
 }
 // Lo que lleva cada jugador en el informe de ESPN, con las mismas cuentas que src/props.py
 function readBox(path, j) {
@@ -1171,39 +1239,85 @@ function sdbTurn(k) {
   live.sdb.push(live.last[k] = t);
   return true;
 }
-// Pregunta por un partido. Devuelve [fuente, ¿contestó?], o null si no había a quién preguntar o no toca todavía
+const espnTurn = (k) => (live.last[k] > Date.now() - 4e4 ? false : (live.last[k] = Date.now()));
+function saveLive(k, x) {
+  const old = LIVE[k];
+  if (!x.box && old?.box) x.box = old.box;
+  // en la prórroga, si la fuente no dice cómo iba a los 90 minutos, sigue valiendo lo que ya se había visto antes
+  LIVE[k] = x.et && x.hs == null && old?.hs != null ? { ...x, hs: old.hs, as: old.as, over: false, txt: x.end ? "falta el dato" : x.txt } : x;
+}
+const ESPN_PATH = /^(soccer|basketball|football|hockey|baseball)\/[\w.]+$/;
+const etDay = (w) => new Date(w).toLocaleDateString("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).replace(/(\d+)\/(\d+)\/(\d+)/, "$3$1$2"); // ESPN reparte los partidos por días de Nueva York
+// Una consulta que trae muchos partidos: el día de una liga o de todo un deporte (ESPN) o la jornada de una liga (TheSportsDB).
+// ids: { id en la fuente: sus claves }. Devuelve [fuente, ¿contestó?, claves encontradas], o null si no toca todavía
+async function askMany(q, ids) {
+  const [path, x] = q.split("|"), sdb = path === "sdb", src = sdb ? "sdb" : "espn", [lid, round, season] = x.split("/"), got = [];
+  if (Date.now() < live.wait[src] || !(sdb ? sdbTurn(q) : espnTurn(q))) return null;
+  try {
+    const j = await getJson(sdb ? `https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${lid}&r=${round}&s=${season}&t=${Math.floor(Date.now() / 3e4)}`
+      : `https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${x}&limit=400`);
+    for (const e of j.events) {
+      const ks = ids[sdb ? e?.idEvent : e?.id], y = ks && attempt(() => (sdb ? readSdb({ events: [e] }) : readLive(path, e)));
+      if (y) for (const k of ks) { saveLive(k, { ...y }); got.push(k); }
+    }
+    return [src, true, got];
+  } catch { return [src, false, got]; }
+}
+// Pregunta por un partido. Devuelve [fuente, ¿contestó?, claves encontradas], o null si no había a quién preguntar o no toca todavía
 async function askLive(k, legs) {
-  const [path, id] = [].concat(byKey(live.ix, k) || []), sdb = path === "sdb", src = sdb ? "sdb" : "espn", old = LIVE[k];
-  if (!/^\d+$/.test(id) || !(sdb || /^(soccer|basketball|football|hockey|baseball)\/[\w.]+$/.test(path)) || Date.now() < live.wait[src] || (sdb && !sdbTurn(k))) return null;
+  const [path, id] = [].concat(byKey(live.ix, k) || []), sdb = path === "sdb", src = sdb ? "sdb" : "espn";
+  if (!/^\d+$/.test(id) || !(sdb || ESPN_PATH.test(path)) || Date.now() < live.wait[src] || !(sdb ? sdbTurn(k) : espnTurn(k))) return null;
   const espn = `https://site.api.espn.com/apis/site/v2/sports/${path}/`;
   try {
     const box = !sdb && legs.some(isProp) && getJson(`${espn}summary?event=${id}`).then((j) => readBox(path, j)).catch(() => null);
     // sin «t» pueden devolver una copia guardada de hace rato
-    let x = sdb ? readSdb(await getJson(`https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=${id}&t=${Math.floor(Date.now() / 3e4)}`)) : readLive(path, await getJson(`${espn}scoreboard/${id}`));
-    if (!x) return [src, false];
-    if (box) x.box = (await box) || old?.box;
-    // en la prórroga, si la fuente no dice cómo iba a los 90 minutos, sigue valiendo lo que ya se había visto antes
-    if (x.et && x.hs == null && old?.hs != null) x = { ...x, hs: old.hs, as: old.as, over: false, txt: x.end ? "falta el dato" : x.txt };
-    LIVE[k] = x;
-    return [src, true];
-  } catch { return [src, false]; }
+    const x = sdb ? readSdb(await getJson(`https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=${id}&t=${Math.floor(Date.now() / 3e4)}`)) : readLive(path, await getJson(`${espn}scoreboard/${id}`));
+    if (!x) return [src, false, []];
+    if (box) x.box = await box;
+    saveLive(k, x);
+    return [src, true, [k]];
+  } catch { return [src, false, []]; }
 }
-// Pregunta solo por los partidos empezados de lo que se está viendo: combinadas del día y la ventana abierta (S.watch)
+// Pregunta solo por los partidos empezados de lo que se está viendo: combinadas del día, la ventana abierta (S.watch) y la lista
 async function liveTick() {
-  if (document.hidden || live.busy) return;
-  const want = {}; // partido -> sus patas sin resultado
+  if (document.hidden) return;
+  if (live.busy) { live.again = true; return; }
+  const want = {}, at = {}; // partido -> sus patas sin resultado (ninguna si solo está en la lista) y su hora
   for (const l of [...dailyCombos().flatMap((c) => c.legs), ...(S.watch?.() || [])]) {
-    if (l.when && started(l.when) && !l.result && Date.parse(l.when) > Date.now() - 4 * 864e5) (want[legKey(l)] ??= []).push(l);
+    if (l.when && started(l.when) && !l.result && Date.parse(l.when) > Date.now() - 4 * 864e5) { (want[legKey(l)] ??= []).push(l); at[legKey(l)] = l.when; }
   }
-  const keys = Object.keys(want).filter((k) => !LIVE[k]?.end || (!LIVE[k].box && want[k].some(isProp))).sort((a, b) => (live.last[a] || 0) - (live.last[b] || 0));
-  if (!keys.length) return;
+  for (const e of S.events) if (inTab(e) && started(e.when) && !e.raw?.time_tbd && Date.parse(e.when) > Date.now() - 12 * 36e5) { want[e.key] ??= []; at[e.key] ??= e.when; }
+  const last = (k) => live.last[k] || 0, over = (r) => r?.end || /^(aplazado|cancelado)$/.test(r?.txt);
+  const keys = Object.keys(want).filter((k) => (want[k].length ? !LIVE[k]?.end || (!LIVE[k].box && want[k].some(isProp)) : !over(LIVE[k])));
+  if (!keys.length) return paintList();
   live.busy = true;
   try {
-    if (!live.ix || Date.now() - live.at > 3 * 36e5) { live.ix = (await load("live")) || {}; live.at = Date.now(); }
-    const got = (await Promise.all(keys.map((k) => askLive(k, want[k])))).filter(Boolean);
-    if (got.some(([, ok]) => ok)) paintLive();
+    if (!live.ix || Date.now() - live.at > 3 * 36e5) {
+      const ix = await load("live");
+      if (ix) live.at = Date.now(); // si no se pudo leer, se vuelve a intentar a la siguiente
+      live.ix = ix || live.ix || {};
+    }
+    // primero, las consultas que traen muchos partidos de una vez; si hay más de tres ligas de fútbol, una sola con todas
+    const src = Object.fromEntries(keys.map((k) => [k, [].concat(byKey(live.ix, k) || [])])), many = {};
+    const lone = new Set(keys.map((k) => src[k][0]).filter((p) => /^soccer\//.test(p))).size < 4;
+    for (const k of keys) {
+      const [path, id, round] = src[k], q = want[k].some(isProp) ? "" : path === "sdb" ? /^\d+\/\d+\/[\d-]+$/.test(round) && `sdb|${round}`
+        : ESPN_PATH.test(path) && `${lone || !path.startsWith("soccer/") ? path : "soccer/all"}|${etDay(at[k])}`;
+      if (q) ((many[q] ??= {})[id] ??= []).push(k);
+    }
+    const mine = (q) => Object.values(many[q]).flat().some((k) => want[k].length), qs = Object.keys(many).sort((a, b) => mine(b) - mine(a) || last(a) - last(b));
+    const sets = await Promise.all(qs.map((q) => askMany(q, many[q]))), found = new Set(sets.flatMap((r) => r?.[2] || []));
+    // y después, uno a uno, solo los que hacen falta para liquidar y no vinieron ahí
+    const later = new Set(qs.filter((q, i) => !sets[i]).flatMap((q) => Object.values(many[q]).flat())); // su consulta aún no toca
+    const rest = keys.filter((k) => want[k].length && !found.has(k) && !later.has(k)).sort((a, b) => last(a) - last(b));
+    const got = [...sets, ...(await Promise.all(rest.map((k) => askLive(k, want[k]))))].filter(Boolean);
+    if (got.some(([, , ks]) => ks.some((k) => want[k].length))) paintLive();
     for (const s of ["espn", "sdb"]) if (got.some(([n]) => n === s) && !got.some(([n, ok]) => n === s && ok)) live.wait[s] = Date.now() + 5 * 6e4; // no responde: sin insistir
-  } finally { live.busy = false; }
+  } finally {
+    live.busy = false;
+    attempt(paintList);
+    if (live.again) { live.again = false; liveTick(); }
+  }
 }
 function paintLive() {
   const box = $("#side-daily"), open = $$("details", box).map((x) => x.open);
@@ -2067,7 +2181,7 @@ function setSport(s) {
   S.sport = s; S.league = "";
   document.body.classList.remove("show-detail"); // en el celular el partido abierto taparía la lista nueva
   $$("#sports button").forEach((b) => b.classList.toggle("on", b.dataset.sport === s));
-  renderFilter(); renderList();
+  renderFilter(); renderList(); liveTick();
 }
 $$("#sports button[data-sport]").forEach((b) => (b.onclick = () => { S.sel = null; setSport(b.dataset.sport); }));
 $$("#day-seg button").forEach((b) => (b.onclick = () => { S.day = b.dataset.day; $$("#day-seg button").forEach((x) => x.classList.toggle("on", x === b)); renderList(); }));

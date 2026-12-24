@@ -109,7 +109,11 @@ button.comp-h { width: 100%; border: 0; text-align: left; cursor: pointer; } but
 .ev.sel .ev-time { color: var(--text-2); }
 .ev-teams { min-width: 0; }
 .ev-team { display: flex; align-items: center; gap: 7px; height: 20px; font-weight: 500; }
-.ev-team span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-team > span:not(.dot) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-team b { margin-left: auto; padding: 0 4px; font-size: 15px; font-weight: 700; } .ev-team b:empty { display: none; }
+.ev-team b.old { color: var(--muted); } .ev-team b.new { background: var(--warn); color: #0b0f17; border-radius: 3px; }
+#live-n { color: var(--warn); } .seg button.on #live-n { color: inherit; } #live-n:empty { display: none; }
+.list-tools .seg button { padding-inline: 10px; white-space: nowrap; }
 .ev-val, .ev-low { font-size: 12px; margin: 1px 0 0 25px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ev-val { color: var(--pos); } .ev-low { color: var(--muted); }
 .ev-p { text-align: right; font-size: 15px; color: var(--text-2); }
@@ -131,7 +135,9 @@ button.comp-h { width: 100%; border: 0; text-align: left; cursor: pointer; } but
 .d-team { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 25px; line-height: 1.15; font-weight: 700; font-stretch: 80%; }
 .d-team .logo, .d-team .dot { width: 30px; height: 30px; } .d-team .dot { font-size: 12px; font-stretch: 100%; }
 .d-proj { font-size: 29px; line-height: 1.2; font-weight: 700; font-stretch: 75%; text-align: right; }
-.d-lab { grid-column: 2; color: var(--muted); font-size: 12px; text-align: right; }
+.d-lab { grid-column: 2; color: var(--muted); font-size: 12px; text-align: right; } .d-lab b { font-size: 13px; }
+.d-exp { grid-column: 1; color: var(--muted); font-size: 12px; }
+.d-note { margin: 10px 0 0; font-size: 13px; }
 /* reparto 1 X 2: el ancho de cada bloque es su probabilidad */
 .d-line { display: flex; gap: 2px; margin-top: 14px; }
 .d-line > div { flex-basis: 78px; min-width: 0; padding: 9px 10px 8px; color: #0b0f17; }
@@ -409,7 +415,7 @@ input::placeholder { color: var(--muted); } input:hover, select:hover { border-c
   .comp-h, .ev { grid-template-columns: 44px minmax(0, 1fr) repeat(3, 35px); padding-inline: 12px; }
   .no-x > .comp-h, .no-x > .ev { grid-template-columns: 44px minmax(0, 1fr) repeat(2, 38px); }
   button.comp-h { padding-block: 9px; } .pl-seg button, .pl-seg button.on { padding-block: 10px; } .comp.off > .comp-h { grid-template-columns: 44px minmax(0, 1fr) auto; }
-  .list-tools, .list-filter { padding-inline: 12px; }
+  .list-tools, .list-filter { padding-inline: 12px; } .list-tools .seg button { padding: 8px; }
   .d-head, .d-body { padding-inline: 14px; }
   .odd { min-height: 44px; }
   .odds-h, .odd { grid-template-columns: minmax(0, 1fr) 0 52px 44px; gap: 0 8px; }

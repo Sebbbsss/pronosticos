@@ -283,11 +283,12 @@ def update(budget_s: int = 600, extra_sync: list[str] = ()) -> list[str]:
 
 
 def load(lid: str) -> list[dict]:
+    """Partidos guardados de una liga. `q` dice en qué consulta (liga/jornada/temporada) viene cada uno."""
     out = {}
     for f in DIR.glob(f"{lid}_*.json"):
         for k, v in _rounds(f).items():
             if k.startswith("_"):
                 continue
             for x in v:
-                out[x["id"]] = x
+                out[x["id"]] = {**x, "q": f"{lid}/{k}/{f.stem.split('_', 1)[1]}"}
     return list(out.values())

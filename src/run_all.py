@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import json
 from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 
-from common import CONFIG, SITE_DATA, env, failure, now_ec, skipped, write_json
+from common import CONFIG, SITE_DATA, env, failure, now_ec, read_json, safe, skipped, when, write_json
 from odds_api import SPORT_KEY as KEYS
 
 MIN_EV = 0.03         # valor esperado mínimo para destacar un pick
@@ -158,7 +159,6 @@ def coverage_check(fut) -> list[str]:
     from history import DIV_ESPN
     from odds_api import _sim
     from logos import ALIAS
-    from datetime import datetime, timedelta, timezone
     import football
     slugs = sorted(set(E.SLUGS.values()) | {DIV_ESPN[d] for d in {**football.MAIN, **football.NEW} if d in DIV_ESPN})
     ups = {s: E.upcoming(s) for s in slugs}
@@ -248,6 +248,18 @@ def football_block(errors: list) -> tuple[dict | None, list]:
     return (fut if parts else None), cover
 
 
+def playing(name: str, data: dict) -> dict:
+    """Los partidos de NBA, NFL, NHL y MLB salen de los cálculos en cuanto empiezan. En la página siguen unas horas más, tal
+    como se publicaron antes de empezar, para poder ver cómo van y cómo acabaron."""
+    if not isinstance(data.get("games"), list):
+        return data
+    now, have = datetime.now(timezone.utc), {str(g.get("event_id")) for g in data["games"]}
+    old = read_json(SITE_DATA / f"{name}.json", {"games": []})["games"]
+    keep = [g for g in old if isinstance(g, dict) and str(g.get("event_id")) not in have
+            and (at := safe(when, g.get("date"))) and now - timedelta(hours=4) < at <= now]
+    return {**data, "games": keep + data["games"]}
+
+
 def main() -> None:
     errors: list = []
     nba = ten = fut = None
@@ -308,7 +320,7 @@ def main() -> None:
         fut["min_ev"] = MIN_EV
     for name, data in (("nba", nba), ("futbol", fut), ("tenis", ten), *extra.items()):
         if data:   # lo que no se pudo calcular se queda como estaba en la página
-            write_json(SITE_DATA / f"{name}.json", {**data, "at": now_ec().isoformat(timespec="minutes")})
+            write_json(SITE_DATA / f"{name}.json", {**playing(name, data), "at": now_ec().isoformat(timespec="minutes")})
     allp, value, combos = [], [], []
     with step("Picks", errors):
         allp, value = blended(nba, fut, extra, ten), best_picks(nba, fut, extra, ten)
