@@ -1,0 +1,481 @@
+Date,home,away,hg,ag
+22/02/2025,Chengdu Rongcheng,Wuhan Three Towns,1.0,0.0
+22/02/2025,Shanghai Shenhua,Changchun Yatai,2.0,1.0
+22/02/2025,Yunnan Yukun,Beijing Guoan,0.0,2.0
+23/02/2025,Qingdao Hainiu,Qingdao West Coast,2.0,2.0
+23/02/2025,Shandong Taishan,Henan Songshan Longmen,0.0,0.0
+23/02/2025,Tianjin Jinmen Tiger,Meizhou Hakka,2.0,2.0
+23/02/2025,Zhejiang Professional,Dalian Yingbo,1.0,1.0
+23/02/2025,Shanghai Port,Shenzhen Xinpengcheng,3.0,1.0
+28/02/2025,Shandong Taishan,Dalian Yingbo,4.0,1.0
+28/02/2025,Shanghai Port,Changchun Yatai,2.0,0.0
+01/03/2025,Qingdao Hainiu,Shenzhen Xinpengcheng,0.0,1.0
+01/03/2025,Meizhou Hakka,Henan Songshan Longmen,2.0,1.0
+01/03/2025,Shanghai Shenhua,Beijing Guoan,2.0,2.0
+01/03/2025,Yunnan Yukun,Zhejiang Professional,1.0,1.0
+02/03/2025,Chengdu Rongcheng,Tianjin Jinmen Tiger,1.0,2.0
+03/03/2025,Qingdao West Coast,Wuhan Three Towns,2.0,0.0
+28/03/2025,Qingdao West Coast,Shanghai Port,3.0,3.0
+28/03/2025,Wuhan Three Towns,Zhejiang Professional,0.0,4.0
+28/03/2025,Shenzhen Xinpengcheng,Yunnan Yukun,3.0,4.0
+29/03/2025,Dalian Yingbo,Changchun Yatai,2.0,0.0
+29/03/2025,Tianjin Jinmen Tiger,Qingdao Hainiu,1.0,0.0
+29/03/2025,Henan Songshan Longmen,Shanghai Shenhua,1.0,3.0
+29/03/2025,Meizhou Hakka,Shandong Taishan,3.0,4.0
+29/03/2025,Beijing Guoan,Chengdu Rongcheng,1.0,1.0
+01/04/2025,Henan Songshan Longmen,Qingdao West Coast,2.0,3.0
+01/04/2025,Zhejiang Professional,Shenzhen Xinpengcheng,3.0,0.0
+02/04/2025,Changchun Yatai,Wuhan Three Towns,1.0,1.0
+02/04/2025,Shanghai Shenhua,Yunnan Yukun,3.0,1.0
+02/04/2025,Qingdao Hainiu,Dalian Yingbo,1.0,1.0
+02/04/2025,Shandong Taishan,Chengdu Rongcheng,0.0,3.0
+02/04/2025,Tianjin Jinmen Tiger,Beijing Guoan,2.0,2.0
+02/04/2025,Shanghai Port,Meizhou Hakka,2.0,1.0
+05/04/2025,Shenzhen Xinpengcheng,Henan Songshan Longmen,1.0,3.0
+06/04/2025,Changchun Yatai,Shandong Taishan,1.0,2.0
+06/04/2025,Qingdao West Coast,Tianjin Jinmen Tiger,2.0,2.0
+06/04/2025,Chengdu Rongcheng,Dalian Yingbo,2.0,0.0
+06/04/2025,Meizhou Hakka,Wuhan Three Towns,3.0,1.0
+06/04/2025,Beijing Guoan,Zhejiang Professional,2.0,0.0
+06/04/2025,Shanghai Port,Shanghai Shenhua,1.0,1.0
+06/04/2025,Yunnan Yukun,Qingdao Hainiu,1.0,0.0
+11/04/2025,Meizhou Hakka,Changchun Yatai,1.0,3.0
+11/04/2025,Shandong Taishan,Shenzhen Xinpengcheng,4.0,0.0
+12/04/2025,Dalian Yingbo,Tianjin Jinmen Tiger,1.0,1.0
+12/04/2025,Qingdao Hainiu,Chengdu Rongcheng,0.0,1.0
+12/04/2025,Wuhan Three Towns,Yunnan Yukun,3.0,1.0
+12/04/2025,Shanghai Shenhua,Zhejiang Professional,3.0,2.0
+15/04/2025,Qingdao West Coast,Shandong Taishan,1.0,5.0
+15/04/2025,Wuhan Three Towns,Beijing Guoan,4.0,4.0
+15/04/2025,Shenzhen Xinpengcheng,Changchun Yatai,3.0,1.0
+16/04/2025,Tianjin Jinmen Tiger,Shanghai Port,1.0,4.0
+16/04/2025,Dalian Yingbo,Henan Songshan Longmen,1.0,0.0
+16/04/2025,Zhejiang Professional,Meizhou Hakka,2.0,2.0
+16/04/2025,Chengdu Rongcheng,Yunnan Yukun,1.0,1.0
+16/04/2025,Shanghai Shenhua,Qingdao Hainiu,3.0,2.0
+19/04/2025,Shanghai Shenhua,Wuhan Three Towns,2.0,0.0
+19/04/2025,Beijing Guoan,Shandong Taishan,6.0,1.0
+20/04/2025,Changchun Yatai,Yunnan Yukun,0.0,0.0
+20/04/2025,Henan Songshan Longmen,Qingdao Hainiu,3.0,1.0
+20/04/2025,Qingdao West Coast,Dalian Yingbo,2.0,0.0
+20/04/2025,Meizhou Hakka,Shenzhen Xinpengcheng,3.0,0.0
+20/04/2025,Shanghai Port,Chengdu Rongcheng,1.0,3.0
+20/04/2025,Tianjin Jinmen Tiger,Zhejiang Professional,2.0,0.0
+25/04/2025,Beijing Guoan,Henan Songshan Longmen,1.0,0.0
+25/04/2025,Yunnan Yukun,Shanghai Port,2.0,3.0
+26/04/2025,Changchun Yatai,Chengdu Rongcheng,1.0,2.0
+26/04/2025,Shenzhen Xinpengcheng,Dalian Yingbo,1.0,1.0
+26/04/2025,Shandong Taishan,Shanghai Shenhua,0.0,1.0
+27/04/2025,Wuhan Three Towns,Tianjin Jinmen Tiger,2.0,1.0
+27/04/2025,Qingdao Hainiu,Meizhou Hakka,1.0,1.0
+27/04/2025,Zhejiang Professional,Qingdao West Coast,2.0,1.0
+01/05/2025,Dalian Yingbo,Yunnan Yukun,3.0,2.0
+01/05/2025,Shenzhen Xinpengcheng,Tianjin Jinmen Tiger,1.0,0.0
+01/05/2025,Henan Songshan Longmen,Wuhan Three Towns,1.0,2.0
+01/05/2025,Zhejiang Professional,Changchun Yatai,4.0,2.0
+01/05/2025,Shandong Taishan,Qingdao Hainiu,1.0,1.0
+01/05/2025,Shanghai Port,Beijing Guoan,1.0,2.0
+02/05/2025,Qingdao West Coast,Meizhou Hakka,3.0,1.0
+02/05/2025,Chengdu Rongcheng,Shanghai Shenhua,1.0,0.0
+05/05/2025,Dalian Yingbo,Beijing Guoan,0.0,2.0
+05/05/2025,Henan Songshan Longmen,Tianjin Jinmen Tiger,3.0,4.0
+05/05/2025,Wuhan Three Towns,Shanghai Port,0.0,2.0
+05/05/2025,Chengdu Rongcheng,Zhejiang Professional,2.0,1.0
+05/05/2025,Qingdao Hainiu,Changchun Yatai,3.0,0.0
+05/05/2025,Yunnan Yukun,Shandong Taishan,3.0,2.0
+06/05/2025,Meizhou Hakka,Shanghai Shenhua,1.0,3.0
+06/05/2025,Qingdao West Coast,Shenzhen Xinpengcheng,0.0,0.0
+09/05/2025,Shanghai Port,Qingdao Hainiu,3.0,1.0
+10/05/2025,Shanghai Shenhua,Qingdao West Coast,4.0,0.0
+10/05/2025,Meizhou Hakka,Chengdu Rongcheng,0.0,4.0
+10/05/2025,Shandong Taishan,Zhejiang Professional,4.0,2.0
+10/05/2025,Beijing Guoan,Shenzhen Xinpengcheng,3.0,1.0
+11/05/2025,Changchun Yatai,Henan Songshan Longmen,0.0,1.0
+11/05/2025,Tianjin Jinmen Tiger,Yunnan Yukun,0.0,1.0
+11/05/2025,Wuhan Three Towns,Dalian Yingbo,2.0,2.0
+16/05/2025,Zhejiang Professional,Henan Songshan Longmen,2.0,2.0
+16/05/2025,Yunnan Yukun,Meizhou Hakka,2.0,0.0
+17/05/2025,Dalian Yingbo,Shanghai Shenhua,0.0,3.0
+17/05/2025,Changchun Yatai,Tianjin Jinmen Tiger,1.0,2.0
+17/05/2025,Chengdu Rongcheng,Qingdao West Coast,1.0,1.0
+17/05/2025,Qingdao Hainiu,Beijing Guoan,1.0,1.0
+17/05/2025,Shanghai Port,Shandong Taishan,1.0,1.0
+13/06/2025,Dalian Yingbo,Meizhou Hakka,1.0,0.0
+13/06/2025,Wuhan Three Towns,Qingdao Hainiu,2.0,0.0
+14/06/2025,Zhejiang Professional,Shanghai Port,2.0,2.0
+14/06/2025,Beijing Guoan,Changchun Yatai,2.0,1.0
+14/06/2025,Qingdao West Coast,Yunnan Yukun,0.0,0.0
+14/06/2025,Henan Songshan Longmen,Chengdu Rongcheng,3.0,2.0
+14/06/2025,Shenzhen Xinpengcheng,Shanghai Shenhua,3.0,1.0
+14/06/2025,Tianjin Jinmen Tiger,Shandong Taishan,1.0,0.0
+17/06/2025,Beijing Guoan,Qingdao West Coast,1.0,0.0
+18/06/2025,Henan Songshan Longmen,Shanghai Port,1.0,3.0
+18/06/2025,Shenzhen Xinpengcheng,Wuhan Three Towns,1.0,2.0
+25/06/2025,Qingdao Hainiu,Zhejiang Professional,0.0,3.0
+25/06/2025,Shanghai Shenhua,Tianjin Jinmen Tiger,3.0,0.0
+25/06/2025,Changchun Yatai,Qingdao West Coast,1.0,0.0
+25/06/2025,Meizhou Hakka,Beijing Guoan,0.0,4.0
+25/06/2025,Shandong Taishan,Wuhan Three Towns,3.0,1.0
+25/06/2025,Chengdu Rongcheng,Shenzhen Xinpengcheng,5.0,0.0
+26/06/2025,Shanghai Port,Dalian Yingbo,3.0,0.0
+26/06/2025,Yunnan Yukun,Henan Songshan Longmen,2.0,1.0
+29/06/2025,Changchun Yatai,Shanghai Shenhua,1.0,2.0
+29/06/2025,Qingdao West Coast,Qingdao Hainiu,1.0,0.0
+29/06/2025,Meizhou Hakka,Tianjin Jinmen Tiger,1.0,2.0
+29/06/2025,Wuhan Three Towns,Chengdu Rongcheng,2.0,2.0
+30/06/2025,Henan Songshan Longmen,Shandong Taishan,2.0,2.0
+30/06/2025,Beijing Guoan,Yunnan Yukun,2.0,1.0
+30/06/2025,Dalian Yingbo,Zhejiang Professional,1.0,0.0
+30/06/2025,Shenzhen Xinpengcheng,Shanghai Port,1.0,2.0
+18/07/2025,Changchun Yatai,Shanghai Port,1.0,3.0
+18/07/2025,Wuhan Three Towns,Qingdao West Coast,1.0,1.0
+18/07/2025,Tianjin Jinmen Tiger,Chengdu Rongcheng,2.0,1.0
+18/07/2025,Zhejiang Professional,Yunnan Yukun,3.0,1.0
+19/07/2025,Dalian Yingbo,Shandong Taishan,2.0,0.0
+19/07/2025,Beijing Guoan,Shanghai Shenhua,1.0,3.0
+19/07/2025,Shenzhen Xinpengcheng,Qingdao Hainiu,4.0,0.0
+19/07/2025,Henan Songshan Longmen,Meizhou Hakka,1.0,1.0
+26/07/2025,Shanghai Port,Qingdao West Coast,2.0,2.0
+26/07/2025,Chengdu Rongcheng,Beijing Guoan,2.0,0.0
+26/07/2025,Yunnan Yukun,Shenzhen Xinpengcheng,3.0,1.0
+27/07/2025,Changchun Yatai,Dalian Yingbo,0.0,2.0
+27/07/2025,Qingdao Hainiu,Tianjin Jinmen Tiger,2.0,0.0
+27/07/2025,Shanghai Shenhua,Henan Songshan Longmen,3.0,2.0
+27/07/2025,Zhejiang Professional,Wuhan Three Towns,3.0,2.0
+27/07/2025,Shandong Taishan,Meizhou Hakka,3.0,0.0
+02/08/2025,Yunnan Yukun,Shanghai Shenhua,4.0,4.0
+02/08/2025,Chengdu Rongcheng,Shandong Taishan,2.0,1.0
+02/08/2025,Qingdao West Coast,Henan Songshan Longmen,2.0,1.0
+02/08/2025,Meizhou Hakka,Shanghai Port,2.0,4.0
+03/08/2025,Dalian Yingbo,Qingdao Hainiu,2.0,0.0
+03/08/2025,Beijing Guoan,Tianjin Jinmen Tiger,2.0,2.0
+03/08/2025,Wuhan Three Towns,Changchun Yatai,0.0,0.0
+03/08/2025,Shenzhen Xinpengcheng,Zhejiang Professional,2.0,4.0
+08/08/2025,Dalian Yingbo,Chengdu Rongcheng,0.0,2.0
+08/08/2025,Henan Songshan Longmen,Shenzhen Xinpengcheng,4.0,1.0
+09/08/2025,Shandong Taishan,Changchun Yatai,2.0,1.0
+09/08/2025,Shanghai Shenhua,Shanghai Port,1.0,2.0
+09/08/2025,Qingdao Hainiu,Yunnan Yukun,5.0,1.0
+10/08/2025,Tianjin Jinmen Tiger,Qingdao West Coast,0.0,0.0
+10/08/2025,Zhejiang Professional,Beijing Guoan,3.0,4.0
+10/08/2025,Wuhan Three Towns,Meizhou Hakka,1.0,2.0
+15/08/2025,Shanghai Port,Henan Songshan Longmen,4.0,1.0
+15/08/2025,Yunnan Yukun,Wuhan Three Towns,2.0,1.0
+16/08/2025,Tianjin Jinmen Tiger,Dalian Yingbo,2.0,0.0
+16/08/2025,Changchun Yatai,Meizhou Hakka,1.0,0.0
+16/08/2025,Qingdao West Coast,Beijing Guoan,1.0,3.0
+16/08/2025,Shenzhen Xinpengcheng,Shandong Taishan,1.0,3.0
+16/08/2025,Zhejiang Professional,Shanghai Shenhua,0.0,0.0
+16/08/2025,Chengdu Rongcheng,Qingdao Hainiu,0.0,0.0
+20/08/2025,Zhejiang Professional,Tianjin Jinmen Tiger,2.0,0.0
+23/08/2025,Qingdao Hainiu,Shanghai Shenhua,0.0,2.0
+23/08/2025,Yunnan Yukun,Chengdu Rongcheng,1.0,5.0
+24/08/2025,Changchun Yatai,Shenzhen Xinpengcheng,1.0,0.0
+24/08/2025,Meizhou Hakka,Zhejiang Professional,2.0,2.0
+24/08/2025,Shanghai Port,Tianjin Jinmen Tiger,1.0,1.0
+24/08/2025,Henan Songshan Longmen,Dalian Yingbo,4.0,0.0
+24/08/2025,Shandong Taishan,Qingdao West Coast,3.0,2.0
+25/08/2025,Beijing Guoan,Wuhan Three Towns,4.0,0.0
+29/08/2025,Qingdao Hainiu,Henan Songshan Longmen,1.0,1.0
+30/08/2025,Chengdu Rongcheng,Shanghai Port,4.0,1.0
+30/08/2025,Yunnan Yukun,Changchun Yatai,1.0,1.0
+31/08/2025,Wuhan Three Towns,Shanghai Shenhua,1.0,0.0
+31/08/2025,Shandong Taishan,Beijing Guoan,6.0,0.0
+31/08/2025,Shenzhen Xinpengcheng,Meizhou Hakka,2.0,0.0
+12/09/2025,Shanghai Port,Yunnan Yukun,4.0,2.0
+12/09/2025,Chengdu Rongcheng,Changchun Yatai,1.0,0.0
+12/09/2025,Henan Songshan Longmen,Beijing Guoan,2.0,0.0
+12/09/2025,Shanghai Shenhua,Shandong Taishan,3.0,3.0
+13/09/2025,Qingdao West Coast,Zhejiang Professional,0.0,2.0
+14/09/2025,Dalian Yingbo,Shenzhen Xinpengcheng,2.0,1.0
+14/09/2025,Tianjin Jinmen Tiger,Wuhan Three Towns,4.0,0.0
+19/09/2025,Wuhan Three Towns,Henan Songshan Longmen,2.0,5.0
+19/09/2025,Yunnan Yukun,Dalian Yingbo,1.0,1.0
+20/09/2025,Changchun Yatai,Zhejiang Professional,3.0,3.0
+20/09/2025,Meizhou Hakka,Qingdao West Coast,1.0,2.0
+20/09/2025,Qingdao Hainiu,Shandong Taishan,2.0,2.0
+21/09/2025,Beijing Guoan,Shanghai Port,2.0,3.0
+21/09/2025,Tianjin Jinmen Tiger,Shenzhen Xinpengcheng,1.0,0.0
+21/09/2025,Shanghai Shenhua,Chengdu Rongcheng,1.0,1.0
+26/09/2025,Shanghai Shenhua,Meizhou Hakka,6.0,1.0
+26/09/2025,Beijing Guoan,Dalian Yingbo,4.0,2.0
+26/09/2025,Shanghai Port,Wuhan Three Towns,3.0,2.0
+26/09/2025,Zhejiang Professional,Chengdu Rongcheng,3.0,3.0
+27/09/2025,Changchun Yatai,Qingdao Hainiu,2.0,2.0
+28/09/2025,Tianjin Jinmen Tiger,Henan Songshan Longmen,1.0,0.0
+28/09/2025,Shenzhen Xinpengcheng,Qingdao West Coast,1.0,2.0
+04/10/2025,Meizhou Hakka,Qingdao Hainiu,1.0,0.0
+04/10/2025,Dalian Yingbo,Qingdao West Coast,0.0,2.0
+04/10/2025,Shandong Taishan,Yunnan Yukun,1.0,1.0
+17/10/2025,Qingdao Hainiu,Shanghai Port,3.0,4.0
+17/10/2025,Chengdu Rongcheng,Meizhou Hakka,3.0,1.0
+17/10/2025,Qingdao West Coast,Shanghai Shenhua,1.0,2.0
+18/10/2025,Shenzhen Xinpengcheng,Beijing Guoan,2.0,1.0
+18/10/2025,Zhejiang Professional,Shandong Taishan,2.0,2.0
+18/10/2025,Yunnan Yukun,Tianjin Jinmen Tiger,2.0,0.0
+19/10/2025,Dalian Yingbo,Wuhan Three Towns,0.0,0.0
+19/10/2025,Henan Songshan Longmen,Changchun Yatai,2.0,0.0
+24/10/2025,Meizhou Hakka,Yunnan Yukun,1.0,4.0
+24/10/2025,Wuhan Three Towns,Shenzhen Xinpengcheng,1.0,2.0
+25/10/2025,Tianjin Jinmen Tiger,Changchun Yatai,2.0,2.0
+25/10/2025,Henan Songshan Longmen,Zhejiang Professional,2.0,2.0
+26/10/2025,Shandong Taishan,Shanghai Port,3.0,1.0
+26/10/2025,Qingdao West Coast,Chengdu Rongcheng,2.0,2.0
+26/10/2025,Beijing Guoan,Qingdao Hainiu,2.0,4.0
+26/10/2025,Shanghai Shenhua,Dalian Yingbo,2.0,2.0
+31/10/2025,Shanghai Port,Zhejiang Professional,3.0,0.0
+31/10/2025,Chengdu Rongcheng,Henan Songshan Longmen,1.0,2.0
+31/10/2025,Shanghai Shenhua,Shenzhen Xinpengcheng,1.0,0.0
+01/11/2025,Changchun Yatai,Beijing Guoan,0.0,4.0
+01/11/2025,Shandong Taishan,Tianjin Jinmen Tiger,2.0,1.0
+01/11/2025,Meizhou Hakka,Dalian Yingbo,2.0,2.0
+02/11/2025,Qingdao Hainiu,Wuhan Three Towns,1.0,0.0
+02/11/2025,Yunnan Yukun,Qingdao West Coast,1.0,0.0
+22/11/2025,Beijing Guoan,Meizhou Hakka,5.0,1.0
+22/11/2025,Dalian Yingbo,Shanghai Port,0.0,1.0
+22/11/2025,Henan Songshan Longmen,Yunnan Yukun,1.0,1.0
+22/11/2025,Qingdao West Coast,Changchun Yatai,1.0,0.0
+22/11/2025,Shenzhen Xinpengcheng,Chengdu Rongcheng,1.0,1.0
+22/11/2025,Tianjin Jinmen Tiger,Shanghai Shenhua,1.0,3.0
+22/11/2025,Wuhan Three Towns,Shandong Taishan,1.0,5.0
+22/11/2025,Zhejiang Professional,Qingdao Hainiu,2.0,2.0
+06/03/2026,Chengdu Rongcheng,Shenzhen Xinpengcheng,5.0,1.0
+07/03/2026,Shandong Taishan,Liaoning Tieren,3.0,0.0
+07/03/2026,Tianjin Jinmen Tiger,Chongqing Tonglianglong,0.0,0.0
+07/03/2026,Shanghai Shenhua,Dalian Yingbo,5.0,3.0
+07/03/2026,Shanghai Port,Henan Songshan Longmen,1.0,2.0
+07/03/2026,Yunnan Yukun,Qingdao Hainiu,3.0,1.0
+08/03/2026,Zhejiang Professional,Qingdao West Coast,2.0,0.0
+08/03/2026,Wuhan Three Towns,Beijing Guoan,0.0,2.0
+13/03/2026,Wuhan Three Towns,Dalian Yingbo,4.0,1.0
+14/03/2026,Shandong Taishan,Beijing Guoan,2.0,1.0
+14/03/2026,Zhejiang Professional,Shanghai Shenhua,1.0,1.0
+14/03/2026,Chongqing Tonglianglong,Liaoning Tieren,1.0,0.0
+14/03/2026,Shenzhen Xinpengcheng,Tianjin Jinmen Tiger,1.0,0.0
+15/03/2026,Henan Songshan Longmen,Yunnan Yukun,2.0,1.0
+15/03/2026,Shanghai Port,Qingdao West Coast,4.0,1.0
+15/03/2026,Chengdu Rongcheng,Qingdao Hainiu,1.0,0.0
+20/03/2026,Dalian Yingbo,Shanghai Port,1.0,0.0
+20/03/2026,Qingdao Hainiu,Zhejiang Professional,1.0,4.0
+21/03/2026,Beijing Guoan,Shanghai Shenhua,1.0,1.0
+21/03/2026,Liaoning Tieren,Tianjin Jinmen Tiger,3.0,0.0
+21/03/2026,Henan Songshan Longmen,Wuhan Three Towns,1.0,1.0
+21/03/2026,Chongqing Tonglianglong,Chengdu Rongcheng,3.0,3.0
+21/03/2026,Qingdao West Coast,Shenzhen Xinpengcheng,1.0,0.0
+21/03/2026,Yunnan Yukun,Shandong Taishan,4.0,0.0
+03/04/2026,Chengdu Rongcheng,Qingdao West Coast,5.0,1.0
+04/04/2026,Liaoning Tieren,Beijing Guoan,2.0,1.0
+04/04/2026,Qingdao Hainiu,Henan Songshan Longmen,1.0,0.0
+04/04/2026,Shandong Taishan,Dalian Yingbo,1.0,2.0
+04/04/2026,Shanghai Port,Yunnan Yukun,2.0,1.0
+05/04/2026,Zhejiang Professional,Chongqing Tonglianglong,0.0,1.0
+05/04/2026,Shenzhen Xinpengcheng,Wuhan Three Towns,5.0,2.0
+05/04/2026,Tianjin Jinmen Tiger,Shanghai Shenhua,2.0,3.0
+10/04/2026,Dalian Yingbo,Zhejiang Professional,3.0,0.0
+11/04/2026,Chongqing Tonglianglong,Wuhan Three Towns,2.0,1.0
+11/04/2026,Qingdao West Coast,Liaoning Tieren,1.0,1.0
+11/04/2026,Henan Songshan Longmen,Shandong Taishan,0.0,1.0
+11/04/2026,Shanghai Shenhua,Shanghai Port,1.0,0.0
+12/04/2026,Tianjin Jinmen Tiger,Qingdao Hainiu,1.0,1.0
+12/04/2026,Beijing Guoan,Chengdu Rongcheng,1.0,2.0
+12/04/2026,Shenzhen Xinpengcheng,Yunnan Yukun,3.0,4.0
+17/04/2026,Qingdao Hainiu,Qingdao West Coast,0.0,0.0
+17/04/2026,Chongqing Tonglianglong,Shenzhen Xinpengcheng,2.0,0.0
+17/04/2026,Shandong Taishan,Shanghai Port,1.0,1.0
+17/04/2026,Wuhan Three Towns,Chengdu Rongcheng,0.0,1.0
+17/04/2026,Yunnan Yukun,Tianjin Jinmen Tiger,0.0,3.0
+17/04/2026,Zhejiang Professional,Beijing Guoan,0.0,0.0
+18/04/2026,Dalian Yingbo,Henan Songshan Longmen,2.0,1.0
+18/04/2026,Shanghai Shenhua,Liaoning Tieren,3.0,1.0
+21/04/2026,Shenzhen Xinpengcheng,Beijing Guoan,0.0,1.0
+21/04/2026,Chengdu Rongcheng,Yunnan Yukun,2.0,1.0
+21/04/2026,Wuhan Three Towns,Zhejiang Professional,2.0,0.0
+21/04/2026,Shanghai Port,Chongqing Tonglianglong,1.0,2.0
+21/04/2026,Tianjin Jinmen Tiger,Shandong Taishan,1.0,2.0
+22/04/2026,Liaoning Tieren,Dalian Yingbo,0.0,1.0
+22/04/2026,Qingdao West Coast,Henan Songshan Longmen,0.0,0.0
+22/04/2026,Shanghai Shenhua,Qingdao Hainiu,2.0,0.0
+25/04/2026,Chengdu Rongcheng,Zhejiang Professional,4.0,0.0
+25/04/2026,Beijing Guoan,Tianjin Jinmen Tiger,2.0,4.0
+25/04/2026,Shanghai Port,Wuhan Three Towns,4.0,0.0
+26/04/2026,Qingdao Hainiu,Shandong Taishan,4.0,1.0
+26/04/2026,Chongqing Tonglianglong,Qingdao West Coast,1.0,1.0
+26/04/2026,Shenzhen Xinpengcheng,Liaoning Tieren,1.0,0.0
+26/04/2026,Dalian Yingbo,Yunnan Yukun,1.0,3.0
+26/04/2026,Henan Songshan Longmen,Shanghai Shenhua,0.0,3.0
+01/05/2026,Dalian Yingbo,Chongqing Tonglianglong,1.0,0.0
+01/05/2026,Henan Songshan Longmen,Liaoning Tieren,4.0,0.0
+01/05/2026,Shandong Taishan,Qingdao West Coast,1.0,1.0
+01/05/2026,Tianjin Jinmen Tiger,Wuhan Three Towns,2.0,2.0
+01/05/2026,Shanghai Shenhua,Chengdu Rongcheng,2.0,3.0
+02/05/2026,Qingdao Hainiu,Shanghai Port,3.0,1.0
+02/05/2026,Zhejiang Professional,Shenzhen Xinpengcheng,2.0,1.0
+02/05/2026,Yunnan Yukun,Beijing Guoan,3.0,3.0
+05/05/2026,Qingdao West Coast,Tianjin Jinmen Tiger,1.0,1.0
+05/05/2026,Liaoning Tieren,Chengdu Rongcheng,0.0,1.0
+05/05/2026,Shandong Taishan,Shanghai Shenhua,4.0,1.0
+05/05/2026,Chongqing Tonglianglong,Henan Songshan Longmen,1.0,1.0
+06/05/2026,Wuhan Three Towns,Qingdao Hainiu,1.0,3.0
+06/05/2026,Beijing Guoan,Dalian Yingbo,3.0,0.0
+06/05/2026,Shanghai Port,Shenzhen Xinpengcheng,1.0,1.0
+06/05/2026,Yunnan Yukun,Zhejiang Professional,1.0,2.0
+09/05/2026,Shanghai Shenhua,Chongqing Tonglianglong,2.0,2.0
+09/05/2026,Chengdu Rongcheng,Henan Songshan Longmen,3.0,0.0
+10/05/2026,Qingdao West Coast,Wuhan Three Towns,1.0,1.0
+10/05/2026,Shenzhen Xinpengcheng,Shandong Taishan,1.0,2.0
+10/05/2026,Liaoning Tieren,Yunnan Yukun,1.0,2.0
+10/05/2026,Beijing Guoan,Shanghai Port,2.0,2.0
+10/05/2026,Zhejiang Professional,Tianjin Jinmen Tiger,1.0,1.0
+10/05/2026,Qingdao Hainiu,Dalian Yingbo,3.0,1.0
+15/05/2026,Henan Songshan Longmen,Shenzhen Xinpengcheng,1.0,0.0
+15/05/2026,Shanghai Port,Zhejiang Professional,2.0,2.0
+15/05/2026,Tianjin Jinmen Tiger,Chengdu Rongcheng,1.0,2.0
+15/05/2026,Beijing Guoan,Qingdao Hainiu,4.0,2.0
+15/05/2026,Dalian Yingbo,Qingdao West Coast,2.0,3.0
+16/05/2026,Wuhan Three Towns,Liaoning Tieren,2.0,2.0
+16/05/2026,Shandong Taishan,Chongqing Tonglianglong,3.0,1.0
+16/05/2026,Yunnan Yukun,Shanghai Shenhua,1.0,0.0
+19/05/2026,Shenzhen Xinpengcheng,Dalian Yingbo,1.0,1.0
+19/05/2026,Tianjin Jinmen Tiger,Henan Songshan Longmen,1.0,2.0
+19/05/2026,Chengdu Rongcheng,Shanghai Port,0.0,1.0
+19/05/2026,Qingdao West Coast,Beijing Guoan,1.0,1.0
+20/05/2026,Liaoning Tieren,Qingdao Hainiu,2.0,1.0
+20/05/2026,Shanghai Shenhua,Wuhan Three Towns,2.0,2.0
+20/05/2026,Chongqing Tonglianglong,Yunnan Yukun,0.0,0.0
+20/05/2026,Zhejiang Professional,Shandong Taishan,4.0,1.0
+23/05/2026,Shanghai Port,Tianjin Jinmen Tiger,1.0,1.0
+23/05/2026,Beijing Guoan,Henan Songshan Longmen,1.0,2.0
+23/05/2026,Dalian Yingbo,Chengdu Rongcheng,2.0,0.0
+24/05/2026,Qingdao Hainiu,Chongqing Tonglianglong,0.0,1.0
+24/05/2026,Yunnan Yukun,Qingdao West Coast,2.0,3.0
+24/05/2026,Shandong Taishan,Wuhan Three Towns,3.0,3.0
+24/05/2026,Zhejiang Professional,Liaoning Tieren,0.0,5.0
+24/05/2026,Shanghai Shenhua,Shenzhen Xinpengcheng,1.0,2.0
+29/05/2026,Liaoning Tieren,Shanghai Port,3.0,2.0
+30/05/2026,Qingdao West Coast,Shanghai Shenhua,2.0,2.0
+30/05/2026,Henan Songshan Longmen,Zhejiang Professional,0.0,2.0
+30/05/2026,Chengdu Rongcheng,Shandong Taishan,1.0,0.0
+30/05/2026,Chongqing Tonglianglong,Beijing Guoan,2.0,3.0
+30/05/2026,Shenzhen Xinpengcheng,Qingdao Hainiu,3.0,2.0
+31/05/2026,Tianjin Jinmen Tiger,Dalian Yingbo,1.0,0.0
+31/05/2026,Wuhan Three Towns,Yunnan Yukun,1.0,1.0
+26/06/2026,Qingdao Hainiu,Yunnan Yukun,4.0,2.0
+27/06/2026,Liaoning Tieren,Shandong Taishan,1.0,5.0
+27/06/2026,Henan Songshan Longmen,Shanghai Port,1.0,2.0
+27/06/2026,Shenzhen Xinpengcheng,Chengdu Rongcheng,2.0,3.0
+27/06/2026,Beijing Guoan,Wuhan Three Towns,1.0,0.0
+27/06/2026,Chongqing Tonglianglong,Tianjin Jinmen Tiger,1.0,0.0
+28/06/2026,Qingdao West Coast,Zhejiang Professional,3.0,1.0
+28/06/2026,Dalian Yingbo,Shanghai Shenhua,1.0,4.0
+03/07/2026,Yunnan Yukun,Henan Songshan Longmen,2.0,1.0
+04/07/2026,Liaoning Tieren,Chongqing Tonglianglong,3.0,1.0
+04/07/2026,Qingdao West Coast,Shanghai Port,2.0,1.0
+04/07/2026,Beijing Guoan,Shandong Taishan,2.0,0.0
+04/07/2026,Dalian Yingbo,Wuhan Three Towns,3.0,2.0
+04/07/2026,Tianjin Jinmen Tiger,Shenzhen Xinpengcheng,3.0,0.0
+05/07/2026,Qingdao Hainiu,Chengdu Rongcheng,1.0,1.0
+05/07/2026,Shanghai Shenhua,Zhejiang Professional,3.0,2.0
+10/07/2026,Shandong Taishan,Yunnan Yukun,4.0,3.0
+11/07/2026,Shenzhen Xinpengcheng,Qingdao West Coast,3.0,0.0
+11/07/2026,Chengdu Rongcheng,Chongqing Tonglianglong,1.0,1.0
+14/07/2026,Zhejiang Professional,Qingdao Hainiu,3.0,2.0
+17/07/2026,Qingdao West Coast,Chengdu Rongcheng,1.0,1.0
+17/07/2026,Beijing Guoan,Liaoning Tieren,1.0,1.0
+17/07/2026,Henan Songshan Longmen,Qingdao Hainiu,5.0,1.0
+17/07/2026,Yunnan Yukun,Shanghai Port,2.0,2.0
+18/07/2026,Chongqing Tonglianglong,Zhejiang Professional,1.0,1.0
+18/07/2026,Dalian Yingbo,Shandong Taishan,3.0,1.0
+18/07/2026,Shanghai Shenhua,Tianjin Jinmen Tiger,0.0,2.0
+18/07/2026,Wuhan Three Towns,Shenzhen Xinpengcheng,2.0,0.0
+25/07/2026,Qingdao Hainiu,Tianjin Jinmen Tiger,0.0,2.0
+25/07/2026,Liaoning Tieren,Qingdao West Coast,0.0,1.0
+25/07/2026,Shanghai Port,Shanghai Shenhua,2.0,0.0
+25/07/2026,Wuhan Three Towns,Chongqing Tonglianglong,1.0,0.0
+26/07/2026,Yunnan Yukun,Shenzhen Xinpengcheng,4.0,3.0
+26/07/2026,Chengdu Rongcheng,Beijing Guoan,2.0,2.0
+26/07/2026,Shandong Taishan,Henan Songshan Longmen,1.0,2.0
+26/07/2026,Zhejiang Professional,Dalian Yingbo,3.0,2.0
+31/07/2026,Henan Songshan Longmen,Dalian Yingbo,1.0,1.0
+01/08/2026,Tianjin Jinmen Tiger,Yunnan Yukun,3.0,2.0
+01/08/2026,Beijing Guoan,Zhejiang Professional,2.0,1.0
+01/08/2026,Shanghai Port,Shandong Taishan,0.0,1.0
+01/08/2026,Chengdu Rongcheng,Wuhan Three Towns,1.0,1.0
+02/08/2026,Qingdao West Coast,Qingdao Hainiu,2.0,0.0
+02/08/2026,Liaoning Tieren,Shanghai Shenhua,3.0,1.0
+02/08/2026,Shenzhen Xinpengcheng,Chongqing Tonglianglong,2.0,0.0
+07/08/2026,Beijing Guoan,Shenzhen Xinpengcheng,4.0,0.0
+08/08/2026,Qingdao Hainiu,Shanghai Shenhua,0.0,1.0
+08/08/2026,Dalian Yingbo,Liaoning Tieren,1.0,0.0
+08/08/2026,Yunnan Yukun,Chengdu Rongcheng,1.0,0.0
+09/08/2026,Henan Songshan Longmen,Qingdao West Coast,0.0,0.0
+09/08/2026,Chongqing Tonglianglong,Shanghai Port,2.0,3.0
+09/08/2026,Shandong Taishan,Tianjin Jinmen Tiger,2.0,1.0
+14/08/2026,Shandong Taishan,Qingdao Hainiu,3.0,1.0
+14/08/2026,Wuhan Three Towns,Shanghai Port,2.0,3.0
+14/08/2026,Qingdao West Coast,Chongqing Tonglianglong,0.0,0.0
+15/08/2026,Liaoning Tieren,Shenzhen Xinpengcheng,1.0,2.0
+15/08/2026,Tianjin Jinmen Tiger,Beijing Guoan,2.0,4.0
+15/08/2026,Zhejiang Professional,Chengdu Rongcheng,2.0,3.0
+15/08/2026,Shanghai Shenhua,Henan Songshan Longmen,4.0,1.0
+15/08/2026,Yunnan Yukun,Dalian Yingbo,3.0,1.0
+18/08/2026,Shanghai Shenhua,Beijing Guoan,0.0,3.0
+19/08/2026,Shanghai Port,Dalian Yingbo,1.0,1.0
+22/08/2026,Wuhan Three Towns,Tianjin Jinmen Tiger,0.0,0.0
+22/08/2026,Chengdu Rongcheng,Shanghai Shenhua,4.0,5.0
+22/08/2026,Shenzhen Xinpengcheng,Zhejiang Professional,1.0,1.0
+22/08/2026,Beijing Guoan,Yunnan Yukun,3.0,3.0
+22/08/2026,Qingdao West Coast,Shandong Taishan,2.0,0.0
+23/08/2026,Liaoning Tieren,Henan Songshan Longmen,4.0,4.0
+23/08/2026,Shanghai Port,Qingdao Hainiu,2.0,1.0
+23/08/2026,Chongqing Tonglianglong,Dalian Yingbo,0.0,1.0
+28/08/2026,Dalian Yingbo,Beijing Guoan,1.0,1.0
+28/08/2026,Shanghai Shenhua,Shandong Taishan,2.0,3.0
+28/08/2026,Shenzhen Xinpengcheng,Shanghai Port,0.0,1.0
+29/08/2026,Qingdao Hainiu,Wuhan Three Towns,1.0,5.0
+29/08/2026,Tianjin Jinmen Tiger,Qingdao West Coast,1.0,1.0
+29/08/2026,Zhejiang Professional,Yunnan Yukun,6.0,0.0
+29/08/2026,Chengdu Rongcheng,Liaoning Tieren,2.0,1.0
+29/08/2026,Henan Songshan Longmen,Chongqing Tonglianglong,1.0,1.0
+05/09/2026,Wuhan Three Towns,Qingdao West Coast,2.0,2.0
+05/09/2026,Dalian Yingbo,Qingdao Hainiu,2.0,1.0
+05/09/2026,Shanghai Port,Beijing Guoan,0.0,0.0
+05/09/2026,Shandong Taishan,Shenzhen Xinpengcheng,1.0,1.0
+06/09/2026,Chongqing Tonglianglong,Shanghai Shenhua,1.0,3.0
+06/09/2026,Henan Songshan Longmen,Chengdu Rongcheng,0.0,0.0
+06/09/2026,Yunnan Yukun,Liaoning Tieren,5.0,0.0
+06/09/2026,Tianjin Jinmen Tiger,Zhejiang Professional,2.0,1.0
+12/09/2026,Tianjin Jinmen Tiger,Liaoning Tieren,1.0,0.0
+12/09/2026,Wuhan Three Towns,Henan Songshan Longmen,1.0,1.0
+18/09/2026,Zhejiang Professional,Wuhan Three Towns,4.0,1.0
+09/10/2026,Qingdao Hainiu,Beijing Guoan,0.0,3.0
+09/10/2026,Shenzhen Xinpengcheng,Henan Songshan Longmen,2.0,2.0
+09/10/2026,Zhejiang Professional,Shanghai Port,2.0,4.0
+10/10/2026,Chengdu Rongcheng,Tianjin Jinmen Tiger,0.0,1.0
+10/10/2026,Shanghai Shenhua,Yunnan Yukun,7.0,1.0
+11/10/2026,Qingdao West Coast,Dalian Yingbo,0.0,4.0
+11/10/2026,Chongqing Tonglianglong,Shandong Taishan,1.0,1.0
+11/10/2026,Liaoning Tieren,Wuhan Three Towns,1.0,1.0
+16/10/2026,Henan Songshan Longmen,Tianjin Jinmen Tiger,0.0,1.0
+17/10/2026,Dalian Yingbo,Shenzhen Xinpengcheng,3.0,1.0
+17/10/2026,Qingdao Hainiu,Liaoning Tieren,0.0,4.0
+17/10/2026,Yunnan Yukun,Chongqing Tonglianglong,1.0,1.0
+17/10/2026,Shandong Taishan,Zhejiang Professional,5.0,0.0
+18/10/2026,Wuhan Three Towns,Shanghai Shenhua,1.0,3.0
+18/10/2026,Beijing Guoan,Qingdao West Coast,1.0,0.0
+18/10/2026,Shanghai Port,Chengdu Rongcheng,3.0,0.0
+24/10/2026,Chengdu Rongcheng,Dalian Yingbo,0.0,1.0
+24/10/2026,Chongqing Tonglianglong,Qingdao Hainiu,2.0,0.0
+24/10/2026,Henan Songshan Longmen,Beijing Guoan,3.0,4.0
+24/10/2026,Liaoning Tieren,Zhejiang Professional,2.0,4.0
+24/10/2026,Qingdao West Coast,Yunnan Yukun,1.0,1.0
+24/10/2026,Shenzhen Xinpengcheng,Shanghai Shenhua,2.0,1.0
+24/10/2026,Tianjin Jinmen Tiger,Shanghai Port,1.0,3.0
+24/10/2026,Wuhan Three Towns,Shandong Taishan,3.0,5.0
+08/11/2026,Beijing Guoan,Chongqing Tonglianglong,1.0,0.0
+08/11/2026,Dalian Yingbo,Tianjin Jinmen Tiger,3.0,1.0
+08/11/2026,Qingdao Hainiu,Shenzhen Xinpengcheng,2.0,2.0
+08/11/2026,Shandong Taishan,Chengdu Rongcheng,3.0,2.0
+08/11/2026,Shanghai Port,Liaoning Tieren,6.0,1.0
+08/11/2026,Shanghai Shenhua,Qingdao West Coast,4.0,0.0
+08/11/2026,Yunnan Yukun,Wuhan Three Towns,2.0,1.0
+08/11/2026,Zhejiang Professional,Henan Songshan Longmen,4.0,0.0

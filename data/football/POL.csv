@@ -1,0 +1,613 @@
+Date,home,away,hg,ag
+31/01/2025,GKS Katowice,Stal Mielec,1.0,0.0
+31/01/2025,Lech Poznan,Widzew Lodz,4.0,1.0
+01/02/2025,Motor Lublin,Lechia Gdansk,1.0,1.0
+01/02/2025,Cracovia,Rakow,0.0,0.0
+01/02/2025,Pogon Szczecin,Zaglebie,1.0,0.0
+02/02/2025,Gornik Zabrze,Puszcza,1.0,1.0
+02/02/2025,Jagiellonia,Radomiak Radom,5.0,0.0
+02/02/2025,Legia,Korona Kielce,1.0,1.0
+03/02/2025,Slask Wroclaw,Piast Gliwice,1.0,3.0
+07/02/2025,Stal Mielec,Jagiellonia,2.0,1.0
+07/02/2025,Pogon Szczecin,Gornik Zabrze,3.0,0.0
+08/02/2025,Radomiak Radom,Slask Wroclaw,1.0,1.0
+08/02/2025,Rakow,GKS Katowice,1.0,2.0
+08/02/2025,Piast Gliwice,Legia,1.0,0.0
+09/02/2025,Korona Kielce,Motor Lublin,1.0,0.0
+09/02/2025,Widzew Lodz,Cracovia,1.0,1.0
+09/02/2025,Lechia Gdansk,Lech Poznan,1.0,0.0
+10/02/2025,Puszcza,Zaglebie,1.0,2.0
+14/02/2025,Cracovia,Korona Kielce,1.0,1.0
+14/02/2025,Lech Poznan,Rakow,0.0,1.0
+15/02/2025,Slask Wroclaw,Widzew Lodz,3.0,0.0
+15/02/2025,Gornik Zabrze,Radomiak Radom,3.0,2.0
+15/02/2025,Legia,Puszcza,2.0,0.0
+16/02/2025,Stal Mielec,Pogon Szczecin,1.0,2.0
+16/02/2025,GKS Katowice,Piast Gliwice,0.0,0.0
+16/02/2025,Jagiellonia,Motor Lublin,3.0,0.0
+17/02/2025,Zaglebie,Lechia Gdansk,1.0,3.0
+21/02/2025,Piast Gliwice,Stal Mielec,2.0,2.0
+21/02/2025,Rakow,Gornik Zabrze,1.0,0.0
+22/02/2025,Korona Kielce,Slask Wroclaw,2.0,0.0
+22/02/2025,Widzew Lodz,Pogon Szczecin,0.0,4.0
+22/02/2025,Radomiak Radom,Legia,3.0,1.0
+23/02/2025,Lechia Gdansk,Puszcza,0.0,2.0
+23/02/2025,Cracovia,Jagiellonia,2.0,2.0
+23/02/2025,Lech Poznan,Zaglebie,3.0,1.0
+24/02/2025,Motor Lublin,GKS Katowice,3.0,2.0
+28/02/2025,Radomiak Radom,Widzew Lodz,1.0,1.0
+28/02/2025,Gornik Zabrze,Cracovia,0.0,1.0
+01/03/2025,Stal Mielec,Korona Kielce,0.0,1.0
+01/03/2025,Pogon Szczecin,Lech Poznan,0.0,3.0
+01/03/2025,Zaglebie,Piast Gliwice,0.0,1.0
+02/03/2025,Puszcza,Motor Lublin,0.0,1.0
+02/03/2025,Legia,Slask Wroclaw,3.0,1.0
+02/03/2025,Jagiellonia,GKS Katowice,1.0,0.0
+03/03/2025,Rakow,Lechia Gdansk,3.0,1.0
+07/03/2025,Korona Kielce,Puszcza,2.0,1.0
+07/03/2025,Slask Wroclaw,Pogon Szczecin,1.0,1.0
+08/03/2025,Cracovia,Radomiak Radom,1.0,2.0
+08/03/2025,Piast Gliwice,Rakow,0.0,3.0
+08/03/2025,Lech Poznan,Stal Mielec,3.0,1.0
+09/03/2025,GKS Katowice,Zaglebie,1.0,0.0
+09/03/2025,Lechia Gdansk,Gornik Zabrze,1.0,2.0
+09/03/2025,Widzew Lodz,Jagiellonia,0.0,1.0
+10/03/2025,Motor Lublin,Legia,3.0,3.0
+14/03/2025,Radomiak Radom,Lechia Gdansk,2.0,1.0
+14/03/2025,Pogon Szczecin,Cracovia,5.0,2.0
+15/03/2025,Stal Mielec,Slask Wroclaw,1.0,4.0
+15/03/2025,Gornik Zabrze,Motor Lublin,4.0,0.0
+15/03/2025,Widzew Lodz,GKS Katowice,1.0,0.0
+16/03/2025,Puszcza,Piast Gliwice,2.0,1.0
+16/03/2025,Zaglebie,Korona Kielce,1.0,1.0
+16/03/2025,Rakow,Legia,3.0,2.0
+16/03/2025,Jagiellonia,Lech Poznan,2.0,1.0
+28/03/2025,Piast Gliwice,Widzew Lodz,0.0,2.0
+28/03/2025,Legia,Pogon Szczecin,0.0,0.0
+29/03/2025,Cracovia,Puszcza,3.0,1.0
+29/03/2025,Lechia Gdansk,Jagiellonia,1.0,0.0
+29/03/2025,Slask Wroclaw,Lech Poznan,3.0,1.0
+30/03/2025,Korona Kielce,Radomiak Radom,1.0,3.0
+30/03/2025,Motor Lublin,Stal Mielec,4.0,1.0
+30/03/2025,GKS Katowice,Gornik Zabrze,2.0,1.0
+31/03/2025,Zaglebie,Rakow,0.0,2.0
+04/04/2025,Stal Mielec,Cracovia,1.0,1.0
+04/04/2025,Widzew Lodz,Lechia Gdansk,2.0,0.0
+05/04/2025,Radomiak Radom,Zaglebie,0.0,1.0
+05/04/2025,Slask Wroclaw,Motor Lublin,1.0,1.0
+05/04/2025,Lech Poznan,Korona Kielce,2.0,0.0
+06/04/2025,Jagiellonia,Piast Gliwice,1.0,1.0
+06/04/2025,Gornik Zabrze,Legia,1.0,2.0
+06/04/2025,Pogon Szczecin,GKS Katowice,4.0,0.0
+07/04/2025,Puszcza,Rakow,1.0,1.0
+11/04/2025,Zaglebie,Gornik Zabrze,2.0,1.0
+11/04/2025,Korona Kielce,Widzew Lodz,2.0,1.0
+12/04/2025,GKS Katowice,Puszcza,3.0,1.0
+12/04/2025,Cracovia,Slask Wroclaw,2.0,4.0
+12/04/2025,Rakow,Radomiak Radom,2.0,1.0
+13/04/2025,Piast Gliwice,Pogon Szczecin,2.0,1.0
+13/04/2025,Motor Lublin,Lech Poznan,1.0,2.0
+13/04/2025,Legia,Jagiellonia,0.0,1.0
+14/04/2025,Lechia Gdansk,Stal Mielec,3.0,2.0
+19/04/2025,Piast Gliwice,Korona Kielce,1.0,1.0
+19/04/2025,Slask Wroclaw,GKS Katowice,0.0,2.0
+19/04/2025,Widzew Lodz,Motor Lublin,1.0,2.0
+19/04/2025,Pogon Szczecin,Rakow,1.0,0.0
+21/04/2025,Puszcza,Radomiak Radom,2.0,2.0
+21/04/2025,Jagiellonia,Zaglebie,1.0,3.0
+21/04/2025,Legia,Lechia Gdansk,2.0,1.0
+21/04/2025,Lech Poznan,Cracovia,2.0,1.0
+22/04/2025,Stal Mielec,Gornik Zabrze,0.0,0.0
+25/04/2025,Puszcza,Pogon Szczecin,4.0,5.0
+25/04/2025,Rakow,Slask Wroclaw,3.0,0.0
+26/04/2025,Lechia Gdansk,Piast Gliwice,3.0,1.0
+26/04/2025,Motor Lublin,Cracovia,0.0,1.0
+26/04/2025,GKS Katowice,Legia,1.0,3.0
+27/04/2025,Korona Kielce,Jagiellonia,3.0,1.0
+27/04/2025,Gornik Zabrze,Widzew Lodz,0.0,0.0
+27/04/2025,Radomiak Radom,Lech Poznan,2.0,2.0
+28/04/2025,Zaglebie,Stal Mielec,2.0,2.0
+03/05/2025,Stal Mielec,Rakow,0.0,2.0
+03/05/2025,Slask Wroclaw,Zaglebie,3.0,1.0
+03/05/2025,Lech Poznan,Puszcza,8.0,1.0
+04/05/2025,Piast Gliwice,Radomiak Radom,0.0,0.0
+04/05/2025,Cracovia,Lechia Gdansk,0.0,2.0
+04/05/2025,Jagiellonia,Gornik Zabrze,1.0,1.0
+05/05/2025,Korona Kielce,GKS Katowice,2.0,1.0
+09/05/2025,Motor Lublin,Piast Gliwice,1.0,4.0
+09/05/2025,Gornik Zabrze,Slask Wroclaw,2.0,0.0
+10/05/2025,Radomiak Radom,Pogon Szczecin,2.0,0.0
+10/05/2025,Zaglebie,Widzew Lodz,2.0,1.0
+10/05/2025,Rakow,Jagiellonia,1.0,2.0
+11/05/2025,Lechia Gdansk,Korona Kielce,3.0,2.0
+11/05/2025,GKS Katowice,Cracovia,2.0,1.0
+11/05/2025,Legia,Lech Poznan,0.0,1.0
+12/05/2025,Puszcza,Stal Mielec,2.0,3.0
+14/05/2025,Pogon Szczecin,Motor Lublin,3.0,0.0
+15/05/2025,Widzew Lodz,Legia,0.0,2.0
+16/05/2025,Stal Mielec,Radomiak Radom,2.0,2.0
+16/05/2025,Slask Wroclaw,Jagiellonia,1.0,1.0
+17/05/2025,Pogon Szczecin,Lechia Gdansk,3.0,3.0
+17/05/2025,Piast Gliwice,Gornik Zabrze,2.0,0.0
+17/05/2025,Korona Kielce,Rakow,1.0,1.0
+18/05/2025,Motor Lublin,Zaglebie,1.0,0.0
+18/05/2025,Cracovia,Legia,3.0,1.0
+18/05/2025,GKS Katowice,Lech Poznan,2.0,2.0
+19/05/2025,Widzew Lodz,Puszcza,2.0,0.0
+24/05/2025,Gornik Zabrze,Korona Kielce,1.0,1.0
+24/05/2025,Jagiellonia,Pogon Szczecin,1.0,1.0
+24/05/2025,Lech Poznan,Piast Gliwice,1.0,0.0
+24/05/2025,Lechia Gdansk,GKS Katowice,2.0,3.0
+24/05/2025,Legia,Stal Mielec,2.0,2.0
+24/05/2025,Puszcza,Slask Wroclaw,1.0,1.0
+24/05/2025,Radomiak Radom,Motor Lublin,2.0,3.0
+24/05/2025,Rakow,Widzew Lodz,2.0,1.0
+24/05/2025,Zaglebie,Cracovia,1.0,2.0
+18/07/2025,Jagiellonia,Termalica B-B.,0.0,4.0
+18/07/2025,Lech Poznan,Cracovia,1.0,4.0
+19/07/2025,Widzew Lodz,Zaglebie,1.0,0.0
+19/07/2025,Wisla Plock,Korona Kielce,2.0,0.0
+19/07/2025,GKS Katowice,Rakow,0.0,1.0
+20/07/2025,Gornik Zabrze,Lechia Gdansk,2.0,1.0
+20/07/2025,Motor Lublin,Arka Gdynia,1.0,0.0
+20/07/2025,Radomiak Radom,Pogon Szczecin,5.0,1.0
+25/07/2025,Cracovia,Termalica B-B.,2.0,0.0
+25/07/2025,Arka Gdynia,Radomiak Radom,1.0,1.0
+26/07/2025,Piast Gliwice,Gornik Zabrze,0.0,1.0
+26/07/2025,Pogon Szczecin,Motor Lublin,4.0,1.0
+26/07/2025,Lechia Gdansk,Lech Poznan,3.0,4.0
+27/07/2025,Rakow,Wisla Plock,1.0,2.0
+27/07/2025,Jagiellonia,Widzew Lodz,3.0,2.0
+27/07/2025,Korona Kielce,Legia,0.0,2.0
+28/07/2025,GKS Katowice,Zaglebie,2.0,2.0
+01/08/2025,Zaglebie,Korona Kielce,1.0,1.0
+01/08/2025,Wisla Plock,Piast Gliwice,2.0,0.0
+02/08/2025,Termalica B-B.,Pogon Szczecin,1.0,1.0
+02/08/2025,Widzew Lodz,GKS Katowice,3.0,0.0
+02/08/2025,Lech Poznan,Gornik Zabrze,2.0,1.0
+03/08/2025,Cracovia,Lechia Gdansk,2.0,2.0
+03/08/2025,Radomiak Radom,Rakow,3.0,1.0
+03/08/2025,Legia,Arka Gdynia,0.0,0.0
+08/08/2025,Korona Kielce,Radomiak Radom,3.0,0.0
+08/08/2025,Gornik Zabrze,Termalica B-B.,0.0,1.0
+09/08/2025,Arka Gdynia,Pogon Szczecin,2.0,1.0
+09/08/2025,Widzew Lodz,Wisla Plock,1.0,1.0
+10/08/2025,Jagiellonia,Cracovia,5.0,2.0
+10/08/2025,Legia,GKS Katowice,3.0,1.0
+11/08/2025,Lechia Gdansk,Motor Lublin,3.0,3.0
+15/08/2025,Zaglebie,Lechia Gdansk,6.0,2.0
+15/08/2025,Cracovia,Widzew Lodz,1.0,0.0
+16/08/2025,Motor Lublin,Piast Gliwice,0.0,0.0
+16/08/2025,GKS Katowice,Arka Gdynia,4.0,1.0
+16/08/2025,Lech Poznan,Korona Kielce,1.0,1.0
+17/08/2025,Pogon Szczecin,Gornik Zabrze,0.0,3.0
+17/08/2025,Radomiak Radom,Jagiellonia,1.0,2.0
+17/08/2025,Termalica B-B.,Rakow,2.0,3.0
+17/08/2025,Wisla Plock,Legia,1.0,0.0
+22/08/2025,Radomiak Radom,Termalica B-B.,1.0,1.0
+22/08/2025,Widzew Lodz,Pogon Szczecin,1.0,2.0
+23/08/2025,Korona Kielce,Motor Lublin,2.0,0.0
+23/08/2025,Gornik Zabrze,GKS Katowice,3.0,0.0
+24/08/2025,Piast Gliwice,Cracovia,0.0,0.0
+24/08/2025,Lechia Gdansk,Arka Gdynia,1.0,0.0
+25/08/2025,Wisla Plock,Zaglebie,2.0,1.0
+29/08/2025,Arka Gdynia,Wisla Plock,1.0,0.0
+29/08/2025,GKS Katowice,Radomiak Radom,3.0,2.0
+30/08/2025,Termalica B-B.,Korona Kielce,1.0,3.0
+30/08/2025,Zaglebie,Piast Gliwice,2.0,2.0
+30/08/2025,Gornik Zabrze,Motor Lublin,0.0,1.0
+31/08/2025,Jagiellonia,Lechia Gdansk,2.0,0.0
+31/08/2025,Lech Poznan,Widzew Lodz,2.0,1.0
+31/08/2025,Cracovia,Legia,2.0,1.0
+31/08/2025,Pogon Szczecin,Rakow,2.0,0.0
+12/09/2025,Lechia Gdansk,GKS Katowice,2.0,0.0
+12/09/2025,Lech Poznan,Zaglebie,1.0,2.0
+13/09/2025,Korona Kielce,Pogon Szczecin,1.0,0.0
+13/09/2025,Piast Gliwice,Jagiellonia,1.0,1.0
+14/09/2025,Motor Lublin,Termalica B-B.,1.0,1.0
+14/09/2025,Legia,Radomiak Radom,4.0,1.0
+14/09/2025,Widzew Lodz,Arka Gdynia,2.0,0.0
+15/09/2025,Rakow,Gornik Zabrze,0.0,1.0
+19/09/2025,GKS Katowice,Cracovia,0.0,3.0
+19/09/2025,Wisla Plock,Jagiellonia,0.0,1.0
+20/09/2025,Radomiak Radom,Piast Gliwice,1.0,0.0
+20/09/2025,Arka Gdynia,Korona Kielce,0.0,0.0
+20/09/2025,Termalica B-B.,Lech Poznan,0.0,2.0
+20/09/2025,Rakow,Legia,1.0,1.0
+21/09/2025,Zaglebie,Motor Lublin,2.0,2.0
+21/09/2025,Pogon Szczecin,Lechia Gdansk,3.0,4.0
+21/09/2025,Gornik Zabrze,Widzew Lodz,3.0,2.0
+24/09/2025,Rakow,Lech Poznan,2.0,2.0
+24/09/2025,Legia,Jagiellonia,0.0,0.0
+26/09/2025,Wisla Plock,GKS Katowice,1.0,1.0
+27/09/2025,Korona Kielce,Lechia Gdansk,3.0,0.0
+27/09/2025,Piast Gliwice,Termalica B-B.,4.0,2.0
+27/09/2025,Cracovia,Gornik Zabrze,1.0,1.0
+28/09/2025,Widzew Lodz,Rakow,0.0,1.0
+28/09/2025,Lech Poznan,Jagiellonia,2.0,2.0
+28/09/2025,Legia,Pogon Szczecin,1.0,0.0
+29/09/2025,Zaglebie,Arka Gdynia,4.0,0.0
+29/09/2025,Motor Lublin,Radomiak Radom,2.0,2.0
+03/10/2025,Lechia Gdansk,Wisla Plock,1.0,1.0
+03/10/2025,Pogon Szczecin,Piast Gliwice,2.0,1.0
+04/10/2025,Termalica B-B.,Widzew Lodz,2.0,4.0
+04/10/2025,Radomiak Radom,Zaglebie,3.0,1.0
+04/10/2025,Arka Gdynia,Cracovia,2.0,1.0
+05/10/2025,Jagiellonia,Korona Kielce,3.0,1.0
+05/10/2025,Rakow,Motor Lublin,2.0,0.0
+05/10/2025,GKS Katowice,Lech Poznan,0.0,1.0
+05/10/2025,Gornik Zabrze,Legia,3.0,1.0
+17/10/2025,Motor Lublin,GKS Katowice,2.0,5.0
+17/10/2025,Widzew Lodz,Radomiak Radom,3.0,2.0
+18/10/2025,Korona Kielce,Gornik Zabrze,1.0,1.0
+18/10/2025,Jagiellonia,Arka Gdynia,4.0,0.0
+18/10/2025,Cracovia,Rakow,2.0,0.0
+19/10/2025,Piast Gliwice,Lechia Gdansk,1.0,2.0
+19/10/2025,Lech Poznan,Pogon Szczecin,2.0,2.0
+19/10/2025,Zaglebie,Legia,3.0,1.0
+20/10/2025,Wisla Plock,Termalica B-B.,3.0,1.0
+24/10/2025,Termalica B-B.,Zaglebie,1.0,1.0
+24/10/2025,Motor Lublin,Widzew Lodz,3.0,0.0
+25/10/2025,Arka Gdynia,Piast Gliwice,2.0,1.0
+25/10/2025,Pogon Szczecin,Cracovia,2.0,1.0
+25/10/2025,GKS Katowice,Korona Kielce,1.0,0.0
+26/10/2025,Rakow,Lechia Gdansk,2.0,1.0
+26/10/2025,Gornik Zabrze,Jagiellonia,2.0,1.0
+26/10/2025,Legia,Lech Poznan,0.0,0.0
+27/10/2025,Radomiak Radom,Wisla Plock,1.0,1.0
+31/10/2025,Termalica B-B.,GKS Katowice,0.0,3.0
+31/10/2025,Piast Gliwice,Korona Kielce,0.0,0.0
+02/11/2025,Gornik Zabrze,Arka Gdynia,5.0,1.0
+02/11/2025,Lech Poznan,Motor Lublin,2.0,2.0
+02/11/2025,Jagiellonia,Rakow,1.0,2.0
+02/11/2025,Widzew Lodz,Legia,1.0,1.0
+03/11/2025,Lechia Gdansk,Radomiak Radom,1.0,2.0
+03/11/2025,Wisla Plock,Pogon Szczecin,2.0,0.0
+03/11/2025,Cracovia,Zaglebie,0.0,0.0
+07/11/2025,Radomiak Radom,Cracovia,3.0,0.0
+07/11/2025,Zaglebie,Gornik Zabrze,2.0,0.0
+08/11/2025,Lechia Gdansk,Widzew Lodz,2.0,1.0
+08/11/2025,Motor Lublin,Wisla Plock,1.0,1.0
+08/11/2025,GKS Katowice,Piast Gliwice,1.0,3.0
+09/11/2025,Korona Kielce,Rakow,1.0,4.0
+09/11/2025,Legia,Termalica B-B.,1.0,2.0
+09/11/2025,Pogon Szczecin,Jagiellonia,1.0,2.0
+09/11/2025,Arka Gdynia,Lech Poznan,3.0,1.0
+21/11/2025,Termalica B-B.,Arka Gdynia,2.0,0.0
+21/11/2025,Gornik Zabrze,Wisla Plock,1.0,1.0
+22/11/2025,Cracovia,Motor Lublin,1.0,2.0
+22/11/2025,Rakow,Piast Gliwice,1.0,3.0
+22/11/2025,Legia,Lechia Gdansk,2.0,2.0
+23/11/2025,Lech Poznan,Radomiak Radom,4.0,1.0
+23/11/2025,Widzew Lodz,Korona Kielce,1.0,3.0
+24/11/2025,Pogon Szczecin,Zaglebie,5.0,1.0
+28/11/2025,Piast Gliwice,Widzew Lodz,0.0,2.0
+28/11/2025,Radomiak Radom,Gornik Zabrze,4.0,0.0
+29/11/2025,Lechia Gdansk,Termalica B-B.,5.0,1.0
+29/11/2025,Korona Kielce,Cracovia,0.0,1.0
+29/11/2025,GKS Katowice,Pogon Szczecin,2.0,0.0
+30/11/2025,Arka Gdynia,Rakow,1.0,4.0
+30/11/2025,Zaglebie,Jagiellonia,0.0,0.0
+30/11/2025,Wisla Plock,Lech Poznan,0.0,0.0
+01/12/2025,Motor Lublin,Legia,1.0,1.0
+04/12/2025,Wisla Plock,Cracovia,0.0,0.0
+05/12/2025,Lechia Gdansk,Gornik Zabrze,5.0,2.0
+06/12/2025,Arka Gdynia,Motor Lublin,1.0,0.0
+06/12/2025,Pogon Szczecin,Radomiak Radom,2.0,2.0
+06/12/2025,Zaglebie,Widzew Lodz,2.0,1.0
+06/12/2025,Piast Gliwice,Legia,2.0,0.0
+07/12/2025,Termalica B-B.,Jagiellonia,2.0,1.0
+07/12/2025,Cracovia,Lech Poznan,2.0,2.0
+07/12/2025,Rakow,GKS Katowice,1.0,0.0
+08/12/2025,Korona Kielce,Wisla Plock,1.0,1.0
+14/12/2025,Rakow,Zaglebie,0.0,1.0
+14/12/2025,Motor Lublin,Jagiellonia,1.0,1.0
+14/12/2025,Legia,Piast Gliwice,0.0,1.0
+30/01/2026,Zaglebie,GKS Katowice,0.0,2.0
+31/01/2026,Gornik Zabrze,Piast Gliwice,2.0,1.0
+31/01/2026,Widzew Lodz,Jagiellonia,1.0,3.0
+31/01/2026,Lech Poznan,Lechia Gdansk,1.0,3.0
+01/02/2026,Motor Lublin,Pogon Szczecin,2.0,1.0
+01/02/2026,Wisla Plock,Rakow,2.0,1.0
+01/02/2026,Legia,Korona Kielce,1.0,2.0
+02/02/2026,Termalica B-B.,Cracovia,0.0,1.0
+03/02/2026,Piast Gliwice,Lech Poznan,1.0,0.0
+06/02/2026,Korona Kielce,Zaglebie,1.0,2.0
+06/02/2026,Lechia Gdansk,Cracovia,1.0,1.0
+07/02/2026,Arka Gdynia,Legia,2.0,2.0
+07/02/2026,Jagiellonia,Motor Lublin,4.0,1.0
+07/02/2026,Gornik Zabrze,Lech Poznan,0.0,1.0
+08/02/2026,Pogon Szczecin,Termalica B-B.,1.0,1.0
+08/02/2026,Rakow,Radomiak Radom,0.0,0.0
+08/02/2026,GKS Katowice,Widzew Lodz,1.0,0.0
+09/02/2026,Piast Gliwice,Wisla Plock,1.0,0.0
+13/02/2026,Radomiak Radom,Korona Kielce,0.0,2.0
+13/02/2026,GKS Katowice,Legia,1.0,1.0
+14/02/2026,Cracovia,Jagiellonia,0.0,0.0
+14/02/2026,Zaglebie,Rakow,0.0,0.0
+14/02/2026,Wisla Plock,Widzew Lodz,0.0,2.0
+15/02/2026,Motor Lublin,Lechia Gdansk,2.0,3.0
+15/02/2026,Pogon Szczecin,Arka Gdynia,1.0,0.0
+15/02/2026,Lech Poznan,Piast Gliwice,3.0,0.0
+16/02/2026,Termalica B-B.,Gornik Zabrze,1.0,1.0
+20/02/2026,Piast Gliwice,Motor Lublin,1.0,2.0
+20/02/2026,Widzew Lodz,Cracovia,0.0,0.0
+21/02/2026,Rakow,Termalica B-B.,1.0,0.0
+21/02/2026,Gornik Zabrze,Pogon Szczecin,0.0,1.0
+21/02/2026,Legia,Wisla Plock,2.0,1.0
+22/02/2026,Arka Gdynia,GKS Katowice,2.0,1.0
+22/02/2026,Jagiellonia,Radomiak Radom,1.0,1.0
+22/02/2026,Korona Kielce,Lech Poznan,1.0,2.0
+23/02/2026,Lechia Gdansk,Zaglebie,0.0,2.0
+27/02/2026,Cracovia,Piast Gliwice,2.0,3.0
+27/02/2026,Arka Gdynia,Lechia Gdansk,2.0,2.0
+28/02/2026,Pogon Szczecin,Widzew Lodz,1.0,0.0
+28/02/2026,Motor Lublin,Korona Kielce,2.0,0.0
+28/02/2026,GKS Katowice,Gornik Zabrze,3.0,1.0
+01/03/2026,Termalica B-B.,Radomiak Radom,1.0,1.0
+01/03/2026,Jagiellonia,Legia,2.0,2.0
+01/03/2026,Lech Poznan,Rakow,4.0,3.0
+02/03/2026,Zaglebie,Wisla Plock,2.0,0.0
+05/03/2026,Radomiak Radom,Arka Gdynia,3.0,1.0
+06/03/2026,Lechia Gdansk,Jagiellonia,3.0,0.0
+07/03/2026,Korona Kielce,Termalica B-B.,2.0,1.0
+07/03/2026,Piast Gliwice,Zaglebie,1.0,3.0
+07/03/2026,Widzew Lodz,Lech Poznan,2.0,1.0
+08/03/2026,Motor Lublin,Gornik Zabrze,0.0,0.0
+08/03/2026,Radomiak Radom,GKS Katowice,0.0,1.0
+08/03/2026,Rakow,Pogon Szczecin,2.0,0.0
+08/03/2026,Legia,Cracovia,1.0,0.0
+09/03/2026,Wisla Plock,Arka Gdynia,0.0,3.0
+13/03/2026,Termalica B-B.,Motor Lublin,1.0,2.0
+13/03/2026,Radomiak Radom,Legia,1.0,1.0
+14/03/2026,Jagiellonia,Piast Gliwice,1.0,2.0
+14/03/2026,GKS Katowice,Lechia Gdansk,2.0,0.0
+14/03/2026,Cracovia,Wisla Plock,1.0,2.0
+15/03/2026,Arka Gdynia,Widzew Lodz,0.0,0.0
+15/03/2026,Zaglebie,Lech Poznan,0.0,1.0
+15/03/2026,Gornik Zabrze,Rakow,3.0,1.0
+16/03/2026,Pogon Szczecin,Korona Kielce,2.0,1.0
+17/03/2026,Jagiellonia,GKS Katowice,2.0,1.0
+20/03/2026,Piast Gliwice,Radomiak Radom,3.0,1.0
+20/03/2026,Motor Lublin,Zaglebie,1.0,0.0
+21/03/2026,Cracovia,GKS Katowice,1.0,0.0
+21/03/2026,Lechia Gdansk,Pogon Szczecin,2.0,1.0
+21/03/2026,Jagiellonia,Wisla Plock,1.0,2.0
+22/03/2026,Korona Kielce,Arka Gdynia,3.0,0.0
+22/03/2026,Lech Poznan,Termalica B-B.,4.0,1.0
+22/03/2026,Widzew Lodz,Gornik Zabrze,0.0,0.0
+22/03/2026,Legia,Rakow,1.0,1.0
+04/04/2026,GKS Katowice,Wisla Plock,1.0,0.0
+04/04/2026,Rakow,Widzew Lodz,1.0,1.0
+04/04/2026,Gornik Zabrze,Cracovia,3.0,0.0
+04/04/2026,Jagiellonia,Lech Poznan,0.0,0.0
+06/04/2026,Termalica B-B.,Piast Gliwice,3.0,2.0
+06/04/2026,Radomiak Radom,Motor Lublin,1.0,1.0
+06/04/2026,Pogon Szczecin,Legia,0.0,2.0
+06/04/2026,Lechia Gdansk,Korona Kielce,4.0,2.0
+07/04/2026,Arka Gdynia,Zaglebie,3.0,1.0
+10/04/2026,Wisla Plock,Lechia Gdansk,1.0,0.0
+10/04/2026,Korona Kielce,Jagiellonia,1.0,1.0
+11/04/2026,Widzew Lodz,Termalica B-B.,1.0,0.0
+11/04/2026,Zaglebie,Radomiak Radom,1.0,0.0
+11/04/2026,Legia,Gornik Zabrze,1.0,1.0
+12/04/2026,Cracovia,Arka Gdynia,2.0,2.0
+12/04/2026,Motor Lublin,Rakow,1.0,1.0
+12/04/2026,Lech Poznan,GKS Katowice,3.0,3.0
+13/04/2026,Piast Gliwice,Pogon Szczecin,0.0,2.0
+17/04/2026,GKS Katowice,Motor Lublin,3.0,2.0
+17/04/2026,Legia,Zaglebie,1.0,0.0
+18/04/2026,Radomiak Radom,Widzew Lodz,2.0,1.0
+18/04/2026,Gornik Zabrze,Korona Kielce,1.0,0.0
+18/04/2026,Pogon Szczecin,Lech Poznan,1.0,2.0
+19/04/2026,Termalica B-B.,Wisla Plock,1.0,3.0
+19/04/2026,Rakow,Cracovia,4.0,1.0
+19/04/2026,Arka Gdynia,Jagiellonia,0.0,3.0
+20/04/2026,Lechia Gdansk,Piast Gliwice,1.0,1.0
+24/04/2026,Zaglebie,Termalica B-B.,1.0,2.0
+24/04/2026,Jagiellonia,Gornik Zabrze,1.0,2.0
+25/04/2026,Korona Kielce,GKS Katowice,1.0,1.0
+25/04/2026,Lechia Gdansk,Rakow,1.0,2.0
+25/04/2026,Cracovia,Pogon Szczecin,1.0,1.0
+26/04/2026,Wisla Plock,Radomiak Radom,0.0,1.0
+26/04/2026,Widzew Lodz,Motor Lublin,2.0,0.0
+26/04/2026,Lech Poznan,Legia,4.0,0.0
+27/04/2026,Piast Gliwice,Arka Gdynia,4.0,1.0
+01/05/2026,Korona Kielce,Piast Gliwice,1.0,1.0
+01/05/2026,Legia,Widzew Lodz,1.0,0.0
+02/05/2026,Motor Lublin,Lech Poznan,0.0,1.0
+03/05/2026,GKS Katowice,Termalica B-B.,5.0,1.0
+03/05/2026,Zaglebie,Cracovia,0.0,0.0
+03/05/2026,Pogon Szczecin,Wisla Plock,3.0,0.0
+04/05/2026,Radomiak Radom,Lechia Gdansk,3.0,1.0
+08/05/2026,Rakow,Korona Kielce,2.0,0.0
+08/05/2026,Lech Poznan,Arka Gdynia,1.0,1.0
+09/05/2026,Widzew Lodz,Lechia Gdansk,3.0,1.0
+09/05/2026,Jagiellonia,Pogon Szczecin,3.0,2.0
+09/05/2026,Gornik Zabrze,Zaglebie,0.0,2.0
+10/05/2026,Piast Gliwice,GKS Katowice,0.0,0.0
+10/05/2026,Wisla Plock,Motor Lublin,0.0,4.0
+10/05/2026,Termalica B-B.,Legia,0.0,1.0
+11/05/2026,Cracovia,Radomiak Radom,0.0,0.0
+13/05/2026,Arka Gdynia,Gornik Zabrze,0.0,0.0
+13/05/2026,Rakow,Jagiellonia,0.0,2.0
+15/05/2026,Zaglebie,Pogon Szczecin,0.0,1.0
+15/05/2026,Korona Kielce,Widzew Lodz,1.0,0.0
+16/05/2026,Motor Lublin,Cracovia,3.0,3.0
+16/05/2026,Wisla Plock,Gornik Zabrze,0.0,1.0
+16/05/2026,Radomiak Radom,Lech Poznan,1.0,3.0
+17/05/2026,Piast Gliwice,Rakow,1.0,3.0
+17/05/2026,GKS Katowice,Jagiellonia,2.0,2.0
+17/05/2026,Lechia Gdansk,Legia,1.0,2.0
+18/05/2026,Arka Gdynia,Termalica B-B.,2.0,3.0
+23/05/2026,Cracovia,Korona Kielce,1.0,1.0
+23/05/2026,Gornik Zabrze,Radomiak Radom,6.0,2.0
+23/05/2026,Jagiellonia,Zaglebie,1.0,0.0
+23/05/2026,Lech Poznan,Wisla Plock,2.0,2.0
+23/05/2026,Legia,Motor Lublin,4.0,0.0
+23/05/2026,Pogon Szczecin,GKS Katowice,1.0,1.0
+23/05/2026,Rakow,Arka Gdynia,3.0,0.0
+23/05/2026,Termalica B-B.,Lechia Gdansk,3.0,2.0
+23/05/2026,Widzew Lodz,Piast Gliwice,2.0,1.0
+24/07/2026,Radomiak Radom,Wieczysta Krakow,2.0,1.0
+24/07/2026,Pogon Szczecin,Legia,0.0,1.0
+25/07/2026,Jagiellonia,Korona Kielce,1.0,0.0
+25/07/2026,Gornik Zabrze,Slask Wroclaw,2.0,1.0
+25/07/2026,Lech Poznan,Cracovia,0.0,0.0
+26/07/2026,Rakow,Wisla Plock,1.0,2.0
+26/07/2026,Widzew Lodz,Motor Lublin,2.0,2.0
+26/07/2026,Wisla,GKS Katowice,2.0,1.0
+27/07/2026,Zaglebie,Piast Gliwice,2.0,0.0
+31/07/2026,Wisla Plock,Widzew Lodz,0.0,0.0
+31/07/2026,Motor Lublin,Jagiellonia,1.0,2.0
+01/08/2026,Piast Gliwice,Wisla,4.0,3.0
+01/08/2026,Wieczysta Krakow,Lech Poznan,1.0,2.0
+02/08/2026,Legia,Zaglebie,3.0,1.0
+02/08/2026,Slask Wroclaw,Rakow,2.0,1.0
+02/08/2026,GKS Katowice,Radomiak Radom,3.0,1.0
+03/08/2026,Cracovia,Pogon Szczecin,0.0,2.0
+07/08/2026,Wisla,Wisla Plock,2.0,1.0
+08/08/2026,Radomiak Radom,Gornik Zabrze,1.0,3.0
+08/08/2026,Pogon Szczecin,Motor Lublin,3.0,1.0
+08/08/2026,Korona Kielce,Legia,1.0,1.0
+09/08/2026,Slask Wroclaw,Cracovia,0.0,0.0
+09/08/2026,Lech Poznan,Piast Gliwice,3.0,0.0
+09/08/2026,Jagiellonia,Widzew Lodz,0.0,2.0
+14/08/2026,Legia,Radomiak Radom,5.0,0.0
+15/08/2026,Zaglebie,Slask Wroclaw,2.0,1.0
+15/08/2026,Piast Gliwice,Wieczysta Krakow,3.0,4.0
+15/08/2026,Widzew Lodz,Korona Kielce,1.0,2.0
+16/08/2026,Motor Lublin,GKS Katowice,1.0,0.0
+16/08/2026,Cracovia,Rakow,2.0,1.0
+16/08/2026,Gornik Zabrze,Wisla,2.0,1.0
+21/08/2026,Cracovia,Wieczysta Krakow,3.0,2.0
+22/08/2026,Korona Kielce,Motor Lublin,1.0,1.0
+22/08/2026,Piast Gliwice,Legia,1.0,1.0
+22/08/2026,Slask Wroclaw,Widzew Lodz,3.0,3.0
+23/08/2026,Radomiak Radom,Zaglebie,0.0,0.0
+23/08/2026,GKS Katowice,Wisla Plock,5.0,0.0
+23/08/2026,Pogon Szczecin,Wisla,2.0,2.0
+28/08/2026,Wisla Plock,Korona Kielce,0.0,2.0
+28/08/2026,Legia,Slask Wroclaw,1.0,1.0
+29/08/2026,Radomiak Radom,Cracovia,2.0,1.0
+29/08/2026,Motor Lublin,Piast Gliwice,0.0,2.0
+29/08/2026,Wisla,Wieczysta Krakow,2.0,0.0
+29/08/2026,Zaglebie,Pogon Szczecin,0.0,0.0
+30/08/2026,Rakow,Jagiellonia,2.0,5.0
+30/08/2026,Gornik Zabrze,GKS Katowice,2.0,3.0
+30/08/2026,Widzew Lodz,Lech Poznan,2.0,3.0
+03/09/2026,Rakow,Gornik Zabrze,1.0,2.0
+03/09/2026,Lech Poznan,Jagiellonia,2.0,1.0
+04/09/2026,Piast Gliwice,GKS Katowice,3.0,0.0
+05/09/2026,Widzew Lodz,Radomiak Radom,0.0,0.0
+05/09/2026,Korona Kielce,Wisla,1.0,1.0
+05/09/2026,Motor Lublin,Legia,2.0,3.0
+06/09/2026,Cracovia,Gornik Zabrze,0.0,1.0
+06/09/2026,Lech Poznan,Rakow,1.0,0.0
+06/09/2026,Jagiellonia,Slask Wroclaw,2.0,1.0
+07/09/2026,Wieczysta Krakow,Zaglebie,1.0,1.0
+07/09/2026,Pogon Szczecin,Wisla Plock,1.0,1.0
+11/09/2026,Rakow,Motor Lublin,2.0,1.0
+11/09/2026,Wisla,Jagiellonia,2.0,0.0
+12/09/2026,Slask Wroclaw,Korona Kielce,1.0,2.0
+12/09/2026,Gornik Zabrze,Lech Poznan,2.0,1.0
+12/09/2026,Zaglebie,GKS Katowice,2.0,1.0
+13/09/2026,Wisla Plock,Cracovia,3.0,1.0
+13/09/2026,Pogon Szczecin,Wieczysta Krakow,2.0,0.0
+13/09/2026,Legia,Widzew Lodz,1.0,1.0
+14/09/2026,Radomiak Radom,Piast Gliwice,0.0,2.0
+15/09/2026,Rakow,Zaglebie,2.0,3.0
+15/09/2026,Korona Kielce,Gornik Zabrze,0.0,2.0
+18/09/2026,Widzew Lodz,Wieczysta Krakow,2.0,2.0
+18/09/2026,Wisla,Slask Wroclaw,2.0,1.0
+19/09/2026,Korona Kielce,Rakow,3.0,2.0
+19/09/2026,GKS Katowice,Cracovia,3.0,2.0
+19/09/2026,Motor Lublin,Gornik Zabrze,0.0,0.0
+20/09/2026,Piast Gliwice,Pogon Szczecin,1.0,2.0
+20/09/2026,Zaglebie,Wisla Plock,0.0,2.0
+20/09/2026,Jagiellonia,Legia,1.0,3.0
+20/09/2026,Lech Poznan,Radomiak Radom,5.0,1.0
+09/10/2026,Wieczysta Krakow,Wisla Plock,3.0,0.0
+09/10/2026,Rakow,GKS Katowice,1.0,4.0
+10/10/2026,Cracovia,Zaglebie,3.0,1.0
+10/10/2026,Slask Wroclaw,Lech Poznan,1.0,4.0
+10/10/2026,Jagiellonia,Gornik Zabrze,1.0,3.0
+11/10/2026,Piast Gliwice,Widzew Lodz,2.0,1.0
+11/10/2026,Pogon Szczecin,Korona Kielce,2.0,0.0
+11/10/2026,Legia,Wisla,2.0,0.0
+12/10/2026,Radomiak Radom,Motor Lublin,2.0,3.0
+12/10/2026,GKS Katowice,Wieczysta Krakow,2.0,1.0
+16/10/2026,Wieczysta Krakow,Rakow,1.0,2.0
+16/10/2026,Widzew Lodz,Wisla,0.0,0.0
+17/10/2026,Motor Lublin,Slask Wroclaw,3.0,2.0
+17/10/2026,GKS Katowice,Pogon Szczecin,0.0,1.0
+17/10/2026,Cracovia,Legia,1.0,1.0
+18/10/2026,Gornik Zabrze,Piast Gliwice,1.0,1.0
+18/10/2026,Zaglebie,Jagiellonia,1.0,0.0
+18/10/2026,Lech Poznan,Korona Kielce,6.0,1.0
+19/10/2026,Wisla Plock,Radomiak Radom,1.0,0.0
+23/10/2026,Motor Lublin,Zaglebie,2.0,2.0
+23/10/2026,Widzew Lodz,Gornik Zabrze,1.0,1.0
+24/10/2026,Piast Gliwice,Cracovia,3.0,1.0
+24/10/2026,Korona Kielce,GKS Katowice,1.0,0.0
+24/10/2026,Pogon Szczecin,Radomiak Radom,4.0,3.0
+24/10/2026,Wisla,Rakow,2.0,1.0
+25/10/2026,Slask Wroclaw,Wieczysta Krakow,2.0,0.0
+25/10/2026,Jagiellonia,Wisla Plock,1.0,0.0
+25/10/2026,Legia,Lech Poznan,1.0,2.0
+30/10/2026,Cracovia,Motor Lublin,1.0,2.0
+30/10/2026,Gornik Zabrze,Legia,0.0,0.0
+31/10/2026,Wisla Plock,Piast Gliwice,2.0,2.0
+31/10/2026,Wieczysta Krakow,Jagiellonia,1.0,3.0
+31/10/2026,Lech Poznan,Wisla,3.0,1.0
+31/10/2026,GKS Katowice,Widzew Lodz,3.0,2.0
+02/11/2026,Radomiak Radom,Slask Wroclaw,3.0,1.0
+02/11/2026,Zaglebie,Korona Kielce,1.0,0.0
+02/11/2026,Rakow,Pogon Szczecin,3.0,1.0
+06/11/2026,Motor Lublin,Wisla Plock,3.0,2.0
+06/11/2026,Wisla,Cracovia,2.0,1.0
+07/11/2026,Korona Kielce,Radomiak Radom,0.0,2.0
+07/11/2026,Slask Wroclaw,Piast Gliwice,0.0,0.0
+07/11/2026,Gornik Zabrze,Wieczysta Krakow,2.0,1.0
+07/11/2026,Widzew Lodz,Pogon Szczecin,3.0,0.0
+08/11/2026,Jagiellonia,GKS Katowice,1.0,0.0
+08/11/2026,Legia,Rakow,2.0,4.0
+08/11/2026,Lech Poznan,Zaglebie,2.0,2.0
+20/11/2026,Piast Gliwice,Korona Kielce,2.0,0.0
+20/11/2026,Pogon Szczecin,Slask Wroclaw,1.0,2.0
+21/11/2026,Cracovia,Jagiellonia,3.0,1.0
+21/11/2026,Zaglebie,Gornik Zabrze,2.0,0.0
+21/11/2026,Radomiak Radom,Wisla,0.0,0.0
+22/11/2026,Rakow,Widzew Lodz,3.0,1.0
+22/11/2026,GKS Katowice,Lech Poznan,0.0,1.0
+22/11/2026,Wisla Plock,Legia,0.0,1.0
+23/11/2026,Wieczysta Krakow,Motor Lublin,2.0,1.0
+27/11/2026,Rakow,Piast Gliwice,1.0,2.0
+27/11/2026,Gornik Zabrze,Wisla Plock,3.0,2.0
+28/11/2026,Widzew Lodz,Zaglebie,2.0,0.0
+28/11/2026,Slask Wroclaw,GKS Katowice,0.0,3.0
+28/11/2026,Wisla,Motor Lublin,1.0,1.0
+29/11/2026,Lech Poznan,Pogon Szczecin,0.0,3.0
+29/11/2026,Legia,Wieczysta Krakow,2.0,0.0
+29/11/2026,Jagiellonia,Radomiak Radom,2.0,1.0
+30/11/2026,Korona Kielce,Cracovia,0.0,1.0
+04/12/2026,Wieczysta Krakow,Korona Kielce,2.0,3.0
+04/12/2026,Zaglebie,Wisla,1.0,0.0
+05/12/2026,Cracovia,Widzew Lodz,3.0,1.0
+05/12/2026,Motor Lublin,Lech Poznan,2.0,2.0
+05/12/2026,GKS Katowice,Legia,1.0,1.0
+06/12/2026,Radomiak Radom,Rakow,0.0,5.0
+06/12/2026,Pogon Szczecin,Gornik Zabrze,0.0,2.0
+06/12/2026,Piast Gliwice,Jagiellonia,0.0,1.0
+07/12/2026,Wisla Plock,Slask Wroclaw,1.0,0.0
+11/12/2026,Wisla Plock,Rakow,1.0,2.0
+11/12/2026,Legia,Pogon Szczecin,1.0,1.0
+12/12/2026,Wieczysta Krakow,Radomiak Radom,2.0,1.0
+12/12/2026,Motor Lublin,Widzew Lodz,1.0,3.0
+12/12/2026,Slask Wroclaw,Gornik Zabrze,1.0,1.0
+13/12/2026,Korona Kielce,Jagiellonia,2.0,1.0
+13/12/2026,Cracovia,Lech Poznan,1.0,4.0
+13/12/2026,GKS Katowice,Wisla,5.0,3.0
+14/12/2026,Piast Gliwice,Zaglebie,3.0,1.0
+16/12/2026,Jagiellonia,Pogon Szczecin,1.0,0.0
+17/12/2026,Wisla Plock,Lech Poznan,1.0,1.0

@@ -1,0 +1,481 @@
+Date,home,away,hg,ag
+29/03/2025,Stromsgodset,Rosenborg,1.0,2.0
+29/03/2025,Fredrikstad,Brann,3.0,0.0
+30/03/2025,Valerenga,Viking,3.0,1.0
+30/03/2025,HamKam,Kristiansund,2.0,1.0
+30/03/2025,KFUM Oslo,Sandefjord,3.0,1.0
+30/03/2025,Molde,Sarpsborg 08,0.0,2.0
+30/03/2025,Tromso,Haugesund,1.0,0.0
+30/03/2025,Bryne,Bodo/Glimt,0.0,1.0
+05/04/2025,Bodo/Glimt,HamKam,3.0,0.0
+05/04/2025,Rosenborg,Fredrikstad,1.0,0.0
+06/04/2025,Brann,Tromso,3.0,1.0
+06/04/2025,Haugesund,Stromsgodset,0.0,5.0
+06/04/2025,Kristiansund,Bryne,2.0,1.0
+06/04/2025,Sandefjord,Molde,3.0,0.0
+06/04/2025,Sarpsborg 08,Valerenga,1.0,1.0
+06/04/2025,Viking,KFUM Oslo,3.0,1.0
+09/04/2025,Fredrikstad,Valerenga,2.0,0.0
+10/04/2025,Brann,Stromsgodset,2.0,1.0
+10/04/2025,Viking,Kristiansund,3.0,1.0
+20/04/2025,Tromso,Kristiansund,2.0,3.0
+21/04/2025,Valerenga,Rosenborg,0.0,2.0
+21/04/2025,Bryne,Haugesund,3.0,1.0
+21/04/2025,Fredrikstad,Sandefjord,3.0,1.0
+21/04/2025,HamKam,Viking,2.0,5.0
+21/04/2025,KFUM Oslo,Sarpsborg 08,1.0,3.0
+21/04/2025,Stromsgodset,Brann,1.0,2.0
+21/04/2025,Molde,Bodo/Glimt,2.0,2.0
+27/04/2025,Rosenborg,Molde,0.0,0.0
+27/04/2025,Bodo/Glimt,KFUM Oslo,3.0,0.0
+27/04/2025,Brann,Bryne,3.0,2.0
+27/04/2025,Haugesund,Fredrikstad,0.0,0.0
+27/04/2025,Kristiansund,Valerenga,0.0,2.0
+27/04/2025,Sandefjord,HamKam,2.0,0.0
+27/04/2025,Sarpsborg 08,Stromsgodset,2.0,3.0
+27/04/2025,Viking,Tromso,4.0,4.0
+30/04/2025,Viking,Haugesund,5.0,1.0
+01/05/2025,Rosenborg,Kristiansund,1.0,1.0
+02/05/2025,HamKam,KFUM Oslo,0.0,0.0
+03/05/2025,Valerenga,Brann,2.0,4.0
+04/05/2025,Molde,Haugesund,2.0,1.0
+04/05/2025,Stromsgodset,Kristiansund,1.0,2.0
+04/05/2025,Tromso,Sandefjord,0.0,1.0
+04/05/2025,Viking,Sarpsborg 08,0.0,0.0
+04/05/2025,Rosenborg,Bryne,3.0,0.0
+11/05/2025,Brann,Rosenborg,0.0,0.0
+11/05/2025,Bryne,Molde,0.0,3.0
+11/05/2025,KFUM Oslo,Tromso,1.0,3.0
+11/05/2025,Kristiansund,Fredrikstad,0.0,1.0
+11/05/2025,Sandefjord,Valerenga,2.0,1.0
+11/05/2025,Sarpsborg 08,HamKam,4.0,0.0
+11/05/2025,Haugesund,Viking,1.0,4.0
+16/05/2025,Brann,Sarpsborg 08,2.0,2.0
+16/05/2025,Fredrikstad,KFUM Oslo,1.0,0.0
+16/05/2025,Molde,Kristiansund,0.0,1.0
+16/05/2025,Rosenborg,Haugesund,1.0,0.0
+16/05/2025,Stromsgodset,Bryne,0.0,2.0
+16/05/2025,Tromso,Bodo/Glimt,2.0,1.0
+16/05/2025,Viking,Sandefjord,3.0,1.0
+16/05/2025,Valerenga,HamKam,1.0,1.0
+24/05/2025,Bryne,Fredrikstad,4.0,3.0
+24/05/2025,Bodo/Glimt,Rosenborg,4.0,0.0
+25/05/2025,HamKam,Molde,2.0,1.0
+25/05/2025,Kristiansund,Viking,0.0,1.0
+25/05/2025,Sandefjord,Stromsgodset,3.0,2.0
+25/05/2025,Sarpsborg 08,Tromso,0.0,1.0
+25/05/2025,Haugesund,Brann,0.0,2.0
+26/05/2025,KFUM Oslo,Valerenga,0.0,1.0
+28/05/2025,Fredrikstad,Rosenborg,0.0,2.0
+28/05/2025,Bodo/Glimt,Viking,2.0,4.0
+29/05/2025,Brann,Molde,0.0,3.0
+31/05/2025,Stromsgodset,HamKam,0.0,3.0
+31/05/2025,Tromso,Valerenga,2.0,1.0
+01/06/2025,Fredrikstad,Sarpsborg 08,1.0,1.0
+01/06/2025,Brann,Kristiansund,4.0,2.0
+01/06/2025,Bryne,Sandefjord,3.0,2.0
+01/06/2025,Haugesund,Bodo/Glimt,0.0,4.0
+01/06/2025,Rosenborg,KFUM Oslo,1.0,1.0
+01/06/2025,Molde,Viking,0.0,1.0
+21/06/2025,Bodo/Glimt,Brann,3.0,0.0
+22/06/2025,Valerenga,Molde,2.0,3.0
+22/06/2025,HamKam,Tromso,1.0,3.0
+22/06/2025,KFUM Oslo,Stromsgodset,5.0,0.0
+22/06/2025,Kristiansund,Rosenborg,4.0,1.0
+22/06/2025,Sandefjord,Haugesund,4.0,0.0
+22/06/2025,Sarpsborg 08,Bryne,1.0,1.0
+22/06/2025,Viking,Fredrikstad,3.0,0.0
+28/06/2025,Rosenborg,Viking,1.0,1.0
+29/06/2025,Haugesund,Kristiansund,0.0,0.0
+29/06/2025,Bodo/Glimt,Sarpsborg 08,1.0,2.0
+29/06/2025,Bryne,HamKam,1.0,1.0
+29/06/2025,Fredrikstad,Tromso,0.0,1.0
+29/06/2025,Molde,KFUM Oslo,2.0,3.0
+29/06/2025,Stromsgodset,Valerenga,0.0,2.0
+30/06/2025,Brann,Sandefjord,1.0,0.0
+05/07/2025,HamKam,Brann,1.0,1.0
+05/07/2025,Viking,Stromsgodset,1.0,0.0
+05/07/2025,Valerenga,Fredrikstad,1.0,1.0
+05/07/2025,Kristiansund,Bodo/Glimt,1.0,1.0
+05/07/2025,Tromso,Molde,1.0,0.0
+06/07/2025,KFUM Oslo,Bryne,1.0,1.0
+06/07/2025,Sandefjord,Rosenborg,2.0,0.0
+06/07/2025,Sarpsborg 08,Haugesund,3.0,1.0
+12/07/2025,Bodo/Glimt,Sandefjord,2.0,0.0
+12/07/2025,Fredrikstad,Molde,4.0,2.0
+13/07/2025,Bryne,Valerenga,1.0,0.0
+13/07/2025,Haugesund,KFUM Oslo,0.0,2.0
+13/07/2025,Kristiansund,Sarpsborg 08,0.0,0.0
+13/07/2025,Rosenborg,HamKam,2.0,0.0
+13/07/2025,Stromsgodset,Tromso,2.0,3.0
+13/07/2025,Brann,Viking,3.0,1.0
+16/07/2025,Fredrikstad,Bodo/Glimt,0.0,1.0
+18/07/2025,Sarpsborg 08,Rosenborg,2.0,2.0
+19/07/2025,KFUM Oslo,Brann,2.0,0.0
+19/07/2025,Molde,Stromsgodset,4.0,1.0
+19/07/2025,Viking,Bodo/Glimt,2.0,4.0
+20/07/2025,Valerenga,Haugesund,3.0,0.0
+20/07/2025,Sandefjord,Kristiansund,6.0,0.0
+20/07/2025,Tromso,Bryne,3.0,1.0
+20/07/2025,HamKam,Fredrikstad,1.0,1.0
+25/07/2025,Fredrikstad,Stromsgodset,3.0,2.0
+26/07/2025,Haugesund,HamKam,0.0,3.0
+26/07/2025,Kristiansund,KFUM Oslo,0.0,5.0
+26/07/2025,Sandefjord,Sarpsborg 08,3.0,2.0
+26/07/2025,Bodo/Glimt,Valerenga,7.0,2.0
+27/07/2025,Bryne,Viking,1.0,3.0
+27/07/2025,Rosenborg,Tromso,4.0,1.0
+30/07/2025,Bodo/Glimt,Stromsgodset,1.0,0.0
+02/08/2025,Tromso,Fredrikstad,0.0,0.0
+02/08/2025,Sarpsborg 08,Brann,1.0,4.0
+03/08/2025,HamKam,Bodo/Glimt,1.0,3.0
+03/08/2025,KFUM Oslo,Rosenborg,4.0,1.0
+03/08/2025,Molde,Bryne,2.0,0.0
+03/08/2025,Stromsgodset,Haugesund,2.0,0.0
+03/08/2025,Valerenga,Sandefjord,2.0,1.0
+09/08/2025,Molde,HamKam,1.0,0.0
+09/08/2025,Bodo/Glimt,Tromso,1.0,1.0
+10/08/2025,Bryne,KFUM Oslo,0.0,0.0
+10/08/2025,Haugesund,Sarpsborg 08,3.0,2.0
+10/08/2025,Sandefjord,Viking,1.0,2.0
+15/08/2025,Stromsgodset,Bodo/Glimt,0.0,5.0
+17/08/2025,Tromso,Brann,1.0,2.0
+17/08/2025,HamKam,Bryne,1.0,0.0
+17/08/2025,KFUM Oslo,Molde,0.0,0.0
+17/08/2025,Kristiansund,Sandefjord,2.0,2.0
+17/08/2025,Valerenga,Sarpsborg 08,4.0,0.0
+22/08/2025,KFUM Oslo,HamKam,2.0,2.0
+24/08/2025,Haugesund,Valerenga,2.0,3.0
+24/08/2025,Bryne,Stromsgodset,2.0,2.0
+24/08/2025,Molde,Tromso,2.0,0.0
+25/08/2025,Sarpsborg 08,Kristiansund,0.0,1.0
+30/08/2025,Valerenga,Bryne,3.0,2.0
+31/08/2025,Kristiansund,Brann,2.0,2.0
+31/08/2025,Fredrikstad,Haugesund,2.0,2.0
+31/08/2025,HamKam,Sarpsborg 08,1.0,3.0
+31/08/2025,Sandefjord,Bodo/Glimt,1.0,2.0
+31/08/2025,Tromso,KFUM Oslo,2.0,0.0
+31/08/2025,Viking,Rosenborg,2.0,1.0
+31/08/2025,Stromsgodset,Molde,3.0,1.0
+12/09/2025,Bodo/Glimt,Kristiansund,7.0,1.0
+13/09/2025,Molde,Fredrikstad,1.0,2.0
+13/09/2025,Brann,Valerenga,3.0,2.0
+14/09/2025,Bryne,Tromso,0.0,2.0
+14/09/2025,HamKam,Stromsgodset,1.0,2.0
+14/09/2025,Sarpsborg 08,Sandefjord,2.0,1.0
+14/09/2025,KFUM Oslo,Viking,2.0,2.0
+14/09/2025,Haugesund,Rosenborg,0.0,3.0
+20/09/2025,Fredrikstad,Bryne,1.0,1.0
+20/09/2025,Sandefjord,Brann,0.0,3.0
+20/09/2025,Valerenga,KFUM Oslo,1.0,1.0
+21/09/2025,Rosenborg,Bodo/Glimt,1.0,1.0
+21/09/2025,Kristiansund,Haugesund,2.0,0.0
+21/09/2025,Stromsgodset,Sarpsborg 08,2.0,1.0
+21/09/2025,Tromso,HamKam,1.0,0.0
+21/09/2025,Viking,Molde,1.0,0.0
+27/09/2025,Sarpsborg 08,Viking,3.0,3.0
+28/09/2025,Brann,Fredrikstad,1.0,0.0
+28/09/2025,Bryne,Kristiansund,2.0,0.0
+28/09/2025,HamKam,Rosenborg,4.0,0.0
+28/09/2025,Tromso,Stromsgodset,3.0,1.0
+28/09/2025,Molde,Valerenga,4.0,1.0
+29/09/2025,Haugesund,Sandefjord,2.0,3.0
+01/10/2025,KFUM Oslo,Fredrikstad,2.0,1.0
+04/10/2025,Valerenga,Tromso,1.0,0.0
+04/10/2025,Sandefjord,Bryne,1.0,0.0
+04/10/2025,Kristiansund,Molde,2.0,1.0
+05/10/2025,Viking,Brann,3.0,0.0
+05/10/2025,Bodo/Glimt,Haugesund,2.0,0.0
+05/10/2025,Fredrikstad,HamKam,1.0,1.0
+05/10/2025,Stromsgodset,KFUM Oslo,1.0,1.0
+05/10/2025,Rosenborg,Sarpsborg 08,2.0,3.0
+18/10/2025,Sarpsborg 08,Bodo/Glimt,2.0,5.0
+18/10/2025,Bryne,Rosenborg,2.0,2.0
+18/10/2025,Brann,Haugesund,4.0,1.0
+19/10/2025,Tromso,Viking,1.0,3.0
+19/10/2025,HamKam,Valerenga,2.0,1.0
+19/10/2025,KFUM Oslo,Kristiansund,1.0,1.0
+19/10/2025,Molde,Sandefjord,1.0,3.0
+19/10/2025,Stromsgodset,Fredrikstad,0.0,3.0
+25/10/2025,Viking,Bryne,5.0,1.0
+25/10/2025,Sarpsborg 08,KFUM Oslo,2.0,1.0
+26/10/2025,Rosenborg,Brann,2.0,3.0
+26/10/2025,Bodo/Glimt,Molde,4.0,1.0
+26/10/2025,Haugesund,Tromso,2.0,3.0
+26/10/2025,Kristiansund,HamKam,1.0,3.0
+26/10/2025,Sandefjord,Fredrikstad,0.0,0.0
+26/10/2025,Valerenga,Stromsgodset,2.0,1.0
+29/10/2025,Brann,Bodo/Glimt,1.0,2.0
+29/10/2025,Rosenborg,Sandefjord,1.0,1.0
+01/11/2025,Valerenga,Bodo/Glimt,3.0,1.0
+01/11/2025,Molde,Rosenborg,4.0,2.0
+02/11/2025,Stromsgodset,Viking,1.0,2.0
+02/11/2025,Bryne,Brann,2.0,1.0
+02/11/2025,Fredrikstad,Kristiansund,3.0,1.0
+02/11/2025,HamKam,Sandefjord,3.0,1.0
+02/11/2025,KFUM Oslo,Haugesund,1.0,4.0
+02/11/2025,Tromso,Sarpsborg 08,4.0,0.0
+08/11/2025,Sarpsborg 08,Fredrikstad,0.0,2.0
+08/11/2025,Viking,HamKam,3.0,0.0
+09/11/2025,Rosenborg,Valerenga,1.0,0.0
+09/11/2025,Bodo/Glimt,Bryne,5.0,0.0
+09/11/2025,Brann,KFUM Oslo,1.0,1.0
+09/11/2025,Kristiansund,Stromsgodset,2.0,1.0
+09/11/2025,Sandefjord,Tromso,1.0,0.0
+09/11/2025,Haugesund,Molde,0.0,2.0
+21/11/2025,KFUM Oslo,Bodo/Glimt,1.0,2.0
+22/11/2025,Tromso,Rosenborg,1.0,0.0
+22/11/2025,Valerenga,Kristiansund,3.0,3.0
+22/11/2025,Molde,Brann,4.0,0.0
+22/11/2025,Stromsgodset,Sandefjord,2.0,6.0
+23/11/2025,Bryne,Sarpsborg 08,0.0,3.0
+23/11/2025,HamKam,Haugesund,5.0,0.0
+23/11/2025,Fredrikstad,Viking,0.0,1.0
+30/11/2025,Bodo/Glimt,Fredrikstad,5.0,0.0
+30/11/2025,Brann,HamKam,3.0,1.0
+30/11/2025,Haugesund,Bryne,1.0,4.0
+30/11/2025,Kristiansund,Tromso,1.0,3.0
+30/11/2025,Rosenborg,Stromsgodset,6.0,0.0
+30/11/2025,Sandefjord,KFUM Oslo,2.0,0.0
+30/11/2025,Sarpsborg 08,Molde,1.0,0.0
+30/11/2025,Viking,Valerenga,5.0,1.0
+14/03/2026,HamKam,Viking,2.0,1.0
+14/03/2026,Molde,Rosenborg,2.0,0.0
+15/03/2026,Kristiansund,Brann,3.0,2.0
+15/03/2026,Aalesund,Lillestrom,1.0,3.0
+15/03/2026,KFUM Oslo,Start,2.0,0.0
+15/03/2026,Valerenga,Sandefjord,1.0,0.0
+15/03/2026,Tromso,Fredrikstad,4.0,0.0
+21/03/2026,Start,Aalesund,1.0,1.0
+21/03/2026,Viking,Molde,4.0,1.0
+22/03/2026,Rosenborg,Valerenga,0.0,2.0
+22/03/2026,Brann,Tromso,1.0,2.0
+22/03/2026,Fredrikstad,KFUM Oslo,3.0,1.0
+22/03/2026,Sandefjord,Sarpsborg 08,0.0,2.0
+06/04/2026,Valerenga,Viking,0.0,1.0
+06/04/2026,HamKam,Brann,1.0,5.0
+06/04/2026,Kristiansund,Bodo/Glimt,0.0,3.0
+06/04/2026,Molde,Lillestrom,0.0,1.0
+06/04/2026,Sarpsborg 08,Start,1.0,1.0
+06/04/2026,Tromso,Rosenborg,2.0,0.0
+07/04/2026,Aalesund,Fredrikstad,2.0,3.0
+07/04/2026,KFUM Oslo,Sandefjord,1.0,2.0
+11/04/2026,Lillestrom,Start,3.0,1.0
+11/04/2026,Tromso,Kristiansund,2.0,0.0
+11/04/2026,Viking,Bodo/Glimt,5.0,0.0
+12/04/2026,Rosenborg,Sarpsborg 08,2.0,1.0
+12/04/2026,Aalesund,KFUM Oslo,2.0,2.0
+12/04/2026,Fredrikstad,Valerenga,1.0,1.0
+12/04/2026,Molde,HamKam,4.0,1.0
+12/04/2026,Brann,Sandefjord,0.0,1.0
+15/04/2026,Sarpsborg 08,Bodo/Glimt,1.0,1.0
+15/04/2026,Tromso,Lillestrom,0.0,0.0
+18/04/2026,Bodo/Glimt,Aalesund,3.0,0.0
+18/04/2026,Sandefjord,Rosenborg,0.0,0.0
+18/04/2026,Viking,Brann,3.0,2.0
+19/04/2026,Valerenga,Lillestrom,0.0,2.0
+19/04/2026,HamKam,KFUM Oslo,4.0,0.0
+19/04/2026,Kristiansund,Fredrikstad,2.0,0.0
+19/04/2026,Sarpsborg 08,Tromso,0.0,1.0
+19/04/2026,Start,Molde,1.0,1.0
+25/04/2026,Fredrikstad,Viking,1.0,2.0
+25/04/2026,Rosenborg,Brann,1.0,1.0
+26/04/2026,Molde,Valerenga,5.0,1.0
+26/04/2026,Aalesund,Kristiansund,1.0,1.0
+26/04/2026,HamKam,Start,2.0,1.0
+26/04/2026,KFUM Oslo,Sarpsborg 08,1.0,0.0
+26/04/2026,Tromso,Sandefjord,3.0,1.0
+26/04/2026,Lillestrom,Bodo/Glimt,0.0,2.0
+29/04/2026,Tromso,Brann,0.0,5.0
+30/04/2026,Bodo/Glimt,Start,5.0,0.0
+01/05/2026,Viking,Rosenborg,3.0,0.0
+02/05/2026,Brann,Fredrikstad,3.0,1.0
+03/05/2026,Lillestrom,Sarpsborg 08,4.0,0.0
+03/05/2026,Kristiansund,HamKam,1.0,1.0
+03/05/2026,Sandefjord,Aalesund,1.0,0.0
+03/05/2026,Start,Tromso,1.0,1.0
+03/05/2026,Valerenga,KFUM Oslo,2.0,2.0
+04/05/2026,Bodo/Glimt,Molde,0.0,1.0
+08/05/2026,HamKam,Valerenga,1.0,0.0
+09/05/2026,Sarpsborg 08,Fredrikstad,2.0,1.0
+10/05/2026,Rosenborg,Lillestrom,2.0,0.0
+10/05/2026,KFUM Oslo,Viking,0.0,2.0
+10/05/2026,Sandefjord,Kristiansund,2.0,0.0
+10/05/2026,Tromso,Molde,2.0,0.0
+16/05/2026,Brann,KFUM Oslo,2.0,1.0
+16/05/2026,Fredrikstad,HamKam,2.0,1.0
+16/05/2026,Lillestrom,Sandefjord,3.0,1.0
+16/05/2026,Molde,Kristiansund,1.0,0.0
+16/05/2026,Rosenborg,Aalesund,2.0,3.0
+16/05/2026,Viking,Start,6.0,3.0
+16/05/2026,Bodo/Glimt,Tromso,5.0,0.0
+16/05/2026,Valerenga,Sarpsborg 08,3.0,2.0
+20/05/2026,Start,Bodo/Glimt,1.0,4.0
+20/05/2026,Lillestrom,Kristiansund,1.0,2.0
+20/05/2026,Aalesund,Brann,2.0,1.0
+24/05/2026,Bodo/Glimt,Brann,3.0,1.0
+24/05/2026,Kristiansund,Viking,1.0,2.0
+25/05/2026,Start,Valerenga,2.0,0.0
+25/05/2026,HamKam,Lillestrom,2.0,0.0
+25/05/2026,KFUM Oslo,Rosenborg,2.0,0.0
+25/05/2026,Sarpsborg 08,Molde,2.0,1.0
+25/05/2026,Tromso,Aalesund,1.0,1.0
+25/05/2026,Sandefjord,Fredrikstad,1.0,1.0
+29/05/2026,Aalesund,HamKam,2.0,2.0
+29/05/2026,Brann,Sarpsborg 08,1.0,2.0
+29/05/2026,Fredrikstad,Start,2.0,1.0
+29/05/2026,KFUM Oslo,Tromso,0.0,0.0
+29/05/2026,Rosenborg,Bodo/Glimt,2.0,2.0
+29/05/2026,Valerenga,Kristiansund,3.0,1.0
+30/05/2026,Molde,Sandefjord,2.0,1.0
+11/07/2026,Fredrikstad,Lillestrom,0.0,2.0
+11/07/2026,Aalesund,Molde,2.0,2.0
+11/07/2026,Tromso,Valerenga,4.0,0.0
+12/07/2026,KFUM Oslo,Bodo/Glimt,0.0,2.0
+12/07/2026,Brann,Start,2.0,1.0
+12/07/2026,Rosenborg,Kristiansund,3.0,0.0
+12/07/2026,Sandefjord,HamKam,2.0,2.0
+12/07/2026,Sarpsborg 08,Viking,1.0,0.0
+16/07/2026,Valerenga,Aalesund,6.0,1.0
+17/07/2026,Bodo/Glimt,Fredrikstad,1.0,0.0
+18/07/2026,HamKam,Tromso,1.0,4.0
+18/07/2026,Kristiansund,Sarpsborg 08,0.0,0.0
+18/07/2026,Lillestrom,KFUM Oslo,2.0,1.0
+18/07/2026,Start,Rosenborg,0.0,3.0
+18/07/2026,Molde,Brann,1.0,2.0
+18/07/2026,Viking,Sandefjord,2.0,1.0
+22/07/2026,Bodo/Glimt,HamKam,3.0,0.0
+22/07/2026,Lillestrom,Viking,1.0,2.0
+25/07/2026,Kristiansund,Start,1.0,2.0
+26/07/2026,Brann,Valerenga,2.0,3.0
+26/07/2026,KFUM Oslo,Molde,2.0,4.0
+26/07/2026,Sandefjord,Bodo/Glimt,0.0,3.0
+26/07/2026,Sarpsborg 08,HamKam,1.0,0.0
+26/07/2026,Aalesund,Viking,1.0,1.0
+27/07/2026,Rosenborg,Fredrikstad,4.0,0.0
+31/07/2026,Valerenga,HamKam,0.0,3.0
+31/07/2026,Bodo/Glimt,Lillestrom,4.0,0.0
+01/08/2026,Fredrikstad,Sandefjord,1.0,0.0
+01/08/2026,Start,Viking,0.0,3.0
+02/08/2026,Aalesund,Tromso,2.0,6.0
+02/08/2026,KFUM Oslo,Kristiansund,2.0,1.0
+02/08/2026,Molde,Sarpsborg 08,3.0,3.0
+02/08/2026,Brann,Rosenborg,3.0,2.0
+07/08/2026,Sandefjord,KFUM Oslo,0.0,1.0
+08/08/2026,Valerenga,Bodo/Glimt,1.0,2.0
+08/08/2026,Viking,Sarpsborg 08,2.0,1.0
+08/08/2026,Start,Fredrikstad,0.0,1.0
+09/08/2026,Lillestrom,Rosenborg,0.0,2.0
+09/08/2026,HamKam,Aalesund,1.0,1.0
+09/08/2026,Kristiansund,Molde,2.0,1.0
+14/08/2026,Rosenborg,Viking,2.0,1.0
+15/08/2026,KFUM Oslo,Lillestrom,1.0,1.0
+16/08/2026,Aalesund,Valerenga,5.0,5.0
+16/08/2026,Brann,HamKam,3.0,0.0
+16/08/2026,Molde,Tromso,3.0,2.0
+16/08/2026,Sarpsborg 08,Sandefjord,1.0,2.0
+16/08/2026,Fredrikstad,Kristiansund,1.0,0.0
+30/08/2026,Bodo/Glimt,Rosenborg,4.0,2.0
+30/08/2026,HamKam,Kristiansund,2.0,2.0
+30/08/2026,Sandefjord,Brann,0.0,0.0
+30/08/2026,Start,KFUM Oslo,4.0,1.0
+30/08/2026,Tromso,Sarpsborg 08,0.0,0.0
+30/08/2026,Valerenga,Molde,3.0,4.0
+30/08/2026,Viking,Aalesund,2.0,1.0
+30/08/2026,Lillestrom,Fredrikstad,1.0,4.0
+04/09/2026,Aalesund,Start,2.0,0.0
+04/09/2026,Fredrikstad,Bodo/Glimt,1.0,2.0
+04/09/2026,Sandefjord,Viking,1.0,1.0
+05/09/2026,Rosenborg,HamKam,4.0,0.0
+05/09/2026,Brann,Lillestrom,1.0,2.0
+06/09/2026,Molde,KFUM Oslo,2.0,0.0
+06/09/2026,Sarpsborg 08,Valerenga,2.0,2.0
+06/09/2026,Kristiansund,Tromso,2.0,0.0
+12/09/2026,Lillestrom,Valerenga,2.0,0.0
+12/09/2026,Rosenborg,Tromso,5.0,3.0
+13/09/2026,Viking,Kristiansund,8.0,1.0
+13/09/2026,HamKam,Molde,1.0,5.0
+13/09/2026,KFUM Oslo,Aalesund,2.0,1.0
+13/09/2026,Start,Brann,2.0,0.0
+13/09/2026,Fredrikstad,Sarpsborg 08,1.0,1.0
+14/09/2026,Bodo/Glimt,Sandefjord,3.0,2.0
+18/09/2026,Sarpsborg 08,KFUM Oslo,1.0,3.0
+19/09/2026,Kristiansund,Rosenborg,1.0,3.0
+19/09/2026,Molde,Aalesund,1.0,2.0
+20/09/2026,Valerenga,Fredrikstad,1.0,1.0
+20/09/2026,Sandefjord,Start,3.0,0.0
+20/09/2026,Tromso,HamKam,3.0,2.0
+20/09/2026,Viking,Lillestrom,3.0,0.0
+20/09/2026,Brann,Bodo/Glimt,2.0,1.0
+09/10/2026,Brann,Viking,0.0,2.0
+10/10/2026,Bodo/Glimt,Kristiansund,3.0,1.0
+10/10/2026,Rosenborg,Sandefjord,1.0,1.0
+11/10/2026,Fredrikstad,Tromso,1.0,1.0
+11/10/2026,Aalesund,Sarpsborg 08,2.0,4.0
+11/10/2026,Start,HamKam,2.0,4.0
+11/10/2026,Lillestrom,Molde,2.0,2.0
+12/10/2026,KFUM Oslo,Valerenga,2.0,1.0
+17/10/2026,HamKam,Bodo/Glimt,0.0,2.0
+17/10/2026,Kristiansund,Aalesund,1.0,4.0
+17/10/2026,Viking,Fredrikstad,3.0,2.0
+18/10/2026,Sarpsborg 08,Rosenborg,0.0,3.0
+18/10/2026,Molde,Start,6.0,1.0
+18/10/2026,Sandefjord,Lillestrom,0.0,2.0
+18/10/2026,Valerenga,Brann,3.0,1.0
+18/10/2026,Tromso,KFUM Oslo,1.0,1.0
+24/10/2026,Bodo/Glimt,Valerenga,0.0,1.0
+24/10/2026,HamKam,Rosenborg,0.0,3.0
+25/10/2026,Viking,Tromso,3.0,1.0
+25/10/2026,Kristiansund,KFUM Oslo,2.0,2.0
+25/10/2026,Lillestrom,Brann,3.0,2.0
+25/10/2026,Sarpsborg 08,Aalesund,2.0,1.0
+25/10/2026,Start,Sandefjord,1.0,0.0
+25/10/2026,Molde,Fredrikstad,5.0,1.0
+30/10/2026,Bodo/Glimt,Viking,3.0,2.0
+31/10/2026,Fredrikstad,Rosenborg,0.0,3.0
+31/10/2026,Aalesund,Sandefjord,3.0,4.0
+01/11/2026,Brann,Molde,3.0,2.0
+01/11/2026,KFUM Oslo,HamKam,2.0,2.0
+01/11/2026,Sarpsborg 08,Kristiansund,2.0,4.0
+01/11/2026,Start,Lillestrom,0.0,1.0
+01/11/2026,Valerenga,Tromso,4.0,0.0
+07/11/2026,Rosenborg,Start,4.0,1.0
+08/11/2026,Tromso,Bodo/Glimt,0.0,2.0
+08/11/2026,HamKam,Sarpsborg 08,3.0,0.0
+08/11/2026,Lillestrom,Aalesund,3.0,2.0
+08/11/2026,Sandefjord,Molde,5.0,5.0
+08/11/2026,Viking,KFUM Oslo,5.0,1.0
+08/11/2026,Fredrikstad,Brann,2.0,2.0
+09/11/2026,Kristiansund,Valerenga,1.0,0.0
+20/11/2026,Molde,Bodo/Glimt,2.0,4.0
+21/11/2026,Tromso,Viking,3.0,2.0
+21/11/2026,HamKam,Fredrikstad,0.0,0.0
+21/11/2026,Valerenga,Start,1.0,2.0
+22/11/2026,Aalesund,Rosenborg,2.0,2.0
+22/11/2026,KFUM Oslo,Brann,3.0,4.0
+22/11/2026,Kristiansund,Sandefjord,2.0,2.0
+22/11/2026,Sarpsborg 08,Lillestrom,0.0,2.0
+28/11/2026,Bodo/Glimt,KFUM Oslo,6.0,0.0
+28/11/2026,Rosenborg,Molde,2.0,1.0
+29/11/2026,Fredrikstad,Aalesund,4.0,3.0
+29/11/2026,Brann,Kristiansund,2.0,0.0
+29/11/2026,Sandefjord,Tromso,2.0,2.0
+29/11/2026,Start,Sarpsborg 08,2.0,1.0
+29/11/2026,Viking,Valerenga,7.0,2.0
+30/11/2026,Lillestrom,HamKam,2.0,0.0
+04/12/2026,Molde,Viking,3.0,5.0
+05/12/2026,Aalesund,Bodo/Glimt,1.0,4.0
+05/12/2026,Valerenga,Rosenborg,3.0,3.0
+06/12/2026,Sarpsborg 08,Brann,3.0,2.0
+06/12/2026,KFUM Oslo,Fredrikstad,2.0,1.0
+06/12/2026,Kristiansund,Lillestrom,4.0,0.0
+06/12/2026,Tromso,Start,5.0,0.0
+06/12/2026,HamKam,Sandefjord,3.0,3.0
+13/12/2026,Bodo/Glimt,Sarpsborg 08,1.0,0.0
+13/12/2026,Brann,Aalesund,0.0,2.0
+13/12/2026,Fredrikstad,Molde,2.0,2.0
+13/12/2026,Lillestrom,Tromso,0.0,3.0
+13/12/2026,Rosenborg,KFUM Oslo,5.0,1.0
+13/12/2026,Sandefjord,Valerenga,3.0,0.0
+13/12/2026,Start,Kristiansund,1.0,3.0
+13/12/2026,Viking,HamKam,3.0,0.0

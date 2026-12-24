@@ -1,0 +1,385 @@
+Date,home,away,hg,ag
+14/02/2025,Brondby,Viborg,4.0,1.0
+16/02/2025,Silkeborg,Vejle,0.0,1.0
+16/02/2025,Sonderjyske,Aarhus,1.0,4.0
+16/02/2025,Midtjylland,Lyngby,1.0,0.0
+17/02/2025,Randers FC,FC Copenhagen,1.0,2.0
+21/02/2025,Lyngby,Randers FC,0.0,0.0
+23/02/2025,Aarhus,Aalborg,4.0,0.0
+23/02/2025,Nordsjaelland,Sonderjyske,3.0,2.0
+23/02/2025,Vejle,Brondby,2.0,2.0
+23/02/2025,FC Copenhagen,Midtjylland,1.0,0.0
+24/02/2025,Viborg,Silkeborg,1.0,4.0
+26/02/2025,Aalborg,Nordsjaelland,1.0,2.0
+28/02/2025,Randers FC,Aarhus,1.0,1.0
+02/03/2025,Sonderjyske,Silkeborg,1.0,3.0
+02/03/2025,Viborg,Vejle,3.0,1.0
+02/03/2025,Midtjylland,Nordsjaelland,2.0,1.0
+02/03/2025,Aalborg,FC Copenhagen,0.0,0.0
+03/03/2025,Brondby,Lyngby,1.0,1.0
+07/03/2025,Nordsjaelland,Vejle,3.0,1.0
+09/03/2025,Aalborg,Midtjylland,1.0,4.0
+09/03/2025,Silkeborg,Lyngby,0.0,1.0
+09/03/2025,Aarhus,Viborg,1.0,1.0
+09/03/2025,FC Copenhagen,Sonderjyske,1.0,1.0
+10/03/2025,Randers FC,Brondby,4.0,2.0
+16/03/2025,Brondby,Silkeborg,2.0,2.0
+16/03/2025,Lyngby,Nordsjaelland,1.0,0.0
+16/03/2025,Midtjylland,Randers FC,4.0,2.0
+16/03/2025,Sonderjyske,Aalborg,0.0,3.0
+16/03/2025,Vejle,Aarhus,3.0,2.0
+16/03/2025,Viborg,FC Copenhagen,3.0,2.0
+28/03/2025,Aalborg,Viborg,0.0,4.0
+30/03/2025,Lyngby,Vejle,1.0,2.0
+30/03/2025,Sonderjyske,Silkeborg,2.0,1.0
+30/03/2025,Aarhus,Nordsjaelland,2.0,0.0
+30/03/2025,Midtjylland,Brondby,0.0,2.0
+31/03/2025,FC Copenhagen,Randers FC,1.0,0.0
+04/04/2025,Randers FC,Midtjylland,2.0,1.0
+06/04/2025,Silkeborg,Lyngby,2.0,1.0
+06/04/2025,Viborg,Sonderjyske,2.0,1.0
+06/04/2025,Vejle,Aalborg,1.0,1.0
+06/04/2025,Nordsjaelland,FC Copenhagen,0.0,1.0
+07/04/2025,Brondby,Aarhus,2.0,1.0
+11/04/2025,Aalborg,Lyngby,2.0,2.0
+13/04/2025,FC Copenhagen,Brondby,1.0,2.0
+13/04/2025,Viborg,Silkeborg,2.0,1.0
+13/04/2025,Aarhus,Midtjylland,1.0,1.0
+13/04/2025,Nordsjaelland,Randers FC,5.0,2.0
+14/04/2025,Sonderjyske,Vejle,1.0,0.0
+16/04/2025,Silkeborg,Aalborg,4.0,0.0
+17/04/2025,Lyngby,Sonderjyske,0.0,2.0
+17/04/2025,Vejle,Viborg,3.0,3.0
+17/04/2025,Randers FC,Aarhus,3.0,1.0
+17/04/2025,Midtjylland,FC Copenhagen,4.0,2.0
+18/04/2025,Brondby,Nordsjaelland,0.0,0.0
+20/04/2025,Aalborg,Sonderjyske,2.0,3.0
+21/04/2025,Vejle,Silkeborg,0.0,4.0
+21/04/2025,Viborg,Lyngby,1.0,1.0
+21/04/2025,Brondby,Randers FC,4.0,3.0
+21/04/2025,FC Copenhagen,Aarhus,3.0,1.0
+22/04/2025,Nordsjaelland,Midtjylland,3.0,2.0
+25/04/2025,Randers FC,Brondby,0.0,0.0
+27/04/2025,Lyngby,Silkeborg,2.0,0.0
+27/04/2025,Sonderjyske,Viborg,2.0,2.0
+27/04/2025,Aarhus,FC Copenhagen,1.0,3.0
+27/04/2025,Midtjylland,Nordsjaelland,5.0,0.0
+28/04/2025,Aalborg,Vejle,0.0,1.0
+02/05/2025,Randers FC,Nordsjaelland,3.0,2.0
+04/05/2025,Lyngby,Viborg,0.0,0.0
+04/05/2025,Silkeborg,Vejle,1.0,1.0
+04/05/2025,Brondby,FC Copenhagen,0.0,3.0
+04/05/2025,Midtjylland,Aarhus,3.0,1.0
+05/05/2025,Sonderjyske,Aalborg,2.0,2.0
+11/05/2025,Nordsjaelland,Brondby,2.0,2.0
+11/05/2025,Silkeborg,Sonderjyske,1.0,0.0
+11/05/2025,Aarhus,Randers FC,1.0,3.0
+11/05/2025,Viborg,Aalborg,3.0,1.0
+11/05/2025,FC Copenhagen,Midtjylland,1.0,1.0
+12/05/2025,Vejle,Lyngby,2.0,0.0
+16/05/2025,Nordsjaelland,Aarhus,2.0,0.0
+18/05/2025,Aalborg,Silkeborg,2.0,3.0
+18/05/2025,Viborg,Vejle,0.0,1.0
+18/05/2025,Sonderjyske,Lyngby,5.0,1.0
+18/05/2025,Randers FC,FC Copenhagen,0.0,4.0
+19/05/2025,Brondby,Midtjylland,1.0,2.0
+24/05/2025,Lyngby,Aalborg,3.0,1.0
+24/05/2025,Silkeborg,Viborg,1.0,2.0
+24/05/2025,Vejle,Sonderjyske,2.0,3.0
+25/05/2025,Aarhus,Brondby,2.0,3.0
+25/05/2025,FC Copenhagen,Nordsjaelland,3.0,0.0
+25/05/2025,Midtjylland,Randers FC,3.0,2.0
+18/07/2025,Viborg,FC Copenhagen,2.0,3.0
+20/07/2025,Fredericia,Nordsjaelland,2.0,3.0
+20/07/2025,Vejle,Randers FC,1.0,1.0
+20/07/2025,Sonderjyske,Aarhus,1.0,1.0
+20/07/2025,Midtjylland,Odense,3.0,3.0
+20/07/2025,Brondby,Silkeborg,3.0,0.0
+25/07/2025,Aarhus,Randers FC,1.0,2.0
+26/07/2025,FC Copenhagen,Vejle,2.0,0.0
+27/07/2025,Odense,Viborg,3.0,1.0
+27/07/2025,Silkeborg,Fredericia,0.0,2.0
+27/07/2025,Nordsjaelland,Brondby,0.0,1.0
+28/07/2025,Midtjylland,Sonderjyske,6.0,2.0
+01/08/2025,Fredericia,FC Copenhagen,0.0,2.0
+01/08/2025,Vejle,Odense,4.0,0.0
+03/08/2025,Randers FC,Silkeborg,1.0,0.0
+03/08/2025,Sonderjyske,Nordsjaelland,3.0,2.0
+03/08/2025,Aarhus,Midtjylland,0.0,0.0
+03/08/2025,Brondby,Viborg,0.0,2.0
+08/08/2025,FC Copenhagen,Aarhus,2.0,3.0
+08/08/2025,Viborg,Sonderjyske,1.0,0.0
+10/08/2025,Midtjylland,Fredericia,3.0,3.0
+10/08/2025,Silkeborg,Nordsjaelland,4.0,2.0
+10/08/2025,Brondby,Vejle,2.0,1.0
+11/08/2025,Odense,Randers FC,3.0,2.0
+15/08/2025,Nordsjaelland,FC Copenhagen,1.0,3.0
+15/08/2025,Fredericia,Sonderjyske,3.0,2.0
+17/08/2025,Vejle,Midtjylland,0.0,2.0
+17/08/2025,Viborg,Silkeborg,2.0,3.0
+17/08/2025,Randers FC,Brondby,0.0,2.0
+18/08/2025,Odense,Aarhus,1.0,5.0
+23/08/2025,FC Copenhagen,Odense,1.0,1.0
+24/08/2025,Fredericia,Randers FC,1.0,0.0
+24/08/2025,Midtjylland,Silkeborg,4.0,2.0
+24/08/2025,Sonderjyske,Brondby,2.0,0.0
+24/08/2025,Aarhus,Vejle,1.0,0.0
+25/08/2025,Nordsjaelland,Viborg,1.0,0.0
+29/08/2025,Vejle,Viborg,1.0,2.0
+31/08/2025,Aarhus,Fredericia,4.0,1.0
+31/08/2025,Silkeborg,Sonderjyske,0.0,2.0
+31/08/2025,Odense,Nordsjaelland,1.0,2.0
+31/08/2025,Randers FC,FC Copenhagen,1.0,5.0
+31/08/2025,Brondby,Midtjylland,1.0,3.0
+12/09/2025,Sonderjyske,Randers FC,0.0,1.0
+13/09/2025,Brondby,FC Copenhagen,2.0,1.0
+14/09/2025,Viborg,Aarhus,1.0,2.0
+14/09/2025,Nordsjaelland,Midtjylland,1.0,0.0
+14/09/2025,Silkeborg,Odense,2.0,1.0
+15/09/2025,Fredericia,Vejle,1.0,1.0
+19/09/2025,Odense,Fredericia,3.0,2.0
+20/09/2025,Midtjylland,Viborg,2.0,0.0
+21/09/2025,Vejle,Sonderjyske,2.0,2.0
+21/09/2025,FC Copenhagen,Silkeborg,3.0,3.0
+21/09/2025,Aarhus,Brondby,1.0,0.0
+22/09/2025,Randers FC,Nordsjaelland,3.0,0.0
+27/09/2025,Sonderjyske,FC Copenhagen,1.0,2.0
+28/09/2025,Viborg,Fredericia,2.0,1.0
+28/09/2025,Silkeborg,Vejle,1.0,1.0
+28/09/2025,Nordsjaelland,Aarhus,1.0,2.0
+28/09/2025,Brondby,Odense,5.0,1.0
+29/09/2025,Midtjylland,Randers FC,2.0,1.0
+03/10/2025,Odense,Sonderjyske,1.0,1.0
+05/10/2025,Randers FC,Viborg,2.0,1.0
+05/10/2025,Vejle,Nordsjaelland,0.0,3.0
+05/10/2025,Aarhus,Silkeborg,3.0,1.0
+05/10/2025,FC Copenhagen,Midtjylland,1.0,1.0
+05/10/2025,Fredericia,Brondby,0.0,2.0
+17/10/2025,Silkeborg,FC Copenhagen,3.0,1.0
+19/10/2025,Nordsjaelland,Randers FC,1.0,0.0
+19/10/2025,Viborg,Odense,1.0,2.0
+19/10/2025,Brondby,Aarhus,3.0,3.0
+19/10/2025,Midtjylland,Vejle,5.0,1.0
+20/10/2025,Sonderjyske,Fredericia,3.0,0.0
+24/10/2025,Aarhus,Nordsjaelland,1.0,0.0
+26/10/2025,Fredericia,Midtjylland,0.0,4.0
+26/10/2025,Vejle,Silkeborg,1.0,2.0
+26/10/2025,Randers FC,Sonderjyske,0.0,0.0
+26/10/2025,FC Copenhagen,Viborg,0.0,0.0
+27/10/2025,Odense,Brondby,1.0,4.0
+01/11/2025,FC Copenhagen,Fredericia,3.0,2.0
+02/11/2025,Viborg,Randers FC,3.0,2.0
+02/11/2025,Sonderjyske,Vejle,2.0,1.0
+02/11/2025,Nordsjaelland,Odense,2.0,4.0
+02/11/2025,Silkeborg,Brondby,0.0,2.0
+03/11/2025,Midtjylland,Aarhus,1.0,1.0
+07/11/2025,Odense,Silkeborg,1.0,1.0
+09/11/2025,Fredericia,Viborg,0.0,3.0
+09/11/2025,Vejle,FC Copenhagen,2.0,0.0
+09/11/2025,Randers FC,Midtjylland,0.0,2.0
+09/11/2025,Aarhus,Sonderjyske,2.0,3.0
+09/11/2025,Brondby,Nordsjaelland,2.0,0.0
+21/11/2025,Silkeborg,Aarhus,0.0,2.0
+23/11/2025,FC Copenhagen,Brondby,1.0,0.0
+23/11/2025,Viborg,Vejle,5.0,2.0
+23/11/2025,Nordsjaelland,Fredericia,5.0,0.0
+23/11/2025,Sonderjyske,Midtjylland,2.0,1.0
+24/11/2025,Randers FC,Odense,0.0,0.0
+28/11/2025,Sonderjyske,Viborg,2.0,2.0
+30/11/2025,Aarhus,FC Copenhagen,2.0,0.0
+30/11/2025,Silkeborg,Randers FC,0.0,0.0
+30/11/2025,Midtjylland,Nordsjaelland,6.0,0.0
+30/11/2025,Odense,Vejle,3.0,0.0
+01/12/2025,Brondby,Fredericia,1.0,3.0
+05/12/2025,Fredericia,Odense,1.0,3.0
+07/12/2025,Nordsjaelland,Silkeborg,5.0,0.0
+07/12/2025,Viborg,Midtjylland,3.0,3.0
+07/12/2025,Randers FC,Aarhus,1.0,2.0
+07/12/2025,FC Copenhagen,Sonderjyske,0.0,2.0
+08/12/2025,Vejle,Brondby,2.0,1.0
+08/02/2026,Nordsjaelland,Sonderjyske,2.0,1.0
+08/02/2026,Silkeborg,Viborg,0.0,1.0
+08/02/2026,Midtjylland,FC Copenhagen,2.0,1.0
+08/02/2026,Brondby,Randers FC,0.0,0.0
+09/02/2026,Vejle,Fredericia,2.0,3.0
+09/02/2026,Aarhus,Odense,2.0,1.0
+13/02/2026,Randers FC,Vejle,2.0,0.0
+14/02/2026,FC Copenhagen,Nordsjaelland,1.0,2.0
+15/02/2026,Fredericia,Aarhus,1.0,1.0
+15/02/2026,Odense,Midtjylland,1.0,4.0
+15/02/2026,Viborg,Brondby,1.0,0.0
+16/02/2026,Sonderjyske,Silkeborg,2.0,1.0
+20/02/2026,Nordsjaelland,Vejle,3.0,3.0
+21/02/2026,Odense,FC Copenhagen,2.0,2.0
+22/02/2026,Randers FC,Fredericia,1.0,2.0
+22/02/2026,Silkeborg,Midtjylland,0.0,4.0
+22/02/2026,Aarhus,Viborg,5.0,2.0
+23/02/2026,Brondby,Sonderjyske,0.0,0.0
+01/03/2026,FC Copenhagen,Randers FC,1.0,2.0
+01/03/2026,Fredericia,Silkeborg,2.0,1.0
+01/03/2026,Midtjylland,Brondby,0.0,0.0
+01/03/2026,Sonderjyske,Odense,1.0,0.0
+01/03/2026,Vejle,Aarhus,1.0,2.0
+01/03/2026,Viborg,Nordsjaelland,2.0,1.0
+13/03/2026,Fredericia,Randers FC,0.0,3.0
+15/03/2026,Midtjylland,Nordsjaelland,0.0,1.0
+15/03/2026,Odense,FC Copenhagen,2.0,1.0
+15/03/2026,Sonderjyske,Aarhus,1.0,1.0
+15/03/2026,Brondby,Viborg,0.0,1.0
+16/03/2026,Silkeborg,Vejle,1.0,1.0
+20/03/2026,Vejle,Odense,1.0,1.0
+22/03/2026,Nordsjaelland,Sonderjyske,2.0,0.0
+22/03/2026,Randers FC,Silkeborg,0.0,3.0
+22/03/2026,FC Copenhagen,Fredericia,1.0,2.0
+22/03/2026,Aarhus,Brondby,0.0,0.0
+22/03/2026,Viborg,Midtjylland,1.0,1.0
+04/04/2026,Midtjylland,Sonderjyske,2.0,2.0
+05/04/2026,FC Copenhagen,Silkeborg,7.0,0.0
+06/04/2026,Vejle,Randers FC,1.0,1.0
+06/04/2026,Odense,Fredericia,1.0,0.0
+06/04/2026,Viborg,Aarhus,1.0,2.0
+07/04/2026,Nordsjaelland,Brondby,2.0,1.0
+10/04/2026,Aarhus,Nordsjaelland,1.0,1.0
+12/04/2026,Silkeborg,Odense,3.0,1.0
+12/04/2026,Sonderjyske,Viborg,0.0,2.0
+12/04/2026,Brondby,Midtjylland,1.0,2.0
+12/04/2026,Randers FC,FC Copenhagen,1.0,2.0
+13/04/2026,Fredericia,Vejle,2.0,2.0
+17/04/2026,Brondby,Sonderjyske,6.0,0.0
+19/04/2026,Odense,Randers FC,3.0,1.0
+19/04/2026,Silkeborg,Fredericia,2.0,2.0
+19/04/2026,Nordsjaelland,Viborg,2.0,1.0
+19/04/2026,Vejle,FC Copenhagen,1.0,4.0
+20/04/2026,Midtjylland,Aarhus,2.0,1.0
+22/04/2026,FC Copenhagen,Odense,2.0,1.0
+22/04/2026,Vejle,Silkeborg,1.0,2.0
+22/04/2026,Viborg,Brondby,0.0,1.0
+23/04/2026,Nordsjaelland,Aarhus,1.0,1.0
+23/04/2026,Randers FC,Fredericia,2.0,2.0
+23/04/2026,Sonderjyske,Midtjylland,1.0,2.0
+26/04/2026,Fredericia,Odense,0.0,2.0
+26/04/2026,Silkeborg,Randers FC,2.0,0.0
+26/04/2026,Sonderjyske,Brondby,3.0,0.0
+26/04/2026,Viborg,Nordsjaelland,1.0,0.0
+26/04/2026,Aarhus,Midtjylland,0.0,0.0
+27/04/2026,FC Copenhagen,Vejle,3.0,0.0
+01/05/2026,Brondby,Nordsjaelland,1.0,1.0
+03/05/2026,Odense,Silkeborg,2.0,3.0
+03/05/2026,Randers FC,Vejle,1.0,0.0
+03/05/2026,Fredericia,FC Copenhagen,3.0,3.0
+03/05/2026,Aarhus,Sonderjyske,2.0,1.0
+04/05/2026,Midtjylland,Viborg,3.0,3.0
+08/05/2026,Viborg,Sonderjyske,0.0,1.0
+10/05/2026,Nordsjaelland,Midtjylland,0.0,0.0
+10/05/2026,Vejle,Fredericia,2.0,0.0
+10/05/2026,Silkeborg,FC Copenhagen,0.0,4.0
+10/05/2026,Brondby,Aarhus,0.0,2.0
+11/05/2026,Randers FC,Odense,2.0,2.0
+17/05/2026,FC Copenhagen,Randers FC,5.0,0.0
+17/05/2026,Fredericia,Silkeborg,4.0,1.0
+17/05/2026,Odense,Vejle,0.0,1.0
+17/05/2026,Aarhus,Viborg,6.0,2.0
+17/05/2026,Midtjylland,Brondby,2.0,3.0
+17/05/2026,Sonderjyske,Nordsjaelland,1.0,4.0
+24/07/2026,Viborg,Odense,1.0,0.0
+25/07/2026,Aarhus,Brondby,1.0,1.0
+26/07/2026,Sonderjyske,Midtjylland,2.0,3.0
+26/07/2026,FC Copenhagen,Lyngby,3.0,2.0
+26/07/2026,Horsens,Nordsjaelland,1.0,1.0
+27/07/2026,Randers FC,Silkeborg,1.0,1.0
+01/08/2026,Lyngby,Aarhus,2.0,2.0
+02/08/2026,Midtjylland,Horsens,2.0,1.0
+02/08/2026,Nordsjaelland,Randers FC,1.0,0.0
+02/08/2026,Brondby,Viborg,1.0,0.0
+02/08/2026,Silkeborg,FC Copenhagen,1.0,3.0
+03/08/2026,Odense,Sonderjyske,1.0,0.0
+07/08/2026,Sonderjyske,Viborg,0.0,0.0
+09/08/2026,Randers FC,Lyngby,2.0,0.0
+09/08/2026,Horsens,Brondby,0.0,2.0
+10/08/2026,Silkeborg,Odense,1.0,0.0
+14/08/2026,Viborg,Aarhus,2.0,1.0
+16/08/2026,Nordsjaelland,Silkeborg,1.0,0.0
+16/08/2026,Odense,Horsens,1.0,2.0
+16/08/2026,Lyngby,Midtjylland,1.0,1.0
+16/08/2026,Randers FC,FC Copenhagen,0.0,4.0
+17/08/2026,Brondby,Sonderjyske,3.0,2.0
+23/08/2026,Sonderjyske,Nordsjaelland,0.0,3.0
+23/08/2026,Aarhus,Odense,2.0,2.0
+23/08/2026,Midtjylland,Randers FC,1.0,0.0
+23/08/2026,Horsens,Lyngby,2.0,1.0
+23/08/2026,Viborg,FC Copenhagen,4.0,0.0
+24/08/2026,Brondby,Silkeborg,3.0,1.0
+28/08/2026,Horsens,Viborg,2.0,3.0
+30/08/2026,Lyngby,Odense,1.0,1.0
+30/08/2026,Silkeborg,Midtjylland,1.0,1.0
+30/08/2026,Randers FC,Aarhus,2.0,1.0
+30/08/2026,Nordsjaelland,Brondby,3.0,1.0
+31/08/2026,FC Copenhagen,Sonderjyske,3.0,1.0
+02/09/2026,Aarhus,Midtjylland,0.0,2.0
+03/09/2026,FC Copenhagen,Nordsjaelland,2.0,0.0
+04/09/2026,Viborg,Lyngby,0.0,2.0
+05/09/2026,Aarhus,Silkeborg,2.0,2.0
+06/09/2026,Sonderjyske,Horsens,2.0,5.0
+06/09/2026,Odense,FC Copenhagen,0.0,5.0
+06/09/2026,Brondby,Randers FC,0.0,3.0
+07/09/2026,Midtjylland,Nordsjaelland,2.0,2.0
+11/09/2026,FC Copenhagen,Horsens,2.0,0.0
+13/09/2026,Lyngby,Sonderjyske,1.0,1.0
+13/09/2026,Silkeborg,Viborg,1.0,1.0
+13/09/2026,Randers FC,Odense,1.0,2.0
+13/09/2026,Nordsjaelland,Aarhus,2.0,0.0
+14/09/2026,Midtjylland,Brondby,4.0,1.0
+18/09/2026,Lyngby,Silkeborg,0.0,4.0
+19/09/2026,Odense,Midtjylland,1.0,1.0
+20/09/2026,Brondby,FC Copenhagen,0.0,1.0
+20/09/2026,Sonderjyske,Randers FC,4.0,2.0
+20/09/2026,Horsens,Aarhus,2.0,2.0
+20/09/2026,Viborg,Nordsjaelland,4.0,1.0
+09/10/2026,Nordsjaelland,Odense,0.0,0.0
+11/10/2026,Randers FC,Viborg,0.0,2.0
+11/10/2026,Silkeborg,Horsens,3.0,3.0
+11/10/2026,Brondby,Lyngby,5.0,2.0
+11/10/2026,Midtjylland,FC Copenhagen,2.0,1.0
+12/10/2026,Aarhus,Sonderjyske,3.0,0.0
+16/10/2026,Horsens,Randers FC,0.0,0.0
+18/10/2026,Lyngby,Nordsjaelland,3.0,3.0
+18/10/2026,Sonderjyske,Silkeborg,4.0,0.0
+18/10/2026,Odense,Brondby,2.0,1.0
+18/10/2026,FC Copenhagen,Aarhus,1.0,1.0
+19/10/2026,Viborg,Midtjylland,1.0,2.0
+23/10/2026,Randers FC,Brondby,1.0,3.0
+25/10/2026,Midtjylland,Lyngby,3.0,2.0
+25/10/2026,Silkeborg,Nordsjaelland,1.0,1.0
+25/10/2026,Horsens,Sonderjyske,5.0,1.0
+25/10/2026,Aarhus,Viborg,2.0,1.0
+26/10/2026,FC Copenhagen,Odense,1.0,1.0
+30/10/2026,Lyngby,Randers FC,2.0,1.0
+01/11/2026,Odense,Silkeborg,4.0,1.0
+01/11/2026,Viborg,Horsens,1.0,0.0
+01/11/2026,Nordsjaelland,Midtjylland,2.0,3.0
+01/11/2026,Brondby,Aarhus,2.0,0.0
+02/11/2026,Sonderjyske,FC Copenhagen,0.0,2.0
+06/11/2026,Silkeborg,Lyngby,1.0,0.0
+07/11/2026,Odense,Viborg,1.0,2.0
+08/11/2026,FC Copenhagen,Brondby,1.0,0.0
+08/11/2026,Aarhus,Horsens,2.0,0.0
+08/11/2026,Randers FC,Nordsjaelland,1.0,6.0
+08/11/2026,Midtjylland,Sonderjyske,2.0,2.0
+20/11/2026,Aarhus,Lyngby,2.0,1.0
+22/11/2026,Horsens,Silkeborg,3.0,1.0
+22/11/2026,Viborg,Randers FC,0.0,0.0
+22/11/2026,Sonderjyske,Odense,1.0,2.0
+22/11/2026,Nordsjaelland,FC Copenhagen,5.0,0.0
+23/11/2026,Brondby,Midtjylland,0.0,2.0
+27/11/2026,Sonderjyske,Brondby,1.0,1.0
+29/11/2026,Lyngby,Viborg,2.0,4.0
+29/11/2026,Randers FC,Horsens,1.0,0.0
+29/11/2026,FC Copenhagen,Midtjylland,0.0,0.0
+29/11/2026,Silkeborg,Aarhus,0.0,3.0
+30/11/2026,Odense,Nordsjaelland,2.0,1.0
+05/12/2026,Aarhus,Randers FC,2.0,2.0
+06/12/2026,Midtjylland,Silkeborg,3.0,1.0
+06/12/2026,Nordsjaelland,Lyngby,0.0,0.0
+06/12/2026,Brondby,Odense,2.0,2.0
+06/12/2026,Horsens,FC Copenhagen,2.0,2.0
+07/12/2026,Viborg,Sonderjyske,2.0,0.0

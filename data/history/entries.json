@@ -2444,5 +2444,245 @@
 "repeat": true,
 "profit": 0.538,
 "settled": "2026-12-24T04:42+00:00"
+},
+"e903e62cdaa7": {
+"kind": "dia_todos",
+"created": "2026-12-24T05:10+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Al Nasr vs Khorfakkan",
+"when": "2026-12-24T07:50:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.799,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-24T07:50:00-05:00",
+"div": "sdb.4678",
+"home": "Al Nasr",
+"away": "Khorfakkan"
+},
+"src": "solo modelo",
+"logos": [
+"https://r2.thesportsdb.com/images/media/team/badge/oy1zwv1753982526.png",
+"https://r2.thesportsdb.com/images/media/team/badge/kah4n11578860369.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Sharjah vs Al Ain",
+"when": "2026-12-24T10:35:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Al Ain",
+"prob": 0.863,
+"spec": {
+"t": "score",
+"k": "away_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-24T10:35:00-05:00",
+"div": "sdb.4678",
+"home": "Sharjah",
+"away": "Al Ain"
+},
+"src": "solo modelo",
+"logos": [
+"https://r2.thesportsdb.com/images/media/team/badge/kccfg11753982654.png",
+"https://r2.thesportsdb.com/images/media/team/badge/0w2bk51747334688.png"
+]
+}
+],
+"odds": 1.49,
+"prob": 0.69,
+"min_odds": 1.49,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Al Nasr vs Khorfakkan",
+"when": "2026-12-24T07:50:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.799,
+"fair": 1.25,
+"min_odds": 1.29,
+"src": "solo modelo",
+"tier": 2,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-24T07:50:00-05:00",
+"div": "sdb.4678",
+"home": "Al Nasr",
+"away": "Khorfakkan"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Sharjah vs Al Ain",
+"when": "2026-12-24T10:35:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Al Ain",
+"prob": 0.863,
+"fair": 1.16,
+"min_odds": 1.19,
+"src": "solo modelo",
+"tier": 2,
+"spec": {
+"t": "score",
+"k": "away_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-24T10:35:00-05:00",
+"div": "sdb.4678",
+"home": "Sharjah",
+"away": "Al Ain"
+}
+}
+],
+"prob": 0.69,
+"fair": 1.45,
+"min_odds": 1.49,
+"score": 0.7095
+},
+"odds_assumed": true
+},
+"95c4298bd49b": {
+"kind": "dia_varios",
+"created": "2026-12-24T05:10+00:00",
+"day": "2026-12-24",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Ipswich vs Brentford",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.821,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E0",
+"home": "Ipswich",
+"away": "Brentford"
+},
+"src": "solo modelo",
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/337.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Standard vs St. Gilloise",
+"when": "2026-12-26T14:45:00-05:00",
+"market": "Goles / resultado",
+"pick": "X2 (St. Gilloise o empate)",
+"prob": 0.84,
+"spec": {
+"t": "res",
+"k": "X2"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T14:45:00-05:00",
+"div": "B1",
+"home": "Standard",
+"away": "St. Gilloise"
+},
+"src": "solo modelo",
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/559.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/5807.png"
+]
+}
+],
+"odds": 1.49,
+"prob": 0.69,
+"min_odds": 1.49,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Ipswich vs Brentford",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.821,
+"fair": 1.22,
+"min_odds": 1.25,
+"src": "solo modelo",
+"tier": 2,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E0",
+"home": "Ipswich",
+"away": "Brentford"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Standard vs St. Gilloise",
+"when": "2026-12-26T14:45:00-05:00",
+"market": "Goles / resultado",
+"pick": "X2 (St. Gilloise o empate)",
+"prob": 0.84,
+"fair": 1.19,
+"min_odds": 1.23,
+"src": "solo modelo",
+"tier": 2,
+"spec": {
+"t": "res",
+"k": "X2"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T14:45:00-05:00",
+"div": "B1",
+"home": "Standard",
+"away": "St. Gilloise"
+}
+}
+],
+"prob": 0.69,
+"fair": 1.45,
+"min_odds": 1.49,
+"score": 0.7096
+},
+"odds_assumed": true
 }
 }

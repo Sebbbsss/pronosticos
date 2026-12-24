@@ -1,0 +1,357 @@
+Date,home,away,hg,ag
+05/04/2025,Ilves,HJK,3.0,2.0
+05/04/2025,Inter Turku,KuPS,1.0,1.0
+05/04/2025,KTP,SJK,0.0,1.0
+05/04/2025,Mariehamn,Jaro,0.0,2.0
+05/04/2025,VPS,AC Oulu,4.0,3.0
+05/04/2025,Haka,Gnistan,3.0,2.0
+11/04/2025,KTP,VPS,2.0,2.0
+11/04/2025,SJK,HJK,1.0,0.0
+12/04/2025,Ilves,Jaro,2.0,1.0
+12/04/2025,Haka,Mariehamn,0.0,1.0
+12/04/2025,Inter Turku,Gnistan,3.0,0.0
+12/04/2025,KuPS,AC Oulu,1.0,0.0
+19/04/2025,VPS,Inter Turku,0.0,2.0
+19/04/2025,Haka,AC Oulu,2.0,1.0
+19/04/2025,KTP,Ilves,0.0,5.0
+19/04/2025,Mariehamn,SJK,1.0,2.0
+19/04/2025,KuPS,Jaro,1.0,0.0
+22/04/2025,HJK,Gnistan,0.0,1.0
+23/04/2025,KuPS,Mariehamn,4.0,1.0
+23/04/2025,SJK,AC Oulu,3.0,1.0
+26/04/2025,AC Oulu,Inter Turku,1.0,4.0
+26/04/2025,Jaro,KTP,2.0,3.0
+26/04/2025,HJK,VPS,3.0,1.0
+27/04/2025,Gnistan,KuPS,1.0,2.0
+27/04/2025,Mariehamn,Ilves,3.0,2.0
+28/04/2025,SJK,Haka,2.0,2.0
+02/05/2025,Haka,Jaro,0.0,1.0
+02/05/2025,KTP,AC Oulu,1.0,3.0
+02/05/2025,VPS,Ilves,1.0,0.0
+02/05/2025,KuPS,SJK,1.0,0.0
+03/05/2025,Gnistan,Mariehamn,2.0,0.0
+03/05/2025,Inter Turku,HJK,1.0,1.0
+09/05/2025,Ilves,Haka,3.0,2.0
+10/05/2025,KuPS,KTP,3.0,0.0
+10/05/2025,Mariehamn,Inter Turku,2.0,2.0
+10/05/2025,AC Oulu,Gnistan,2.0,3.0
+11/05/2025,Jaro,HJK,0.0,3.0
+12/05/2025,SJK,VPS,2.0,3.0
+16/05/2025,Gnistan,SJK,2.0,2.0
+16/05/2025,Haka,KuPS,1.0,3.0
+17/05/2025,AC Oulu,Mariehamn,0.0,1.0
+17/05/2025,HJK,KTP,4.0,1.0
+17/05/2025,Inter Turku,Ilves,3.0,1.0
+17/05/2025,VPS,Jaro,0.0,0.0
+20/05/2025,HJK,SJK,4.0,2.0
+21/05/2025,Ilves,KuPS,3.0,0.0
+23/05/2025,KTP,Haka,0.0,0.0
+24/05/2025,Jaro,Gnistan,1.0,1.0
+24/05/2025,Ilves,AC Oulu,0.0,0.0
+24/05/2025,Mariehamn,HJK,0.0,4.0
+25/05/2025,KuPS,VPS,0.0,2.0
+25/05/2025,SJK,Inter Turku,0.0,1.0
+31/05/2025,KTP,Mariehamn,2.0,2.0
+31/05/2025,AC Oulu,SJK,2.0,2.0
+31/05/2025,Haka,VPS,2.0,1.0
+31/05/2025,HJK,KuPS,0.0,0.0
+01/06/2025,Gnistan,Ilves,0.0,2.0
+01/06/2025,Jaro,Inter Turku,0.0,1.0
+14/06/2025,Inter Turku,Haka,1.0,1.0
+14/06/2025,AC Oulu,HJK,0.0,4.0
+14/06/2025,Gnistan,KTP,2.0,1.0
+14/06/2025,KuPS,Ilves,0.0,3.0
+14/06/2025,Mariehamn,VPS,1.0,5.0
+14/06/2025,SJK,Jaro,3.0,1.0
+18/06/2025,Ilves,SJK,2.0,3.0
+18/06/2025,Mariehamn,KuPS,1.0,0.0
+18/06/2025,HJK,Haka,3.0,1.0
+18/06/2025,Jaro,AC Oulu,2.0,1.0
+18/06/2025,VPS,Gnistan,0.0,0.0
+19/06/2025,Inter Turku,KTP,5.0,0.0
+27/06/2025,Gnistan,Inter Turku,2.0,2.0
+27/06/2025,KuPS,HJK,3.0,0.0
+28/06/2025,SJK,Mariehamn,4.0,1.0
+28/06/2025,Haka,Ilves,0.0,4.0
+28/06/2025,KTP,Jaro,3.0,2.0
+28/06/2025,AC Oulu,VPS,2.0,1.0
+01/07/2025,KuPS,Gnistan,6.0,2.0
+02/07/2025,HJK,Jaro,2.0,3.0
+02/07/2025,Ilves,KTP,2.0,1.0
+02/07/2025,Inter Turku,Mariehamn,0.0,0.0
+02/07/2025,VPS,Haka,1.0,2.0
+04/07/2025,AC Oulu,KuPS,2.0,2.0
+05/07/2025,SJK,Ilves,1.0,1.0
+05/07/2025,VPS,HJK,0.0,2.0
+06/07/2025,Jaro,Mariehamn,1.0,1.0
+06/07/2025,Haka,Inter Turku,0.0,1.0
+07/07/2025,KTP,Gnistan,0.0,0.0
+12/07/2025,Inter Turku,Jaro,3.0,1.0
+13/07/2025,Gnistan,Haka,2.0,0.0
+13/07/2025,AC Oulu,KTP,3.0,2.0
+14/07/2025,Ilves,VPS,3.0,2.0
+18/07/2025,KTP,Inter Turku,2.0,2.0
+19/07/2025,VPS,KuPS,1.0,1.0
+20/07/2025,SJK,Gnistan,3.0,1.0
+20/07/2025,HJK,AC Oulu,3.0,1.0
+20/07/2025,Jaro,Ilves,0.0,1.0
+21/07/2025,Mariehamn,Haka,1.0,1.0
+25/07/2025,Jaro,VPS,2.0,2.0
+26/07/2025,Haka,KTP,2.0,3.0
+26/07/2025,Mariehamn,AC Oulu,0.0,1.0
+27/07/2025,Inter Turku,SJK,4.0,1.0
+28/07/2025,Gnistan,HJK,2.0,4.0
+01/08/2025,VPS,Mariehamn,1.0,1.0
+02/08/2025,KuPS,Haka,3.0,2.0
+02/08/2025,AC Oulu,Jaro,0.0,1.0
+03/08/2025,SJK,KTP,3.0,0.0
+04/08/2025,Ilves,Gnistan,2.0,2.0
+04/08/2025,HJK,Inter Turku,1.0,4.0
+08/08/2025,Inter Turku,AC Oulu,3.0,2.0
+09/08/2025,Jaro,Haka,2.0,1.0
+09/08/2025,KTP,KuPS,0.0,2.0
+09/08/2025,Mariehamn,Gnistan,2.0,5.0
+10/08/2025,VPS,SJK,1.0,2.0
+11/08/2025,HJK,Ilves,5.0,1.0
+15/08/2025,Gnistan,VPS,0.0,0.0
+16/08/2025,AC Oulu,Ilves,0.0,4.0
+16/08/2025,Mariehamn,KTP,3.0,0.0
+17/08/2025,Haka,HJK,1.0,2.0
+17/08/2025,KuPS,Inter Turku,2.0,1.0
+18/08/2025,Jaro,SJK,0.0,4.0
+22/08/2025,VPS,KTP,3.0,2.0
+23/08/2025,Ilves,Inter Turku,1.0,0.0
+24/08/2025,HJK,Mariehamn,8.0,2.0
+24/08/2025,Jaro,KuPS,1.0,3.0
+25/08/2025,Haka,SJK,2.0,3.0
+25/08/2025,Gnistan,AC Oulu,3.0,2.0
+31/08/2025,AC Oulu,Haka,3.0,2.0
+31/08/2025,Gnistan,Jaro,1.0,2.0
+31/08/2025,Ilves,Mariehamn,2.0,1.0
+31/08/2025,Inter Turku,VPS,2.0,1.0
+31/08/2025,KTP,HJK,1.0,4.0
+31/08/2025,SJK,KuPS,1.0,1.0
+13/09/2025,Mariehamn,Haka,1.0,1.0
+13/09/2025,Gnistan,Inter Turku,0.0,2.0
+13/09/2025,VPS,KTP,2.0,1.0
+13/09/2025,SJK,HJK,3.0,3.0
+14/09/2025,Jaro,AC Oulu,1.0,2.0
+14/09/2025,KuPS,Ilves,2.0,4.0
+19/09/2025,Haka,AC Oulu,0.0,1.0
+19/09/2025,KTP,Jaro,1.0,2.0
+21/09/2025,Mariehamn,VPS,2.0,1.0
+23/09/2025,Ilves,Gnistan,3.0,2.0
+23/09/2025,KuPS,SJK,3.0,2.0
+23/09/2025,Inter Turku,HJK,0.0,0.0
+26/09/2025,VPS,Haka,1.0,0.0
+27/09/2025,Gnistan,KuPS,0.0,4.0
+27/09/2025,AC Oulu,KTP,0.0,2.0
+27/09/2025,SJK,Inter Turku,2.0,1.0
+28/09/2025,Jaro,Mariehamn,2.0,3.0
+29/09/2025,HJK,Ilves,2.0,2.0
+03/10/2025,Jaro,Haka,2.0,1.0
+03/10/2025,HJK,Gnistan,2.0,3.0
+04/10/2025,AC Oulu,VPS,2.0,0.0
+04/10/2025,KTP,Mariehamn,1.0,1.0
+04/10/2025,SJK,Ilves,2.0,1.0
+05/10/2025,Inter Turku,KuPS,0.0,3.0
+16/10/2025,Ilves,KuPS,1.0,1.0
+18/10/2025,Haka,KTP,1.0,2.0
+18/10/2025,Mariehamn,AC Oulu,2.0,0.0
+18/10/2025,VPS,Jaro,1.0,3.0
+19/10/2025,Gnistan,SJK,3.0,4.0
+19/10/2025,Ilves,Inter Turku,1.0,2.0
+19/10/2025,KuPS,HJK,3.0,1.0
+22/10/2025,Inter Turku,Gnistan,2.0,1.0
+22/10/2025,HJK,SJK,3.0,4.0
+25/10/2025,Gnistan,Ilves,1.0,3.0
+26/10/2025,HJK,Inter Turku,1.0,1.0
+27/10/2025,SJK,KuPS,0.0,1.0
+30/10/2025,Inter Turku,SJK,2.0,2.0
+30/10/2025,KuPS,Gnistan,1.0,1.0
+30/10/2025,Ilves,HJK,3.0,1.0
+02/11/2025,KuPS,Inter Turku,3.0,2.0
+03/11/2025,Ilves,SJK,3.0,3.0
+03/11/2025,Gnistan,HJK,2.0,2.0
+09/11/2025,HJK,KuPS,0.0,2.0
+09/11/2025,Inter Turku,Ilves,2.0,0.0
+09/11/2025,SJK,Gnistan,3.0,0.0
+04/04/2026,Inter Turku,VPS,0.0,0.0
+04/04/2026,HJK,SJK,3.0,0.0
+04/04/2026,Ilves,KuPS,1.0,3.0
+04/04/2026,Jaro,Lahti,0.0,1.0
+04/04/2026,Mariehamn,TPS,1.0,1.0
+04/04/2026,Gnistan,AC Oulu,1.0,5.0
+10/04/2026,TPS,Lahti,2.0,1.0
+10/04/2026,SJK,Mariehamn,3.0,0.0
+10/04/2026,VPS,Jaro,0.0,0.0
+11/04/2026,KuPS,Gnistan,1.0,0.0
+11/04/2026,HJK,AC Oulu,0.0,1.0
+11/04/2026,Inter Turku,Ilves,2.0,1.0
+18/04/2026,Gnistan,HJK,0.0,3.0
+18/04/2026,Jaro,KuPS,1.0,1.0
+18/04/2026,AC Oulu,VPS,1.0,0.0
+18/04/2026,Lahti,Inter Turku,0.0,2.0
+18/04/2026,TPS,SJK,2.0,0.0
+18/04/2026,Mariehamn,Ilves,2.0,2.0
+22/04/2026,KuPS,AC Oulu,3.0,2.0
+24/04/2026,TPS,Gnistan,1.0,1.0
+24/04/2026,VPS,Ilves,3.0,2.0
+24/04/2026,SJK,Jaro,1.0,1.0
+25/04/2026,Lahti,AC Oulu,2.0,1.0
+25/04/2026,Inter Turku,Mariehamn,1.0,0.0
+26/04/2026,KuPS,HJK,1.0,1.0
+29/04/2026,Inter Turku,HJK,1.0,1.0
+02/05/2026,SJK,Ilves,1.0,1.0
+02/05/2026,Jaro,TPS,2.0,2.0
+02/05/2026,Mariehamn,VPS,0.0,1.0
+02/05/2026,AC Oulu,KuPS,2.0,0.0
+04/05/2026,HJK,Lahti,1.0,0.0
+05/05/2026,Gnistan,Inter Turku,2.0,0.0
+08/05/2026,Ilves,AC Oulu,1.0,0.0
+08/05/2026,TPS,HJK,1.0,0.0
+08/05/2026,KuPS,SJK,0.0,0.0
+09/05/2026,Inter Turku,Jaro,2.0,0.0
+09/05/2026,VPS,Gnistan,1.0,1.0
+10/05/2026,Lahti,Mariehamn,1.0,1.0
+16/05/2026,HJK,Ilves,2.0,2.0
+16/05/2026,Mariehamn,KuPS,1.0,1.0
+16/05/2026,SJK,Inter Turku,1.0,3.0
+16/05/2026,AC Oulu,TPS,1.0,0.0
+16/05/2026,Gnistan,Jaro,5.0,0.0
+18/05/2026,Lahti,VPS,1.0,1.0
+20/05/2026,Ilves,Inter Turku,1.0,3.0
+20/05/2026,KuPS,Jaro,3.0,0.0
+22/05/2026,VPS,HJK,2.0,1.0
+23/05/2026,Inter Turku,TPS,2.0,1.0
+23/05/2026,Ilves,Gnistan,2.0,0.0
+23/05/2026,Jaro,Mariehamn,3.0,0.0
+23/05/2026,KuPS,Lahti,2.0,1.0
+23/05/2026,SJK,AC Oulu,0.0,1.0
+30/05/2026,HJK,Mariehamn,1.0,0.0
+30/05/2026,Gnistan,SJK,3.0,2.0
+30/05/2026,KuPS,Inter Turku,1.0,1.0
+30/05/2026,Lahti,Ilves,5.0,0.0
+30/05/2026,TPS,VPS,1.0,0.0
+31/05/2026,AC Oulu,Jaro,2.0,1.0
+13/06/2026,Ilves,TPS,1.0,0.0
+13/06/2026,Inter Turku,AC Oulu,0.0,0.0
+13/06/2026,Jaro,HJK,2.0,5.0
+13/06/2026,VPS,KuPS,1.0,1.0
+13/06/2026,Lahti,SJK,2.0,3.0
+13/06/2026,Mariehamn,Gnistan,0.0,3.0
+17/06/2026,HJK,Inter Turku,3.0,3.0
+17/06/2026,Ilves,Jaro,5.0,0.0
+17/06/2026,TPS,KuPS,1.0,2.0
+17/06/2026,Gnistan,Lahti,1.0,0.0
+17/06/2026,SJK,VPS,1.0,2.0
+18/06/2026,AC Oulu,Mariehamn,2.0,1.0
+23/06/2026,KuPS,Ilves,4.0,3.0
+23/06/2026,Lahti,TPS,0.0,0.0
+23/06/2026,VPS,AC Oulu,5.0,1.0
+23/06/2026,Inter Turku,SJK,1.0,1.0
+23/06/2026,Jaro,Gnistan,1.0,1.0
+23/06/2026,Mariehamn,HJK,0.0,4.0
+27/06/2026,Ilves,SJK,2.0,2.0
+27/06/2026,HJK,KuPS,0.0,4.0
+27/06/2026,Mariehamn,Inter Turku,0.0,2.0
+27/06/2026,Gnistan,VPS,1.0,1.0
+27/06/2026,TPS,Jaro,3.0,2.0
+27/06/2026,AC Oulu,Lahti,1.0,1.0
+04/07/2026,Lahti,Gnistan,1.0,0.0
+04/07/2026,Jaro,Ilves,2.0,1.0
+04/07/2026,SJK,TPS,3.0,1.0
+04/07/2026,VPS,Mariehamn,4.0,0.0
+10/07/2026,VPS,SJK,1.0,0.0
+11/07/2026,Lahti,HJK,2.0,0.0
+11/07/2026,Gnistan,Mariehamn,4.0,2.0
+11/07/2026,TPS,AC Oulu,3.0,0.0
+18/07/2026,HJK,VPS,2.0,1.0
+18/07/2026,AC Oulu,Gnistan,0.0,2.0
+18/07/2026,SJK,KuPS,0.0,2.0
+19/07/2026,Jaro,Inter Turku,0.0,0.0
+20/07/2026,TPS,Ilves,1.0,3.0
+20/07/2026,Mariehamn,Lahti,0.0,2.0
+24/07/2026,Jaro,SJK,2.0,1.0
+25/07/2026,Mariehamn,AC Oulu,1.0,1.0
+25/07/2026,KuPS,VPS,3.0,1.0
+26/07/2026,Ilves,Lahti,1.0,0.0
+26/07/2026,Inter Turku,Gnistan,1.0,2.0
+26/07/2026,HJK,TPS,1.0,0.0
+01/08/2026,TPS,Mariehamn,3.0,0.0
+01/08/2026,Lahti,Jaro,2.0,0.0
+01/08/2026,Gnistan,KuPS,0.0,1.0
+02/08/2026,VPS,Inter Turku,0.0,1.0
+02/08/2026,AC Oulu,Ilves,1.0,0.0
+03/08/2026,SJK,HJK,3.0,0.0
+07/08/2026,SJK,Gnistan,2.0,2.0
+08/08/2026,Jaro,VPS,1.0,3.0
+09/08/2026,KuPS,TPS,1.0,1.0
+09/08/2026,Inter Turku,Lahti,0.0,0.0
+09/08/2026,Ilves,Mariehamn,2.0,0.0
+09/08/2026,AC Oulu,HJK,0.0,1.0
+14/08/2026,VPS,TPS,1.0,3.0
+15/08/2026,Mariehamn,SJK,2.0,0.0
+16/08/2026,HJK,Jaro,3.0,0.0
+16/08/2026,AC Oulu,Inter Turku,2.0,3.0
+16/08/2026,Lahti,KuPS,1.0,2.0
+17/08/2026,Gnistan,Ilves,3.0,2.0
+21/08/2026,SJK,Lahti,1.0,2.0
+22/08/2026,Ilves,VPS,0.0,1.0
+22/08/2026,Jaro,AC Oulu,0.0,1.0
+23/08/2026,HJK,Gnistan,2.0,3.0
+23/08/2026,KuPS,Mariehamn,2.0,4.0
+23/08/2026,TPS,Inter Turku,0.0,0.0
+31/08/2026,AC Oulu,SJK,0.0,0.0
+31/08/2026,Gnistan,TPS,1.0,1.0
+31/08/2026,Ilves,HJK,1.0,2.0
+31/08/2026,Inter Turku,KuPS,1.0,0.0
+31/08/2026,Mariehamn,Jaro,2.0,0.0
+31/08/2026,VPS,Lahti,0.0,1.0
+08/09/2026,Ilves,Jaro,2.0,0.0
+08/09/2026,Lahti,Mariehamn,2.0,1.0
+08/09/2026,TPS,SJK,0.0,0.0
+08/09/2026,VPS,AC Oulu,1.0,0.0
+08/09/2026,Gnistan,KuPS,1.0,1.0
+09/09/2026,HJK,Inter Turku,2.0,1.0
+12/09/2026,Mariehamn,TPS,1.0,0.0
+12/09/2026,AC Oulu,Gnistan,1.0,2.0
+12/09/2026,Ilves,Lahti,3.0,1.0
+12/09/2026,Jaro,SJK,1.0,1.0
+13/09/2026,KuPS,HJK,0.0,0.0
+14/09/2026,Inter Turku,VPS,1.0,0.0
+18/09/2026,Lahti,Jaro,1.0,1.0
+18/09/2026,SJK,Mariehamn,2.0,1.0
+18/09/2026,AC Oulu,Inter Turku,0.0,1.0
+18/09/2026,Gnistan,HJK,1.0,1.0
+19/09/2026,TPS,Ilves,0.0,3.0
+19/09/2026,VPS,KuPS,0.0,2.0
+07/10/2026,Gnistan,Inter Turku,0.0,0.0
+08/10/2026,HJK,VPS,6.0,0.0
+08/10/2026,KuPS,AC Oulu,0.0,1.0
+09/10/2026,SJK,Lahti,1.0,0.0
+10/10/2026,TPS,Jaro,0.0,1.0
+10/10/2026,Mariehamn,Ilves,1.0,1.0
+11/10/2026,Inter Turku,KuPS,1.0,0.0
+12/10/2026,VPS,Gnistan,1.0,0.0
+12/10/2026,AC Oulu,HJK,3.0,4.0
+17/10/2026,Ilves,SJK,2.0,0.0
+17/10/2026,Jaro,Mariehamn,1.0,1.0
+17/10/2026,Lahti,TPS,5.0,1.0
+17/10/2026,HJK,Gnistan,4.0,0.0
+17/10/2026,Inter Turku,AC Oulu,1.0,2.0
+18/10/2026,KuPS,VPS,2.0,0.0
+21/10/2026,PK-35,Jaro,1.0,1.0
+24/10/2026,VPS,Inter Turku,0.0,1.0
+24/10/2026,Gnistan,AC Oulu,3.0,4.0
+25/10/2026,Jaro,PK-35,1.0,0.0
+25/10/2026,HJK,KuPS,2.0,2.0
+28/10/2026,AC Oulu,VPS,0.0,0.0
+29/10/2026,Inter Turku,HJK,2.0,4.0
+29/10/2026,KuPS,Gnistan,1.0,1.0
+01/11/2026,AC Oulu,KuPS,2.0,0.0
+02/11/2026,Inter Turku,Gnistan,4.0,3.0
+02/11/2026,VPS,HJK,0.0,4.0
+08/11/2026,Gnistan,VPS,5.0,1.0
+08/11/2026,HJK,AC Oulu,3.0,3.0
+08/11/2026,KuPS,Inter Turku,0.0,2.0

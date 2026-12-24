@@ -1,0 +1,363 @@
+Date,home,away,hg,ag
+16/11/2024,Bray,Drogheda,1.0,3.0
+14/02/2025,Cork City,Galway,2.0,2.0
+14/02/2025,Shelbourne,Derry City,3.0,1.0
+14/02/2025,St. Patricks,Drogheda,0.0,0.0
+15/02/2025,Sligo Rovers,Waterford,2.0,3.0
+16/02/2025,Bohemians,Shamrock Rovers,1.0,0.0
+21/02/2025,Derry City,Bohemians,1.0,0.0
+21/02/2025,Drogheda,Sligo Rovers,3.0,0.0
+21/02/2025,Galway,St. Patricks,2.0,1.0
+21/02/2025,Waterford,Shelbourne,0.0,1.0
+28/02/2025,Cork City,Bohemians,2.0,1.0
+28/02/2025,Derry City,Waterford,1.0,2.0
+28/02/2025,Drogheda,Galway,1.0,1.0
+28/02/2025,Shelbourne,Shamrock Rovers,1.0,1.0
+28/02/2025,St. Patricks,Sligo Rovers,4.0,3.0
+03/03/2025,Bohemians,Drogheda,0.0,1.0
+03/03/2025,Galway,Shelbourne,1.0,1.0
+03/03/2025,Sligo Rovers,Shamrock Rovers,2.0,1.0
+03/03/2025,St. Patricks,Derry City,2.0,0.0
+03/03/2025,Waterford,Cork City,2.0,1.0
+07/03/2025,Cork City,Sligo Rovers,1.0,1.0
+07/03/2025,Derry City,Galway,1.0,1.0
+07/03/2025,Shamrock Rovers,St. Patricks,1.0,0.0
+07/03/2025,Shelbourne,Drogheda,0.0,1.0
+07/03/2025,Waterford,Bohemians,0.0,3.0
+14/03/2025,Drogheda,Shamrock Rovers,1.0,2.0
+14/03/2025,Galway,Waterford,1.0,0.0
+14/03/2025,Shelbourne,Cork City,1.0,1.0
+14/03/2025,St. Patricks,Bohemians,3.0,0.0
+15/03/2025,Sligo Rovers,Derry City,0.0,1.0
+28/03/2025,Bohemians,Galway,0.0,2.0
+28/03/2025,Cork City,Drogheda,1.0,1.0
+28/03/2025,Sligo Rovers,Shelbourne,1.0,2.0
+28/03/2025,Waterford,St. Patricks,1.0,2.0
+28/03/2025,Shamrock Rovers,Derry City,0.0,0.0
+04/04/2025,Bohemians,Sligo Rovers,4.0,2.0
+04/04/2025,Derry City,Cork City,2.0,1.0
+04/04/2025,Drogheda,Waterford,2.0,0.0
+04/04/2025,Galway,Shamrock Rovers,0.0,1.0
+04/04/2025,St. Patricks,Shelbourne,0.0,0.0
+11/04/2025,Cork City,St. Patricks,0.0,2.0
+11/04/2025,Derry City,Drogheda,1.0,3.0
+11/04/2025,Shelbourne,Bohemians,1.0,0.0
+11/04/2025,Shamrock Rovers,Waterford,2.0,0.0
+12/04/2025,Sligo Rovers,Galway,1.0,2.0
+14/04/2025,Shamrock Rovers,Cork City,4.0,1.0
+18/04/2025,Bohemians,Cork City,1.0,0.0
+18/04/2025,Drogheda,Shelbourne,2.0,2.0
+18/04/2025,Galway,Derry City,2.0,3.0
+18/04/2025,St. Patricks,Shamrock Rovers,2.0,2.0
+18/04/2025,Waterford,Sligo Rovers,0.0,4.0
+21/04/2025,Shamrock Rovers,Bohemians,2.0,3.0
+21/04/2025,Cork City,Waterford,2.0,1.0
+21/04/2025,Drogheda,St. Patricks,0.0,0.0
+21/04/2025,Shelbourne,Galway,2.0,2.0
+22/04/2025,Derry City,Sligo Rovers,3.0,0.0
+25/04/2025,Bohemians,St. Patricks,2.0,1.0
+25/04/2025,Galway,Drogheda,2.0,1.0
+25/04/2025,Shamrock Rovers,Shelbourne,2.0,2.0
+25/04/2025,Waterford,Derry City,2.0,1.0
+26/04/2025,Sligo Rovers,Cork City,1.0,1.0
+02/05/2025,Bohemians,Waterford,1.0,2.0
+02/05/2025,Cork City,Shamrock Rovers,1.0,1.0
+02/05/2025,Derry City,Shelbourne,2.0,0.0
+02/05/2025,Sligo Rovers,Drogheda,2.0,2.0
+02/05/2025,St. Patricks,Galway,2.0,0.0
+05/05/2025,Drogheda,Cork City,3.0,2.0
+05/05/2025,Galway,Bohemians,1.0,2.0
+05/05/2025,Shelbourne,Waterford,0.0,1.0
+05/05/2025,Shamrock Rovers,Sligo Rovers,2.0,0.0
+05/05/2025,Derry City,St. Patricks,1.0,0.0
+09/05/2025,Cork City,Derry City,1.0,2.0
+09/05/2025,Shamrock Rovers,Drogheda,3.0,0.0
+09/05/2025,Shelbourne,St. Patricks,2.0,1.0
+09/05/2025,Waterford,Galway,1.0,0.0
+10/05/2025,Sligo Rovers,Bohemians,0.0,1.0
+16/05/2025,Bohemians,Shelbourne,1.0,0.0
+16/05/2025,Drogheda,Derry City,1.0,1.0
+16/05/2025,Galway,Sligo Rovers,0.0,1.0
+16/05/2025,St. Patricks,Cork City,3.0,2.0
+16/05/2025,Waterford,Shamrock Rovers,1.0,3.0
+19/05/2025,Shelbourne,Drogheda,0.0,0.0
+19/05/2025,Shamrock Rovers,St. Patricks,4.0,0.0
+23/05/2025,Derry City,Shamrock Rovers,1.0,2.0
+23/05/2025,Drogheda,Bohemians,1.0,0.0
+23/05/2025,Galway,Cork City,2.0,1.0
+23/05/2025,Shelbourne,Sligo Rovers,3.0,2.0
+23/05/2025,St. Patricks,Waterford,2.0,2.0
+30/05/2025,Bohemians,Derry City,1.0,0.0
+30/05/2025,Cork City,Shelbourne,1.0,1.0
+30/05/2025,Sligo Rovers,St. Patricks,0.0,1.0
+30/05/2025,Waterford,Drogheda,2.0,2.0
+30/05/2025,Shamrock Rovers,Galway,0.0,0.0
+13/06/2025,Cork City,Bohemians,0.0,2.0
+13/06/2025,Derry City,Galway,1.0,1.0
+13/06/2025,Shelbourne,Shamrock Rovers,1.0,2.0
+13/06/2025,St. Patricks,Drogheda,0.0,0.0
+14/06/2025,Sligo Rovers,Waterford,1.0,0.0
+16/06/2025,Drogheda,Shamrock Rovers,1.0,2.0
+16/06/2025,St. Patricks,Shelbourne,0.0,1.0
+20/06/2025,Drogheda,Sligo Rovers,1.0,0.0
+20/06/2025,Galway,St. Patricks,3.0,1.0
+20/06/2025,Shamrock Rovers,Cork City,4.0,1.0
+20/06/2025,Shelbourne,Derry City,0.0,1.0
+20/06/2025,Waterford,Bohemians,2.0,1.0
+23/06/2025,Bohemians,Shamrock Rovers,2.0,0.0
+23/06/2025,Cork City,Drogheda,1.0,1.0
+23/06/2025,Sligo Rovers,Galway,2.0,1.0
+23/06/2025,St. Patricks,Derry City,0.0,1.0
+23/06/2025,Waterford,Shelbourne,2.0,2.0
+27/06/2025,Bohemians,Sligo Rovers,1.0,1.0
+27/06/2025,Cork City,St. Patricks,0.0,0.0
+27/06/2025,Derry City,Drogheda,3.0,0.0
+27/06/2025,Galway,Shelbourne,1.0,1.0
+27/06/2025,Shamrock Rovers,Waterford,1.0,0.0
+04/07/2025,Derry City,Waterford,7.0,2.0
+04/07/2025,Drogheda,Galway,1.0,0.0
+04/07/2025,Shelbourne,Cork City,3.0,1.0
+04/07/2025,St. Patricks,Bohemians,0.0,0.0
+05/07/2025,Sligo Rovers,Shamrock Rovers,2.0,2.0
+11/07/2025,Bohemians,Galway,3.0,0.0
+11/07/2025,Waterford,Cork City,2.0,0.0
+12/07/2025,Sligo Rovers,Derry City,2.0,0.0
+25/07/2025,Cork City,Sligo Rovers,2.0,3.0
+25/07/2025,Derry City,Bohemians,1.0,1.0
+25/07/2025,Galway,Waterford,2.0,4.0
+01/08/2025,Bohemians,Drogheda,0.0,1.0
+01/08/2025,Cork City,Galway,1.0,0.0
+02/08/2025,Sligo Rovers,Shelbourne,0.0,2.0
+03/08/2025,Waterford,St. Patricks,0.0,2.0
+03/08/2025,Shamrock Rovers,Derry City,2.0,0.0
+08/08/2025,Derry City,Cork City,0.0,0.0
+08/08/2025,Drogheda,Waterford,0.0,0.0
+09/08/2025,Shelbourne,Bohemians,2.0,2.0
+10/08/2025,Galway,Shamrock Rovers,0.0,0.0
+10/08/2025,St. Patricks,Sligo Rovers,3.0,0.0
+22/08/2025,Bohemians,Cork City,3.0,0.0
+22/08/2025,Drogheda,St. Patricks,0.0,1.0
+22/08/2025,Galway,Derry City,1.0,2.0
+22/08/2025,Waterford,Sligo Rovers,1.0,2.0
+29/08/2025,Cork City,Waterford,2.0,0.0
+29/08/2025,Derry City,St. Patricks,2.0,2.0
+30/08/2025,Sligo Rovers,Bohemians,0.0,0.0
+31/08/2025,Shamrock Rovers,Drogheda,2.0,1.0
+07/09/2025,Shelbourne,Galway,1.0,0.0
+12/09/2025,Bohemians,Derry City,3.0,4.0
+19/09/2025,Bohemians,Waterford,2.0,1.0
+19/09/2025,Cork City,Shamrock Rovers,1.0,1.0
+19/09/2025,Derry City,Shelbourne,1.0,1.0
+19/09/2025,Sligo Rovers,Drogheda,1.0,1.0
+19/09/2025,St. Patricks,Galway,1.0,1.0
+22/09/2025,Drogheda,Shelbourne,2.0,1.0
+22/09/2025,Galway,Sligo Rovers,0.0,1.0
+22/09/2025,St. Patricks,Cork City,4.0,0.0
+22/09/2025,Waterford,Shamrock Rovers,1.0,2.0
+26/09/2025,Drogheda,Derry City,1.0,1.0
+26/09/2025,Galway,Cork City,2.0,1.0
+26/09/2025,Shamrock Rovers,Bohemians,2.0,1.0
+26/09/2025,Shelbourne,Waterford,2.0,1.0
+27/09/2025,Sligo Rovers,St. Patricks,1.0,0.0
+05/10/2025,Derry City,Sligo Rovers,1.0,0.0
+05/10/2025,Waterford,Drogheda,2.0,0.0
+10/10/2025,Shamrock Rovers,Shelbourne,0.0,1.0
+13/10/2025,Cork City,Shelbourne,1.0,2.0
+17/10/2025,Drogheda,Cork City,1.0,0.0
+17/10/2025,Galway,Bohemians,2.0,0.0
+17/10/2025,Shelbourne,Sligo Rovers,3.0,1.0
+17/10/2025,St. Patricks,Shamrock Rovers,1.0,0.0
+17/10/2025,Waterford,Derry City,1.0,2.0
+20/10/2025,Bohemians,St. Patricks,0.0,0.0
+24/10/2025,Galway,Drogheda,1.0,1.0
+24/10/2025,St. Patricks,Waterford,1.0,1.0
+25/10/2025,Sligo Rovers,Cork City,1.0,1.0
+26/10/2025,Derry City,Shamrock Rovers,2.0,1.0
+26/10/2025,Bohemians,Shelbourne,2.0,3.0
+28/10/2025,Shamrock Rovers,Galway,1.0,0.0
+01/11/2025,Cork City,Derry City,0.0,1.0
+01/11/2025,Drogheda,Bohemians,1.0,4.0
+01/11/2025,Shamrock Rovers,Sligo Rovers,1.0,2.0
+01/11/2025,Shelbourne,St. Patricks,0.0,0.0
+01/11/2025,Waterford,Galway,1.0,1.0
+06/02/2026,Galway,Drogheda,0.0,1.0
+06/02/2026,Waterford,Shelbourne,1.0,1.0
+06/02/2026,Derry City,Sligo Rovers,2.0,1.0
+08/02/2026,Bohemians,St. Patricks,0.0,0.0
+13/02/2026,Derry City,Dundalk,2.0,2.0
+13/02/2026,Drogheda,Waterford,2.0,0.0
+14/02/2026,Sligo Rovers,Bohemians,0.0,4.0
+20/02/2026,Derry City,Bohemians,0.0,1.0
+20/02/2026,Shelbourne,Galway,1.0,1.0
+20/02/2026,Waterford,Sligo Rovers,0.0,0.0
+20/02/2026,Dundalk,Drogheda,1.0,1.0
+20/02/2026,Shamrock Rovers,St. Patricks,2.0,0.0
+23/02/2026,Shamrock Rovers,Dundalk,1.0,1.0
+27/02/2026,Derry City,Waterford,4.0,2.0
+27/02/2026,Drogheda,Shelbourne,1.0,2.0
+27/02/2026,Galway,Sligo Rovers,1.0,0.0
+27/02/2026,St. Patricks,Dundalk,4.0,0.0
+27/02/2026,Bohemians,Shamrock Rovers,3.0,2.0
+02/03/2026,St. Patricks,Galway,1.0,0.0
+06/03/2026,Galway,Dundalk,2.0,2.0
+06/03/2026,Waterford,Bohemians,0.0,1.0
+06/03/2026,Shamrock Rovers,Derry City,1.0,0.0
+06/03/2026,Shelbourne,St. Patricks,2.0,3.0
+07/03/2026,Sligo Rovers,Drogheda,2.0,1.0
+09/03/2026,Shelbourne,Shamrock Rovers,2.0,2.0
+13/03/2026,Bohemians,Galway,1.0,0.0
+13/03/2026,Derry City,Shelbourne,1.0,2.0
+13/03/2026,Dundalk,Waterford,5.0,0.0
+13/03/2026,St. Patricks,Drogheda,4.0,1.0
+13/03/2026,Sligo Rovers,Shamrock Rovers,0.0,2.0
+16/03/2026,Drogheda,Shamrock Rovers,0.0,0.0
+16/03/2026,Dundalk,Sligo Rovers,1.0,0.0
+16/03/2026,Shelbourne,Bohemians,0.0,0.0
+16/03/2026,St. Patricks,Derry City,0.0,0.0
+16/03/2026,Galway,Waterford,4.0,3.0
+20/03/2026,Derry City,Drogheda,2.0,2.0
+20/03/2026,Waterford,St. Patricks,0.0,2.0
+20/03/2026,Bohemians,Dundalk,1.0,1.0
+20/03/2026,Shamrock Rovers,Galway,2.0,0.0
+21/03/2026,Sligo Rovers,Shelbourne,0.0,1.0
+03/04/2026,Drogheda,Bohemians,0.0,0.0
+03/04/2026,Shelbourne,Dundalk,2.0,3.0
+03/04/2026,St. Patricks,Sligo Rovers,4.0,1.0
+03/04/2026,Waterford,Shamrock Rovers,1.0,1.0
+03/04/2026,Galway,Derry City,2.0,1.0
+06/04/2026,Bohemians,Waterford,1.0,1.0
+06/04/2026,Drogheda,Galway,2.0,3.0
+06/04/2026,Dundalk,St. Patricks,2.0,0.0
+06/04/2026,Shamrock Rovers,Shelbourne,3.0,2.0
+06/04/2026,Sligo Rovers,Derry City,0.0,0.0
+10/04/2026,Bohemians,Sligo Rovers,1.0,2.0
+10/04/2026,Dundalk,Derry City,2.0,2.0
+10/04/2026,St. Patricks,Shamrock Rovers,0.0,1.0
+17/04/2026,Drogheda,St. Patricks,1.0,3.0
+17/04/2026,Dundalk,Galway,2.0,1.0
+17/04/2026,Shelbourne,Derry City,1.0,2.0
+17/04/2026,Shamrock Rovers,Bohemians,2.0,1.0
+18/04/2026,Sligo Rovers,Waterford,2.0,0.0
+24/04/2026,Shelbourne,Drogheda,3.0,4.0
+24/04/2026,St. Patricks,Bohemians,3.0,1.0
+24/04/2026,Waterford,Galway,1.0,1.0
+24/04/2026,Derry City,Shamrock Rovers,1.0,0.0
+25/04/2026,Sligo Rovers,Dundalk,2.0,0.0
+01/05/2026,Drogheda,Sligo Rovers,1.0,0.0
+01/05/2026,Dundalk,Shelbourne,1.0,2.0
+01/05/2026,Galway,St. Patricks,2.0,2.0
+01/05/2026,Bohemians,Derry City,1.0,1.0
+01/05/2026,Shamrock Rovers,Waterford,1.0,0.0
+04/05/2026,Bohemians,Shelbourne,2.0,2.0
+04/05/2026,Derry City,Galway,1.0,1.0
+04/05/2026,Shamrock Rovers,Drogheda,4.0,1.0
+04/05/2026,Sligo Rovers,St. Patricks,1.0,1.0
+04/05/2026,Waterford,Dundalk,3.0,3.0
+08/05/2026,Drogheda,Derry City,1.0,0.0
+08/05/2026,Dundalk,Bohemians,1.0,3.0
+08/05/2026,Galway,Shamrock Rovers,1.0,3.0
+08/05/2026,Shelbourne,Sligo Rovers,0.0,0.0
+08/05/2026,St. Patricks,Waterford,4.0,1.0
+15/05/2026,Bohemians,Drogheda,2.0,1.0
+15/05/2026,St. Patricks,Shelbourne,0.0,1.0
+15/05/2026,Waterford,Derry City,2.0,2.0
+15/05/2026,Dundalk,Shamrock Rovers,1.0,0.0
+16/05/2026,Sligo Rovers,Galway,1.0,4.0
+18/05/2026,Waterford,Drogheda,2.0,1.0
+22/05/2026,Derry City,St. Patricks,0.0,0.0
+22/05/2026,Galway,Bohemians,2.0,4.0
+22/05/2026,Shelbourne,Waterford,2.0,1.0
+22/05/2026,Drogheda,Dundalk,1.0,1.0
+22/05/2026,Shamrock Rovers,Sligo Rovers,1.0,2.0
+25/05/2026,Derry City,Shelbourne,0.0,0.0
+25/05/2026,Bohemians,Shamrock Rovers,1.0,2.0
+29/05/2026,Drogheda,Waterford,3.0,3.0
+29/05/2026,Dundalk,Derry City,2.0,1.0
+29/05/2026,Shelbourne,Galway,1.0,1.0
+29/05/2026,Sligo Rovers,Bohemians,1.0,3.0
+29/05/2026,Shamrock Rovers,St. Patricks,1.0,0.0
+12/06/2026,Derry City,Bohemians,4.0,1.0
+12/06/2026,Galway,Dundalk,0.0,1.0
+12/06/2026,St. Patricks,Drogheda,2.0,0.0
+12/06/2026,Waterford,Sligo Rovers,4.0,0.0
+12/06/2026,Shelbourne,Shamrock Rovers,2.0,1.0
+19/06/2026,Drogheda,Shelbourne,2.0,2.0
+19/06/2026,Galway,Derry City,2.0,1.0
+19/06/2026,St. Patricks,Sligo Rovers,2.0,0.0
+19/06/2026,Waterford,Shamrock Rovers,0.0,2.0
+19/06/2026,Bohemians,Dundalk,1.0,2.0
+22/06/2026,Shelbourne,Bohemians,0.0,3.0
+22/06/2026,Shamrock Rovers,Derry City,1.0,1.0
+26/06/2026,Shamrock Rovers,Galway,3.0,1.0
+26/06/2026,Derry City,Drogheda,2.0,0.0
+26/06/2026,Dundalk,Waterford,2.0,3.0
+26/06/2026,Bohemians,St. Patricks,2.0,0.0
+27/06/2026,Sligo Rovers,Shelbourne,2.0,2.0
+03/07/2026,Derry City,Waterford,2.0,4.0
+03/07/2026,Drogheda,Bohemians,0.0,2.0
+03/07/2026,Sligo Rovers,Shamrock Rovers,1.0,2.0
+03/07/2026,St. Patricks,Galway,3.0,0.0
+03/07/2026,Shelbourne,Dundalk,2.0,1.0
+10/07/2026,Dundalk,Drogheda,1.0,2.0
+10/07/2026,Waterford,St. Patricks,1.0,1.0
+11/07/2026,Galway,Sligo Rovers,3.0,2.0
+24/07/2026,St. Patricks,Dundalk,1.0,1.0
+25/07/2026,Galway,Waterford,0.0,0.0
+25/07/2026,Sligo Rovers,Drogheda,2.0,2.0
+31/07/2026,Dundalk,Sligo Rovers,1.0,1.0
+31/07/2026,Drogheda,Shamrock Rovers,0.0,0.0
+02/08/2026,Waterford,Shelbourne,1.0,0.0
+02/08/2026,St. Patricks,Derry City,1.0,1.0
+02/08/2026,Bohemians,Galway,1.0,1.0
+07/08/2026,Derry City,Sligo Rovers,2.0,0.0
+07/08/2026,Galway,Drogheda,0.0,0.0
+07/08/2026,Shamrock Rovers,Dundalk,3.0,2.0
+09/08/2026,Waterford,Bohemians,3.0,1.0
+09/08/2026,Shelbourne,St. Patricks,1.0,2.0
+21/08/2026,Bohemians,Derry City,5.0,3.0
+21/08/2026,Drogheda,St. Patricks,0.0,2.0
+21/08/2026,Dundalk,Galway,1.0,2.0
+21/08/2026,Sligo Rovers,Waterford,0.0,0.0
+28/08/2026,Bohemians,Sligo Rovers,3.0,0.0
+28/08/2026,Galway,Shelbourne,1.0,1.0
+28/08/2026,St. Patricks,Waterford,0.0,2.0
+28/08/2026,Drogheda,Dundalk,2.0,3.0
+30/08/2026,Derry City,Shamrock Rovers,3.0,3.0
+04/09/2026,Shamrock Rovers,Shelbourne,0.0,0.0
+11/09/2026,Drogheda,Sligo Rovers,2.0,0.0
+11/09/2026,Galway,Bohemians,2.0,3.0
+11/09/2026,Shelbourne,Derry City,0.0,1.0
+11/09/2026,Waterford,Dundalk,1.0,1.0
+11/09/2026,St. Patricks,Shamrock Rovers,2.0,0.0
+14/09/2026,Dundalk,St. Patricks,0.0,4.0
+14/09/2026,Shelbourne,Drogheda,1.0,2.0
+14/09/2026,Sligo Rovers,Galway,1.0,3.0
+14/09/2026,Waterford,Derry City,2.0,2.0
+18/09/2026,Derry City,Galway,1.0,0.0
+18/09/2026,Dundalk,Shelbourne,2.0,3.0
+18/09/2026,Bohemians,Drogheda,2.0,1.0
+18/09/2026,Shamrock Rovers,Waterford,3.0,2.0
+19/09/2026,Sligo Rovers,St. Patricks,0.0,1.0
+25/09/2026,Galway,Shelbourne,1.0,1.0
+02/10/2026,Dundalk,Bohemians,1.0,2.0
+08/10/2026,Shamrock Rovers,Drogheda,3.0,1.0
+09/10/2026,Shelbourne,Sligo Rovers,5.0,1.0
+12/10/2026,Shamrock Rovers,Bohemians,2.0,1.0
+16/10/2026,Bohemians,Waterford,2.0,1.0
+16/10/2026,Drogheda,Derry City,2.0,0.0
+16/10/2026,Galway,Shamrock Rovers,2.0,0.0
+16/10/2026,St. Patricks,Shelbourne,1.0,2.0
+17/10/2026,Sligo Rovers,Dundalk,1.0,1.0
+19/10/2026,Waterford,Galway,3.0,2.0
+19/10/2026,Derry City,St. Patricks,1.0,0.0
+23/10/2026,Bohemians,Shelbourne,0.0,1.0
+23/10/2026,Derry City,Dundalk,2.0,1.0
+23/10/2026,Galway,St. Patricks,0.0,0.0
+23/10/2026,Waterford,Drogheda,3.0,1.0
+23/10/2026,Shamrock Rovers,Sligo Rovers,4.0,0.0
+30/10/2026,Drogheda,Galway,2.0,0.0
+30/10/2026,Dundalk,Shamrock Rovers,3.0,1.0
+30/10/2026,Shelbourne,Waterford,2.0,3.0
+30/10/2026,Sligo Rovers,Derry City,2.0,2.0
+30/10/2026,St. Patricks,Bohemians,2.0,3.0
+07/11/2026,UC Dublin,Drogheda,2.0,1.0

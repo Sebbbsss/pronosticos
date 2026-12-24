@@ -1,0 +1,781 @@
+Date,home,away,hg,ag
+03/12/2024,Corinthians,Bahia,3.0,0.0
+04/12/2024,Vasco,Atletico-MG,2.0,0.0
+04/12/2024,Criciuma,Flamengo RJ,0.0,3.0
+04/12/2024,Sao Paulo,Juventude,1.0,2.0
+04/12/2024,Vitoria,Gremio,1.0,1.0
+05/12/2024,Atletico GO,Fortaleza,3.0,1.0
+05/12/2024,Cruzeiro,Palmeiras,1.0,2.0
+05/12/2024,Internacional,Botafogo RJ,0.0,1.0
+05/12/2024,Athletico-PR,Bragantino,1.0,2.0
+05/12/2024,Fluminense,Cuiaba,1.0,0.0
+08/12/2024,Atletico-MG,Athletico-PR,1.0,0.0
+08/12/2024,Bahia,Atletico GO,2.0,0.0
+08/12/2024,Botafogo RJ,Sao Paulo,2.0,1.0
+08/12/2024,Bragantino,Criciuma,5.0,1.0
+08/12/2024,Cuiaba,Vasco,1.0,2.0
+08/12/2024,Flamengo RJ,Vitoria,2.0,2.0
+08/12/2024,Fortaleza,Internacional,3.0,0.0
+08/12/2024,Gremio,Corinthians,0.0,3.0
+08/12/2024,Juventude,Cruzeiro,0.0,1.0
+08/12/2024,Palmeiras,Fluminense,0.0,1.0
+29/03/2025,Cruzeiro,Mirassol,2.0,1.0
+29/03/2025,Fortaleza,Fluminense,2.0,0.0
+29/03/2025,Gremio,Atletico-MG,2.0,1.0
+29/03/2025,Juventude,Vitoria,2.0,0.0
+29/03/2025,Sao Paulo,Sport Recife,0.0,0.0
+30/03/2025,Flamengo RJ,Internacional,1.0,1.0
+30/03/2025,Palmeiras,Botafogo RJ,0.0,0.0
+30/03/2025,Vasco,Santos,2.0,1.0
+31/03/2025,Bahia,Corinthians,1.0,1.0
+01/04/2025,Bragantino,Ceara,2.0,2.0
+05/04/2025,Ceara,Gremio,2.0,0.0
+05/04/2025,Corinthians,Vasco,3.0,0.0
+06/04/2025,Botafogo RJ,Juventude,2.0,0.0
+06/04/2025,Atletico-MG,Sao Paulo,0.0,0.0
+06/04/2025,Fluminense,Bragantino,2.0,1.0
+06/04/2025,Internacional,Cruzeiro,3.0,0.0
+06/04/2025,Mirassol,Fortaleza,1.0,1.0
+06/04/2025,Sport Recife,Palmeiras,1.0,2.0
+06/04/2025,Vitoria,Flamengo RJ,1.0,2.0
+07/04/2025,Santos,Bahia,2.0,2.0
+12/04/2025,Bragantino,Botafogo RJ,1.0,0.0
+12/04/2025,Juventude,Ceara,2.0,1.0
+12/04/2025,Palmeiras,Corinthians,2.0,0.0
+13/04/2025,Vasco,Sport Recife,3.0,1.0
+13/04/2025,Bahia,Mirassol,1.0,1.0
+13/04/2025,Gremio,Flamengo RJ,0.0,2.0
+13/04/2025,Sao Paulo,Cruzeiro,1.0,1.0
+13/04/2025,Fluminense,Santos,1.0,0.0
+14/04/2025,Fortaleza,Internacional,0.0,0.0
+14/04/2025,Atletico-MG,Vitoria,2.0,2.0
+16/04/2025,Ceara,Vasco,2.0,1.0
+16/04/2025,Botafogo RJ,Sao Paulo,2.0,2.0
+16/04/2025,Mirassol,Gremio,4.0,1.0
+16/04/2025,Sport Recife,Bragantino,0.0,1.0
+16/04/2025,Corinthians,Fluminense,0.0,2.0
+16/04/2025,Internacional,Palmeiras,0.0,1.0
+17/04/2025,Flamengo RJ,Juventude,6.0,0.0
+17/04/2025,Santos,Atletico-MG,2.0,0.0
+17/04/2025,Vitoria,Fortaleza,2.0,1.0
+18/04/2025,Cruzeiro,Bahia,3.0,0.0
+19/04/2025,Corinthians,Sport Recife,2.0,1.0
+19/04/2025,Vasco,Flamengo RJ,0.0,0.0
+20/04/2025,Gremio,Internacional,1.0,1.0
+20/04/2025,Juventude,Mirassol,2.0,2.0
+20/04/2025,Atletico-MG,Botafogo RJ,1.0,0.0
+20/04/2025,Sao Paulo,Santos,2.0,1.0
+20/04/2025,Fluminense,Vitoria,1.0,1.0
+20/04/2025,Fortaleza,Palmeiras,1.0,2.0
+21/04/2025,Bragantino,Cruzeiro,1.0,0.0
+22/04/2025,Bahia,Ceara,1.0,0.0
+26/04/2025,Internacional,Juventude,3.0,1.0
+26/04/2025,Ceara,Sao Paulo,1.0,1.0
+26/04/2025,Mirassol,Atletico-MG,2.0,2.0
+27/04/2025,Sport Recife,Fortaleza,0.0,0.0
+27/04/2025,Botafogo RJ,Fluminense,2.0,0.0
+27/04/2025,Flamengo RJ,Corinthians,4.0,0.0
+27/04/2025,Cruzeiro,Vasco,1.0,0.0
+27/04/2025,Palmeiras,Bahia,0.0,1.0
+27/04/2025,Vitoria,Gremio,1.0,1.0
+28/04/2025,Santos,Bragantino,1.0,2.0
+03/05/2025,Sao Paulo,Fortaleza,0.0,0.0
+03/05/2025,Ceara,Vitoria,1.0,0.0
+03/05/2025,Corinthians,Internacional,4.0,2.0
+03/05/2025,Fluminense,Sport Recife,2.0,1.0
+04/05/2025,Bahia,Botafogo RJ,1.0,0.0
+04/05/2025,Gremio,Santos,1.0,0.0
+04/05/2025,Vasco,Palmeiras,0.0,1.0
+04/05/2025,Cruzeiro,Flamengo RJ,2.0,1.0
+05/05/2025,Bragantino,Mirassol,1.0,0.0
+06/05/2025,Juventude,Atletico-MG,0.0,1.0
+10/05/2025,Fortaleza,Juventude,5.0,0.0
+10/05/2025,Gremio,Bragantino,1.0,1.0
+10/05/2025,Mirassol,Corinthians,2.0,1.0
+10/05/2025,Vitoria,Vasco,2.0,1.0
+11/05/2025,Flamengo RJ,Bahia,1.0,0.0
+11/05/2025,Sport Recife,Cruzeiro,0.0,4.0
+11/05/2025,Atletico-MG,Fluminense,3.0,2.0
+11/05/2025,Palmeiras,Sao Paulo,1.0,0.0
+12/05/2025,Botafogo RJ,Internacional,4.0,0.0
+13/05/2025,Santos,Ceara,0.0,0.0
+17/05/2025,Ceara,Sport Recife,2.0,0.0
+17/05/2025,Vasco,Fortaleza,3.0,0.0
+18/05/2025,Sao Paulo,Gremio,2.0,1.0
+18/05/2025,Bahia,Vitoria,2.0,1.0
+18/05/2025,Corinthians,Santos,1.0,0.0
+18/05/2025,Juventude,Fluminense,1.0,1.0
+18/05/2025,Bragantino,Palmeiras,1.0,2.0
+18/05/2025,Flamengo RJ,Botafogo RJ,0.0,0.0
+19/05/2025,Cruzeiro,Atletico-MG,0.0,0.0
+19/05/2025,Internacional,Mirassol,1.0,1.0
+24/05/2025,Fluminense,Vasco,2.0,1.0
+24/05/2025,Sao Paulo,Mirassol,0.0,2.0
+25/05/2025,Atletico-MG,Corinthians,0.0,0.0
+25/05/2025,Gremio,Bahia,1.0,0.0
+25/05/2025,Palmeiras,Flamengo RJ,0.0,2.0
+25/05/2025,Sport Recife,Internacional,1.0,1.0
+25/05/2025,Vitoria,Santos,0.0,1.0
+26/05/2025,Fortaleza,Cruzeiro,0.0,2.0
+27/05/2025,Bragantino,Juventude,1.0,0.0
+31/05/2025,Bahia,Sao Paulo,2.0,1.0
+01/06/2025,Vasco,Bragantino,0.0,2.0
+01/06/2025,Mirassol,Sport Recife,1.0,0.0
+01/06/2025,Juventude,Gremio,0.0,2.0
+01/06/2025,Santos,Botafogo RJ,0.0,1.0
+01/06/2025,Ceara,Atletico-MG,0.0,1.0
+01/06/2025,Corinthians,Vitoria,0.0,0.0
+01/06/2025,Flamengo RJ,Fortaleza,5.0,0.0
+01/06/2025,Cruzeiro,Palmeiras,2.0,1.0
+02/06/2025,Internacional,Fluminense,0.0,2.0
+05/06/2025,Botafogo RJ,Ceara,3.0,2.0
+12/06/2025,Bragantino,Bahia,0.0,3.0
+12/06/2025,Vitoria,Cruzeiro,0.0,0.0
+12/06/2025,Fortaleza,Santos,2.0,3.0
+13/06/2025,Gremio,Corinthians,1.0,1.0
+13/06/2025,Atletico-MG,Internacional,2.0,0.0
+13/06/2025,Sao Paulo,Vasco,1.0,3.0
+12/07/2025,Flamengo RJ,Sao Paulo,2.0,0.0
+12/07/2025,Internacional,Vitoria,1.0,0.0
+12/07/2025,Vasco,Botafogo RJ,0.0,2.0
+13/07/2025,Bahia,Atletico-MG,2.0,1.0
+13/07/2025,Corinthians,Bragantino,1.0,2.0
+14/07/2025,Cruzeiro,Gremio,4.0,1.0
+14/07/2025,Fortaleza,Ceara,0.0,1.0
+15/07/2025,Juventude,Sport Recife,2.0,0.0
+16/07/2025,Palmeiras,Mirassol,1.0,1.0
+16/07/2025,Ceara,Corinthians,0.0,1.0
+17/07/2025,Santos,Flamengo RJ,1.0,0.0
+17/07/2025,Botafogo RJ,Vitoria,0.0,0.0
+17/07/2025,Bragantino,Sao Paulo,2.0,2.0
+17/07/2025,Fluminense,Cruzeiro,0.0,2.0
+19/07/2025,Fortaleza,Bahia,1.0,1.0
+19/07/2025,Vasco,Gremio,1.0,1.0
+19/07/2025,Mirassol,Santos,3.0,0.0
+20/07/2025,Sao Paulo,Corinthians,2.0,0.0
+20/07/2025,Internacional,Ceara,1.0,0.0
+20/07/2025,Cruzeiro,Juventude,4.0,0.0
+20/07/2025,Vitoria,Bragantino,1.0,0.0
+20/07/2025,Palmeiras,Atletico-MG,3.0,2.0
+20/07/2025,Sport Recife,Botafogo RJ,0.0,1.0
+20/07/2025,Flamengo RJ,Fluminense,1.0,0.0
+23/07/2025,Ceara,Mirassol,0.0,2.0
+23/07/2025,Fluminense,Palmeiras,1.0,2.0
+23/07/2025,Corinthians,Cruzeiro,0.0,0.0
+24/07/2025,Bragantino,Flamengo RJ,1.0,2.0
+24/07/2025,Santos,Internacional,1.0,2.0
+24/07/2025,Vitoria,Sport Recife,2.0,2.0
+24/07/2025,Juventude,Sao Paulo,0.0,1.0
+26/07/2025,Botafogo RJ,Corinthians,1.0,1.0
+26/07/2025,Fortaleza,Bragantino,3.0,1.0
+26/07/2025,Mirassol,Vitoria,1.0,1.0
+26/07/2025,Sport Recife,Santos,2.0,2.0
+27/07/2025,Palmeiras,Gremio,1.0,0.0
+27/07/2025,Cruzeiro,Ceara,1.0,2.0
+27/07/2025,Sao Paulo,Fluminense,3.0,1.0
+27/07/2025,Bahia,Juventude,3.0,0.0
+27/07/2025,Internacional,Vasco,1.0,1.0
+28/07/2025,Flamengo RJ,Atletico-MG,1.0,0.0
+30/07/2025,Gremio,Fortaleza,2.0,1.0
+02/08/2025,Sport Recife,Bahia,0.0,0.0
+02/08/2025,Mirassol,Vasco,3.0,2.0
+03/08/2025,Fluminense,Gremio,1.0,0.0
+03/08/2025,Botafogo RJ,Cruzeiro,0.0,2.0
+03/08/2025,Corinthians,Fortaleza,1.0,1.0
+03/08/2025,Atletico-MG,Bragantino,2.0,1.0
+03/08/2025,Ceara,Flamengo RJ,1.0,1.0
+03/08/2025,Vitoria,Palmeiras,2.0,2.0
+04/08/2025,Internacional,Sao Paulo,1.0,2.0
+05/08/2025,Santos,Juventude,3.0,1.0
+09/08/2025,Bragantino,Internacional,1.0,3.0
+09/08/2025,Flamengo RJ,Mirassol,2.0,1.0
+09/08/2025,Sao Paulo,Vitoria,2.0,0.0
+10/08/2025,Fortaleza,Botafogo RJ,0.0,5.0
+10/08/2025,Bahia,Fluminense,3.0,3.0
+10/08/2025,Palmeiras,Ceara,2.0,1.0
+10/08/2025,Vasco,Atletico-MG,1.0,1.0
+10/08/2025,Cruzeiro,Santos,1.0,2.0
+11/08/2025,Gremio,Sport Recife,0.0,1.0
+12/08/2025,Juventude,Corinthians,2.0,1.0
+16/08/2025,Ceara,Bragantino,1.0,0.0
+16/08/2025,Fluminense,Fortaleza,2.0,1.0
+16/08/2025,Sport Recife,Sao Paulo,2.0,2.0
+16/08/2025,Vitoria,Juventude,2.0,2.0
+17/08/2025,Corinthians,Bahia,1.0,2.0
+17/08/2025,Atletico-MG,Gremio,1.0,3.0
+17/08/2025,Santos,Vasco,0.0,6.0
+17/08/2025,Internacional,Flamengo RJ,1.0,3.0
+18/08/2025,Botafogo RJ,Palmeiras,0.0,1.0
+19/08/2025,Mirassol,Cruzeiro,1.0,1.0
+20/08/2025,Juventude,Vasco,2.0,0.0
+23/08/2025,Bragantino,Fluminense,4.0,2.0
+23/08/2025,Cruzeiro,Internacional,2.0,1.0
+24/08/2025,Gremio,Ceara,0.0,0.0
+24/08/2025,Bahia,Santos,2.0,0.0
+24/08/2025,Vasco,Corinthians,2.0,3.0
+24/08/2025,Fortaleza,Mirassol,0.0,1.0
+24/08/2025,Juventude,Botafogo RJ,1.0,3.0
+25/08/2025,Sao Paulo,Atletico-MG,2.0,0.0
+25/08/2025,Palmeiras,Sport Recife,3.0,0.0
+26/08/2025,Flamengo RJ,Vitoria,8.0,0.0
+30/08/2025,Ceara,Juventude,0.0,1.0
+30/08/2025,Botafogo RJ,Bragantino,4.0,1.0
+31/08/2025,Cruzeiro,Sao Paulo,1.0,0.0
+31/08/2025,Flamengo RJ,Gremio,1.0,1.0
+31/08/2025,Santos,Fluminense,0.0,0.0
+31/08/2025,Corinthians,Palmeiras,1.0,1.0
+31/08/2025,Mirassol,Bahia,5.0,1.0
+31/08/2025,Vitoria,Atletico-MG,1.0,0.0
+01/09/2025,Internacional,Fortaleza,2.0,1.0
+01/09/2025,Sport Recife,Vasco,2.0,3.0
+13/09/2025,Fortaleza,Vitoria,2.0,0.0
+13/09/2025,Gremio,Mirassol,0.0,1.0
+13/09/2025,Palmeiras,Internacional,4.0,1.0
+14/09/2025,Fluminense,Corinthians,0.0,1.0
+14/09/2025,Bragantino,Sport Recife,1.0,1.0
+14/09/2025,Atletico-MG,Santos,1.0,1.0
+14/09/2025,Juventude,Flamengo RJ,0.0,2.0
+14/09/2025,Sao Paulo,Botafogo RJ,1.0,0.0
+15/09/2025,Vasco,Ceara,2.0,2.0
+16/09/2025,Bahia,Cruzeiro,1.0,2.0
+17/09/2025,Botafogo RJ,Mirassol,3.0,3.0
+20/09/2025,Vitoria,Fluminense,0.0,1.0
+20/09/2025,Botafogo RJ,Atletico-MG,1.0,0.0
+20/09/2025,Ceara,Bahia,1.0,1.0
+21/09/2025,Palmeiras,Fortaleza,4.0,1.0
+21/09/2025,Mirassol,Juventude,2.0,0.0
+21/09/2025,Flamengo RJ,Vasco,1.0,1.0
+21/09/2025,Internacional,Gremio,2.0,3.0
+21/09/2025,Sport Recife,Corinthians,1.0,0.0
+22/09/2025,Cruzeiro,Bragantino,2.0,1.0
+22/09/2025,Santos,Sao Paulo,1.0,0.0
+24/09/2025,Gremio,Botafogo RJ,1.0,1.0
+24/09/2025,Vasco,Bahia,3.0,1.0
+27/09/2025,Fortaleza,Sport Recife,1.0,0.0
+27/09/2025,Juventude,Internacional,1.0,1.0
+27/09/2025,Vasco,Cruzeiro,2.0,0.0
+28/09/2025,Atletico-MG,Mirassol,1.0,0.0
+28/09/2025,Gremio,Vitoria,3.0,1.0
+28/09/2025,Bahia,Palmeiras,1.0,0.0
+28/09/2025,Fluminense,Botafogo RJ,2.0,0.0
+28/09/2025,Bragantino,Santos,2.0,2.0
+29/09/2025,Corinthians,Flamengo RJ,1.0,2.0
+30/09/2025,Sao Paulo,Ceara,0.0,1.0
+01/10/2025,Atletico-MG,Juventude,0.0,0.0
+01/10/2025,Mirassol,Bragantino,1.0,1.0
+01/10/2025,Palmeiras,Vasco,3.0,0.0
+01/10/2025,Sport Recife,Fluminense,2.0,2.0
+01/10/2025,Internacional,Corinthians,1.0,1.0
+02/10/2025,Botafogo RJ,Bahia,2.0,1.0
+02/10/2025,Santos,Gremio,1.0,1.0
+02/10/2025,Vitoria,Ceara,1.0,0.0
+02/10/2025,Fortaleza,Sao Paulo,0.0,2.0
+03/10/2025,Flamengo RJ,Cruzeiro,0.0,0.0
+04/10/2025,Bragantino,Gremio,1.0,0.0
+04/10/2025,Fluminense,Atletico-MG,3.0,0.0
+04/10/2025,Internacional,Botafogo RJ,2.0,0.0
+05/10/2025,Corinthians,Mirassol,3.0,0.0
+05/10/2025,Sao Paulo,Palmeiras,2.0,3.0
+05/10/2025,Vasco,Vitoria,4.0,3.0
+05/10/2025,Bahia,Flamengo RJ,1.0,0.0
+05/10/2025,Juventude,Fortaleza,1.0,2.0
+06/10/2025,Ceara,Santos,3.0,0.0
+06/10/2025,Cruzeiro,Sport Recife,1.0,1.0
+08/10/2025,Atletico-MG,Sport Recife,3.0,1.0
+09/10/2025,Mirassol,Fluminense,2.0,1.0
+11/10/2025,Palmeiras,Juventude,4.0,1.0
+15/10/2025,Palmeiras,Bragantino,5.0,1.0
+15/10/2025,Botafogo RJ,Flamengo RJ,0.0,3.0
+16/10/2025,Mirassol,Internacional,3.0,1.0
+16/10/2025,Sport Recife,Ceara,1.0,1.0
+16/10/2025,Atletico-MG,Cruzeiro,1.0,1.0
+16/10/2025,Fortaleza,Vasco,0.0,2.0
+16/10/2025,Santos,Corinthians,3.0,1.0
+16/10/2025,Gremio,Sao Paulo,2.0,0.0
+17/10/2025,Fluminense,Juventude,1.0,0.0
+17/10/2025,Vitoria,Bahia,2.0,1.0
+18/10/2025,Corinthians,Atletico-MG,1.0,0.0
+19/10/2025,Cruzeiro,Fortaleza,1.0,0.0
+19/10/2025,Flamengo RJ,Palmeiras,3.0,2.0
+19/10/2025,Ceara,Botafogo RJ,0.0,2.0
+19/10/2025,Internacional,Sport Recife,2.0,0.0
+19/10/2025,Mirassol,Sao Paulo,3.0,0.0
+20/10/2025,Bahia,Gremio,4.0,0.0
+20/10/2025,Juventude,Bragantino,1.0,0.0
+20/10/2025,Vasco,Fluminense,2.0,0.0
+21/10/2025,Santos,Vitoria,0.0,1.0
+22/10/2025,Bahia,Internacional,1.0,0.0
+25/10/2025,Atletico-MG,Ceara,1.0,0.0
+25/10/2025,Vitoria,Corinthians,0.0,1.0
+25/10/2025,Fluminense,Internacional,1.0,0.0
+25/10/2025,Sport Recife,Mirassol,1.0,2.0
+25/10/2025,Fortaleza,Flamengo RJ,1.0,0.0
+26/10/2025,Sao Paulo,Bahia,2.0,0.0
+26/10/2025,Botafogo RJ,Santos,2.0,2.0
+26/10/2025,Gremio,Juventude,3.0,1.0
+26/10/2025,Bragantino,Vasco,0.0,3.0
+26/10/2025,Palmeiras,Cruzeiro,0.0,0.0
+29/10/2025,Fluminense,Ceara,1.0,0.0
+01/11/2025,Cruzeiro,Vitoria,3.0,1.0
+01/11/2025,Santos,Fortaleza,1.0,1.0
+01/11/2025,Mirassol,Botafogo RJ,0.0,0.0
+02/11/2025,Flamengo RJ,Sport Recife,3.0,0.0
+02/11/2025,Bahia,Bragantino,2.0,1.0
+02/11/2025,Ceara,Fluminense,2.0,0.0
+02/11/2025,Corinthians,Gremio,2.0,0.0
+02/11/2025,Internacional,Atletico-MG,0.0,0.0
+02/11/2025,Juventude,Palmeiras,0.0,2.0
+02/11/2025,Vasco,Sao Paulo,0.0,2.0
+05/11/2025,Bragantino,Corinthians,2.0,1.0
+05/11/2025,Sport Recife,Juventude,0.0,2.0
+05/11/2025,Vitoria,Internacional,1.0,0.0
+05/11/2025,Botafogo RJ,Vasco,3.0,0.0
+05/11/2025,Atletico-MG,Bahia,3.0,0.0
+05/11/2025,Gremio,Cruzeiro,0.0,1.0
+06/11/2025,Sao Paulo,Flamengo RJ,2.0,2.0
+06/11/2025,Fluminense,Mirassol,1.0,0.0
+06/11/2025,Ceara,Fortaleza,1.0,1.0
+07/11/2025,Palmeiras,Santos,2.0,0.0
+08/11/2025,Sport Recife,Atletico-MG,2.0,4.0
+08/11/2025,Vasco,Juventude,1.0,3.0
+08/11/2025,Internacional,Bahia,2.0,2.0
+09/11/2025,Sao Paulo,Bragantino,0.0,1.0
+09/11/2025,Corinthians,Ceara,0.0,1.0
+09/11/2025,Cruzeiro,Fluminense,0.0,0.0
+09/11/2025,Vitoria,Botafogo RJ,0.0,0.0
+09/11/2025,Flamengo RJ,Santos,3.0,2.0
+09/11/2025,Fortaleza,Gremio,2.0,2.0
+09/11/2025,Mirassol,Palmeiras,2.0,1.0
+12/11/2025,Atletico-MG,Fortaleza,3.0,3.0
+15/11/2025,Sport Recife,Flamengo RJ,1.0,5.0
+16/11/2025,Santos,Palmeiras,1.0,0.0
+16/11/2025,Bragantino,Atletico-MG,2.0,0.0
+18/11/2025,Botafogo RJ,Sport Recife,3.0,2.0
+19/11/2025,Palmeiras,Vitoria,0.0,0.0
+20/11/2025,Fluminense,Flamengo RJ,2.0,1.0
+20/11/2025,Gremio,Vasco,2.0,0.0
+20/11/2025,Santos,Mirassol,1.0,1.0
+20/11/2025,Juventude,Cruzeiro,3.0,3.0
+20/11/2025,Bahia,Fortaleza,2.0,3.0
+20/11/2025,Corinthians,Sao Paulo,3.0,1.0
+21/11/2025,Ceara,Internacional,1.0,2.0
+22/11/2025,Botafogo RJ,Gremio,3.0,2.0
+23/11/2025,Flamengo RJ,Bragantino,3.0,0.0
+23/11/2025,Palmeiras,Fluminense,0.0,0.0
+23/11/2025,Bahia,Vasco,1.0,0.0
+23/11/2025,Sao Paulo,Juventude,2.0,1.0
+23/11/2025,Sport Recife,Vitoria,1.0,3.0
+23/11/2025,Cruzeiro,Corinthians,3.0,0.0
+24/11/2025,Mirassol,Ceara,3.0,0.0
+25/11/2025,Internacional,Santos,1.0,1.0
+26/11/2025,Atletico-MG,Flamengo RJ,1.0,1.0
+26/11/2025,Gremio,Palmeiras,3.0,2.0
+26/11/2025,Bragantino,Fortaleza,0.0,1.0
+27/11/2025,Fluminense,Sao Paulo,6.0,0.0
+28/11/2025,Juventude,Bahia,1.0,1.0
+28/11/2025,Vasco,Internacional,5.0,1.0
+29/11/2025,Santos,Sport Recife,3.0,0.0
+29/11/2025,Vitoria,Mirassol,2.0,0.0
+30/11/2025,Ceara,Cruzeiro,1.0,1.0
+30/11/2025,Corinthians,Botafogo RJ,2.0,2.0
+30/11/2025,Fortaleza,Atletico-MG,1.0,0.0
+02/12/2025,Vasco,Mirassol,0.0,2.0
+03/12/2025,Gremio,Fluminense,1.0,2.0
+03/12/2025,Bragantino,Vitoria,4.0,0.0
+03/12/2025,Fortaleza,Corinthians,2.0,1.0
+03/12/2025,Juventude,Santos,0.0,3.0
+03/12/2025,Bahia,Sport Recife,2.0,0.0
+03/12/2025,Sao Paulo,Internacional,3.0,0.0
+04/12/2025,Atletico-MG,Palmeiras,0.0,3.0
+04/12/2025,Flamengo RJ,Ceara,1.0,0.0
+04/12/2025,Cruzeiro,Botafogo RJ,2.0,2.0
+06/12/2025,Mirassol,Flamengo RJ,3.0,3.0
+07/12/2025,Atletico-MG,Vasco,5.0,0.0
+07/12/2025,Botafogo RJ,Fortaleza,4.0,2.0
+07/12/2025,Ceara,Palmeiras,1.0,3.0
+07/12/2025,Corinthians,Juventude,1.0,1.0
+07/12/2025,Fluminense,Bahia,2.0,0.0
+07/12/2025,Internacional,Bragantino,3.0,1.0
+07/12/2025,Santos,Cruzeiro,3.0,0.0
+07/12/2025,Sport Recife,Gremio,0.0,4.0
+07/12/2025,Vitoria,Sao Paulo,1.0,0.0
+28/01/2026,Atletico-MG,Palmeiras,2.0,2.0
+28/01/2026,Coritiba,Bragantino,0.0,1.0
+28/01/2026,Internacional,Athletico-PR,0.0,1.0
+28/01/2026,Vitoria,Remo,2.0,0.0
+28/01/2026,Fluminense,Gremio,2.0,1.0
+28/01/2026,Chapecoense-SC,Santos,4.0,2.0
+28/01/2026,Corinthians,Bahia,1.0,2.0
+29/01/2026,Sao Paulo,Flamengo RJ,2.0,1.0
+29/01/2026,Mirassol,Vasco,2.0,1.0
+30/01/2026,Botafogo RJ,Cruzeiro,4.0,0.0
+04/02/2026,Bragantino,Atletico-MG,1.0,0.0
+04/02/2026,Flamengo RJ,Internacional,1.0,1.0
+04/02/2026,Remo,Mirassol,2.0,2.0
+04/02/2026,Santos,Sao Paulo,1.0,1.0
+05/02/2026,Gremio,Botafogo RJ,5.0,3.0
+05/02/2026,Palmeiras,Vitoria,5.0,1.0
+05/02/2026,Bahia,Fluminense,1.0,1.0
+05/02/2026,Vasco,Chapecoense-SC,1.0,1.0
+06/02/2026,Cruzeiro,Coritiba,1.0,2.0
+11/02/2026,Vitoria,Flamengo RJ,1.0,2.0
+11/02/2026,Chapecoense-SC,Coritiba,3.0,3.0
+11/02/2026,Mirassol,Cruzeiro,2.0,2.0
+11/02/2026,Atletico-MG,Remo,3.0,3.0
+12/02/2026,Sao Paulo,Gremio,2.0,0.0
+12/02/2026,Vasco,Bahia,0.0,1.0
+12/02/2026,Athletico-PR,Santos,2.0,1.0
+12/02/2026,Fluminense,Botafogo RJ,1.0,0.0
+12/02/2026,Corinthians,Bragantino,2.0,0.0
+13/02/2026,Internacional,Palmeiras,1.0,3.0
+19/02/2026,Athletico-PR,Corinthians,0.0,1.0
+25/02/2026,Bragantino,Athletico-PR,1.0,1.0
+25/02/2026,Remo,Internacional,1.0,1.0
+25/02/2026,Coritiba,Sao Paulo,0.0,1.0
+25/02/2026,Cruzeiro,Corinthians,1.0,1.0
+26/02/2026,Gremio,Atletico-MG,2.0,1.0
+26/02/2026,Palmeiras,Fluminense,2.0,1.0
+26/02/2026,Santos,Vasco,2.0,1.0
+11/03/2026,Mirassol,Santos,2.0,2.0
+11/03/2026,Atletico-MG,Internacional,1.0,0.0
+11/03/2026,Bahia,Vitoria,1.0,1.0
+12/03/2026,Corinthians,Coritiba,0.0,2.0
+12/03/2026,Flamengo RJ,Cruzeiro,2.0,0.0
+12/03/2026,Remo,Fluminense,0.0,2.0
+12/03/2026,Vasco,Palmeiras,2.0,1.0
+12/03/2026,Sao Paulo,Chapecoense-SC,2.0,0.0
+13/03/2026,Gremio,Bragantino,1.0,1.0
+14/03/2026,Vitoria,Atletico-MG,2.0,0.0
+14/03/2026,Botafogo RJ,Flamengo RJ,0.0,3.0
+15/03/2026,Fluminense,Athletico-PR,3.0,2.0
+15/03/2026,Internacional,Bahia,0.0,1.0
+15/03/2026,Santos,Corinthians,1.0,1.0
+15/03/2026,Coritiba,Remo,1.0,0.0
+15/03/2026,Palmeiras,Mirassol,1.0,0.0
+15/03/2026,Bragantino,Sao Paulo,1.0,2.0
+15/03/2026,Cruzeiro,Vasco,3.0,3.0
+16/03/2026,Chapecoense-SC,Gremio,1.0,1.0
+18/03/2026,Bahia,Bragantino,2.0,0.0
+18/03/2026,Palmeiras,Botafogo RJ,2.0,1.0
+18/03/2026,Athletico-PR,Cruzeiro,2.0,1.0
+18/03/2026,Atletico-MG,Sao Paulo,1.0,0.0
+18/03/2026,Mirassol,Coritiba,0.0,1.0
+19/03/2026,Santos,Internacional,1.0,2.0
+19/03/2026,Vasco,Fluminense,3.0,2.0
+19/03/2026,Gremio,Vitoria,2.0,0.0
+19/03/2026,Flamengo RJ,Remo,3.0,0.0
+20/03/2026,Chapecoense-SC,Corinthians,0.0,0.0
+21/03/2026,Bragantino,Botafogo RJ,1.0,2.0
+21/03/2026,Fluminense,Atletico-MG,1.0,0.0
+22/03/2026,Sao Paulo,Palmeiras,0.0,1.0
+22/03/2026,Athletico-PR,Coritiba,2.0,0.0
+22/03/2026,Cruzeiro,Santos,0.0,0.0
+22/03/2026,Remo,Bahia,4.0,1.0
+22/03/2026,Vasco,Gremio,2.0,1.0
+22/03/2026,Internacional,Chapecoense-SC,2.0,0.0
+22/03/2026,Vitoria,Mirassol,1.0,0.0
+22/03/2026,Corinthians,Flamengo RJ,1.0,1.0
+29/03/2026,Athletico-PR,Botafogo RJ,4.0,1.0
+01/04/2026,Botafogo RJ,Mirassol,3.0,2.0
+01/04/2026,Internacional,Sao Paulo,1.0,1.0
+02/04/2026,Bahia,Athletico-PR,3.0,0.0
+02/04/2026,Cruzeiro,Vitoria,3.0,0.0
+02/04/2026,Coritiba,Vasco,1.0,1.0
+02/04/2026,Fluminense,Corinthians,3.0,1.0
+02/04/2026,Chapecoense-SC,Atletico-MG,0.0,4.0
+02/04/2026,Santos,Remo,2.0,0.0
+03/04/2026,Bragantino,Flamengo RJ,3.0,0.0
+03/04/2026,Palmeiras,Gremio,2.0,1.0
+04/04/2026,Sao Paulo,Cruzeiro,4.0,1.0
+05/04/2026,Coritiba,Fluminense,1.0,1.0
+05/04/2026,Vasco,Botafogo RJ,1.0,2.0
+05/04/2026,Chapecoense-SC,Vitoria,1.0,1.0
+05/04/2026,Atletico-MG,Athletico-PR,2.0,1.0
+05/04/2026,Flamengo RJ,Santos,3.0,1.0
+05/04/2026,Bahia,Palmeiras,1.0,2.0
+05/04/2026,Corinthians,Internacional,0.0,1.0
+06/04/2026,Mirassol,Bragantino,0.0,1.0
+06/04/2026,Gremio,Remo,0.0,0.0
+11/04/2026,Remo,Vasco,1.0,1.0
+11/04/2026,Vitoria,Sao Paulo,2.0,0.0
+11/04/2026,Mirassol,Bahia,1.0,2.0
+12/04/2026,Santos,Atletico-MG,1.0,0.0
+12/04/2026,Internacional,Gremio,0.0,0.0
+12/04/2026,Athletico-PR,Chapecoense-SC,2.0,0.0
+12/04/2026,Botafogo RJ,Coritiba,2.0,2.0
+12/04/2026,Fluminense,Flamengo RJ,1.0,2.0
+12/04/2026,Corinthians,Palmeiras,0.0,0.0
+12/04/2026,Cruzeiro,Bragantino,2.0,1.0
+18/04/2026,Chapecoense-SC,Botafogo RJ,1.0,4.0
+18/04/2026,Vasco,Sao Paulo,2.0,1.0
+19/04/2026,Vitoria,Corinthians,0.0,0.0
+19/04/2026,Cruzeiro,Gremio,2.0,0.0
+19/04/2026,Internacional,Mirassol,1.0,2.0
+19/04/2026,Coritiba,Atletico-MG,2.0,0.0
+19/04/2026,Santos,Fluminense,2.0,3.0
+19/04/2026,Bragantino,Remo,4.0,2.0
+19/04/2026,Palmeiras,Athletico-PR,1.0,0.0
+19/04/2026,Flamengo RJ,Bahia,2.0,0.0
+25/04/2026,Bahia,Santos,2.0,2.0
+25/04/2026,Botafogo RJ,Internacional,2.0,2.0
+25/04/2026,Remo,Cruzeiro,0.0,1.0
+26/04/2026,Sao Paulo,Mirassol,1.0,0.0
+26/04/2026,Corinthians,Vasco,1.0,0.0
+26/04/2026,Gremio,Coritiba,1.0,0.0
+26/04/2026,Athletico-PR,Vitoria,3.0,1.0
+26/04/2026,Bragantino,Palmeiras,0.0,1.0
+27/04/2026,Atletico-MG,Flamengo RJ,0.0,4.0
+27/04/2026,Fluminense,Chapecoense-SC,2.0,1.0
+02/05/2026,Botafogo RJ,Remo,1.0,2.0
+02/05/2026,Palmeiras,Santos,1.0,1.0
+02/05/2026,Vitoria,Coritiba,4.0,1.0
+03/05/2026,Athletico-PR,Gremio,0.0,0.0
+03/05/2026,Cruzeiro,Atletico-MG,1.0,3.0
+03/05/2026,Flamengo RJ,Vasco,2.0,2.0
+03/05/2026,Sao Paulo,Bahia,2.0,2.0
+03/05/2026,Chapecoense-SC,Bragantino,1.0,2.0
+03/05/2026,Internacional,Fluminense,2.0,0.0
+04/05/2026,Mirassol,Corinthians,2.0,1.0
+09/05/2026,Coritiba,Internacional,2.0,2.0
+09/05/2026,Fluminense,Vitoria,2.0,2.0
+10/05/2026,Bahia,Cruzeiro,1.0,2.0
+10/05/2026,Atletico-MG,Botafogo RJ,1.0,1.0
+10/05/2026,Remo,Palmeiras,1.0,1.0
+10/05/2026,Corinthians,Sao Paulo,3.0,2.0
+10/05/2026,Mirassol,Chapecoense-SC,1.0,1.0
+10/05/2026,Santos,Bragantino,2.0,0.0
+10/05/2026,Gremio,Flamengo RJ,0.0,1.0
+11/05/2026,Vasco,Athletico-PR,1.0,0.0
+16/05/2026,Atletico-MG,Mirassol,3.0,1.0
+16/05/2026,Internacional,Vasco,4.0,1.0
+16/05/2026,Fluminense,Sao Paulo,2.0,1.0
+17/05/2026,Palmeiras,Cruzeiro,1.0,1.0
+17/05/2026,Santos,Coritiba,0.0,3.0
+17/05/2026,Bahia,Gremio,1.0,1.0
+17/05/2026,Botafogo RJ,Corinthians,3.0,1.0
+17/05/2026,Bragantino,Vitoria,2.0,0.0
+17/05/2026,Chapecoense-SC,Remo,2.0,3.0
+17/05/2026,Athletico-PR,Flamengo RJ,1.0,1.0
+23/05/2026,Sao Paulo,Botafogo RJ,1.0,1.0
+23/05/2026,Vitoria,Internacional,2.0,0.0
+23/05/2026,Gremio,Santos,3.0,2.0
+23/05/2026,Mirassol,Fluminense,1.0,0.0
+24/05/2026,Flamengo RJ,Palmeiras,0.0,3.0
+24/05/2026,Cruzeiro,Chapecoense-SC,2.0,1.0
+24/05/2026,Remo,Athletico-PR,1.0,2.0
+24/05/2026,Corinthians,Atletico-MG,1.0,0.0
+25/05/2026,Vasco,Bragantino,0.0,3.0
+26/05/2026,Coritiba,Bahia,3.0,2.0
+30/05/2026,Athletico-PR,Mirassol,1.0,0.0
+30/05/2026,Flamengo RJ,Coritiba,3.0,0.0
+30/05/2026,Bahia,Botafogo RJ,2.0,1.0
+30/05/2026,Gremio,Corinthians,1.0,3.0
+31/05/2026,Santos,Vitoria,3.0,1.0
+31/05/2026,Bragantino,Internacional,3.0,1.0
+31/05/2026,Palmeiras,Chapecoense-SC,1.0,0.0
+31/05/2026,Vasco,Atletico-MG,0.0,1.0
+01/06/2026,Cruzeiro,Fluminense,1.0,1.0
+01/06/2026,Remo,Sao Paulo,1.0,0.0
+16/07/2026,Botafogo RJ,Santos,2.0,1.0
+16/07/2026,Vitoria,Vasco,1.0,0.0
+17/07/2026,Bahia,Chapecoense-SC,2.0,0.0
+18/07/2026,Fluminense,Bragantino,1.0,1.0
+18/07/2026,Mirassol,Gremio,2.0,1.0
+21/07/2026,Atletico-MG,Bahia,1.0,1.0
+22/07/2026,Coritiba,Palmeiras,1.0,3.0
+23/07/2026,Chapecoense-SC,Flamengo RJ,0.0,4.0
+23/07/2026,Internacional,Cruzeiro,1.0,2.0
+23/07/2026,Sao Paulo,Athletico-PR,1.0,2.0
+23/07/2026,Botafogo RJ,Vitoria,0.0,0.0
+23/07/2026,Corinthians,Remo,3.0,0.0
+25/07/2026,Athletico-PR,Internacional,2.0,0.0
+25/07/2026,Santos,Chapecoense-SC,2.0,2.0
+26/07/2026,Vasco,Mirassol,1.0,1.0
+26/07/2026,Bahia,Corinthians,1.0,1.0
+26/07/2026,Cruzeiro,Botafogo RJ,0.0,1.0
+26/07/2026,Bragantino,Coritiba,0.0,0.0
+26/07/2026,Flamengo RJ,Sao Paulo,1.0,1.0
+26/07/2026,Gremio,Fluminense,1.0,1.0
+26/07/2026,Palmeiras,Atletico-MG,1.0,2.0
+26/07/2026,Remo,Vitoria,2.0,0.0
+29/07/2026,Internacional,Flamengo RJ,1.0,1.0
+29/07/2026,Mirassol,Remo,2.0,1.0
+30/07/2026,Fluminense,Bahia,0.0,0.0
+30/07/2026,Vitoria,Palmeiras,0.0,4.0
+30/07/2026,Corinthians,Athletico-PR,0.0,0.0
+31/07/2026,Coritiba,Cruzeiro,0.0,1.0
+08/08/2026,Gremio,Sao Paulo,2.0,1.0
+08/08/2026,Remo,Atletico-MG,2.0,2.0
+09/08/2026,Coritiba,Chapecoense-SC,2.0,1.0
+09/08/2026,Botafogo RJ,Fluminense,1.0,1.0
+09/08/2026,Cruzeiro,Mirassol,3.0,1.0
+09/08/2026,Bahia,Vasco,0.0,0.0
+09/08/2026,Palmeiras,Internacional,0.0,0.0
+09/08/2026,Bragantino,Corinthians,0.0,2.0
+09/08/2026,Santos,Athletico-PR,0.0,2.0
+09/08/2026,Flamengo RJ,Vitoria,2.0,0.0
+15/08/2026,Fluminense,Palmeiras,3.0,2.0
+15/08/2026,Athletico-PR,Bragantino,1.0,1.0
+16/08/2026,Sao Paulo,Coritiba,1.0,1.0
+16/08/2026,Chapecoense-SC,Bahia,3.0,3.0
+16/08/2026,Atletico-MG,Gremio,3.0,0.0
+16/08/2026,Vasco,Santos,0.0,3.0
+16/08/2026,Mirassol,Flamengo RJ,1.0,5.0
+16/08/2026,Vitoria,Botafogo RJ,1.0,0.0
+16/08/2026,Corinthians,Cruzeiro,1.0,2.0
+18/08/2026,Internacional,Remo,1.0,1.0
+22/08/2026,Fluminense,Remo,2.0,1.0
+22/08/2026,Internacional,Atletico-MG,0.0,0.0
+23/08/2026,Cruzeiro,Flamengo RJ,2.0,1.0
+23/08/2026,Bragantino,Gremio,1.0,0.0
+23/08/2026,Palmeiras,Vasco,4.0,1.0
+23/08/2026,Vitoria,Bahia,0.0,2.0
+23/08/2026,Chapecoense-SC,Sao Paulo,1.0,0.0
+23/08/2026,Santos,Mirassol,1.0,1.0
+23/08/2026,Coritiba,Corinthians,2.0,1.0
+25/08/2026,Botafogo RJ,Athletico-PR,2.0,3.0
+29/08/2026,Atletico-MG,Vitoria,2.0,1.0
+30/08/2026,Sao Paulo,Bragantino,2.0,1.0
+30/08/2026,Vasco,Cruzeiro,3.0,1.0
+30/08/2026,Athletico-PR,Fluminense,3.0,3.0
+30/08/2026,Corinthians,Santos,0.0,1.0
+30/08/2026,Flamengo RJ,Botafogo RJ,3.0,0.0
+30/08/2026,Gremio,Chapecoense-SC,3.0,1.0
+30/08/2026,Mirassol,Palmeiras,1.0,1.0
+30/08/2026,Bahia,Internacional,3.0,2.0
+01/09/2026,Remo,Coritiba,2.0,3.0
+02/09/2026,Flamengo RJ,Mirassol,2.0,0.0
+05/09/2026,Bragantino,Bahia,2.0,3.0
+05/09/2026,Sao Paulo,Atletico-MG,2.0,0.0
+06/09/2026,Fluminense,Vasco,1.0,0.0
+06/09/2026,Coritiba,Mirassol,1.0,2.0
+06/09/2026,Cruzeiro,Athletico-PR,3.0,1.0
+06/09/2026,Internacional,Santos,2.0,3.0
+06/09/2026,Remo,Flamengo RJ,0.0,1.0
+06/09/2026,Botafogo RJ,Palmeiras,0.0,0.0
+06/09/2026,Corinthians,Chapecoense-SC,1.0,2.0
+08/09/2026,Vitoria,Gremio,1.0,0.0
+12/09/2026,Coritiba,Athletico-PR,3.0,3.0
+12/09/2026,Atletico-MG,Fluminense,3.0,1.0
+12/09/2026,Gremio,Vasco,1.0,2.0
+12/09/2026,Chapecoense-SC,Internacional,1.0,2.0
+12/09/2026,Palmeiras,Sao Paulo,2.0,0.0
+13/09/2026,Botafogo RJ,Bragantino,1.0,1.0
+13/09/2026,Santos,Cruzeiro,2.0,1.0
+13/09/2026,Mirassol,Vitoria,2.0,2.0
+13/09/2026,Flamengo RJ,Corinthians,2.0,1.0
+15/09/2026,Bahia,Remo,2.0,1.0
+16/09/2026,Botafogo RJ,Gremio,3.0,2.0
+19/09/2026,Atletico-MG,Chapecoense-SC,1.0,1.0
+19/09/2026,Mirassol,Botafogo RJ,2.0,0.0
+19/09/2026,Remo,Santos,1.0,2.0
+20/09/2026,Vasco,Coritiba,5.0,0.0
+20/09/2026,Sao Paulo,Internacional,1.0,0.0
+20/09/2026,Gremio,Palmeiras,0.0,0.0
+20/09/2026,Corinthians,Fluminense,1.0,3.0
+20/09/2026,Vitoria,Cruzeiro,1.0,3.0
+20/09/2026,Flamengo RJ,Bragantino,2.0,1.0
+20/09/2026,Athletico-PR,Bahia,2.0,1.0
+03/10/2026,Sao Paulo,Santos,1.0,2.0
+03/10/2026,Atletico-MG,Bragantino,1.0,0.0
+07/10/2026,Bragantino,Mirassol,1.0,1.0
+07/10/2026,Internacional,Corinthians,2.0,1.0
+07/10/2026,Remo,Gremio,1.0,1.0
+08/10/2026,Vitoria,Chapecoense-SC,4.0,0.0
+08/10/2026,Botafogo RJ,Vasco,1.0,2.0
+08/10/2026,Cruzeiro,Sao Paulo,2.0,0.0
+08/10/2026,Santos,Flamengo RJ,2.0,2.0
+09/10/2026,Athletico-PR,Atletico-MG,2.0,2.0
+09/10/2026,Fluminense,Coritiba,4.0,0.0
+09/10/2026,Palmeiras,Bahia,1.0,0.0
+10/10/2026,Vasco,Remo,0.0,0.0
+11/10/2026,Sao Paulo,Vitoria,2.0,1.0
+11/10/2026,Atletico-MG,Santos,2.0,1.0
+11/10/2026,Flamengo RJ,Fluminense,1.0,0.0
+11/10/2026,Gremio,Internacional,1.0,1.0
+11/10/2026,Palmeiras,Corinthians,4.0,1.0
+11/10/2026,Bahia,Mirassol,1.0,0.0
+12/10/2026,Coritiba,Botafogo RJ,1.0,1.0
+12/10/2026,Chapecoense-SC,Athletico-PR,1.0,4.0
+13/10/2026,Bragantino,Cruzeiro,4.0,2.0
+17/10/2026,Mirassol,Internacional,2.0,0.0
+17/10/2026,Botafogo RJ,Chapecoense-SC,1.0,0.0
+17/10/2026,Atletico-MG,Coritiba,1.0,0.0
+17/10/2026,Athletico-PR,Palmeiras,0.0,2.0
+18/10/2026,Sao Paulo,Vasco,1.0,0.0
+18/10/2026,Fluminense,Santos,1.0,2.0
+18/10/2026,Gremio,Cruzeiro,2.0,4.0
+18/10/2026,Bahia,Flamengo RJ,0.0,3.0
+18/10/2026,Remo,Bragantino,1.0,1.0
+20/10/2026,Corinthians,Vitoria,1.0,1.0
+23/10/2026,Cruzeiro,Remo,1.0,0.0
+24/10/2026,Internacional,Botafogo RJ,3.0,0.0
+24/10/2026,Mirassol,Sao Paulo,1.0,1.0
+24/10/2026,Vitoria,Athletico-PR,1.0,1.0
+24/10/2026,Palmeiras,Bragantino,2.0,0.0
+24/10/2026,Vasco,Corinthians,3.0,2.0
+24/10/2026,Chapecoense-SC,Fluminense,2.0,1.0
+25/10/2026,Santos,Bahia,1.0,1.0
+26/10/2026,Coritiba,Gremio,0.0,1.0
+26/10/2026,Flamengo RJ,Atletico-MG,3.0,2.0
+28/10/2026,Bragantino,Chapecoense-SC,3.0,0.0
+28/10/2026,Fluminense,Internacional,2.0,1.0
+28/10/2026,Santos,Palmeiras,0.0,0.0
+29/10/2026,Bahia,Sao Paulo,3.0,2.0
+29/10/2026,Remo,Botafogo RJ,2.0,1.0
+29/10/2026,Atletico-MG,Cruzeiro,0.0,1.0
+29/10/2026,Vasco,Flamengo RJ,1.0,4.0
+30/10/2026,Gremio,Athletico-PR,2.0,0.0
+30/10/2026,Corinthians,Mirassol,2.0,0.0
+31/10/2026,Coritiba,Vitoria,2.0,0.0
+02/11/2026,Bragantino,Santos,2.0,1.0
+03/11/2026,Chapecoense-SC,Mirassol,1.0,2.0
+04/11/2026,Internacional,Coritiba,1.0,0.0
+04/11/2026,Athletico-PR,Vasco,1.0,3.0
+04/11/2026,Flamengo RJ,Gremio,3.0,1.0
+05/11/2026,Botafogo RJ,Atletico-MG,1.0,0.0
+05/11/2026,Sao Paulo,Corinthians,0.0,0.0
+05/11/2026,Palmeiras,Remo,6.0,1.0
+06/11/2026,Cruzeiro,Bahia,3.0,2.0
+06/11/2026,Vitoria,Fluminense,0.0,3.0
+14/11/2026,Mirassol,Atletico-MG,0.0,0.0
+14/11/2026,Chapecoense-SC,Vasco,0.0,2.0
+18/11/2026,Coritiba,Santos,0.0,1.0
+18/11/2026,Remo,Chapecoense-SC,2.0,0.0
+18/11/2026,Cruzeiro,Palmeiras,2.0,1.0
+18/11/2026,Flamengo RJ,Athletico-PR,2.0,1.0
+19/11/2026,Corinthians,Botafogo RJ,4.0,0.0
+19/11/2026,Gremio,Bahia,0.0,0.0
+19/11/2026,Vasco,Internacional,2.0,1.0
+19/11/2026,Vitoria,Bragantino,2.0,1.0
+20/11/2026,Sao Paulo,Fluminense,0.0,1.0
+21/11/2026,Palmeiras,Flamengo RJ,1.0,1.0
+21/11/2026,Bahia,Coritiba,0.0,1.0
+22/11/2026,Chapecoense-SC,Cruzeiro,1.0,2.0
+22/11/2026,Athletico-PR,Remo,4.0,2.0
+22/11/2026,Fluminense,Mirassol,1.0,0.0
+22/11/2026,Bragantino,Vasco,1.0,0.0
+23/11/2026,Internacional,Vitoria,2.0,5.0
+23/11/2026,Botafogo RJ,Sao Paulo,1.0,1.0
+24/11/2026,Santos,Gremio,0.0,2.0
+24/11/2026,Chapecoense-SC,Palmeiras,3.0,0.0
+25/11/2026,Atletico-MG,Corinthians,1.0,1.0
+26/11/2026,Sao Paulo,Remo,3.0,1.0
+27/11/2026,Fluminense,Cruzeiro,0.0,1.0
+29/11/2026,Botafogo RJ,Bahia,1.0,2.0
+29/11/2026,Coritiba,Flamengo RJ,2.0,2.0
+29/11/2026,Vitoria,Santos,2.0,3.0
+29/11/2026,Corinthians,Gremio,3.0,1.0
+29/11/2026,Internacional,Bragantino,1.0,0.0
+29/11/2026,Mirassol,Athletico-PR,3.0,0.0
+29/11/2026,Atletico-MG,Vasco,0.0,2.0
+03/12/2026,Athletico-PR,Sao Paulo,1.0,1.0
+03/12/2026,Bahia,Atletico-MG,2.0,1.0
+03/12/2026,Bragantino,Fluminense,2.0,1.0
+03/12/2026,Cruzeiro,Internacional,3.0,2.0
+03/12/2026,Flamengo RJ,Chapecoense-SC,0.0,0.0
+03/12/2026,Gremio,Mirassol,1.0,0.0
+03/12/2026,Palmeiras,Coritiba,1.0,1.0
+03/12/2026,Remo,Corinthians,0.0,3.0
+03/12/2026,Santos,Botafogo RJ,4.0,0.0
+03/12/2026,Vasco,Vitoria,3.0,0.0

@@ -1,0 +1,386 @@
+Date,home,away,hg,ag
+14/12/2024,Salzburg,A. Klagenfurt,3.0,0.0
+07/02/2025,Sturm Graz,Austria Vienna,2.0,2.0
+08/02/2025,Altach,Grazer AK,1.0,2.0
+08/02/2025,SK Rapid,Wolfsberger AC,1.0,3.0
+09/02/2025,A. Klagenfurt,Salzburg,0.0,0.0
+09/02/2025,Tirol,Hartberg,0.0,0.0
+09/02/2025,LASK,BW Linz,0.0,0.0
+15/02/2025,BW Linz,Altach,1.0,3.0
+15/02/2025,Salzburg,Tirol,1.0,1.0
+15/02/2025,Wolfsberger AC,Sturm Graz,3.0,0.0
+16/02/2025,Grazer AK,LASK,0.0,0.0
+16/02/2025,Hartberg,A. Klagenfurt,1.0,1.0
+16/02/2025,Austria Vienna,SK Rapid,2.0,1.0
+22/02/2025,A. Klagenfurt,Grazer AK,4.0,2.0
+22/02/2025,Austria Vienna,Salzburg,0.0,1.0
+22/02/2025,Tirol,Wolfsberger AC,3.0,3.0
+23/02/2025,Altach,Hartberg,0.0,0.0
+23/02/2025,Sturm Graz,BW Linz,2.0,1.0
+23/02/2025,LASK,SK Rapid,2.0,1.0
+01/03/2025,Grazer AK,Austria Vienna,1.0,2.0
+01/03/2025,Hartberg,Wolfsberger AC,0.0,3.0
+01/03/2025,SK Rapid,Altach,5.0,0.0
+02/03/2025,A. Klagenfurt,LASK,1.0,2.0
+02/03/2025,BW Linz,Tirol,2.0,1.0
+02/03/2025,Salzburg,Sturm Graz,3.0,1.0
+09/03/2025,Altach,Salzburg,1.0,1.0
+09/03/2025,Austria Vienna,A. Klagenfurt,2.0,0.0
+09/03/2025,LASK,Tirol,2.0,1.0
+09/03/2025,Wolfsberger AC,BW Linz,1.0,2.0
+09/03/2025,Grazer AK,Sturm Graz,1.0,2.0
+09/03/2025,Hartberg,SK Rapid,2.0,1.0
+16/03/2025,A. Klagenfurt,Altach,2.0,2.0
+16/03/2025,BW Linz,Hartberg,4.0,1.0
+16/03/2025,Salzburg,Wolfsberger AC,1.0,0.0
+16/03/2025,SK Rapid,Grazer AK,3.0,0.0
+16/03/2025,Sturm Graz,LASK,4.0,2.0
+16/03/2025,Tirol,Austria Vienna,0.0,2.0
+28/03/2025,Altach,LASK,0.0,2.0
+29/03/2025,Grazer AK,Tirol,0.0,0.0
+29/03/2025,Hartberg,A. Klagenfurt,2.0,3.0
+30/03/2025,BW Linz,Austria Vienna,0.0,2.0
+30/03/2025,Wolfsberger AC,Sturm Graz,1.0,1.0
+30/03/2025,SK Rapid,Salzburg,0.0,2.0
+04/04/2025,Sturm Graz,SK Rapid,2.0,0.0
+05/04/2025,A. Klagenfurt,Altach,2.0,3.0
+05/04/2025,LASK,Grazer AK,1.0,0.0
+05/04/2025,Tirol,Hartberg,1.0,3.0
+06/04/2025,Salzburg,BW Linz,2.0,1.0
+06/04/2025,Austria Vienna,Wolfsberger AC,0.0,0.0
+11/04/2025,BW Linz,Wolfsberger AC,1.0,2.0
+12/04/2025,Grazer AK,Altach,1.0,0.0
+12/04/2025,Hartberg,LASK,0.0,1.0
+12/04/2025,Tirol,A. Klagenfurt,5.0,3.0
+13/04/2025,Salzburg,Sturm Graz,1.0,2.0
+13/04/2025,SK Rapid,Austria Vienna,2.0,0.0
+18/04/2025,LASK,Tirol,2.0,0.0
+19/04/2025,A. Klagenfurt,Grazer AK,0.0,0.0
+19/04/2025,Altach,Hartberg,1.0,1.0
+20/04/2025,Sturm Graz,BW Linz,2.0,0.0
+20/04/2025,Wolfsberger AC,SK Rapid,5.0,1.0
+20/04/2025,Austria Vienna,Salzburg,1.0,3.0
+22/04/2025,Grazer AK,Hartberg,0.0,3.0
+22/04/2025,Tirol,Altach,1.0,0.0
+22/04/2025,A. Klagenfurt,LASK,1.0,4.0
+23/04/2025,BW Linz,SK Rapid,2.0,1.0
+23/04/2025,Salzburg,Wolfsberger AC,1.0,1.0
+23/04/2025,Austria Vienna,Sturm Graz,2.0,1.0
+25/04/2025,Hartberg,Grazer AK,1.0,1.0
+26/04/2025,Altach,Tirol,3.0,0.0
+26/04/2025,LASK,A. Klagenfurt,6.0,0.0
+27/04/2025,SK Rapid,BW Linz,0.0,0.0
+27/04/2025,Wolfsberger AC,Salzburg,2.0,1.0
+27/04/2025,Sturm Graz,Austria Vienna,0.0,1.0
+02/05/2025,Grazer AK,A. Klagenfurt,1.0,1.0
+03/05/2025,Tirol,LASK,1.0,3.0
+04/05/2025,BW Linz,Sturm Graz,0.0,1.0
+04/05/2025,Hartberg,Altach,2.0,0.0
+04/05/2025,SK Rapid,Wolfsberger AC,0.0,1.0
+04/05/2025,Salzburg,Austria Vienna,2.0,0.0
+09/05/2025,Sturm Graz,Salzburg,4.0,2.0
+10/05/2025,A. Klagenfurt,Tirol,1.0,4.0
+10/05/2025,Altach,Grazer AK,2.0,2.0
+10/05/2025,LASK,Hartberg,0.0,0.0
+11/05/2025,Wolfsberger AC,BW Linz,2.0,0.0
+11/05/2025,Austria Vienna,SK Rapid,1.0,2.0
+17/05/2025,Altach,A. Klagenfurt,0.0,0.0
+17/05/2025,Grazer AK,LASK,1.0,0.0
+17/05/2025,Hartberg,Tirol,3.0,2.0
+18/05/2025,BW Linz,Salzburg,1.0,2.0
+18/05/2025,SK Rapid,Sturm Graz,3.0,1.0
+18/05/2025,Wolfsberger AC,Austria Vienna,1.0,2.0
+23/05/2025,A. Klagenfurt,Hartberg,0.0,1.0
+23/05/2025,LASK,Altach,0.0,0.0
+23/05/2025,Tirol,Grazer AK,1.0,1.0
+24/05/2025,Austria Vienna,BW Linz,2.0,2.0
+24/05/2025,Salzburg,SK Rapid,4.0,2.0
+24/05/2025,Sturm Graz,Wolfsberger AC,1.0,1.0
+01/08/2025,LASK,Sturm Graz,0.0,2.0
+02/08/2025,Tirol,Hartberg,4.0,2.0
+02/08/2025,Wolfsberger AC,Altach,0.0,2.0
+02/08/2025,Ried,Salzburg,2.0,2.0
+03/08/2025,Grazer AK,Austria Vienna,2.0,2.0
+03/08/2025,SK Rapid,BW Linz,1.0,0.0
+09/08/2025,Altach,Ried,1.0,0.0
+09/08/2025,BW Linz,Hartberg,0.0,1.0
+09/08/2025,Salzburg,Grazer AK,5.0,0.0
+10/08/2025,Austria Vienna,Wolfsberger AC,0.0,2.0
+10/08/2025,Sturm Graz,SK Rapid,1.0,2.0
+10/08/2025,Tirol,LASK,3.0,1.0
+16/08/2025,Grazer AK,Tirol,1.0,1.0
+16/08/2025,Hartberg,Salzburg,1.0,2.0
+16/08/2025,Ried,Sturm Graz,1.0,3.0
+17/08/2025,LASK,Austria Vienna,2.0,1.0
+17/08/2025,SK Rapid,Altach,0.0,0.0
+17/08/2025,Wolfsberger AC,BW Linz,3.0,0.0
+23/08/2025,BW Linz,Ried,0.0,2.0
+23/08/2025,Salzburg,LASK,3.0,0.0
+24/08/2025,Altach,Grazer AK,1.0,1.0
+24/08/2025,Austria Vienna,Hartberg,1.0,3.0
+24/08/2025,Wolfsberger AC,SK Rapid,1.0,2.0
+30/08/2025,LASK,Ried,1.0,3.0
+30/08/2025,Salzburg,BW Linz,2.0,2.0
+30/08/2025,Grazer AK,Sturm Graz,0.0,3.0
+31/08/2025,Austria Vienna,Altach,1.0,0.0
+31/08/2025,Hartberg,SK Rapid,0.0,1.0
+31/08/2025,Tirol,Wolfsberger AC,1.0,1.0
+13/09/2025,Altach,LASK,1.0,0.0
+13/09/2025,BW Linz,Grazer AK,3.0,0.0
+13/09/2025,Wolfsberger AC,Salzburg,3.0,1.0
+14/09/2025,Ried,Hartberg,0.0,2.0
+14/09/2025,SK Rapid,Tirol,4.0,1.0
+14/09/2025,Sturm Graz,Austria Vienna,0.0,1.0
+20/09/2025,Austria Vienna,Ried,3.0,2.0
+20/09/2025,Hartberg,Wolfsberger AC,2.0,2.0
+20/09/2025,Salzburg,Sturm Graz,0.0,2.0
+21/09/2025,Altach,Tirol,1.0,1.0
+21/09/2025,LASK,BW Linz,2.0,0.0
+21/09/2025,Grazer AK,SK Rapid,1.0,1.0
+27/09/2025,BW Linz,Altach,1.0,0.0
+27/09/2025,Ried,Grazer AK,0.0,0.0
+27/09/2025,Wolfsberger AC,LASK,1.0,0.0
+28/09/2025,Sturm Graz,Hartberg,1.0,0.0
+28/09/2025,Tirol,Salzburg,1.0,2.0
+28/09/2025,SK Rapid,Austria Vienna,1.0,3.0
+04/10/2025,Austria Vienna,BW Linz,0.0,1.0
+04/10/2025,Grazer AK,Wolfsberger AC,1.0,3.0
+04/10/2025,Ried,Tirol,2.0,0.0
+05/10/2025,Altach,Sturm Graz,0.0,2.0
+05/10/2025,LASK,Hartberg,3.0,3.0
+05/10/2025,Salzburg,SK Rapid,2.0,1.0
+18/10/2025,Grazer AK,Hartberg,0.0,0.0
+18/10/2025,Tirol,Austria Vienna,2.0,3.0
+18/10/2025,Wolfsberger AC,Ried,1.0,2.0
+19/10/2025,BW Linz,Sturm Graz,3.0,4.0
+19/10/2025,Salzburg,Altach,2.0,2.0
+19/10/2025,SK Rapid,LASK,0.0,2.0
+25/10/2025,Altach,Hartberg,2.0,2.0
+25/10/2025,LASK,Grazer AK,1.0,0.0
+25/10/2025,Tirol,BW Linz,2.0,0.0
+26/10/2025,Ried,SK Rapid,0.0,2.0
+26/10/2025,Sturm Graz,Wolfsberger AC,1.0,3.0
+26/10/2025,Austria Vienna,Salzburg,0.0,3.0
+01/11/2025,BW Linz,LASK,0.0,1.0
+01/11/2025,Grazer AK,Altach,3.0,1.0
+01/11/2025,Hartberg,Austria Vienna,2.0,1.0
+02/11/2025,Salzburg,Ried,4.0,1.0
+02/11/2025,Wolfsberger AC,Tirol,0.0,0.0
+02/11/2025,SK Rapid,Sturm Graz,2.0,1.0
+08/11/2025,Austria Vienna,Grazer AK,2.0,1.0
+08/11/2025,Ried,BW Linz,2.0,1.0
+08/11/2025,Wolfsberger AC,Hartberg,1.0,2.0
+09/11/2025,LASK,Altach,1.0,0.0
+09/11/2025,Tirol,SK Rapid,1.0,1.0
+09/11/2025,Sturm Graz,Salzburg,1.0,1.0
+22/11/2025,Altach,Wolfsberger AC,3.0,1.0
+22/11/2025,BW Linz,Austria Vienna,2.0,3.0
+22/11/2025,Hartberg,Ried,2.0,0.0
+23/11/2025,Salzburg,Tirol,2.0,3.0
+23/11/2025,Sturm Graz,LASK,1.0,3.0
+23/11/2025,SK Rapid,Grazer AK,1.0,2.0
+29/11/2025,Austria Vienna,Tirol,0.0,0.0
+29/11/2025,Grazer AK,BW Linz,3.0,1.0
+29/11/2025,Ried,Wolfsberger AC,1.0,0.0
+30/11/2025,Altach,Salzburg,1.0,1.0
+30/11/2025,Hartberg,Sturm Graz,0.0,1.0
+30/11/2025,LASK,SK Rapid,3.0,0.0
+03/12/2025,Sturm Graz,Tirol,1.0,3.0
+06/12/2025,BW Linz,Salzburg,0.0,2.0
+06/12/2025,Hartberg,LASK,2.0,2.0
+06/12/2025,SK Rapid,Ried,1.0,2.0
+07/12/2025,Tirol,Altach,0.0,3.0
+07/12/2025,Wolfsberger AC,Austria Vienna,2.0,1.0
+07/12/2025,Sturm Graz,Grazer AK,2.0,1.0
+13/12/2025,Grazer AK,LASK,1.0,2.0
+13/12/2025,Hartberg,Tirol,2.0,1.0
+13/12/2025,Ried,Altach,3.0,0.0
+14/12/2025,BW Linz,SK Rapid,1.0,1.0
+14/12/2025,Salzburg,Wolfsberger AC,2.0,1.0
+14/12/2025,Austria Vienna,Sturm Graz,3.0,1.0
+06/02/2026,Salzburg,Austria Vienna,0.0,2.0
+07/02/2026,LASK,Tirol,1.0,0.0
+07/02/2026,SK Rapid,Hartberg,1.0,1.0
+08/02/2026,Altach,BW Linz,1.0,0.0
+08/02/2026,Wolfsberger AC,Grazer AK,2.0,2.0
+08/02/2026,Sturm Graz,Ried,1.0,0.0
+14/02/2026,Hartberg,Altach,0.0,0.0
+14/02/2026,Ried,LASK,1.0,1.0
+14/02/2026,Tirol,Sturm Graz,1.0,0.0
+15/02/2026,BW Linz,Wolfsberger AC,2.0,1.0
+15/02/2026,Grazer AK,Salzburg,1.0,1.0
+15/02/2026,Austria Vienna,SK Rapid,2.0,0.0
+21/02/2026,Altach,Austria Vienna,2.0,1.0
+21/02/2026,Hartberg,Grazer AK,1.0,0.0
+21/02/2026,SK Rapid,Wolfsberger AC,2.0,0.0
+22/02/2026,Sturm Graz,BW Linz,1.0,0.0
+22/02/2026,Tirol,Ried,1.0,1.0
+22/02/2026,LASK,Salzburg,1.0,5.0
+01/03/2026,Altach,SK Rapid,1.0,1.0
+01/03/2026,Austria Vienna,LASK,2.0,2.0
+01/03/2026,BW Linz,Tirol,2.0,3.0
+01/03/2026,Grazer AK,Ried,2.0,1.0
+01/03/2026,Salzburg,Hartberg,0.0,0.0
+01/03/2026,Wolfsberger AC,Sturm Graz,2.0,2.0
+08/03/2026,Hartberg,BW Linz,1.0,1.0
+08/03/2026,LASK,Wolfsberger AC,3.0,1.0
+08/03/2026,Ried,Austria Vienna,0.0,2.0
+08/03/2026,SK Rapid,Salzburg,1.0,0.0
+08/03/2026,Sturm Graz,Altach,2.0,0.0
+08/03/2026,Tirol,Grazer AK,2.0,0.0
+13/03/2026,LASK,Hartberg,0.0,0.0
+14/03/2026,Altach,BW Linz,3.0,1.0
+14/03/2026,Grazer AK,Wolfsberger AC,2.0,0.0
+14/03/2026,Ried,Tirol,2.0,1.0
+15/03/2026,Salzburg,SK Rapid,0.0,1.0
+15/03/2026,Austria Vienna,Sturm Graz,2.0,5.0
+20/03/2026,Sturm Graz,Salzburg,1.0,1.0
+21/03/2026,BW Linz,Ried,3.0,2.0
+21/03/2026,Tirol,Grazer AK,1.0,5.0
+21/03/2026,Wolfsberger AC,Altach,1.0,1.0
+22/03/2026,Hartberg,Austria Vienna,0.0,1.0
+22/03/2026,SK Rapid,LASK,4.0,2.0
+03/04/2026,Ried,Altach,3.0,2.0
+04/04/2026,Grazer AK,BW Linz,2.0,1.0
+04/04/2026,Tirol,Wolfsberger AC,3.0,1.0
+05/04/2026,Hartberg,Salzburg,1.0,2.0
+05/04/2026,LASK,Austria Vienna,4.0,1.0
+05/04/2026,SK Rapid,Sturm Graz,0.0,2.0
+10/04/2026,Salzburg,LASK,2.0,3.0
+11/04/2026,Altach,Grazer AK,1.0,0.0
+11/04/2026,Wolfsberger AC,Ried,0.0,0.0
+11/04/2026,BW Linz,Tirol,5.0,0.0
+12/04/2026,Sturm Graz,Hartberg,0.0,0.0
+12/04/2026,Austria Vienna,SK Rapid,1.0,1.0
+17/04/2026,Grazer AK,Ried,1.0,1.0
+18/04/2026,Tirol,Altach,2.0,2.0
+18/04/2026,Wolfsberger AC,BW Linz,0.0,0.0
+19/04/2026,Austria Vienna,Salzburg,1.0,3.0
+19/04/2026,Hartberg,SK Rapid,2.0,2.0
+19/04/2026,LASK,Sturm Graz,1.0,1.0
+21/04/2026,Altach,Tirol,0.0,0.0
+21/04/2026,BW Linz,Wolfsberger AC,3.0,0.0
+21/04/2026,Ried,Grazer AK,2.0,1.0
+22/04/2026,Salzburg,Austria Vienna,3.0,1.0
+22/04/2026,SK Rapid,Hartberg,0.0,2.0
+22/04/2026,Sturm Graz,LASK,1.0,1.0
+24/04/2026,BW Linz,Altach,3.0,0.0
+25/04/2026,Tirol,Ried,1.0,0.0
+25/04/2026,Wolfsberger AC,Grazer AK,1.0,0.0
+26/04/2026,Hartberg,LASK,1.0,5.0
+26/04/2026,SK Rapid,Salzburg,1.0,0.0
+26/04/2026,Sturm Graz,Austria Vienna,1.0,1.0
+02/05/2026,Grazer AK,Tirol,4.0,0.0
+02/05/2026,Ried,BW Linz,2.0,0.0
+03/05/2026,Austria Vienna,Hartberg,1.0,0.0
+03/05/2026,Salzburg,Sturm Graz,1.0,1.0
+04/05/2026,Altach,Wolfsberger AC,1.0,4.0
+04/05/2026,LASK,SK Rapid,3.0,1.0
+09/05/2026,Grazer AK,Altach,2.0,2.0
+09/05/2026,Ried,Wolfsberger AC,0.0,1.0
+09/05/2026,Tirol,BW Linz,1.0,1.0
+10/05/2026,Hartberg,Sturm Graz,2.0,4.0
+10/05/2026,LASK,Salzburg,2.0,1.0
+10/05/2026,SK Rapid,Austria Vienna,0.0,2.0
+16/05/2026,Altach,Ried,2.0,0.0
+16/05/2026,BW Linz,Grazer AK,0.0,3.0
+16/05/2026,Wolfsberger AC,Tirol,2.0,0.0
+17/05/2026,Austria Vienna,LASK,0.0,3.0
+17/05/2026,Salzburg,Hartberg,1.0,3.0
+17/05/2026,Sturm Graz,SK Rapid,2.0,0.0
+31/07/2026,LASK,Grazer AK,3.0,0.0
+01/08/2026,Tirol,Sturm Graz,1.0,1.0
+01/08/2026,Salzburg,Hartberg,1.0,0.0
+02/08/2026,A. Lustenau,Ried,1.0,1.0
+02/08/2026,Wolfsberger AC,Austria Vienna,3.0,0.0
+02/08/2026,SK Rapid,Altach,1.0,0.0
+07/08/2026,Altach,Tirol,3.0,1.0
+08/08/2026,Grazer AK,A. Lustenau,2.0,1.0
+08/08/2026,Hartberg,Sturm Graz,0.0,2.0
+09/08/2026,Ried,SK Rapid,1.0,2.0
+09/08/2026,Wolfsberger AC,Salzburg,1.0,1.0
+09/08/2026,Austria Vienna,LASK,0.0,2.0
+14/08/2026,LASK,Ried,4.0,1.0
+15/08/2026,A. Lustenau,Wolfsberger AC,2.0,1.0
+15/08/2026,Sturm Graz,Altach,1.0,0.0
+16/08/2026,Hartberg,Austria Vienna,0.0,2.0
+16/08/2026,Tirol,Salzburg,0.0,3.0
+16/08/2026,SK Rapid,Grazer AK,8.0,0.0
+21/08/2026,Ried,Grazer AK,1.0,0.0
+22/08/2026,Altach,Hartberg,1.0,2.0
+22/08/2026,Sturm Graz,A. Lustenau,1.0,1.0
+28/08/2026,A. Lustenau,Tirol,0.0,4.0
+29/08/2026,Grazer AK,Wolfsberger AC,0.0,0.0
+29/08/2026,LASK,Altach,3.0,0.0
+30/08/2026,Hartberg,Ried,3.0,2.0
+30/08/2026,SK Rapid,Sturm Graz,3.0,1.0
+30/08/2026,Salzburg,Austria Vienna,4.0,1.0
+01/09/2026,Wolfsberger AC,LASK,1.0,3.0
+02/09/2026,Austria Vienna,Tirol,0.0,1.0
+02/09/2026,Salzburg,SK Rapid,5.0,1.0
+11/09/2026,Ried,Salzburg,1.0,1.0
+12/09/2026,Altach,Grazer AK,1.0,2.0
+12/09/2026,Wolfsberger AC,SK Rapid,0.0,3.0
+13/09/2026,Austria Vienna,A. Lustenau,2.0,1.0
+13/09/2026,Tirol,Hartberg,2.0,2.0
+13/09/2026,Sturm Graz,LASK,2.0,1.0
+18/09/2026,SK Rapid,Tirol,3.0,0.0
+19/09/2026,A. Lustenau,Altach,2.0,0.0
+19/09/2026,Grazer AK,Austria Vienna,2.0,2.0
+20/09/2026,Hartberg,LASK,3.0,3.0
+20/09/2026,Ried,Wolfsberger AC,4.0,1.0
+20/09/2026,Salzburg,Sturm Graz,3.0,0.0
+10/10/2026,Grazer AK,Salzburg,0.0,0.0
+10/10/2026,Tirol,Ried,1.0,2.0
+10/10/2026,Austria Vienna,Sturm Graz,0.0,2.0
+11/10/2026,Altach,Wolfsberger AC,3.0,0.0
+11/10/2026,Hartberg,A. Lustenau,4.0,3.0
+11/10/2026,LASK,SK Rapid,0.0,2.0
+16/10/2026,SK Rapid,Hartberg,3.0,1.0
+17/10/2026,A. Lustenau,LASK,0.0,4.0
+17/10/2026,Ried,Austria Vienna,3.0,2.0
+18/10/2026,Salzburg,Altach,3.0,0.0
+18/10/2026,Wolfsberger AC,Tirol,0.0,2.0
+18/10/2026,Sturm Graz,Grazer AK,6.0,1.0
+23/10/2026,Altach,Austria Vienna,2.0,1.0
+24/10/2026,Hartberg,Wolfsberger AC,1.0,0.0
+24/10/2026,Tirol,Grazer AK,1.0,1.0
+24/10/2026,SK Rapid,A. Lustenau,5.0,1.0
+25/10/2026,Sturm Graz,Ried,2.0,2.0
+25/10/2026,LASK,Salzburg,1.0,3.0
+30/10/2026,Grazer AK,Hartberg,0.0,4.0
+31/10/2026,Altach,Ried,1.0,1.0
+31/10/2026,LASK,Tirol,2.0,1.0
+01/11/2026,Salzburg,A. Lustenau,5.0,1.0
+01/11/2026,Wolfsberger AC,Sturm Graz,1.0,1.0
+01/11/2026,Austria Vienna,SK Rapid,0.0,2.0
+06/11/2026,SK Rapid,Wolfsberger AC,6.0,0.0
+07/11/2026,A. Lustenau,Grazer AK,2.0,1.0
+07/11/2026,Ried,LASK,2.0,4.0
+08/11/2026,Hartberg,Altach,3.0,0.0
+08/11/2026,Tirol,Austria Vienna,1.0,1.0
+08/11/2026,Sturm Graz,Salzburg,3.0,4.0
+21/11/2026,LASK,Hartberg,2.0,1.0
+21/11/2026,Tirol,A. Lustenau,0.0,1.0
+21/11/2026,Grazer AK,SK Rapid,0.0,3.0
+22/11/2026,Altach,Sturm Graz,1.0,0.0
+22/11/2026,Wolfsberger AC,Ried,1.0,2.0
+22/11/2026,Austria Vienna,Salzburg,1.0,0.0
+27/11/2026,Grazer AK,Altach,2.0,3.0
+28/11/2026,Austria Vienna,Wolfsberger AC,4.0,1.0
+28/11/2026,A. Lustenau,SK Rapid,2.0,3.0
+29/11/2026,Ried,Hartberg,0.0,0.0
+29/11/2026,Sturm Graz,Tirol,1.0,2.0
+29/11/2026,Salzburg,LASK,1.0,1.0
+04/12/2026,Altach,Salzburg,1.0,6.0
+05/12/2026,Hartberg,Grazer AK,1.0,2.0
+05/12/2026,SK Rapid,LASK,0.0,1.0
+06/12/2026,Ried,Tirol,4.0,2.0
+06/12/2026,Wolfsberger AC,A. Lustenau,5.0,1.0
+06/12/2026,Sturm Graz,Austria Vienna,1.0,0.0
+11/12/2026,A. Lustenau,Hartberg,0.0,5.0
+12/12/2026,Tirol,Altach,0.0,3.0
+12/12/2026,SK Rapid,Ried,4.0,0.0
+13/12/2026,Grazer AK,Sturm Graz,1.0,3.0
+13/12/2026,Salzburg,Wolfsberger AC,2.0,2.0
+13/12/2026,LASK,Austria Vienna,4.0,1.0

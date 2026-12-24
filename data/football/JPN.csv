@@ -1,0 +1,580 @@
+Date,home,away,hg,ag
+14/02/2025,Gamba Osaka,Cerezo Osaka,2.0,5.0
+15/02/2025,Avispa Fukuoka,Kashiwa Reysol,0.0,1.0
+15/02/2025,Okayama,Kyoto,2.0,0.0
+15/02/2025,Vissel Kobe,Urawa Reds,0.0,0.0
+15/02/2025,Yokohama F. Marinos,Albirex Niigata,1.0,1.0
+15/02/2025,Yokohama FC,FC Tokyo,0.0,1.0
+15/02/2025,Kawasaki Frontale,Nagoya Grampus,4.0,0.0
+15/02/2025,Shonan Bellmare,Kashima Antlers,1.0,0.0
+16/02/2025,Machida,Sanfrecce Hiroshima,1.0,2.0
+16/02/2025,Verdy,Shimizu S-Pulse,0.0,1.0
+22/02/2025,Kashiwa Reysol,Kawasaki Frontale,1.0,1.0
+22/02/2025,Kyoto,Urawa Reds,1.0,1.0
+22/02/2025,Nagoya Grampus,Vissel Kobe,2.0,2.0
+22/02/2025,Shimizu S-Pulse,Albirex Niigata,2.0,0.0
+22/02/2025,Yokohama FC,Okayama,1.0,0.0
+22/02/2025,Cerezo Osaka,Shonan Bellmare,1.0,2.0
+22/02/2025,FC Tokyo,Machida,0.0,1.0
+22/02/2025,Gamba Osaka,Avispa Fukuoka,2.0,1.0
+22/02/2025,Kashima Antlers,Verdy,4.0,0.0
+23/02/2025,Sanfrecce Hiroshima,Yokohama F. Marinos,1.0,0.0
+26/02/2025,Avispa Fukuoka,Kawasaki Frontale,1.0,2.0
+26/02/2025,FC Tokyo,Nagoya Grampus,3.0,1.0
+26/02/2025,Kashima Antlers,Albirex Niigata,2.0,1.0
+26/02/2025,Kashiwa Reysol,Cerezo Osaka,2.0,1.0
+26/02/2025,Machida,Verdy,0.0,1.0
+26/02/2025,Okayama,Gamba Osaka,2.0,0.0
+26/02/2025,Shimizu S-Pulse,Sanfrecce Hiroshima,1.0,1.0
+26/02/2025,Shonan Bellmare,Urawa Reds,2.0,1.0
+26/02/2025,Vissel Kobe,Kyoto,1.0,1.0
+26/02/2025,Yokohama F. Marinos,Yokohama FC,0.0,0.0
+01/03/2025,Yokohama F. Marinos,Shonan Bellmare,1.0,1.0
+01/03/2025,Kashima Antlers,FC Tokyo,2.0,0.0
+01/03/2025,Kawasaki Frontale,Kyoto,0.0,1.0
+01/03/2025,Vissel Kobe,Avispa Fukuoka,0.0,1.0
+02/03/2025,Albirex Niigata,Cerezo Osaka,2.0,2.0
+02/03/2025,Nagoya Grampus,Machida,1.0,2.0
+02/03/2025,Okayama,Shimizu S-Pulse,1.0,1.0
+02/03/2025,Verdy,Gamba Osaka,0.0,1.0
+02/03/2025,Sanfrecce Hiroshima,Yokohama FC,1.0,0.0
+02/03/2025,Urawa Reds,Kashiwa Reysol,0.0,2.0
+08/03/2025,Urawa Reds,Okayama,1.0,0.0
+08/03/2025,Albirex Niigata,Verdy,2.0,2.0
+08/03/2025,Gamba Osaka,Shimizu S-Pulse,1.0,0.0
+08/03/2025,Cerezo Osaka,Nagoya Grampus,1.0,1.0
+08/03/2025,FC Tokyo,Shonan Bellmare,0.0,0.0
+08/03/2025,Kashiwa Reysol,Kashima Antlers,1.0,3.0
+08/03/2025,Yokohama FC,Machida,0.0,2.0
+09/03/2025,Kyoto,Avispa Fukuoka,0.0,1.0
+15/03/2025,Avispa Fukuoka,FC Tokyo,1.0,0.0
+15/03/2025,Machida,Albirex Niigata,1.0,0.0
+15/03/2025,Verdy,Nagoya Grampus,2.0,1.0
+15/03/2025,Yokohama FC,Cerezo Osaka,2.0,0.0
+16/03/2025,Shimizu S-Pulse,Kyoto,1.0,2.0
+16/03/2025,Kashima Antlers,Urawa Reds,1.0,1.0
+16/03/2025,Okayama,Kawasaki Frontale,0.0,0.0
+16/03/2025,Sanfrecce Hiroshima,Kashiwa Reysol,1.0,1.0
+16/03/2025,Yokohama F. Marinos,Gamba Osaka,2.0,0.0
+16/03/2025,Shonan Bellmare,Vissel Kobe,1.0,2.0
+28/03/2025,Cerezo Osaka,Urawa Reds,1.0,1.0
+29/03/2025,Okayama,Yokohama F. Marinos,1.0,0.0
+29/03/2025,Shimizu S-Pulse,Shonan Bellmare,3.0,0.0
+29/03/2025,Albirex Niigata,Gamba Osaka,3.0,3.0
+29/03/2025,Kashiwa Reysol,Verdy,0.0,0.0
+29/03/2025,Kyoto,Sanfrecce Hiroshima,1.0,0.0
+29/03/2025,Nagoya Grampus,Yokohama FC,2.0,1.0
+29/03/2025,Avispa Fukuoka,Machida,2.0,2.0
+29/03/2025,Kashima Antlers,Vissel Kobe,1.0,0.0
+29/03/2025,FC Tokyo,Kawasaki Frontale,0.0,3.0
+02/04/2025,Albirex Niigata,Avispa Fukuoka,0.0,1.0
+02/04/2025,Cerezo Osaka,Okayama,2.0,1.0
+02/04/2025,Gamba Osaka,Machida,0.0,1.0
+02/04/2025,Kawasaki Frontale,Shonan Bellmare,2.0,0.0
+02/04/2025,Kyoto,Kashiwa Reysol,1.0,1.0
+02/04/2025,Nagoya Grampus,Yokohama F. Marinos,2.0,0.0
+02/04/2025,Sanfrecce Hiroshima,Kashima Antlers,1.0,0.0
+02/04/2025,Verdy,FC Tokyo,2.0,2.0
+02/04/2025,Yokohama FC,Vissel Kobe,0.0,1.0
+02/04/2025,Urawa Reds,Shimizu S-Pulse,2.0,1.0
+05/04/2025,Yokohama F. Marinos,Verdy,0.0,0.0
+06/04/2025,Okayama,FC Tokyo,1.0,0.0
+06/04/2025,Avispa Fukuoka,Urawa Reds,1.0,0.0
+06/04/2025,Machida,Kawasaki Frontale,2.0,2.0
+06/04/2025,Vissel Kobe,Albirex Niigata,0.0,1.0
+06/04/2025,Yokohama FC,Shimizu S-Pulse,2.0,0.0
+06/04/2025,Kashima Antlers,Kyoto,3.0,4.0
+06/04/2025,Kashiwa Reysol,Gamba Osaka,1.0,0.0
+06/04/2025,Sanfrecce Hiroshima,Cerezo Osaka,2.0,1.0
+06/04/2025,Shonan Bellmare,Nagoya Grampus,2.0,1.0
+09/04/2025,Kawasaki Frontale,Yokohama F. Marinos,3.0,3.0
+11/04/2025,FC Tokyo,Kashiwa Reysol,1.0,1.0
+12/04/2025,Avispa Fukuoka,Yokohama F. Marinos,2.0,1.0
+12/04/2025,Gamba Osaka,Nagoya Grampus,2.0,0.0
+12/04/2025,Sanfrecce Hiroshima,Okayama,0.0,1.0
+12/04/2025,Shimizu S-Pulse,Kawasaki Frontale,1.0,1.0
+12/04/2025,Cerezo Osaka,Kashima Antlers,1.0,0.0
+12/04/2025,Verdy,Vissel Kobe,0.0,1.0
+12/04/2025,Kyoto,Shonan Bellmare,2.0,0.0
+13/04/2025,Albirex Niigata,Yokohama FC,0.0,0.0
+13/04/2025,Machida,Urawa Reds,0.0,2.0
+16/04/2025,Vissel Kobe,Kawasaki Frontale,2.0,1.0
+16/04/2025,Yokohama F. Marinos,Shimizu S-Pulse,2.0,3.0
+16/04/2025,Urawa Reds,Kyoto,2.0,1.0
+19/04/2025,Albirex Niigata,Kyoto,1.0,2.0
+20/04/2025,Nagoya Grampus,Sanfrecce Hiroshima,2.0,1.0
+20/04/2025,Okayama,Kashima Antlers,1.0,2.0
+20/04/2025,Shimizu S-Pulse,Avispa Fukuoka,3.0,1.0
+20/04/2025,Vissel Kobe,Machida,1.0,0.0
+20/04/2025,Yokohama FC,Gamba Osaka,1.0,1.0
+20/04/2025,Cerezo Osaka,FC Tokyo,1.0,1.0
+20/04/2025,Kawasaki Frontale,Verdy,0.0,0.0
+20/04/2025,Shonan Bellmare,Kashiwa Reysol,0.0,1.0
+20/04/2025,Urawa Reds,Yokohama F. Marinos,3.0,1.0
+25/04/2025,Avispa Fukuoka,Okayama,1.0,1.0
+25/04/2025,Kashima Antlers,Nagoya Grampus,1.0,0.0
+25/04/2025,Kyoto,Yokohama FC,2.0,1.0
+25/04/2025,Machida,Shonan Bellmare,0.0,1.0
+25/04/2025,Verdy,Cerezo Osaka,1.0,0.0
+25/04/2025,FC Tokyo,Gamba Osaka,3.0,0.0
+25/04/2025,Urawa Reds,Sanfrecce Hiroshima,1.0,0.0
+26/04/2025,Kashiwa Reysol,Albirex Niigata,1.0,1.0
+29/04/2025,FC Tokyo,Shimizu S-Pulse,0.0,2.0
+29/04/2025,Nagoya Grampus,Kashiwa Reysol,1.0,2.0
+29/04/2025,Okayama,Verdy,0.0,1.0
+29/04/2025,Sanfrecce Hiroshima,Albirex Niigata,0.0,1.0
+29/04/2025,Yokohama FC,Kashima Antlers,0.0,3.0
+29/04/2025,Cerezo Osaka,Machida,1.0,2.0
+29/04/2025,Gamba Osaka,Kyoto,2.0,1.0
+29/04/2025,Shonan Bellmare,Avispa Fukuoka,0.0,0.0
+03/05/2025,Sanfrecce Hiroshima,Avispa Fukuoka,2.0,1.0
+03/05/2025,Albirex Niigata,FC Tokyo,2.0,3.0
+03/05/2025,Shimizu S-Pulse,Nagoya Grampus,0.0,3.0
+03/05/2025,Gamba Osaka,Shonan Bellmare,4.0,0.0
+03/05/2025,Kashima Antlers,Machida,1.0,0.0
+03/05/2025,Urawa Reds,Verdy,2.0,0.0
+03/05/2025,Vissel Kobe,Okayama,2.0,0.0
+03/05/2025,Kyoto,Cerezo Osaka,2.0,3.0
+06/05/2025,Avispa Fukuoka,Kashima Antlers,0.0,1.0
+06/05/2025,Urawa Reds,Gamba Osaka,0.0,1.0
+06/05/2025,Vissel Kobe,Cerezo Osaka,1.0,3.0
+06/05/2025,Nagoya Grampus,Okayama,0.0,0.0
+06/05/2025,Kashiwa Reysol,Shimizu S-Pulse,1.0,0.0
+06/05/2025,Verdy,Yokohama FC,2.0,0.0
+07/05/2025,Machida,Kyoto,1.0,2.0
+07/05/2025,Shonan Bellmare,Sanfrecce Hiroshima,0.0,1.0
+10/05/2025,Yokohama FC,Avispa Fukuoka,1.0,0.0
+10/05/2025,FC Tokyo,Vissel Kobe,1.0,0.0
+10/05/2025,Kashiwa Reysol,Okayama,2.0,0.0
+11/05/2025,Kashima Antlers,Kawasaki Frontale,2.0,1.0
+11/05/2025,Shimizu S-Pulse,Machida,2.0,2.0
+11/05/2025,Kyoto,Nagoya Grampus,1.0,1.0
+11/05/2025,Albirex Niigata,Urawa Reds,1.0,1.0
+11/05/2025,Cerezo Osaka,Yokohama F. Marinos,1.0,0.0
+11/05/2025,Gamba Osaka,Sanfrecce Hiroshima,0.0,1.0
+11/05/2025,Verdy,Shonan Bellmare,0.0,2.0
+14/05/2025,Kawasaki Frontale,Yokohama FC,2.0,1.0
+14/05/2025,Yokohama F. Marinos,Kashiwa Reysol,0.0,2.0
+17/05/2025,Machida,Kashiwa Reysol,3.0,0.0
+17/05/2025,Sanfrecce Hiroshima,Verdy,2.0,1.0
+17/05/2025,Vissel Kobe,Gamba Osaka,3.0,2.0
+17/05/2025,Yokohama F. Marinos,Kyoto,0.0,3.0
+17/05/2025,Avispa Fukuoka,Nagoya Grampus,1.0,1.0
+17/05/2025,Kashima Antlers,Shimizu S-Pulse,1.0,0.0
+17/05/2025,Shonan Bellmare,Yokohama FC,0.0,1.0
+17/05/2025,Urawa Reds,FC Tokyo,3.0,2.0
+18/05/2025,Kawasaki Frontale,Cerezo Osaka,2.0,0.0
+18/05/2025,Okayama,Albirex Niigata,2.0,1.0
+21/05/2025,Kawasaki Frontale,Urawa Reds,2.0,2.0
+21/05/2025,Yokohama F. Marinos,Vissel Kobe,1.0,2.0
+24/05/2025,Cerezo Osaka,Avispa Fukuoka,2.0,0.0
+24/05/2025,Nagoya Grampus,Urawa Reds,2.0,1.0
+25/05/2025,Okayama,Machida,2.0,2.0
+25/05/2025,Albirex Niigata,Shonan Bellmare,2.0,1.0
+25/05/2025,Shimizu S-Pulse,Vissel Kobe,3.0,2.0
+25/05/2025,Yokohama F. Marinos,Kashima Antlers,3.0,1.0
+25/05/2025,Yokohama FC,Kashiwa Reysol,1.0,1.0
+25/05/2025,FC Tokyo,Sanfrecce Hiroshima,0.0,3.0
+25/05/2025,Verdy,Kyoto,1.0,0.0
+25/05/2025,Kawasaki Frontale,Gamba Osaka,2.0,2.0
+28/05/2025,Urawa Reds,Cerezo Osaka,0.0,0.0
+31/05/2025,Avispa Fukuoka,Verdy,0.0,0.0
+31/05/2025,Machida,Yokohama F. Marinos,0.0,3.0
+31/05/2025,Nagoya Grampus,Albirex Niigata,3.0,0.0
+31/05/2025,Kashiwa Reysol,Vissel Kobe,1.0,3.0
+31/05/2025,Sanfrecce Hiroshima,Kawasaki Frontale,1.0,2.0
+31/05/2025,Gamba Osaka,Kashima Antlers,0.0,1.0
+31/05/2025,Kyoto,FC Tokyo,3.0,0.0
+01/06/2025,Cerezo Osaka,Shimizu S-Pulse,4.0,2.0
+01/06/2025,Shonan Bellmare,Okayama,1.0,1.0
+01/06/2025,Urawa Reds,Yokohama FC,2.0,1.0
+14/06/2025,Shonan Bellmare,Machida,1.0,2.0
+14/06/2025,Kashima Antlers,Sanfrecce Hiroshima,1.0,1.0
+14/06/2025,Yokohama FC,Kawasaki Frontale,0.0,1.0
+14/06/2025,FC Tokyo,Cerezo Osaka,2.0,2.0
+15/06/2025,Albirex Niigata,Yokohama F. Marinos,1.0,0.0
+15/06/2025,Okayama,Avispa Fukuoka,0.0,1.0
+15/06/2025,Verdy,Kashiwa Reysol,0.0,3.0
+15/06/2025,Vissel Kobe,Nagoya Grampus,2.0,1.0
+15/06/2025,Shimizu S-Pulse,Gamba Osaka,0.0,0.0
+21/06/2025,Avispa Fukuoka,Albirex Niigata,3.0,2.0
+21/06/2025,Machida,Kashima Antlers,2.0,1.0
+21/06/2025,Cerezo Osaka,Verdy,2.0,1.0
+21/06/2025,Kashiwa Reysol,Kyoto,3.0,3.0
+21/06/2025,Kawasaki Frontale,Vissel Kobe,1.0,2.0
+21/06/2025,Nagoya Grampus,Shimizu S-Pulse,1.0,1.0
+21/06/2025,Yokohama F. Marinos,Okayama,0.0,1.0
+22/06/2025,Yokohama FC,Sanfrecce Hiroshima,0.0,4.0
+22/06/2025,Gamba Osaka,FC Tokyo,2.0,0.0
+25/06/2025,Kawasaki Frontale,Albirex Niigata,3.0,1.0
+25/06/2025,Yokohama F. Marinos,FC Tokyo,0.0,3.0
+28/06/2025,Kashima Antlers,Okayama,1.0,2.0
+28/06/2025,Shimizu S-Pulse,Kashiwa Reysol,0.0,2.0
+28/06/2025,Avispa Fukuoka,Vissel Kobe,0.0,0.0
+28/06/2025,FC Tokyo,Yokohama FC,2.0,1.0
+28/06/2025,Kyoto,Gamba Osaka,3.0,1.0
+28/06/2025,Sanfrecce Hiroshima,Nagoya Grampus,1.0,2.0
+28/06/2025,Shonan Bellmare,Yokohama F. Marinos,1.0,1.0
+29/06/2025,Albirex Niigata,Machida,0.0,4.0
+29/06/2025,Verdy,Kawasaki Frontale,1.0,0.0
+02/07/2025,Vissel Kobe,Sanfrecce Hiroshima,1.0,0.0
+05/07/2025,Machida,Shimizu S-Pulse,3.0,0.0
+05/07/2025,Okayama,Sanfrecce Hiroshima,0.0,1.0
+05/07/2025,Cerezo Osaka,Gamba Osaka,0.0,1.0
+05/07/2025,Kashiwa Reysol,FC Tokyo,1.0,0.0
+05/07/2025,Kawasaki Frontale,Kashima Antlers,2.0,1.0
+05/07/2025,Kyoto,Albirex Niigata,2.0,1.0
+05/07/2025,Nagoya Grampus,Verdy,0.0,0.0
+05/07/2025,Vissel Kobe,Shonan Bellmare,4.0,0.0
+05/07/2025,Yokohama FC,Yokohama F. Marinos,0.0,1.0
+19/07/2025,FC Tokyo,Urawa Reds,3.0,2.0
+19/07/2025,Shonan Bellmare,Cerezo Osaka,3.0,3.0
+20/07/2025,Kashima Antlers,Kashiwa Reysol,3.0,2.0
+20/07/2025,Verdy,Machida,0.0,1.0
+20/07/2025,Shimizu S-Pulse,Yokohama FC,2.0,0.0
+20/07/2025,Albirex Niigata,Sanfrecce Hiroshima,0.0,2.0
+20/07/2025,Gamba Osaka,Kawasaki Frontale,2.0,1.0
+20/07/2025,Okayama,Vissel Kobe,1.0,2.0
+20/07/2025,Yokohama F. Marinos,Nagoya Grampus,3.0,0.0
+21/07/2025,Avispa Fukuoka,Kyoto,2.0,2.0
+23/07/2025,Urawa Reds,Shonan Bellmare,4.0,1.0
+27/07/2025,Urawa Reds,Avispa Fukuoka,0.0,0.0
+09/08/2025,Verdy,Yokohama F. Marinos,1.0,0.0
+09/08/2025,Yokohama FC,Urawa Reds,1.0,2.0
+09/08/2025,Kawasaki Frontale,Avispa Fukuoka,2.0,5.0
+10/08/2025,Sanfrecce Hiroshima,Shimizu S-Pulse,0.0,0.0
+10/08/2025,FC Tokyo,Kashima Antlers,0.0,1.0
+10/08/2025,Gamba Osaka,Okayama,0.0,3.0
+10/08/2025,Kashiwa Reysol,Shonan Bellmare,2.0,0.0
+10/08/2025,Machida,Vissel Kobe,2.0,0.0
+10/08/2025,Nagoya Grampus,Kyoto,1.0,2.0
+11/08/2025,Cerezo Osaka,Albirex Niigata,3.0,1.0
+16/08/2025,Kashima Antlers,Avispa Fukuoka,1.0,1.0
+16/08/2025,Shimizu S-Pulse,Yokohama F. Marinos,1.0,3.0
+16/08/2025,Albirex Niigata,Kawasaki Frontale,1.0,1.0
+16/08/2025,Kyoto,Verdy,1.0,0.0
+16/08/2025,Machida,Cerezo Osaka,3.0,0.0
+16/08/2025,Sanfrecce Hiroshima,Gamba Osaka,1.0,0.0
+16/08/2025,Shonan Bellmare,FC Tokyo,2.0,2.0
+16/08/2025,Urawa Reds,Nagoya Grampus,2.0,1.0
+16/08/2025,Vissel Kobe,Yokohama FC,0.0,1.0
+17/08/2025,Okayama,Kashiwa Reysol,2.0,1.0
+20/08/2025,Machida,Gamba Osaka,3.0,1.0
+20/08/2025,Sanfrecce Hiroshima,Vissel Kobe,0.0,1.0
+22/08/2025,Kashiwa Reysol,Urawa Reds,4.0,2.0
+23/08/2025,Avispa Fukuoka,Shimizu S-Pulse,0.0,0.0
+23/08/2025,Albirex Niigata,Kashima Antlers,1.0,2.0
+23/08/2025,Cerezo Osaka,Vissel Kobe,1.0,1.0
+23/08/2025,Gamba Osaka,Yokohama FC,3.0,2.0
+23/08/2025,Nagoya Grampus,Kawasaki Frontale,3.0,4.0
+23/08/2025,Okayama,Shonan Bellmare,1.0,0.0
+23/08/2025,Verdy,Sanfrecce Hiroshima,0.0,3.0
+23/08/2025,Yokohama F. Marinos,Machida,0.0,0.0
+24/08/2025,FC Tokyo,Kyoto,0.0,4.0
+30/08/2025,Yokohama FC,Verdy,0.0,0.0
+30/08/2025,Kyoto,Okayama,5.0,0.0
+30/08/2025,Vissel Kobe,Yokohama F. Marinos,1.0,0.0
+31/08/2025,Shimizu S-Pulse,Kashima Antlers,1.0,1.0
+31/08/2025,Cerezo Osaka,Sanfrecce Hiroshima,1.0,1.0
+31/08/2025,Kashiwa Reysol,Avispa Fukuoka,2.0,1.0
+31/08/2025,Kawasaki Frontale,Machida,5.0,3.0
+31/08/2025,Nagoya Grampus,FC Tokyo,1.0,1.0
+31/08/2025,Shonan Bellmare,Gamba Osaka,4.0,5.0
+31/08/2025,Urawa Reds,Albirex Niigata,1.0,0.0
+12/09/2025,Machida,Yokohama FC,1.0,1.0
+12/09/2025,Sanfrecce Hiroshima,Kyoto,1.0,1.0
+12/09/2025,Vissel Kobe,Kashiwa Reysol,0.0,0.0
+13/09/2025,Avispa Fukuoka,Cerezo Osaka,2.0,4.0
+13/09/2025,Okayama,Nagoya Grampus,0.0,1.0
+13/09/2025,Albirex Niigata,Shimizu S-Pulse,0.0,1.0
+13/09/2025,Gamba Osaka,Urawa Reds,1.0,0.0
+13/09/2025,Kashima Antlers,Shonan Bellmare,3.0,0.0
+13/09/2025,Yokohama F. Marinos,Kawasaki Frontale,0.0,3.0
+15/09/2025,FC Tokyo,Verdy,1.0,0.0
+20/09/2025,Nagoya Grampus,Shonan Bellmare,3.0,1.0
+20/09/2025,Verdy,Okayama,4.0,2.0
+20/09/2025,Yokohama FC,Albirex Niigata,1.0,0.0
+20/09/2025,Cerezo Osaka,Kashiwa Reysol,1.0,1.0
+20/09/2025,Kawasaki Frontale,FC Tokyo,0.0,1.0
+20/09/2025,Kyoto,Shimizu S-Pulse,0.0,1.0
+20/09/2025,Urawa Reds,Kashima Antlers,0.0,1.0
+20/09/2025,Yokohama F. Marinos,Avispa Fukuoka,2.0,0.0
+23/09/2025,Albirex Niigata,Nagoya Grampus,0.0,0.0
+23/09/2025,FC Tokyo,Avispa Fukuoka,1.0,0.0
+23/09/2025,Kashima Antlers,Cerezo Osaka,3.0,1.0
+23/09/2025,Okayama,Yokohama FC,0.0,0.0
+23/09/2025,Shimizu S-Pulse,Urawa Reds,0.0,0.0
+23/09/2025,Gamba Osaka,Yokohama F. Marinos,3.0,1.0
+23/09/2025,Kashiwa Reysol,Sanfrecce Hiroshima,0.0,0.0
+23/09/2025,Kyoto,Machida,1.0,1.0
+23/09/2025,Shonan Bellmare,Kawasaki Frontale,1.0,2.0
+23/09/2025,Vissel Kobe,Verdy,4.0,0.0
+27/09/2025,Machida,Okayama,1.0,0.0
+27/09/2025,Gamba Osaka,Albirex Niigata,4.0,2.0
+27/09/2025,Nagoya Grampus,Kashima Antlers,0.0,4.0
+27/09/2025,Avispa Fukuoka,Sanfrecce Hiroshima,1.0,2.0
+27/09/2025,Verdy,Urawa Reds,0.0,0.0
+27/09/2025,Vissel Kobe,Shimizu S-Pulse,2.0,1.0
+28/09/2025,Yokohama FC,Shonan Bellmare,1.0,0.0
+28/09/2025,FC Tokyo,Yokohama F. Marinos,2.0,3.0
+28/09/2025,Cerezo Osaka,Kyoto,1.0,2.0
+28/09/2025,Kawasaki Frontale,Kashiwa Reysol,4.0,4.0
+03/10/2025,Shonan Bellmare,Verdy,0.0,1.0
+04/10/2025,Shimizu S-Pulse,FC Tokyo,1.0,1.0
+04/10/2025,Nagoya Grampus,Cerezo Osaka,2.0,1.0
+04/10/2025,Albirex Niigata,Okayama,1.0,1.0
+04/10/2025,Avispa Fukuoka,Yokohama FC,1.0,0.0
+04/10/2025,Sanfrecce Hiroshima,Machida,2.0,1.0
+04/10/2025,Urawa Reds,Vissel Kobe,1.0,0.0
+04/10/2025,Kashiwa Reysol,Yokohama F. Marinos,1.0,0.0
+04/10/2025,Kyoto,Kawasaki Frontale,1.0,1.0
+05/10/2025,Kashima Antlers,Gamba Osaka,0.0,0.0
+17/10/2025,Sanfrecce Hiroshima,FC Tokyo,0.0,0.0
+17/10/2025,Vissel Kobe,Kashima Antlers,0.0,0.0
+18/10/2025,Gamba Osaka,Kashiwa Reysol,0.0,5.0
+18/10/2025,Kawasaki Frontale,Shimizu S-Pulse,5.0,3.0
+18/10/2025,Machida,Avispa Fukuoka,0.0,0.0
+18/10/2025,Okayama,Cerezo Osaka,1.0,2.0
+18/10/2025,Verdy,Albirex Niigata,1.0,0.0
+18/10/2025,Yokohama F. Marinos,Urawa Reds,4.0,0.0
+18/10/2025,Yokohama FC,Nagoya Grampus,2.0,2.0
+19/10/2025,Shonan Bellmare,Kyoto,1.0,1.0
+25/10/2025,FC Tokyo,Okayama,3.0,1.0
+25/10/2025,Kashiwa Reysol,Yokohama FC,2.0,0.0
+25/10/2025,Kyoto,Kashima Antlers,1.0,1.0
+25/10/2025,Nagoya Grampus,Gamba Osaka,0.0,2.0
+25/10/2025,Shimizu S-Pulse,Verdy,1.0,0.0
+25/10/2025,Urawa Reds,Machida,0.0,0.0
+25/10/2025,Yokohama F. Marinos,Sanfrecce Hiroshima,3.0,0.0
+25/10/2025,Cerezo Osaka,Kawasaki Frontale,2.0,0.0
+26/10/2025,Albirex Niigata,Vissel Kobe,2.0,2.0
+26/10/2025,Avispa Fukuoka,Shonan Bellmare,1.0,0.0
+08/11/2025,Kashima Antlers,Yokohama FC,2.0,1.0
+08/11/2025,Verdy,Avispa Fukuoka,0.0,0.0
+08/11/2025,Kawasaki Frontale,Okayama,1.0,1.0
+08/11/2025,Shonan Bellmare,Albirex Niigata,5.0,2.0
+08/11/2025,Kashiwa Reysol,Nagoya Grampus,1.0,0.0
+09/11/2025,Sanfrecce Hiroshima,Urawa Reds,3.0,0.0
+09/11/2025,Kyoto,Yokohama F. Marinos,0.0,3.0
+09/11/2025,Machida,FC Tokyo,0.0,1.0
+09/11/2025,Gamba Osaka,Vissel Kobe,1.0,1.0
+09/11/2025,Shimizu S-Pulse,Cerezo Osaka,1.0,4.0
+30/11/2025,Albirex Niigata,Kashiwa Reysol,1.0,3.0
+30/11/2025,Avispa Fukuoka,Gamba Osaka,1.0,0.0
+30/11/2025,Kawasaki Frontale,Sanfrecce Hiroshima,1.0,2.0
+30/11/2025,Machida,Nagoya Grampus,3.0,1.0
+30/11/2025,Okayama,Urawa Reds,0.0,1.0
+30/11/2025,Shonan Bellmare,Shimizu S-Pulse,1.0,0.0
+30/11/2025,Verdy,Kashima Antlers,0.0,1.0
+30/11/2025,Vissel Kobe,FC Tokyo,0.0,0.0
+30/11/2025,Yokohama F. Marinos,Cerezo Osaka,3.0,1.0
+30/11/2025,Yokohama FC,Kyoto,0.0,1.0
+06/12/2025,Cerezo Osaka,Yokohama FC,1.0,3.0
+06/12/2025,FC Tokyo,Albirex Niigata,1.0,1.0
+06/12/2025,Gamba Osaka,Verdy,4.0,1.0
+06/12/2025,Kashima Antlers,Yokohama F. Marinos,2.0,1.0
+06/12/2025,Kashiwa Reysol,Machida,1.0,0.0
+06/12/2025,Kyoto,Vissel Kobe,2.0,0.0
+06/12/2025,Nagoya Grampus,Avispa Fukuoka,1.0,0.0
+06/12/2025,Sanfrecce Hiroshima,Shonan Bellmare,2.0,1.0
+06/12/2025,Shimizu S-Pulse,Okayama,1.0,2.0
+06/12/2025,Urawa Reds,Kawasaki Frontale,4.0,0.0
+07/08/2026,Yokohama F. Marinos,Kashima Antlers,3.0,4.0
+07/08/2026,Gamba Osaka,Urawa Reds,4.0,3.0
+08/08/2026,Avispa Fukuoka,Vissel Kobe,0.0,1.0
+08/08/2026,Cerezo Osaka,Okayama,2.0,1.0
+08/08/2026,FC Tokyo,Machida,1.0,5.0
+08/08/2026,Kashiwa Reysol,Mito,2.0,1.0
+08/08/2026,Nagoya Grampus,Shimizu S-Pulse,0.0,1.0
+08/08/2026,Sanfrecce Hiroshima,Chiba,3.0,0.0
+09/08/2026,Verdy,Kawasaki Frontale,1.0,1.0
+09/08/2026,V-Varen Nagasaki,Kyoto,2.0,1.0
+14/08/2026,Verdy,Kashiwa Reysol,1.0,3.0
+15/08/2026,Kashima Antlers,Nagoya Grampus,2.0,1.0
+15/08/2026,Mito,Gamba Osaka,1.0,1.0
+15/08/2026,Shimizu S-Pulse,Yokohama F. Marinos,0.0,1.0
+15/08/2026,Okayama,V-Varen Nagasaki,1.0,0.0
+15/08/2026,Avispa Fukuoka,Cerezo Osaka,3.0,0.0
+15/08/2026,Chiba,Machida,0.0,4.0
+15/08/2026,Kawasaki Frontale,Kyoto,2.0,2.0
+15/08/2026,Urawa Reds,Sanfrecce Hiroshima,1.0,4.0
+15/08/2026,Vissel Kobe,FC Tokyo,2.0,2.0
+21/08/2026,Kashiwa Reysol,V-Varen Nagasaki,4.0,2.0
+21/08/2026,FC Tokyo,Chiba,2.0,0.0
+22/08/2026,Kashima Antlers,Avispa Fukuoka,3.0,2.0
+22/08/2026,Okayama,Verdy,0.0,0.0
+22/08/2026,Cerezo Osaka,Shimizu S-Pulse,1.0,0.0
+22/08/2026,Kyoto,Mito,1.0,3.0
+22/08/2026,Nagoya Grampus,Gamba Osaka,3.0,1.0
+22/08/2026,Sanfrecce Hiroshima,Kawasaki Frontale,1.0,1.0
+22/08/2026,Yokohama F. Marinos,Vissel Kobe,1.0,0.0
+23/08/2026,Machida,Urawa Reds,3.0,1.0
+29/08/2026,Gamba Osaka,Sanfrecce Hiroshima,0.0,0.0
+29/08/2026,Mito,Machida,1.0,1.0
+29/08/2026,Shimizu S-Pulse,Kashiwa Reysol,0.0,1.0
+29/08/2026,V-Varen Nagasaki,FC Tokyo,0.0,3.0
+29/08/2026,Kawasaki Frontale,Chiba,4.0,2.0
+29/08/2026,Kyoto,Avispa Fukuoka,2.0,1.0
+29/08/2026,Nagoya Grampus,Okayama,2.0,1.0
+29/08/2026,Urawa Reds,Yokohama F. Marinos,3.0,2.0
+29/08/2026,Verdy,Kashima Antlers,0.0,2.0
+29/08/2026,Vissel Kobe,Cerezo Osaka,1.0,0.0
+02/09/2026,Avispa Fukuoka,Urawa Reds,2.0,3.0
+02/09/2026,Cerezo Osaka,Kashiwa Reysol,2.0,0.0
+02/09/2026,Chiba,Okayama,1.0,2.0
+02/09/2026,Machida,Kawasaki Frontale,2.0,1.0
+02/09/2026,Mito,Kashima Antlers,4.0,2.0
+02/09/2026,Sanfrecce Hiroshima,Nagoya Grampus,3.0,0.0
+02/09/2026,Shimizu S-Pulse,FC Tokyo,1.0,1.0
+02/09/2026,Verdy,Vissel Kobe,0.0,2.0
+02/09/2026,V-Varen Nagasaki,Gamba Osaka,2.0,2.0
+02/09/2026,Yokohama F. Marinos,Kyoto,1.0,1.0
+05/09/2026,Avispa Fukuoka,Mito,1.0,1.0
+06/09/2026,Chiba,Gamba Osaka,2.0,0.0
+06/09/2026,Kashima Antlers,Urawa Reds,0.0,1.0
+06/09/2026,Nagoya Grampus,Machida,1.0,3.0
+06/09/2026,Okayama,Sanfrecce Hiroshima,3.0,2.0
+06/09/2026,Cerezo Osaka,Verdy,0.0,0.0
+06/09/2026,Kashiwa Reysol,Yokohama F. Marinos,0.0,2.0
+06/09/2026,Kawasaki Frontale,Shimizu S-Pulse,3.0,1.0
+06/09/2026,Vissel Kobe,V-Varen Nagasaki,3.0,1.0
+06/09/2026,FC Tokyo,Kyoto,2.0,0.0
+11/09/2026,Kyoto,Kashiwa Reysol,2.0,3.0
+11/09/2026,Vissel Kobe,Kashima Antlers,2.0,1.0
+12/09/2026,Mito,Kawasaki Frontale,0.0,1.0
+12/09/2026,Shimizu S-Pulse,Avispa Fukuoka,1.0,0.0
+12/09/2026,Gamba Osaka,FC Tokyo,0.0,2.0
+12/09/2026,Machida,Yokohama F. Marinos,1.0,1.0
+12/09/2026,Sanfrecce Hiroshima,Cerezo Osaka,6.0,1.0
+12/09/2026,V-Varen Nagasaki,Nagoya Grampus,2.0,0.0
+13/09/2026,Verdy,Chiba,1.0,1.0
+13/09/2026,Urawa Reds,Okayama,1.0,2.0
+19/09/2026,Avispa Fukuoka,Sanfrecce Hiroshima,0.0,1.0
+19/09/2026,Kawasaki Frontale,Kashima Antlers,3.0,3.0
+19/09/2026,Shimizu S-Pulse,Chiba,2.0,1.0
+19/09/2026,Urawa Reds,Verdy,3.0,1.0
+19/09/2026,V-Varen Nagasaki,Cerezo Osaka,1.0,1.0
+19/09/2026,FC Tokyo,Nagoya Grampus,1.0,0.0
+19/09/2026,Okayama,Kyoto,1.0,2.0
+19/09/2026,Yokohama F. Marinos,Mito,2.0,0.0
+20/09/2026,Gamba Osaka,Vissel Kobe,0.0,1.0
+20/09/2026,Machida,Kashiwa Reysol,2.0,4.0
+09/10/2026,Kashima Antlers,Gamba Osaka,2.0,0.0
+09/10/2026,Kashiwa Reysol,Vissel Kobe,4.0,2.0
+10/10/2026,Cerezo Osaka,Yokohama F. Marinos,0.0,0.0
+10/10/2026,Avispa Fukuoka,Okayama,2.0,1.0
+10/10/2026,FC Tokyo,Urawa Reds,3.0,0.0
+10/10/2026,Kyoto,Machida,0.0,1.0
+11/10/2026,Chiba,V-Varen Nagasaki,1.0,1.0
+11/10/2026,Mito,Shimizu S-Pulse,1.0,2.0
+11/10/2026,Verdy,Sanfrecce Hiroshima,0.0,2.0
+11/10/2026,Kawasaki Frontale,Nagoya Grampus,1.0,2.0
+17/10/2026,Shimizu S-Pulse,Gamba Osaka,2.0,2.0
+17/10/2026,Chiba,Yokohama F. Marinos,0.0,0.0
+17/10/2026,Sanfrecce Hiroshima,Kyoto,3.0,0.0
+17/10/2026,Verdy,FC Tokyo,0.0,4.0
+17/10/2026,Cerezo Osaka,Kawasaki Frontale,2.0,4.0
+17/10/2026,Kashima Antlers,V-Varen Nagasaki,2.0,0.0
+17/10/2026,Mito,Urawa Reds,0.0,1.0
+17/10/2026,Kashiwa Reysol,Nagoya Grampus,1.0,3.0
+18/10/2026,Okayama,Vissel Kobe,0.0,3.0
+18/10/2026,Machida,Avispa Fukuoka,3.0,0.0
+21/10/2026,Avispa Fukuoka,Gamba Osaka,1.0,2.0
+21/10/2026,FC Tokyo,Kashiwa Reysol,0.0,0.0
+21/10/2026,Kawasaki Frontale,Vissel Kobe,2.0,1.0
+21/10/2026,Kyoto,Kashima Antlers,2.0,2.0
+21/10/2026,Nagoya Grampus,Cerezo Osaka,1.0,1.0
+21/10/2026,Okayama,Mito,2.0,0.0
+21/10/2026,Shimizu S-Pulse,Machida,0.0,5.0
+21/10/2026,V-Varen Nagasaki,Sanfrecce Hiroshima,4.0,0.0
+21/10/2026,Yokohama F. Marinos,Verdy,2.0,2.0
+21/10/2026,Urawa Reds,Chiba,3.0,2.0
+24/10/2026,Sanfrecce Hiroshima,Shimizu S-Pulse,4.0,0.0
+24/10/2026,Kashima Antlers,Kashiwa Reysol,2.0,3.0
+24/10/2026,Verdy,Avispa Fukuoka,3.0,1.0
+24/10/2026,Vissel Kobe,Machida,0.0,0.0
+24/10/2026,Gamba Osaka,Kyoto,2.0,2.0
+25/10/2026,Nagoya Grampus,Yokohama F. Marinos,1.0,1.0
+25/10/2026,Cerezo Osaka,Chiba,2.0,2.0
+25/10/2026,Urawa Reds,V-Varen Nagasaki,1.0,0.0
+25/10/2026,FC Tokyo,Mito,6.0,0.0
+25/10/2026,Kawasaki Frontale,Okayama,2.0,1.0
+31/10/2026,Kyoto,Shimizu S-Pulse,2.0,0.0
+31/10/2026,Mito,Sanfrecce Hiroshima,0.0,3.0
+31/10/2026,Okayama,FC Tokyo,0.0,4.0
+31/10/2026,Kashima Antlers,Cerezo Osaka,4.0,1.0
+31/10/2026,Vissel Kobe,Nagoya Grampus,3.0,1.0
+31/10/2026,Kashiwa Reysol,Urawa Reds,4.0,0.0
+01/11/2026,Yokohama F. Marinos,Kawasaki Frontale,4.0,2.0
+01/11/2026,Chiba,Avispa Fukuoka,3.0,0.0
+01/11/2026,V-Varen Nagasaki,Verdy,1.0,2.0
+01/11/2026,Machida,Gamba Osaka,0.0,0.0
+07/11/2026,Shimizu S-Pulse,Verdy,0.0,1.0
+07/11/2026,Nagoya Grampus,Kyoto,0.0,2.0
+07/11/2026,Yokohama F. Marinos,Okayama,1.0,1.0
+07/11/2026,Avispa Fukuoka,V-Varen Nagasaki,1.0,1.0
+07/11/2026,FC Tokyo,Kashima Antlers,2.0,0.0
+07/11/2026,Kashiwa Reysol,Kawasaki Frontale,2.0,1.0
+08/11/2026,Machida,Sanfrecce Hiroshima,0.0,0.0
+08/11/2026,Vissel Kobe,Urawa Reds,2.0,2.0
+08/11/2026,Gamba Osaka,Cerezo Osaka,2.0,3.0
+08/11/2026,Chiba,Mito,1.0,0.0
+20/11/2026,Kashima Antlers,Shimizu S-Pulse,1.0,1.0
+20/11/2026,Kashiwa Reysol,Chiba,0.0,1.0
+20/11/2026,Vissel Kobe,Mito,1.0,2.0
+21/11/2026,Kyoto,Urawa Reds,2.0,1.0
+21/11/2026,Machida,V-Varen Nagasaki,0.0,0.0
+21/11/2026,Sanfrecce Hiroshima,Yokohama F. Marinos,2.0,2.0
+21/11/2026,Verdy,Nagoya Grampus,0.0,0.0
+21/11/2026,Cerezo Osaka,FC Tokyo,0.0,3.0
+21/11/2026,Kawasaki Frontale,Avispa Fukuoka,1.0,0.0
+21/11/2026,Gamba Osaka,Okayama,0.0,1.0
+25/11/2026,Avispa Fukuoka,Yokohama F. Marinos,1.0,2.0
+25/11/2026,Chiba,Nagoya Grampus,1.0,2.0
+25/11/2026,FC Tokyo,Sanfrecce Hiroshima,2.0,2.0
+25/11/2026,Mito,Verdy,1.0,0.0
+25/11/2026,Okayama,Shimizu S-Pulse,2.0,0.0
+25/11/2026,V-Varen Nagasaki,Kawasaki Frontale,1.0,2.0
+25/11/2026,Urawa Reds,Cerezo Osaka,2.0,2.0
+28/11/2026,Kyoto,Cerezo Osaka,4.0,1.0
+28/11/2026,Shimizu S-Pulse,Urawa Reds,1.0,0.0
+28/11/2026,Kashima Antlers,Okayama,1.0,1.0
+28/11/2026,Vissel Kobe,Chiba,3.0,1.0
+28/11/2026,Kashiwa Reysol,Sanfrecce Hiroshima,3.0,1.0
+29/11/2026,Mito,V-Varen Nagasaki,1.0,0.0
+29/11/2026,Yokohama F. Marinos,FC Tokyo,1.0,1.0
+29/11/2026,Kawasaki Frontale,Gamba Osaka,1.0,2.0
+29/11/2026,Nagoya Grampus,Avispa Fukuoka,1.0,0.0
+29/11/2026,Machida,Verdy,4.0,1.0
+04/12/2026,FC Tokyo,Kawasaki Frontale,1.0,0.0
+05/12/2026,Chiba,Kashima Antlers,3.0,2.0
+05/12/2026,Urawa Reds,Nagoya Grampus,0.0,0.0
+05/12/2026,Verdy,Kyoto,1.0,0.0
+05/12/2026,Cerezo Osaka,Mito,1.0,1.0
+05/12/2026,V-Varen Nagasaki,Shimizu S-Pulse,2.0,2.0
+06/12/2026,Sanfrecce Hiroshima,Vissel Kobe,0.0,1.0
+06/12/2026,Gamba Osaka,Yokohama F. Marinos,0.0,0.0
+06/12/2026,Kashiwa Reysol,Avispa Fukuoka,1.0,0.0
+06/12/2026,Machida,Okayama,1.0,1.0
+12/12/2026,Cerezo Osaka,Machida,1.0,2.0
+12/12/2026,Shimizu S-Pulse,Vissel Kobe,3.0,2.0
+12/12/2026,Gamba Osaka,Verdy,1.0,0.0
+13/12/2026,Yokohama F. Marinos,V-Varen Nagasaki,1.0,0.0
+13/12/2026,Kyoto,Chiba,1.0,3.0
+13/12/2026,Okayama,Kashiwa Reysol,0.0,0.0
+13/12/2026,Sanfrecce Hiroshima,Kashima Antlers,3.0,1.0
+13/12/2026,Avispa Fukuoka,FC Tokyo,1.0,3.0
+13/12/2026,Nagoya Grampus,Mito,1.0,1.0
+13/12/2026,Urawa Reds,Kawasaki Frontale,0.0,3.0
+16/12/2026,Gamba Osaka,Kashiwa Reysol,1.0,0.0
+16/12/2026,Kashima Antlers,Machida,1.0,0.0
+19/12/2026,Chiba,Cerezo Osaka,1.0,0.0
+19/12/2026,Kyoto,Okayama,5.0,1.0
+19/12/2026,Mito,FC Tokyo,0.0,0.0
+19/12/2026,Nagoya Grampus,Sanfrecce Hiroshima,0.0,4.0
+19/12/2026,Avispa Fukuoka,Shimizu S-Pulse,1.0,1.0
+19/12/2026,V-Varen Nagasaki,Urawa Reds,1.0,1.0
+19/12/2026,Kashima Antlers,Verdy,2.0,1.0
+19/12/2026,Vissel Kobe,Yokohama F. Marinos,2.0,1.0
+19/12/2026,Gamba Osaka,Machida,1.0,0.0
+19/12/2026,Kawasaki Frontale,Kashiwa Reysol,4.0,0.0
