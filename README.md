@@ -18,7 +18,7 @@ cortas, reintentos, un tope de tiempo por fuente y otro para toda la actualizaci
 | Fuente | Para qué | Si no responde |
 |---|---|---|
 | ESPN | calendario, resultados y estadísticas de todos los deportes; marcador en vivo | lo guardado, y `src/respaldo.py`: NHL y MLB (sus propias ligas), nflverse (NFL), The Odds API (NBA), API-Football (fútbol) |
-| football-data.co.uk | 33 ligas de fútbol: resultados, cuotas y estadísticas | lo guardado; el calendario y los resultados también están en ESPN |
+| football-data.co.uk | 33 ligas de fútbol: resultados, cuotas (dos veces por semana) y estadísticas | lo guardado; el calendario, los resultados y las cuotas (DraftKings) también están en ESPN |
 | TheSportsDB, Wikipedia | ligas y copas que las otras no traen | lo guardado |
 | The Odds API | cuotas de varias casas (500 créditos al mes) | sin cuotas de hoy no se marca «value»; las probabilidades siguen |
 | API-Football | ligas que faltan y respaldo del fútbol (100 consultas al día) | lo guardado |

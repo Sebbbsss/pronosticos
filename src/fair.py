@@ -22,13 +22,14 @@ MIN_EV = 0.03
 A_MARGIN_MODEL, A_MARGIN_MARKET = 0.137, 0.17
 
 
-def _implied_lambdas(p1: float, p2: float, pover: float | None, guess: tuple[float, float]):
+def _implied_lambdas(p1: float, p2: float, tot: tuple[float, float] | None, guess: tuple[float, float]):
+    """Goles esperados de cada equipo según el mercado. `tot`: (línea, probabilidad del «más de»)."""
     def loss(x):
         lh, la = np.exp(x)
         g = goal_markets(score_matrix(lh, la))
         e = (g["1"] - p1) ** 2 + (g["2"] - p2) ** 2
-        if pover is not None:
-            e += (g["o2.5"] - pover) ** 2
+        if tot:
+            e += (g[f"o{tot[0]}"] - tot[1]) ** 2
         else:  # sin cuota de goles: el total lo ancla el modelo
             e += 0.05 * (np.log(lh + la) - np.log(sum(guess))) ** 2
         return e
@@ -64,17 +65,30 @@ def _apply(M: np.ndarray, parts: list, iters: int) -> np.ndarray:
     return M
 
 
-def fit_margins(M: np.ndarray, p1: float, p2: float, base: list, a: float, pover: float | None = None) -> np.ndarray:
-    """Matriz con el 1/X/2 pedido y las victorias repartidas por margen (y el más de 2.5, si se da)."""
+def fit_margins(M: np.ndarray, p1: float, p2: float, base: list, a: float, tot: tuple[float, float] | None = None) -> np.ndarray:
+    """Matriz con el 1/X/2 pedido y las victorias repartidas por margen (y el «más de» de una línea, si se da)."""
     from espn_model import split_margins
     n = np.arange(M.shape[0])
     H, A = np.meshgrid(n, n, indexing="ij")
     D = np.clip(H - A, -3, 3)
     mg = split_margins(p1, p2, [M[D == k].sum() for k in range(-3, 4)], base, a)[0]
     parts = [[(D == k, mg[k + 3]) for k in range(-3, 4)]]
-    if pover is None:
+    if not tot:
         return _apply(M, parts, 1)
-    return _apply(M, [[(H + A < 3, 1 - pover), (H + A > 2, pover)]] + parts, 5)
+    line, pover = tot
+    return _apply(M, [[(H + A < line, 1 - pover), (H + A > line, pover)]] + parts, 5)
+
+
+def _total(m: dict) -> tuple[float, float] | None:
+    """La línea de goles que cotiza el mercado y su «más de», sin margen: la de 2.5 si está. En uno de cada cuatro partidos
+    la principal es 3.5, 1.5 o 4.5."""
+    got = {}
+    for x in m.get("picks", []):
+        if x["market"] == "Goles" and x["pick"].startswith("Más de ") and x.get("mkt_prob"):
+            line = float(x["pick"].split()[-1])
+            if f"o{line}" in m["goals"]:
+                got[line] = x["mkt_prob"]
+    return min(got.items(), key=lambda t: abs(t[0] - 2.5)) if got else None
 
 
 def rake(M: np.ndarray, g: dict, iters: int = 60) -> np.ndarray:
@@ -114,15 +128,14 @@ def football(fut: dict | None, weight_of) -> None:
         if not p or not all(p):
             m["fair_src"] = "modelo"
             continue
-        pover = next((x.get("mkt_prob") for x in m.get("picks", [])
-                      if x["market"] == "Goles" and x["pick"] == "Más de 2.5" and x.get("mkt_prob")), None)
-        lh, la = _implied_lambdas(p[0], p[2], pover, (max(m["xg_home"], 0.2), max(m["xg_away"], 0.2)))
+        tot = _total(m)
+        lh, la = _implied_lambdas(p[0], p[2], tot, (max(m["xg_home"], 0.2), max(m["xg_away"], 0.2)))
         if not (0.1 <= lh <= 4.5 and 0.1 <= la <= 4.5):
             m["fair_src"] = "modelo"
             continue
         mk_M = score_matrix(lh, la)
         if base:
-            mk_M = fit_margins(mk_M, p[0] / sum(p), p[2] / sum(p), base, A_MARGIN_MARKET, pover or goal_markets(mk_M)["o2.5"])
+            mk_M = fit_margins(mk_M, p[0] / sum(p), p[2] / sum(p), base, A_MARGIN_MARKET, tot or (2.5, goal_markets(mk_M)["o2.5"]))
         gm = goal_markets(mk_M)
         w = weight_of({"sport": "Fútbol", "div": m.get("div"), "market": "1X2"})
         final = _blend(m["goals"], gm, w)

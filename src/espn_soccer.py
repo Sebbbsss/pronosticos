@@ -10,7 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import espn
-from common import DATA, american_to_decimal, espn_ended, intact, read_json, when, write_json
+from common import DATA, american_to_decimal, espn_ended, intact, read_json, safe, when, write_json
+from respaldo import is_backup
 
 DIR = DATA / "espn_soccer"
 
@@ -111,10 +112,19 @@ def _odds(c: dict) -> dict:
     if not o:
         return {}
 
-    def am(*path):
+    def dig(*path):
         x = o
         for k in path:
             x = x.get(k) if isinstance(x, dict) else None
+        return x
+
+    # El enlace de cada cuota termina en su resultado en la casa: 1 el local, 3 el visitante. Al revés, ESPN tiene los equipos
+    # cambiados y la cuota es la del rival: pasó en 2 de 2.463 partidos, justo los 2 que no cuadraban con las demás casas.
+    if [str(dig("moneyline", s, "close", "link", "href"))[-2:] for s in ("home", "away")] == ["_3", "_1"]:
+        return {}
+
+    def am(*path):
+        x = dig(*path)
         try:
             return american_to_decimal(float(str(x).replace("EVEN", "100"))) if x not in (None, "", "OFF") else None
         except (TypeError, ValueError):
@@ -316,17 +326,29 @@ def find(rows: list[dict], home: str, away: str, at: datetime, hours: float = 36
     return best if sc >= 0.6 else None
 
 
-def attach_ids(matches: list[dict]) -> int:
-    """Id de ESPN en los partidos de football-data: con él la página pide el marcador en vivo y se liquida sin dudas."""
+def attach(matches: list[dict]) -> tuple[int, int]:
+    """Lo que ESPN añade a los partidos de football-data: su id (con él la página pide el marcador en vivo y se liquida sin
+    dudas) y las cuotas de DraftKings en lo que aún no tenga mercado, porque football-data solo las publica dos veces por
+    semana. En 2.463 partidos de 16 ligas aciertan más que el modelo solo desde que salen (log-loss del 1X2 -0.012) y al cierre
+    igualan a las de football-data (0.9861 y 0.9860)."""
+    from espn_model import _picks
     from history import DIV_ESPN
-    n = 0
-    for m in matches:
-        if m.get("div") in DIV_ESPN and not m.get("espn_id"):
-            r = find(upcoming(DIV_ESPN[m["div"]]), m["home"], m["away"], datetime.fromisoformat(m["kickoff"]), 6)
-            if r:
-                m["espn_id"] = r["id"]
-                n += 1
-    return n
+
+    def one(m: dict) -> tuple[bool, bool]:
+        slug = DIV_ESPN[m["div"]]
+        r = find(upcoming(slug), m["home"], m["away"], datetime.fromisoformat(m["kickoff"]), 6)
+        if not r:
+            return False, False
+        if not is_backup(r["id"]):
+            m["espn_id"] = r["id"]
+        picks, mkt = _picks(m["goals"], odds(slug, r), m["home"], m["away"])
+        new = {p["market"] for p in picks} - {p["market"] for p in m["picks"] if p.get("mkt_prob") is not None}
+        m["picks"] = [p for p in m["picks"] if p["market"] not in new] + [p for p in picks if p["market"] in new]
+        if "1X2" in new:
+            m["mkt"] = mkt
+        return "espn_id" in m, bool(new)
+    got = [safe(one, m) or (False, False) for m in matches if m.get("div") in DIV_ESPN and not m.get("espn_id")]
+    return sum(i for i, _ in got), sum(p for _, p in got)
 
 
 def pool_of(slug: str, support: bool = True) -> list[str]:

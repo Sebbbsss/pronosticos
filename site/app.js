@@ -341,9 +341,9 @@ const block = (title, inner, action = "") => `<div class="mkt"><div class="mkt-h
 function valueTab(body, e) {
   const picks = (e.raw.model?.picks || e.raw.picks || []);
   if (!picks.length) { body.innerHTML = `<div class="empty">Todavía no hay cuotas de referencia para este partido.</div>`; return; }
-  body.innerHTML = `<div class="scroll"><table><tr><th>Mercado</th><th>Pick</th><th class="r">Modelo</th><th class="r">Mercado</th><th class="r">Cuota ref.</th><th class="r">EV modelo</th></tr>
-    ${picks.map((p) => `<tr><td>${esc(p.market)}</td><td>${esc(p.pick)}</td><td class="r">${pct(p.prob)}</td><td class="r">${pct(p.mkt_prob)}</td><td class="r">${dec(p.odds)}${p.book ? `<span class="note"> ${esc(p.book)}</span>` : ""}</td><td class="r ${evCls(p.ev)}">${evTxt(p.ev)}</td></tr>`).join("")}</table></div>
-    <p class="note">El EV de esta tabla es solo del modelo. El listado de Value usa el peso calibrado por backtest. Para tu casa, mira la cuota «mín» en Mercados.</p>`;
+  body.innerHTML = `<div class="scroll"><table><tr><th>Mercado</th><th>Pick</th><th class="r">Modelo</th><th class="r">Mercado</th><th class="r">Cuota ref.</th><th class="r">EV</th></tr>
+    ${picks.map((p) => `<tr><td>${esc(p.market)}</td><td>${esc(p.pick)}</td><td class="r">${pct(p.prob)}</td><td class="r">${pct(p.mkt_prob)}</td><td class="r">${dec(p.odds)}${p.book ? `<span class="note"> ${esc(p.book)}</span>` : ""}</td><td class="r ${evCls(p.evf ?? p.ev)}">${evTxt(p.evf ?? p.ev)}</td></tr>`).join("")}</table></div>
+    <p class="note">«EV» es lo que se ganaría de media con la cuota de referencia, con la misma mezcla de modelo y mercado del listado de Value. Lo normal es que sea negativo: es el margen de la casa. Para tu casa, mira la cuota «mín» en Mercados.</p>`;
 }
 
 // Desplaza una distribución para que en la línea del mercado dé la misma probabilidad que se muestra (escala probit)
@@ -868,8 +868,8 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador a ESPN cada minuto y pone ✓ o ✗ en cuanto la selección queda decidida. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Las ligas que ESPN no lleva y los props de jugadores esperan a esa actualización.</p>
   <h4>Titulares y lesiones</h4><p>MLB: el lanzador abridor probable ajusta las carreras del rival según su nivel frente a los abridores habituales de su equipo. NHL: igual con el portero titular. NFL: si el QB titular figura fuera, −3 puntos. NBA: cada jugador de rotación fuera resta puntos según su producción. El peso del modelo en cada deporte sale del backtest contra la cuota de cierre (ver Rendimiento).</p>
   <h4>Tenis</h4><p>Elo general y por superficie con todos los partidos ATP y WTA desde 2023 (acierta mejor que el azar: log-loss 0.63 contra 0.69). Solo se muestran Grand Slams, Masters / WTA 1000 y Finales. De la probabilidad del partido salen el resultado en sets, el total de sets y el hándicap de sets.</p>
-  <h4>De dónde salen los datos</h4><p>Todo viene de fuentes gratuitas, y cualquiera puede fallar un rato. Cada dato se guarda al llegar, así que si una fuente no responde se usa lo último guardado, y a las 2 horas aparece un aviso arriba. Además hay respaldos: si ESPN falla, los partidos y resultados se completan con API-Football (fútbol), las páginas oficiales de NHL y MLB, nflverse (NFL) y The Odds API (NBA). El tenis solo tiene ESPN: si falla, sus resultados esperan. Una selección solo se anula si el partido no se jugó: si la fuente está caída, el Historial la espera hasta 21 días.</p>
-  <h4>Value</h4><p>La probabilidad final mezcla modelo y mercado sin margen (Pinnacle). En fútbol el peso del modelo sale del backtest de cada liga, y hoy es casi 0 porque el mercado predice mejor el 1X2 y los goles; en la NBA también es 0 (backtest de dos temporadas: el mercado gana con claridad). En la práctica el value aparece cuando una casa paga más que la cuota justa del mercado. Un pick aparece si su valor esperado supera el 3%. Si modelo y mercado discrepan mucho, verás un aviso.</p>
+  <h4>De dónde salen los datos</h4><p>Todo viene de fuentes gratuitas, y cualquiera puede fallar un rato. Cada dato se guarda al llegar, así que si una fuente no responde se usa lo último guardado, y a las 2 horas aparece un aviso arriba. Además hay respaldos: si ESPN falla, los partidos y resultados se completan con API-Football (fútbol), las páginas oficiales de NHL y MLB, nflverse (NFL) y The Odds API (NBA). El tenis solo tiene ESPN: si falla, sus resultados esperan. Las cuotas de fútbol salen de The Odds API y football-data y, donde esas no llegan, de DraftKings a través de ESPN. Una selección solo se anula si el partido no se jugó: si la fuente está caída, el Historial la espera hasta 21 días.</p>
+  <h4>Value</h4><p>La probabilidad final mezcla modelo y mercado sin margen (Pinnacle si está; si no, el promedio de casas o DraftKings). En fútbol el peso del modelo sale del backtest de cada liga, y hoy es casi 0 porque el mercado predice mejor el 1X2 y los goles; en la NBA también es 0 (backtest de dos temporadas: el mercado gana con claridad). En la práctica el value aparece cuando una casa paga más que la cuota justa del mercado. Un pick aparece si su valor esperado supera el 3%. Si modelo y mercado discrepan mucho, verás un aviso.</p>
   <p class="note">Herramienta estadística personal. Ningún modelo garantiza resultados, y combinar muchas selecciones multiplica el riesgo.</p></div>`);
 
 $("#open-bt").onclick = opens(async () => {
@@ -1646,7 +1646,8 @@ async function openHist(view) {
   if (!all) return openModal(`<h3>Historial</h3><p>${NO_DATA}</p>`);
   // Etapas: el modelo cambió y mezclar resultados de antes y después no dice cómo va el actual
   const st = all.stages || [], cur = st.at(-1), split = st.length > 1;
-  view = split ? view || cur.id : "all";
+  // recién cambiado el modelo, la combinada del día (la que se juega) todavía es de la etapa anterior: se abre en «Todo»
+  view = split ? view || (cur.by_kind.dia_todos.n ? cur.id : "all") : "all";
   const h = view === "all" ? all : st.find((s) => s.id === view), t = h.total;
   const at = (iso) => `${fmt(iso, { day: "numeric", month: "long" })} a las ${hhmm(iso)}`;
   const names = st.map((s, i) => (i === st.length - 1 ? "Modelo actual" : st.length === 2 ? "Antes" : `Etapa ${i + 1}`));

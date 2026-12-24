@@ -54,40 +54,50 @@ def best_picks(nba: dict | None, fut: dict | None, extra: dict | None = None, te
     return good[:60]
 
 
-def blended(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: dict | None = None) -> list[dict]:
-    """Todos los picks con cuota, con la probabilidad final (modelo + mercado sin margen)."""
-    out = []
+def _priced(nba: dict | None, fut: dict | None, extra: dict | None, ten: dict | None):
+    """Cada pick con cuota, tal como está en su partido, y los datos de ese partido."""
     for lab, data in [("NBA", nba)] + [(k.upper(), v) for k, v in (extra or {}).items()]:
         for g in (data or {}).get("games", []):
             for p in g["model"].get("picks", []):
-                out.append({"sport": lab, "event": f"{g['away']} @ {g['home']}", "when": g["date"], "low_data": g.get("low_data"),
-                            "eid": g.get("event_id"), "home": g["home"], "away": g["away"], **p})
+                yield p, {"sport": lab, "event": f"{g['away']} @ {g['home']}", "when": g["date"], "low_data": g.get("low_data"),
+                          "eid": g.get("event_id"), "home": g["home"], "away": g["away"]}
     for m in (ten or {}).get("matches", []):
         for p in m.get("picks", []):
-            out.append({"sport": "Tenis", "event": f"{m['p1']} vs {m['p2']}", "league": m["event"], "when": m["date"],
-                        "low_data": m.get("low_data"), "eid": m["id"], "tour": m["tour"], "p1": m["p1"], "p2": m["p2"], **p})
+            yield p, {"sport": "Tenis", "event": f"{m['p1']} vs {m['p2']}", "league": m["event"], "when": m["date"],
+                      "low_data": m.get("low_data"), "eid": m["id"], "tour": m["tour"], "p1": m["p1"], "p2": m["p2"]}
     for m in (fut or {}).get("matches", []):
         for p in m.get("picks", []):
-            out.append({"sport": "Fútbol", "event": f"{m['home']} vs {m['away']}", "league": m["league"],
-                        "div": m.get("div"), "when": m["kickoff"], "low_data": m["low_data"],
-                        "home": m["home"], "away": m["away"], **p})
+            yield p, {"sport": "Fútbol", "event": f"{m['home']} vs {m['away']}", "league": m["league"],
+                      "div": m.get("div"), "when": m["kickoff"], "low_data": m["low_data"], "home": m["home"], "away": m["away"]}
+
+
+def _mix(p: dict) -> tuple[float, float, float]:
+    """Peso del modelo, probabilidad y valor esperado finales: el mercado sin margen ya incluye lesiones y noticias que el modelo no ve."""
+    w = weight_for(p)
+    return w, round(w * p["prob"] + (1 - w) * p["mkt_prob"], 3), round(w * p["ev"] + (1 - w) * (p["mkt_prob"] * p["odds"] - 1), 3)
+
+
+def final_ev(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: dict | None = None) -> None:
+    """Deja en los picks de cada partido su valor esperado final, que es el que se enseña: el del modelo solo daba «+107%» a un
+    equipo recién ascendido contra uno grande."""
+    for p, info in _priced(nba, fut, extra, ten):
+        if p.get("ev") is not None and p.get("mkt_prob") is not None:
+            p["evf"] = _mix({**info, **p})[2]
+
+
+def blended(nba: dict | None, fut: dict | None, extra: dict | None = None, ten: dict | None = None) -> list[dict]:
+    """Todos los picks con cuota, con la probabilidad final (modelo + mercado sin margen)."""
     import specs
     good = []
-    for p in out:
-        if p.get("ev") is None:
-            continue
+    for p in [{**info, **p} for p, info in _priced(nba, fut, extra, ten) if p.get("ev") is not None]:
+        p.pop("evf", None)
         p["spec"], p["ids"] = specs.spec_of(p), specs.ids_of(p)
-        # Mezcla modelo + mercado sin margen (el mercado ya incluye lesiones y noticias que el modelo no ve).
         p["prob_model"], p["ev_model"] = p["prob"], p["ev"]
         p["tier"] = 2 if p.get("mkt_prob") is None else 1   # 1 = mercado + modelo, 2 = solo modelo (la etiqueta de color de la página)
         if p.get("mkt_prob") is not None:
-            ev_mkt = p["mkt_prob"] * p["odds"] - 1
-            if ev_mkt > 0.15:
+            if p["mkt_prob"] * p["odds"] - 1 > 0.15:
                 p["outlier"] = True  # cuota fuera de mercado: casi siempre un dato erróneo o desactualizado
-            w = weight_for(p)
-            p["weight"] = w
-            p["prob"] = round(w * p["prob"] + (1 - w) * p["mkt_prob"], 3)
-            p["ev"] = round(w * p["ev_model"] + (1 - w) * ev_mkt, 3)
+            p["weight"], p["prob"], p["ev"] = _mix(p)
             if abs(p["prob_model"] - p["mkt_prob"]) > MAX_GAP:
                 p["warning"] = "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones"
         else:
@@ -228,7 +238,8 @@ def football_block(errors: list) -> tuple[dict | None, list]:
     with step("Escudos", errors):
         import logos
         print("Escudos de fútbol:", logos.attach(fut))
-        print("Partidos de football-data con id de ESPN:", espn_soccer.attach_ids(fut["matches"]))
+    with step("Cuotas de ESPN", errors):
+        print("Partidos de football-data con id de ESPN: {}, y con cuotas de ESPN: {}".format(*espn_soccer.attach(fut["matches"])))
     with step("Alineaciones", errors):
         import lineups
         lineups.attach(fut)
@@ -284,6 +295,7 @@ def main() -> None:
         for k, v in extra.items():
             fair.nba(v, SPORT_WEIGHT[k.upper()], TOTAL_WEIGHT[k.upper()])
         fair.tennis(ten, SPORT_WEIGHT["Tenis"])
+        final_ev(nba, fut, extra, ten)
     if fut:
         fut["min_ev"] = MIN_EV
     for name, data in (("nba", nba), ("futbol", fut), ("tenis", ten), *extra.items()):
