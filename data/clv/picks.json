@@ -327,6 +327,7 @@
 "mkt_close": 0.561,
 "close_seen": "2026-12-24T00:41+00:00",
 "odds_close": 1.78,
-"clv": 0.0996
+"clv": 0.0996,
+"closed": true
 }
 }
