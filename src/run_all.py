@@ -360,6 +360,9 @@ def main() -> None:
                                           "params": {"min_ev": MIN_EV, "max_gap": MAX_GAP, "min_prob": MIN_PROB,
                                                      "model_weight": MODEL_WEIGHT, "sport_weights": SPORT_WEIGHT, "total_weights": TOTAL_WEIGHT,
                                                      "football_weights": WEIGHTS}})
+    with step("Últimos partidos", errors):
+        import form
+        form.run()
     if skipped:
         print("Registros ilegibles que se saltaron:", dict(skipped))
     if sum(skipped.values()) >= MANY_BAD:

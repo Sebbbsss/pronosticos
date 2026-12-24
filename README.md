@@ -5,6 +5,8 @@ https://sebbbsss.github.io/pronosticos/
 
 - `src/`: descarga de datos y modelos (Python). `run_all.py` corre todo y genera `site/data/*.json`
 - `site/`: la página (HTML + JS, sin servidor). `data/historial-AAAA-MM.json` trae lo jugado cada día de ese mes para el Calendario
+  y `data/form.json` los últimos partidos de cada equipo y sus enfrentamientos (`src/form.py`: salen de los resultados ya guardados;
+  a ESPN solo se le pide, una vez por partido, lo que jugaron entre ellos otros años)
 - `config/`: ligas fijadas, casas y ajustes medidos con backtest
 - `data/`: lo descargado y lo propio (Historial, seguimiento del modelo, valor de cierre)
 - `.github/workflows/`: `reloj.yml` lanza `actualizar.yml` cada hora entre las 06:00 y las 23:00 de Ecuador; esta corre los

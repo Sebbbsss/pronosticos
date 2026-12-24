@@ -311,10 +311,11 @@ function select(id, scroll = true) {
 
 // ---------- detalle ----------
 function viewsOf(e) {
-  const VIEWS = { nba: [["Mercados", nbaMarkets], ["Jugadores", nbaPlayers], ["Value", valueTab]],
-    futbol: [["Mercados", futMarkets], ["Bet Builder", futBuilder], ["Estadísticas", futStats], ["Jugadores", futPlayers], ["Value", valueTab]],
-    tenis: [["Mercados", tenMarkets], ["Value", valueTab]] };
-  return VIEWS[e.sport] || (e.raw.players ? [["Mercados", usMarkets], ["Jugadores", nbaPlayers], ["Value", valueTab]] : [["Mercados", usMarkets], ["Value", valueTab]]);
+  const last = ["Últimos 5", formTab], value = ["Value", valueTab], players = ["Jugadores", nbaPlayers];
+  const VIEWS = { nba: [["Mercados", nbaMarkets], last, players, value],
+    futbol: [["Mercados", futMarkets], last, ["Bet Builder", futBuilder], ["Estadísticas", futStats], ["Jugadores", futPlayers], value],
+    tenis: [["Mercados", tenMarkets], last, value] };
+  return VIEWS[e.sport] || [["Mercados", usMarkets], last, ...(e.raw.players ? [players] : []), value];
 }
 function renderDetail(e) {
   const [h, d, a] = e.p;
@@ -426,12 +427,12 @@ function houseBar(body, e) {
 const sideOf = (leg) => (/^(g:(1|1X|hs|h2)|n:(mlh|sph)|s:.*:home:.*)$/.test(leg) ? "s-h " : /^(g:(2|X2|as|a2)|n:(mla|spa)|s:.*:away:.*)$/.test(leg) ? "s-a " : leg === "g:X" ? "s-d " : "");
 const odd = (k, p, extra = "", attrs = "", leg = "", push = 0) => `<div data-p="${p ?? ""}" data-push="${push || 0}" style="--p:${Math.max(0, Math.min(1, p || 0)) * 100}%" class="odd pb ${sideOf(leg)}${attrs}${leg && p > 0 && p < 1 ? " addable" : ""}" title="Cuota justa ${fair(p, push)} · mínima para value ${minOdd(p, push)}${leg ? " · toca para agregar a tu combinada" : ""}"${leg ? ` data-leg="${esc(leg)}" data-lp="${p}" data-lk="${esc(k)}"` : ""}><span class="k">${esc(k)}</span><span class="v num"><b>${pct(p)}</b><small class="min">${minOdd(p, push)}</small>${extra}</span></div>`;
 // barra comparativa a dos lados (jugador/equipo A vs B); el mejor valor se resalta
-function cmpRow(lab, a, b, isPct, lowGood, d = 1) {
-  const f = (v) => (v == null ? "—" : isPct ? pct(v, 0) : v.toFixed(d));
-  const tot = (a || 0) + (b || 0) || 1, wa = ((a || 0) / tot) * 100;
+function cmpRow(lab, a, b, isPct, lowGood, d = 1, txt = null) {
+  const f = (v, i) => (v == null ? "—" : txt ? txt[i] : isPct ? pct(v, 0) : v.toFixed(d));
+  const tot = (a || 0) + (b || 0), wa = tot ? ((a || 0) / tot) * 100 : 0;
   const better = a == null || b == null || a === b ? 0 : (a > b) !== !!lowGood ? 1 : 2;
-  return `<div class="cmp"><span class="num ${better === 1 ? "pos" : ""}">${f(a)}</span><div class="cmp-mid"><small>${esc(lab)}</small>
-    <div class="cmp-bar"><i class="h" style="width:${wa}%"></i><i class="a" style="width:${100 - wa}%"></i></div></div><span class="num ${better === 2 ? "pos" : ""}">${f(b)}</span></div>`;
+  return `<div class="cmp"><span class="num ${better === 1 ? "pos" : ""}">${f(a, 0)}</span><div class="cmp-mid"><small>${esc(lab)}</small>
+    <div class="cmp-bar"><i class="h" style="width:${wa}%"></i><i class="a" style="width:${tot ? 100 - wa : 0}%"></i></div></div><span class="num ${better === 2 ? "pos" : ""}">${f(b, 1)}</span></div>`;
 }
 // cabecera de columnas del tablero; la de la casa la rellena houseBar
 const ODDS_H = `<div class="odds-h" aria-hidden="true"><span></span><span>Prob.</span><span>Mín.</span><span class="hh"></span></div>`;
@@ -674,6 +675,72 @@ function futStats(body, e) {
       go("total");
     });
   }));
+}
+
+// ---------- últimos partidos y enfrentamientos ----------
+// form.json se pide al abrir la pestaña: t son los equipos [nombre, escudo], c las competiciones y m los partidos, con los últimos
+// de cada uno (h y a), los que jugaron entre ellos (v) y desde cuándo hay datos (s). Las filas las explica src/form.py
+async function formTab(body, e) {
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="empty">Cargando resultados…</div>`;
+  body.replaceChildren(box);
+  const f = await (S.form ??= load("form"));
+  if (!f) S.form = null; // se vuelve a intentar la próxima vez que se abra
+  if (box.isConnected) attempt(() => paintForm(box, e, f), box);
+}
+function paintForm(box, e, f) {
+  const m = f?.m?.[e.key], ten = e.sport === "tenis", num = Number.isFinite, at = (d) => Date.parse(`${d}T12:00:00Z`);
+  const rows = (l) => (Array.isArray(l) ? l : []).filter((r) => Array.isArray(r) && at(r[0]) && (ten ? typeof r[4] === "string" : num(r[4]) && num(r[5])));
+  const H = rows(m?.h), A = rows(m?.a), V = rows(m?.v), n = Math.max(H.length, A.length);
+  if (!n && !V.length) {
+    box.innerHTML = `<div class="empty">${!f ? "No se pudieron cargar los resultados. Toca otra vez «Últimos 5» para volver a intentarlo." : `Todavía no hay resultados guardados de estos ${ten ? "jugadores" : "equipos"}.`}</div>`;
+    return;
+  }
+  const date = (d, o) => fmt(at(d), { day: "numeric", month: "short", ...o }), sub = (t, tip = "") => (t ? `<small${tip && ` title="${tip}"`}>${esc(t)}</small>` : "");
+  const word = (x) => (typeof x === "string" ? x : ""), comp = (r) => { const c = word(f.c?.[r[1]]); return c === e.comp ? "" : c; };
+  const extra = (r) => (r[6] === 1 ? sub("prórr.", "Hubo prórroga") : r[6] === 2 ? sub("pen.", "Se decidió en los penales") : "");
+  const letter = (k) => `<td class="l10"><span class="${{ G: "hit", E: "eq" }[k] || ""}">${k}</span></td>`;
+  const game = (r) => {
+    const t = f.t?.[r[3]], name = word(t?.[0]) || "?", id = word(t?.[1]), url = /^\d+$/.test(id) ? `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png` : /^https:/.test(id) ? id : "";
+    const day = `<td class="fd">${date(r[0])}${sub(Date.parse(e.when) - at(r[0]) > 300 * 864e5 ? r[0].slice(0, 4) : "")}</td>`;
+    const who = `<td><div>${ten ? "" : logo(url, name)}<span title="${esc(name)}">${esc(name)}${sub(comp(r))}</span></div></td>`;
+    return ten ? `<tr>${day}${who}<td class="fs">${esc(r[4])}</td>${letter(r[2] ? "G" : "P")}</tr>`
+      : `<tr>${day}<td class="fl ${r[2] ? "h" : "a"}">${r[2] ? "L" : "V"}</td>${who}<td class="fs num">${r[4]}–${r[5]}${extra(r)}</td>${letter(r[4] > r[5] ? "G" : r[4] < r[5] ? "P" : "E")}</tr>`;
+  };
+  const team = (name, url, l) => `<div class="mkt"><div class="mkt-h"><span class="who">${logo(url, name)}${esc(name)}</span></div>
+    ${l.length ? `<table class="f5${ten ? " ten" : e.sport === "nba" ? " big" : ""}"><tbody>${l.map(game).join("")}</tbody></table>` : `<p class="note">Sin partidos guardados.</p>`}</div>`;
+
+  const rate = (lab, ok) => { const k = [H, A].map((l) => l.filter(ok).length); return cmpRow(lab, H.length ? k[0] / H.length : null, A.length ? k[1] / A.length : null, false, false, 1, [`${k[0]} de ${H.length}`, `${k[1]} de ${A.length}`]); };
+  const mean = (lab, of, low) => {   // sin dato en al menos tres partidos no se enseña
+    const v = [H, A].map((l) => { const x = l.map(of).filter(num); return x.length >= Math.min(3, l.length || 1) ? x.reduce((p, q) => p + q, 0) / x.length : null; });
+    return v[0] == null && v[1] == null ? "" : cmpRow(lab, v[0], v[1], false, low);
+  };
+  const both = (i) => (r) => (num(r[i]) && num(r[i + 1]) ? r[i] + r[i + 1] : NaN), all = both(4);
+  const unit = S.data[e.sport]?.unit || "puntos", Unit = unit[0].toUpperCase() + unit.slice(1), line = e.raw.mkt?.total;
+  const sum = e.sport === "futbol" ? [rate("Ganó", (r) => r[4] > r[5]), rate("Marcó", (r) => r[4] > 0), rate("Más de 1.5 goles", (r) => all(r) > 1.5), rate("Más de 2.5 goles", (r) => all(r) > 2.5),
+    rate("Ambos marcan", (r) => r[4] > 0 && r[5] > 0), mean("Goles a favor", (r) => r[4]), mean("Goles en contra", (r) => r[5], true), mean("Córners en el partido", both(7)), mean("Tarjetas en el partido", both(9))]
+    : ten ? [rate("Ganó", (r) => r[2]), rate("Ganó sin perder un set", (r) => r[2] && !r[4].split(" ").some((s) => { const [x, y] = s.split("-").map(Number); return x < y; }))]
+    : [rate("Ganó", (r) => r[4] > r[5]), mean(`${Unit} a favor`, (r) => r[4]), mean(`${Unit} en contra`, (r) => r[5], true), mean(`Total de ${unit}`, all), num(line) ? rate(`Más de ${line} (la línea de hoy)`, (r) => all(r) > line) : ""];
+
+  const won = V.filter((r) => (ten ? r[2] : r[4] > r[5])).length, eq = ten ? 0 : V.filter((r) => r[4] === r[5]).length, lost = V.length - won - eq;
+  const ties = e.sport === "futbol" || (!ten && [...H, ...A, ...V].some((r) => r[4] === r[5])); // en los demás deportes casi no hay empates
+  const met = (r) => {
+    const day = `<td class="fd">${date(r[0], { year: "numeric" })}${ten ? "" : sub(comp(r))}</td>`;
+    if (ten) return `<tr>${day}<td><div><span>Ganó ${esc(r[2] ? e.home : e.away)}${sub(comp(r))}</span></div></td><td class="fs">${esc(r[2] ? r[4] : r[4].replace(/(\d+)-(\d+)/g, "$2-$1"))}</td></tr>`;
+    const t = [[e.home, e.homeLogo, r[4]], [e.away, e.awayLogo, r[5]]], [x, y] = r[2] ? t : t.reverse();
+    return `<tr>${day}<td class="vh${x[2] > y[2] ? " w" : ""}"><div><span>${esc(x[0])}</span>${logo(x[1], x[0])}</div></td><td class="fs num">${x[2]}–${y[2]}${extra(r)}</td>
+      <td class="${y[2] > x[2] ? "w" : ""}"><div>${logo(y[1], y[0])}<span>${esc(y[0])}</span></div></td></tr>`;
+  };
+  const since = at(`${m.s}-15`) ? `en los datos, que empiezan en ${fmt(at(`${m.s}-15`), { month: "long", year: "numeric" })}` : "guardados";
+  box.innerHTML = `${n ? `<div class="f5s">${team(e.home, e.homeLogo, H)}${team(e.away, e.awayLogo, A)}</div>
+    <p class="note f5-n">${ten ? "" : "L: en casa, V: fuera. "}G: ganó, ${ties ? "E: empató, " : ""}P: perdió. ${ten ? "Los sets empiezan por los suyos." : `El marcador empieza por ${unit === "goles" || e.sport === "futbol" ? "los goles" : unit === "carreras" ? "las carreras" : "los puntos"} del equipo.`}</p>
+    <div class="mkt"><div class="mkt-h"><span>En esos ${n === 1 ? "partidos" : `${n} partidos`}</span></div>
+      <div class="cmp-head"><span>${esc(e.home)}</span><span>${esc(e.away)}</span></div>${sum.join("")}
+      <p class="note">Cinco partidos son pocos: sirven de contexto. Los porcentajes de Mercados ya cuentan toda la temporada.</p></div>` : ""}
+    <div class="mkt"><div class="mkt-h"><span>Entre ellos</span></div>
+      ${V.length ? `<div class="cmp-head vs-h"><span>${esc(e.home)} ganó ${won}</span>${ties ? `<span>${plural(eq, "empate", "empates")}</span>` : ""}<span>${esc(e.away)} ganó ${lost}</span></div>
+      <div class="cmp-bar">${[[won, "h"], [eq, "d"], [lost, "a"]].map(([k, c]) => (k ? `<i class="${c}" style="width:${(k / V.length) * 100}%"></i>` : "")).join("")}</div>
+      <table class="f5 vs5${ten ? " ten" : ""}"><tbody>${V.map(met).join("")}</tbody></table>` : `<p class="note">Sin enfrentamientos ${since}.</p>`}</div>`;
 }
 
 function lineupsBlock(e) {
@@ -982,6 +1049,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–89% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada de 1.45 a 1.62. Si 1xBet tiene precio para esos partidos, sale el par que mejor paga y la página dice si llega a la mínima. En las demás casas, juégala solo si pagan la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
   <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
   <p>El marcador y el minuto salen también en la lista de partidos, y «En juego» deja solo los que se están jugando. «Sin señal» quiere decir que la fuente dejó de actualizar ese partido: el marcador en gris es el último que dio. Los porcentajes son siempre los de antes de empezar.</p>
+  <h4>Últimos 5</h4><p>Los cinco partidos anteriores de cada equipo, en cualquier competición, y sus enfrentamientos de los últimos cinco años. En fútbol, si hubo prórroga o penales lo dice debajo del marcador. Es información para leer el partido: no cambia ningún porcentaje.</p>
   <h4>Calendario y banca</h4><p>Cada apuesta cuenta en el día en que se jugó el partido que la decidió, hora de Ecuador. La banca empieza con $100 y sigue la combinada del día de «Todos los mercados», pagada a su cuota mínima; cada vez que llega a la meta, la meta y el monto se multiplican por diez. En «Mis apuestas» cuenta lo que jugaste de verdad, con la cuota que te dieron.</p>
   <h4>Titulares y lesiones</h4><p>MLB: el lanzador abridor probable ajusta las carreras del rival según su nivel frente a los abridores habituales de su equipo. NHL: igual con el portero titular. NFL: si el QB titular figura fuera, −3 puntos. NBA: cada jugador de rotación fuera resta puntos según su producción. El peso del modelo en cada deporte sale del backtest contra la cuota de cierre (ver Rendimiento).</p>
   <h4>Tenis</h4><p>Elo general y por superficie con todos los partidos ATP y WTA desde 2023 (acierta mejor que el azar: log-loss 0.63 contra 0.69). Solo se muestran Grand Slams, Masters / WTA 1000 y Finales. De la probabilidad del partido salen el resultado en sets, el total de sets y el hándicap de sets.</p>
