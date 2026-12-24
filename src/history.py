@@ -1,11 +1,12 @@
 """Historial: registra cada pick de value y cada combinada publicada y las liquida solas con los resultados.
 
 Tipos: simple (pick de value), sugerida (combinada de 2-3 picks de value), dia_cuotas (combinada del día con
-cuotas reales) y dia_todos (combinada del día de todos los mercados; sin cuota en los datos: se liquida a su
-cuota mínima, que es lo que pagaría tu casa como poco si la juegas solo cuando cumple).
-Apuesta plana de 1 unidad. Las combinadas del día se fijan con la primera publicación del día (hora Ecuador): el Historial
-cuenta esa cuota mínima. En dia_todos, `now` guarda la probabilidad, la mínima y el precio de 1xBet de la última
-actualización antes de que empiece, que son los que enseña la página.
+cuotas reales), dia_todos (combinada del día de todos los mercados; sin cuota en los datos: se liquida a su
+cuota mínima, que es lo que pagaría tu casa como poco si la juegas solo cuando cumple) y simple_1x (la apuesta simple del día
+en 1xBet, a lo que pagaba; solo sirve para compararla con dia_todos y no sale en la portada).
+Apuesta plana de 1 unidad. Las del día se fijan con la primera publicación del día (hora Ecuador): el Historial cuenta su cuota
+de entonces, y también es de entonces el precio de 1xBet con el que se comparan (`_paid`). En dia_todos, `now` guarda la
+probabilidad, la mínima y el precio de la última actualización antes de que empiece, que son los que enseña la portada.
 Resultados: ESPN (NBA, NFL, NHL, MLB, tenis y fútbol), en cuanto da el partido por terminado; en las ligas que ESPN no
 lleva, TheSportsDB, Wikipedia o API-Football, y football-data como último respaldo. Si un partido no aparece 4 días
 después y su fuente sí ha respondido, la selección queda nula; si la fuente está caída, se la espera hasta 21 días.
@@ -40,6 +41,7 @@ DIV_ESPN = {"E0": "eng.1", "E1": "eng.2", "E2": "eng.3", "E3": "eng.4", "SP1": "
             "SWE": "swe.1", "POL": "pol.1", "ROU": "rou.1", "RUS": "rus.1", "JPN": "jpn.1", "CHN": "chn.1",
             "IRL": "irl.1", "FIN": "fin.1"}
 US_PATH = {"NBA": "basketball/nba", "NFL": "football/nfl", "NHL": "hockey/nhl", "MLB": "baseball/mlb"}
+VERSUS = ("dia_todos", "simple_1x")   # la combinada que se juega y la simple con la que se compara, las dos a lo que paga 1xBet
 
 
 def _leg(l: dict) -> dict:
@@ -166,7 +168,7 @@ def lock_daily(h: dict, dd: dict, fresh=None) -> None:
 
 def _lock(h: dict, kind: str, holder: dict) -> None:
     """Si comparte un pick con otra ya registrada (de hoy o de otro día) se guarda igual, para que siga fija, pero con
-    `repeat`: no cuenta. «Todos los mercados» es la que se juega de verdad: solo la descuenta otra igual de su misma clase.
+    `repeat`: no cuenta. «Todos los mercados» y la simple con la que se compara solo las descuenta otra igual de su clase.
     `prev` es la del último día anterior, para poder ver cómo terminó."""
     now = datetime.now(timezone.utc).astimezone(ECUADOR)
     today, since = now.date().isoformat(), (now - timedelta(days=3)).date().isoformat()
@@ -180,7 +182,7 @@ def _lock(h: dict, kind: str, holder: dict) -> None:
     if b and all(l.get("spec") for l in b["legs"]):
         i = _id(kind, b["legs"], today)
         odds = b.get("odds") or b["min_odds"]  # sin cuota real: se liquida a la cuota mínima
-        rep = any(e["kind"].startswith(kind if kind == "dia_todos" else "dia_") and not e.get("repeat")
+        rep = any(e["kind"].startswith(kind if kind in VERSUS else "dia_") and not e.get("repeat")
                   and any(_same_bet(x, y) for x in e["legs"] for y in b["legs"]) for e in h.values())
         h[i] = _entry(kind, b["legs"], odds, b["prob"], b["min_odds"],
                       {"display": b, "odds_assumed": not b.get("odds"), **({"repeat": True} if rep else {})})
@@ -507,17 +509,21 @@ def _tier(e: dict, l: dict) -> int:
 
 
 def _house(e: dict) -> float | None:
-    """Lo último que pagaba 1xBet por la combinada antes de empezar; None si no se sabía."""
-    return ((e.get("now") or e.get("display") or {}).get("house") or {}).get("odds")
+    """Lo que pagaba 1xBet cuando salió; None si no se sabía. No el de después: al lado va la mínima de entonces, y si un equipo
+    llega peor su cuota sube y parecería que alcanzaba."""
+    return ((e.get("display") or {}).get("house") or {}).get("odds")
 
 
-def _paid(es: list) -> dict:
-    """Lo que habría dado la combinada que se juega cobrando lo que pagaba 1xBet de verdad, los días en que se sabe."""
+def _paid(es: list, kind: str) -> dict:
+    """Una clase de registros cobrando lo que pagaba 1xBet de verdad, los días en que se sabía: días liquidados, unidades y lo
+    que vuelve a la larga de cada una con ese precio y esa probabilidad (`back`), que dice algo mucho antes que el resultado."""
+    es = [e for e in es if e["kind"] == kind and _house(e)]
+
     def one(e):
-        legs = (e.get("now") or e["display"])["legs"]
-        return math.prod(n["house"] for n, l in zip(legs, e["legs"]) if l["result"] == "won") - 1 if e["status"] == "won" else -1.0
-    got = [u for e in es if e["kind"] == "dia_todos" and e["status"] in ("won", "lost") and _house(e) and (u := safe(one, e)) is not None]
-    return {"n": len(got), "units": round(sum(got), 4)}
+        return math.prod(d["house"] for d, l in zip(e["display"]["legs"], e["legs"]) if l["result"] == "won") - 1 if e["status"] == "won" else -1.0
+    got = [u for e in es if e["status"] in ("won", "lost") and (u := safe(one, e)) is not None]
+    back = [e["prob"] * _house(e) for e in es if e["status"] != "void"]
+    return {"n": len(got), "units": round(sum(got), 4), "back": round(sum(back) / len(back), 4) if back else None}
 
 
 def _slim(e: dict) -> dict:
@@ -563,7 +569,7 @@ def _stats(es: list) -> dict:
         return {"n": len(st), "won": won, "hit": round(won / len(st), 3) if st else None, "expected_hit": round(exp / len(st), 3) if st else None,
                 "units": round(pnl, 4), "roi": round(pnl / len(st), 4) if st else None,
                 "pending": sum(e["status"] == "pending" for e in es), "void": sum(e["status"] == "void" for e in es)}
-    by_kind = {k: agg([e for e in es if e["kind"] == k]) for k in ("simple", "sugerida", "dia_cuotas", "dia_todos", "dia_varios")}
+    by_kind = {k: agg([e for e in es if e["kind"] == k]) for k in ("simple", "sugerida", "dia_cuotas", "dia_todos", "dia_varios", "simple_1x")}
     sports = sorted({e["legs"][0]["sport"] for e in es if e["kind"] == "simple"})
     by_sport = {s: agg([e for e in es if e["kind"] == "simple" and e["legs"][0]["sport"] == s]) for s in sports}
     simple = [e for e in es if e["kind"] == "simple"]
@@ -576,16 +582,17 @@ def _stats(es: list) -> dict:
         acc += e["profit"]
         curve.append([(datetime.fromisoformat(e["settled"]) - timedelta(hours=5)).strftime("%Y-%m-%d"), e["kind"], round(acc, 2)])
     recent = sorted(es, key=lambda e: e["created"], reverse=True)[:120]
-    return {"total": agg(es), "by_kind": by_kind, "house": _paid(es),
+    return {"total": agg(es), "by_kind": by_kind, "house": {k: _paid(es, k) for k in VERSUS},
             "by_sport": by_sport, "by_market": by_market, "by_consensus": by_cons, "curve": curve, "recent": [_slim(e) for e in recent]}
 
 
-def run(value, parlays, dd, fresh=None) -> None:
-    """Liquida, registra lo nuevo y fija en `dd` la combinada del día."""
+def run(value, parlays, dd, fresh=None, single=None) -> None:
+    """Liquida, registra lo nuevo y fija en `dd` la combinada del día. `single`: la simple con la que se compara."""
     h = read_own(FILE)
     n = settle(h)
     record(h, value, parlays)
     lock_daily(h, dd, fresh)
+    safe(_lock, h, "simple_1x", {"best": single})
     write_own(FILE, h, indent=0)
     s = summary(h)
     s["days"], months = calendar(h)

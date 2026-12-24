@@ -1668,7 +1668,7 @@ function bindStake(el, after) {
 }
 
 // ---------- historial ----------
-const KIND = { dia_todos: "Combinada del día · todos los mercados", dia_cuotas: "Combinada del día · con cuotas", dia_varios: "Combinada de varios días", simple: "Picks de value (simples)", sugerida: "Combinadas sugeridas" };
+const KIND = { dia_todos: "Combinada del día · todos los mercados", dia_cuotas: "Combinada del día · con cuotas", dia_varios: "Combinada de varios días", simple_1x: "Simple del día en 1xBet", simple: "Picks de value (simples)", sugerida: "Combinadas sugeridas" };
 const dayOf = (d) => dayTag(`${d}T12:00:00-05:00`); // día guardado como AAAA-MM-DD, hora de Ecuador
 function curveSvg(curve) {
   if (curve.length < 5) return ""; // con tres o cuatro puntos la línea no dice nada
@@ -1690,6 +1690,16 @@ function trackingBlock(tk) {
   return intro + rel + `<table class="ht"><tr><th></th><th class="r">Casos</th><th class="r">Prometido</th><th class="r">Real</th><th class="r">Error mod.</th><th class="r">Error merc.</th></tr>${rows}</table>
     <p class="note">Error (log-loss): más bajo = mejor. Mercado en rojo: acierta más que el modelo, así que ahí manda la cuota. ${tk.n_events} partidos liquidados y ${tk.pending} pendientes; con menos de ~200 casos por fila las diferencias son ruido.</p>`;
 }
+// la combinada que se juega y una simple al día, las dos a lo que pagaba 1xBet cuando salieron
+function versusBlock(h) {
+  const rows = [["dia_todos", "Tu combinada"], ["simple_1x", "Una simple al día"]].map(([k, name]) => [name, h.house?.[k] || {}]);
+  if (!rows.some(([, x]) => x.back > 0)) return "";
+  return `<h4>¿Combinada o simple?</h4><table class="vs"><tr><th>A lo que paga 1xBet</th><th class="r">Días</th><th class="r">Resultado</th><th class="r">De $100 vuelven</th></tr>${rows.map(([name, x]) => {
+    const back = Math.round(x.back * 100);
+    return `<tr><td>${name}</td><td class="r">${x.n || 0}</td><td class="r">${x.n ? money(x.units) : "—"}</td><td class="r"><b class="${evCls(back - 100)}">${x.back > 0 ? `$${back}` : "—"}</b></td></tr>`;
+  }).join("")}</table>
+  <p class="note">«De $100 vuelven»: lo que se espera a la larga con ese precio y esa probabilidad. Fíate más de eso que del resultado, que con pocos días es casi solo suerte.</p>`;
+}
 // un registro del Historial: cabecera con el resultado y sus patas. En el calendario lleva otro título y el monto de ese nivel
 const kindTxt = (k) => ({ simple: "Pick de value", sugerida: "Combinada sugerida" }[k] || KIND[k] || k);
 function histRow(e, title = "", k = 1) {
@@ -1697,7 +1707,7 @@ function histRow(e, title = "", k = 1) {
   const c = comboNow(e.legs, e.status), one = e.legs.length === 1, odds = `<b>${dec(e.odds)}</b>${e.odds_assumed ? ` <span class="note">mín.${e.house ? ` · 1xBet ${dec(e.house)}` : ""}</span>` : ""}`;
   return `<div class="combo"><div class="combo-h"><span>${title || `${cap(dayOf(e.day))} · ${esc(kindTxt(e.kind))}`}${e.warning ? ` <span class="warn" title="${esc(e.warning)}">${ico("warn", "Con aviso")}</span>` : ""}</span>
       <b class="${c.cls}">${e.status === "won" || e.status === "lost" ? money(e.profit * k) : c.txt}</b></div>
-    ${e.legs.map((l) => legLine(l, one ? odds : dec(l.odds), /^dia_(todos|varios)$/.test(e.kind) ? "" : l.market)).join("")}
+    ${e.legs.map((l) => legLine(l, one ? odds : dec(l.odds), /^(dia_(todos|varios)|simple_1x)$/.test(e.kind) ? "" : l.market)).join("")}
     <div class="ll ll-t"><span></span><span>Probabilidad ${pct(e.prob, 0)}</span>${one ? "" : `<span class="num">cuota ${odds}</span>`}</div></div>`;
 }
 $("#open-hist").onclick = opens(() => openHist());
@@ -1721,10 +1731,10 @@ async function openHist(view) {
   ${seg}
   ${stakeInput()}
   <div class="kv"><span>Combinada del día · todos los mercados</span><span class="num nw">${day.n ? `${plural(day.won, "ganada", "ganadas")} de ${day.n} · <b>${money(day.units)}</b>` : day.pending ? "pendiente" : "—"}</span></div>
-  ${h.house?.n ? `<div class="kv"><span>La misma, a lo que pagaba 1xBet</span><span class="num nw">${plural(h.house.n, "día", "días")} · <b>${money(h.house.units)}</b></span></div>` : ""}
   <div class="kv"><span>Todos los registros juntos</span><span class="num nw">${t.n ? `${plural(t.won, "ganada", "ganadas")} de ${t.n} · <b>${money(t.units)}</b>` : "—"}</span></div>
   <div class="kv"><span>Pendientes</span><span class="num">${t.pending}</span></div>
   <div class="row-btns"><button class="btn-sm" id="hist-cal">Ver día por día en el calendario</button></div>
+  ${attempt(() => versusBlock(h)) || ""}
   <div class="mkt-h hist-h"><h4>Registros</h4>${kinds.length > 1 ? `<select id="hist-kind" aria-label="Tipo de registro"><option value="">Todos los tipos</option>${kinds.map((k) => `<option value="${k}">${esc(KIND[k])}</option>`).join("")}</select>` : ""}</div>
   <div id="hist-list"></div>
   ${curveSvg(h.curve)}
@@ -1737,7 +1747,8 @@ async function openHist(view) {
   ${view === "all" || view === cur?.id ? trackingBlock(tk) : ""}
   <details class="alt"><summary>Cómo se cuenta</summary><p class="note">Cada pick de value y cada combinada se registran al publicarse, con su cuota de ese momento, y se liquidan solos. Es una simulación: supone el mismo monto en todos los registros. Lo que apuestas de verdad está en «Mis apuestas».</p>
   <p class="note">De cada partido y equipo cuenta solo el primer pick simple, porque el ganador y los hándicaps del mismo equipo casi siempre se ganan o se pierden juntos. Y cada pick cuenta en una sola combinada sugerida y en una sola combinada del día, la primera que se publica.</p>
-  <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» se liquida a la cuota mínima de esa primera publicación; si se sabía, al lado sale lo que pagaba 1xBet. Cada ✓ o ✗ sale apenas se decide esa selección, aunque el partido siga; los totales de arriba se suman en la siguiente actualización, cada hora.</p></details></div>`, (el) => {
+  <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» se liquida a la cuota mínima de ese momento; si se sabía, al lado sale lo que pagaba 1xBet. Cada ✓ o ✗ sale apenas se decide esa selección, aunque el partido siga; los totales de arriba se suman en la siguiente actualización, cada hora.</p>
+  <p class="note">La simple del día solo sirve para comparar y no sale en la portada. Es un equipo que gana, con una cuota justa como la de tu combinada (1.45 a 1.62), y cada mañana sale el que mejor paga 1xBet para su probabilidad. Las dos se comparan al precio que tenía 1xBet cuando salieron; si ese día no había precio, no cuentan.</p></details></div>`, (el) => {
     bindStake(el);
     $("#hist-cal", el).onclick = opens(() => openCal("todo"));
     $$("[data-st]", el).forEach((b) => (b.onclick = () => openHist(b.dataset.st)));
@@ -1944,7 +1955,7 @@ function houseNote(c) {
   if (!o) return `<p class="house">1xBet ${c.legs.some((l) => l.house) ? "solo tiene precio para una de las dos" : "no tiene precio en los datos para estos partidos"}. Compara tu casa con la mínima.</p>`;
   return `<p class="house"><b class="${k}">1xBet ${k === "pos" ? "llega" : k ? "no llega" : "no llega por poco"}: paga ${dec(o)}</b>${Date.parse(at) ? ` (${isToday(at) ? "" : "ayer "}a las ${hhmm(at)})` : ""}.${
     k === "pos" ? "" : k ? ` A ese precio se ${lose > 1 ? `pierden unos $${lose}` : "pierde $1 o menos"} de cada $100 a la larga.` : " A ese precio, a la larga ni ganas ni pierdes."}${
-    again ? " Se vuelve a mirar cerca de una hora antes del primer partido." : ""}</p>`;
+    !again ? "" : k === "pos" ? " Un precio así suele bajar antes del partido." : " Se vuelve a mirar cerca de una hora antes del primer partido."}</p>`;
 }
 // «La aposté» de una combinada del día: con la cuota de 1xBet si se sabe y no sueles apostar en otra casa
 function betDaily(c, odds) {
@@ -1985,7 +1996,7 @@ function drawDaily(d) {
         + note(`${TAGS[2]} No hay cuotas del mercado para esa selección y la probabilidad sale solo del modelo. En 5.265 partidos pasados de ligas sin cuotas, prometían 83% y se cumplió el 82%.`)
         + note(m === "multi" ? "Los datos no traen la cuota de tu casa para estos mercados: por eso se da la mínima (Mín.)."
           : "1xBet es la única de tus casas que está en los datos. Tiene la NBA y las ligas medianas y grandes, pero no «Marca el…», córners, tarjetas ni jugadores. Con las demás, compara tú con la mínima (Mín.).")
-        + (m === "multi" ? "" : note("Cerca de una hora antes del primer partido se vuelven a mirar la probabilidad, la mínima y el precio: si un equipo llega peor, su cuota sube y la mínima también. Es el mejor momento para decidir."))}${note(`Queda fija con su primera publicación de la mañana y se liquida sola en el Historial${m === "all" ? ", a la mínima de esa primera publicación" : ""}.`)}</details>`;
+        + (m === "multi" ? "" : note("Cerca de una hora antes del primer partido se vuelven a mirar la probabilidad, la mínima y el precio: si un equipo llega peor, su cuota sube y la mínima también. Si por la mañana 1xBet no llegaba, mira otra vez entonces; si ya llegaba, ese precio suele bajar."))}${note(`Queda fija con su primera publicación de la mañana y se liquida sola en el Historial${m === "all" ? ", a la mínima de esa primera publicación" : ""}.`)}</details>`;
   $$(".daily-seg button", box).forEach((x) => (x.onclick = () => { S.dailyMode = x.dataset.m; renderDaily(d); }));
   if ($("#daily-bet")) $("#daily-bet").onclick = () => betDaily(b, odds);
   if ($("#daily-add")) $("#daily-add").onclick = () => b.legs.forEach((l) => {

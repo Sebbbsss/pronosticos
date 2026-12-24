@@ -32,7 +32,11 @@ de la actualización anterior (`*.bak`).
 precio, la combinada de «Todos los mercados» es el que mejor paga para su probabilidad; sin precios, el más probable. La pareja
 queda fija con la primera publicación del día, pero en la última hora y media antes del primer partido se vuelven a pedir sus
 cuotas y cambian la probabilidad, la mínima y el precio, siempre los tres del mismo momento. El Historial cuenta la mínima de la
-primera publicación y apunta al lado lo que pagaba 1xBet.
+primera publicación y apunta al lado lo que pagaba 1xBet entonces.
+
+Para saber si compensa más una sola apuesta, el Historial lleva también una simple al día (`daily.single`): el equipo ganador que
+mejor paga 1xBet para su probabilidad, con una cuota justa como la de la combinada. Solo sirve para comparar y no sale en la
+portada.
 
 Los 500 créditos del mes se reparten por días de Ecuador (sábado y domingo, el doble) y, antes de elegir la combinada, hasta un
 tercio de los de hoy se guarda para preguntar partido a partido. La consulta de antes del partido se hace aunque ya no queden

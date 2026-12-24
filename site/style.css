@@ -327,6 +327,9 @@ button.cal-d { cursor: pointer; } button.cal-d:hover { background: var(--surface
   .modal .ht th, .modal .ht td { width: auto; padding: 1px 0; border: 0; } .ht td:first-child { grid-column: 1 / -1; } .ht th:first-child { display: none; }
 }
 
+.vs th { white-space: normal; vertical-align: bottom; line-height: 1.25; } .vs th.r:last-child { width: 72px; }
+.vs :is(th, td):first-child { padding-left: 0; white-space: normal; } .vs :is(th, td):last-child { padding-right: 0; }
+
 /* comparación A vs B */
 .cmp-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-2); margin: 0 0 4px; }
 .cmp { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 8px; padding: 4px 0; }

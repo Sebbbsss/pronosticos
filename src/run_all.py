@@ -328,9 +328,11 @@ def main() -> None:
         dd["all"] = daily.all_markets(nba, fut, extra, house=house)
     with step("Combinada del día", errors):
         dd["multi"] = daily.all_markets(nba, fut, extra, days=2, skip=dd["all"]["best"])
-    saved = False
+    saved, single = False, None
+    with step("Simple del día", errors):
+        single = daily.single(nba, fut, extra, house)
     with step("Historial", errors):
-        history.run(value, combos, dd, lambda c: daily.refresh(c, nba, fut, extra, house))
+        history.run(value, combos, dd, lambda c: daily.refresh(c, nba, fut, extra, house), single)
         saved = True
     if not saved:
         with step("Combinada del día", errors):

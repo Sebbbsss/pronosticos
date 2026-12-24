@@ -228,7 +228,8 @@ def all_markets(nba, fut, extra, days=0, skip: dict | None = None, house=None) -
     muchos partidos (y los de muy pocos), porque dos muy probables juntas pagan menos de lo que se busca."""
     no = {l["event"] for l in (skip or {}).get("legs", [])}
     legs_ = [l for l in all_legs(nba, fut, extra, days) if l["event"] not in no]
-    back = {id(l): p[0] * l["prob"] for l in legs_ if (p := house.of(l))} if house else {}   # lo que devuelve de media cada unidad
+    # lo que devuelve de media cada unidad. Sin el mercado detrás, un precio que parece muy bueno es un fallo del modelo
+    back = {id(l): p[0] * l["prob"] for l in legs_ if l["tier"] == 1 and (p := house.of(l))} if house else {}
     ok = [(round(back.get(id(a), 0) * back.get(id(b), 0), 2), _score(a, b), a, b) for a, b in combinations(legs_, 2)
           if a["event"] != b["event"] and FAIR_LO <= 1 / (a["prob"] * b["prob"]) <= FAIR_HI]
     pairs, used = [], set()
@@ -241,6 +242,22 @@ def all_markets(nba, fut, extra, days=0, skip: dict | None = None, house=None) -
         print(f"1xBet: precio para {len(back)} de {len(legs_)} selecciones y {n} de {len(ok)} pares" + (f"; el mejor devuelve {top:.2f}" if n else ""))
     return {"best": pairs[0] if pairs else None, "alternatives": pairs[1:4], "candidates": len(legs_), "priced": len(back),
             "days": days, "rules": {"p_lo": P_LO, "p_hi": P_HI, "fair_lo": FAIR_LO, "fair_hi": FAIR_HI}}
+
+
+def single(nba, fut, extra, house) -> dict | None:
+    """La apuesta simple del día en 1xBet, que solo va al Historial para compararla con la combinada: gana un equipo, con una
+    cuota justa como la de las dos juntas, y de todas la que más devuelve por cada unidad (a igualdad, la más probable).
+    Solo el ganador y con probabilidad de mercado: es lo que se midió, y buscando la mejor pagada, un fallo del modelo saldría
+    siempre elegido. En 2024-25 (17 ligas, 151 días), jugada al publicarse devolvía 1.023 según las cuotas de cierre [1.013,
+    1.033]; esperando al cierre, 1.004: 1xBet corrige esos precios, y por eso se cuenta el de la publicación. El resultado de
+    aquellos días fue 0.93 [0.81, 1.05]: muy pocos para saber, y por eso se sigue sin dinero."""
+    got = [(round(p[0] * l["prob"], 2), l["prob"], l) for l in all_legs(nba, fut, extra, lo=1 / FAIR_HI, hi=1 / FAIR_LO)
+           if l["tier"] == 1 and (l["spec"]["t"] == "ml" or l["spec"].get("k") in ("1", "2")) and (p := house.of(l))] if house else []
+    if not got:
+        return None
+    c = _combo([max(got, key=lambda x: x[:2])[2]], house)
+    print(f"Simple del día: {c['legs'][0]['pick']} ({c['legs'][0]['event']}) a {c['house']['odds']}, entre {len(got)} con precio de 1xBet")
+    return {**c, "odds": c["house"]["odds"]}
 
 
 def refresh(c: dict, nba, fut, extra, house=None) -> dict:
