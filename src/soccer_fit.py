@@ -36,7 +36,7 @@ def sample(box: dict, part: tuple, spot: np.ndarray) -> tuple[np.ndarray, np.nda
             me, rival = p.team[rows[p.side[rows] == s][0]], p.team[rows[p.side[rows] != s][0]]
             first = {int(p.pid[r]) for r in rows if p.side[r] == s and p.first[r]}
             if all(p.bench[a][b] for a, b in [g for g in p.teams[me] if g[0] < k][-5:]):   # ahora siempre se sabe quién estuvo en el banquillo
-                who, X = M.known(p, me, lg, p.dates[k], k)
+                who, X = M.known(p, me, rival, lg, p.dates[k], k)
                 starts += [np.r_[2 * k + s, league[k], pid in first, x] for pid, x in zip(who, X)]
             if not p.goals[k, 0]:
                 continue

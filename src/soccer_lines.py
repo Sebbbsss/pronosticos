@@ -49,8 +49,9 @@ LINES = {
     "y": (0.015, 0.701, 1.257, 0.491, -0.058, -0.088, 0.134, 0.507, 0.791, 1.000),
     "sv": (0.124, 0.212, 0.000, 0.237, -0.069, -0.117, 0.393, 1.175, 0.000, 1.213),
 }
-START = (-1.28, -0.74, -0.28, 0.52, 0.12, -0.67, -2.94, 3.57, 0.55, -0.67, 0.09, 0.45, -1.45, -1.10, -0.96, 1.52,
-         1.51, -2.03, 0.97, -2.02, 0.44, -1.68, 1.35, -0.63, -0.04, -1.07, 1.60, -1.43, 1.29, -0.61, -1.71, 1.67)
+START = (-1.42, -0.75, -0.63, 0.83, 0.09, -0.64, -2.95, 3.90, 0.60, -0.69, 0.09, 0.41, -1.44, -1.18, -0.96, 1.62,
+         0.57, -0.91, 0.61, -0.82, 0.36, -1.79, 1.42, -0.41, 0.34, -0.80, 1.32, -2.20, 1.18, -0.56, -1.40, 1.43,
+         0.34, 0.74, -0.41, -1.06, 0.94, -1.10, 0.25, -1.17, 0.73, -0.75, -0.79, -0.17)
 
 
 class Past:
@@ -62,6 +63,7 @@ class Past:
         self.n, self.dates, self.league = len(games), [b["date"] for b in games], [b["l"] for b in games]
         self.at = np.array([d[:16] for d in self.dates], "datetime64[m]")
         self.national = np.array([lg in NATIONAL for lg in self.league], bool)
+        self.tier = [0 if lg in NATIONAL or kind(lg) else int(lg[-1]) + ("usl" in lg) for lg in self.league]
         self.goals = np.array([b.get("g") or (0, 0) for b in games], float).reshape(-1, 2)   # los que esperaban las casas
         self.bench = [[set(x) for x in b.get("b") or ((), ())] for b in games]
         rows = [(k, s, *p[:4]) for k, b in enumerate(games) for s in (0, 1) for p in b["p"][s]]
@@ -98,6 +100,10 @@ class Past:
         a, b = self.of.get(pid, (0, 0))
         rows = self.order[a:b]
         return rows if upto is None else rows[:np.searchsorted(self.game[rows], upto)]
+
+    def level(self, team: int, upto: int | None = None) -> int:
+        """La categoría de su liga: 1 es primera; 9, que no se sabe (casi siempre, un equipo de más abajo)."""
+        return next((self.tier[k] for k, _ in reversed(self.teams.get(team, [])) if self.tier[k] and (upto is None or k < upto)), 9)
 
     def _sum(self, k: np.ndarray, w: np.ndarray) -> tuple:
         x = (w[:, None, None] * self.total[k] * self.end[k, None, None] / 90).sum((0, 1))
@@ -167,19 +173,21 @@ def kind(league: str) -> int:
     return 2 if first in ABROAD else 0 if last.isdigit() else 1
 
 
-def known(p: Past, team: int, league: str, date: str, upto: int | None = None) -> tuple[list, np.ndarray]:
+def known(p: Past, team: int, rival: int, league: str, date: str, upto: int | None = None) -> tuple[list, np.ndarray]:
     """Quién puede salir de titular en un equipo y lo que se sabe de cada uno, en el orden de `START`: si fue titular, si entró, si
-    se quedó en el banquillo y si ni eso, los minutos de los dos últimos, la roja y si es portero. En las copas y después de una
-    pausa larga todo eso dice menos, y de una liga a una copa cambia quién juega."""
+    se quedó en el banquillo y si ni eso, los minutos de los dos últimos, la roja y si es portero. En las copas (más si el rival es
+    de una categoría menor), con menos de cinco días de descanso y después de una pausa larga todo eso dice menos, y de una liga a
+    una copa cambia quién juega."""
     g = p.teams.get(team, [])
     if upto is not None:
         g = g[:np.searchsorted([k for k, _ in g], upto)]
     g, n, seen, who, X = g[:-LAST - 1:-1], min(len(g), LAST), {}, [], []
     if not g:
-        return who, np.zeros((0, 32))
+        return who, np.zeros((0, len(START)))
     here, cups = kind(league), np.array([kind(p.league[k]) > 0 for k, _ in g])
     alike, after = cups == (here > 0), float(cups[0] and not here)
-    pause = min(max((np.datetime64(date[:16]) - p.at[g[0][0]]) / np.timedelta64(1, "D") - 14, 0) / 60, 1)
+    rest = (np.datetime64(date[:16]) - p.at[g[0][0]]) / np.timedelta64(1, "D")
+    pause, short, lower = min(max(rest - 14, 0) / 60, 1), rest < 4.5, here == 1 and p.level(rival, upto) > p.level(team, upto)
     bench = [p.bench[k][s] for k, s in g]
     share = lambda h, on=1: (w := 0.5 ** (np.arange(n) / h) * on) / max(w.sum(), 1e-9)   # noqa: E731
     w2, w3, w6, w3a = share(2), share(3), share(6), share(3, alike)
@@ -202,8 +210,9 @@ def known(p: Past, team: int, league: str, date: str, upto: int | None = None) -
         X.append([1, first[0], now, long, came[0], came @ w3, 0 in rows and p.sent[rows[0]], last, mins[1] if n > 1 else 0, now * first[0],
                   any(p.spot[r] == 0 for r in rows.values()), sat[0], sat @ w3, gone[0], gone[0] * gone[1], gone[0] * long,
                   *(c * x for c in (here == 1, here == 2, pause) for x in (1, now, long, last)),
-                  first @ w3a, alike.any(), after * first[0], after * long])
-    return who, np.array(X, float).reshape(len(who), 32)
+                  first @ w3a, alike.any(), after * first[0], after * long,
+                  *(c * x for c in (short, short and here == 1, lower) for x in (1, now, long, last))])
+    return who, np.array(X, float) if who else np.zeros((0, len(START)))
 
 
 def spots(p: Past) -> np.ndarray:

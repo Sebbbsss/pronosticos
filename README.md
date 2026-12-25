@@ -101,7 +101,7 @@ y ahí no hay jugadores.
 suele jugar de titular, y lo corrige por el rival, la casa y los goles que se esperan de cada equipo. A quien entró de suplente se
 le suman unos minutos (ESPN no cuenta el descuento, y al final se tira más): sin eso, los suplentes habituales salían hasta un 20%
 altos. También dice con qué probabilidad será titular cada uno, por quién jugó, quién se quedó en el banquillo y quién ni eso en
-los últimos partidos; en las copas y después de una pausa larga sabe menos. Con la alineación confirmada salen solo los once.
+los últimos partidos; en las copas, con menos de cinco días de descanso y después de una pausa larga sabe menos. Con la alineación confirmada salen solo los once.
 
 `src/soccer_players.py` lo junta con las bajas de API-Football (hoy y mañana, unas 12 consultas al día) y escribe
 `site/data/players.json`, que la página pide al abrir «Jugadores». Estos mercados no entran en la combinada del día ni en el Historial.

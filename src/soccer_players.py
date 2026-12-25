@@ -81,9 +81,9 @@ def _row(p: L.Past, pid: int, name: list, upto: int, usual: np.ndarray, what: tu
             "t": [int(p.mins[r] if p.first[r] else -p.mins[r]) for r in last]}
 
 
-def _likely(p: L.Past, names: dict, row, team: int, league: str, date: str, upto: int, out: list, squad: list) -> dict:
+def _likely(p: L.Past, names: dict, row, team: int, rival: int, league: str, date: str, upto: int, out: list, squad: list) -> dict:
     """Los que pueden ser titulares de un equipo, del más al menos probable, y sus bajas."""
-    rows, (ids, X) = [], L.known(p, team, league, date, upto)
+    rows, (ids, X) = [], L.known(p, team, rival, league, date, upto)
     for pid, x in zip(ids, X):
         name, chance = names.get(str(pid)), 1 / (1 + math.exp(-float(x @ np.array(L.START))))
         if not name or chance < LIKELY:
@@ -125,7 +125,7 @@ def attach(fut: dict) -> int:
                 now[s] = {"xi": 1, "p": [x for w in who if (x := row(int(w[3]), w[:2], w[4]))]}
             else:
                 af, _, squad = squads.get(str(me)) or (0, "", [])
-                now[s] = _likely(p, names, row, me, slug, r["date"], upto, out.get(day(r), {}).get(str(af), []), squad)
+                now[s] = _likely(p, names, row, me, rival, slug, r["date"], upto, out.get(day(r), {}).get(str(af), []), squad)
         return now
     for g in games:
         got = safe(one, *g)
