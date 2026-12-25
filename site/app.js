@@ -2335,16 +2335,17 @@ function trackingBlock(tk) {
     <p class="note">Error (log-loss): más bajo = mejor. Mercado en rojo: acierta más que el modelo, así que ahí manda la cuota. ${tk.n_events} partidos liquidados y ${tk.pending} pendientes; con menos de ~200 casos por fila las diferencias son ruido.</p>`;
 }
 // Historial de los jugadores (src/player_track.py): lo que decía la página antes de empezar y lo que hizo cada uno. `sure`: las estadísticas
-// de las que se sigue la línea de 75% o más; `cols`: las que van siempre en la misma columna; `all`: lo que casi nunca llega a tanto y se cuenta con todos
+// de las que se sigue la línea de 75% o más; `cols`: las que van siempre en la misma columna; `all`: lo que casi nunca llega a tanto y se cuenta con todos;
+// `dev`: los puntos que «Todas juntas» se aparta en un solo partido por suerte (desviación, medida en los ensayos de diciembre de 2026)
 const MEN = {
-  futbol: { name: "Fútbol", sure: { sh: ["Tiros", "tiro", "tiros"], sot: ["Tiros al arco", "tiro al arco", "tiros al arco"], fc: ["Faltas", "falta", "faltas"], fs: ["Faltas recibidas", "falta recibida", "faltas recibidas"],
+  futbol: { name: "Fútbol", dev: 11.8, sure: { sh: ["Tiros", "tiro", "tiros"], sot: ["Tiros al arco", "tiro al arco", "tiros al arco"], fc: ["Faltas", "falta", "faltas"], fs: ["Faltas recibidas", "falta recibida", "faltas recibidas"],
     sv: ["Atajadas", "atajada", "atajadas"] }, all: { g: "Marca", a: "Asiste", y: "Ve tarjeta" }, who: "Todos los titulares" },
-  nba: { name: "NBA", sure: { pts: ["Puntos", "punto", "puntos"], reb: ["Rebotes", "rebote", "rebotes"], ast: ["Asistencias", "asistencia", "asistencias"], fg3m: ["Triples", "triple", "triples"], stl: ["Robos", "robo", "robos"],
+  nba: { name: "NBA", dev: 7.4, sure: { pts: ["Puntos", "punto", "puntos"], reb: ["Rebotes", "rebote", "rebotes"], ast: ["Asistencias", "asistencia", "asistencias"], fg3m: ["Triples", "triple", "triples"], stl: ["Robos", "robo", "robos"],
     blk: ["Tapones", "tapón", "tapones"], pra: ["P+R+A"], pr: ["P+R"], pa: ["P+A"], ra: ["R+A"] }, cols: ["pts", "reb", "ast", "fg3m"], all: {} },
-  nfl: { name: "NFL", sure: { pass_yds: ["Yardas de pase", "yd de pase", "yd de pase"], pass_td: ["TD de pase", "TD de pase", "TD de pase"], cmp: ["Pases completos", "completo", "completos"], pass_att: ["Intentos de pase", "intento", "intentos"],
+  nfl: { name: "NFL", dev: 7.5, sure: { pass_yds: ["Yardas de pase", "yd de pase", "yd de pase"], pass_td: ["TD de pase", "TD de pase", "TD de pase"], cmp: ["Pases completos", "completo", "completos"], pass_att: ["Intentos de pase", "intento", "intentos"],
     rush_yds: ["Yardas por tierra", "yd por tierra", "yd por tierra"], rush_att: ["Acarreos", "acarreo", "acarreos"], rec: ["Recepciones", "recepción", "recepciones"], rec_yds: ["Yardas por recepción", "yd recibida", "yd recibidas"],
     rr_yds: ["Yardas tierra + recepción"] }, all: { td: "Anota un touchdown" }, who: "Todos los que jugaron" },
-  nhl: { name: "NHL", sure: { sog: ["Tiros a puerta", "tiro a puerta", "tiros a puerta"], hits: ["Golpes", "golpe", "golpes"], blk: ["Tiros bloqueados", "bloqueo", "bloqueos"], saves: ["Atajadas", "atajada", "atajadas"] }, cols: ["sog", "hits", "blk"],
+  nhl: { name: "NHL", dev: 7.1, sure: { sog: ["Tiros a puerta", "tiro a puerta", "tiros a puerta"], hits: ["Golpes", "golpe", "golpes"], blk: ["Tiros bloqueados", "bloqueo", "bloqueos"], saves: ["Atajadas", "atajada", "atajadas"] }, cols: ["sog", "hits", "blk"],
     all: { goals: "Marca", ast: "Asiste", pts: "Suma un punto" }, who: "Todos los que jugaron" },
 };
 const menSum = (all, sports = Object.keys(MEN)) => sports.flatMap((s) => Object.keys(MEN[s].sure).map((k) => all?.[s]?.sum?.[k])).reduce((a, x) => a.map((v, i) => v + (x?.[i] || 0)), [0, 0, 0]);
@@ -2358,10 +2359,11 @@ function menTable(all, s) {
   const row = (name, [n, said, hit] = [0], cls = "") => (n ? `<tr${cls}><td>${name}</td><td class="r">${thousands(n)}</td><td class="r">${pct(said / n, 0)}</td><td class="r"><b>${pct(hit / n, 0)}</b></td></tr>` : ""), sub = (t) => `<tr class="sub"><td colspan="4">${t}</td></tr>`;
   if (!f.n) return `<p class="note">${f.wait ? `${plural(f.wait, "partido jugándose", "partidos jugándose")} o por cerrar. ` : ""}Los primeros resultados salen en la actualización siguiente al final de cada partido.</p>`;
   const rare = Object.keys(m.all).map((k) => row(m.all[k], sum[k])).join(""), xi = row("Titular con 75% o más", sum.xi);
+  const luck = Math.max(1, Math.round((3 * m.dev) / Math.sqrt(f.n)));
   return `<table class="vs log"><tr><th></th><th class="r">Casos</th><th class="r">Decía</th><th class="r">Pasó</th></tr>
     ${sub("Líneas de 75% o más")}${Object.keys(m.sure).map((k) => row(m.sure[k][0], sum[k])).join("")}${row("Todas juntas", menSum(all, [s]), ' class="all"')}
     ${rare ? sub(m.who) + rare : ""}${xi ? sub("Antes de saberse la alineación") + xi : ""}</table>
-    <p class="note">${plural(f.n, "partido cerrado", "partidos cerrados")} desde el ${fmt(f.since, { day: "numeric", month: "long" })}${f.wait ? ` y ${f.wait} por cerrar` : ""}. Con menos de unos 200 casos por fila, las diferencias son casi solo suerte.</p>
+    <p class="note">${plural(f.n, "partido cerrado", "partidos cerrados")} desde el ${fmt(f.since, { day: "numeric", month: "long" })}${f.wait ? ` y ${f.wait} por cerrar` : ""}. Por ahora, hasta ${plural(luck, "punto", "puntos")} de diferencia en «Todas juntas» pueden ser solo suerte, y en una fila sola, más: los jugadores de un mismo partido aciertan o fallan juntos.</p>
     <div id="log-list"><p class="note">Cargando los partidos…</p></div>`;
 }
 // sus partidos, del más nuevo al más viejo y por días; tocar uno abre lo que hizo cada jugador
@@ -2451,7 +2453,7 @@ async function openHist(view) {
   <div class="kv"><span>Combinada del día · todos los mercados</span><span class="num nw">${day.n ? `${plural(day.won, "ganada", "ganadas")} de ${day.n} · <b>${money(day.units)}</b>` : day.pending ? "pendiente" : "—"}</span></div>
   <div class="kv"><span>Todos los registros juntos</span><span class="num nw">${t.n ? `${plural(t.won, "ganada", "ganadas")} de ${t.n} · <b>${money(t.units)}</b>` : "—"}</span></div>
   <div class="kv"><span>Pendientes</span><span class="num">${t.pending}</span></div>
-  ${mn ? `<div class="kv"><span>Líneas de jugadores</span><span class="num nw">decía ${pct(said / mn, 0)}, pasó ${pct(hit / mn, 0)} · <button class="lnk" id="hist-go">ver</button></span></div>` : ""}
+  ${mn ? `<div class="kv"><span>Líneas de jugadores, ${plural(Object.keys(MEN).reduce((a, s) => a + (men[s]?.n || 0), 0), "partido", "partidos")}</span><span class="num nw">decía ${pct(said / mn, 0)}, pasó ${pct(hit / mn, 0)} · <button class="lnk" id="hist-go">ver</button></span></div>` : ""}
   <div class="row-btns"><button class="btn-sm" id="hist-cal">Ver día por día en el calendario</button></div>
   ${attempt(() => versusBlock(h)) || ""}
   <div class="mkt-h hist-h"><h4>Registros</h4>${kinds.length > 1 ? `<select id="hist-kind" aria-label="Tipo de registro"><option value="">Todos los tipos</option>${kinds.map((k) => `<option value="${k}">${esc(KIND[k])}</option>`).join("")}</select>` : ""}</div>
