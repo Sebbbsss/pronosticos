@@ -3210,13 +3210,18 @@
 "logos": [
 "https://r2.thesportsdb.com/images/media/team/badge/k21gkm1617893374.png",
 "https://r2.thesportsdb.com/images/media/team/badge/99xc7w1578858847.png"
-]
+],
+"score": [
+1,
+2
+],
+"result": "won"
 }
 ],
 "odds": 1.5,
 "prob": 0.689,
 "min_odds": 1.5,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -3303,7 +3308,9 @@
 "house": null
 }
 ]
-}
+},
+"profit": 0.5,
+"settled": "2026-12-25T17:37+00:00"
 },
 "a8607f2c45a7": {
 "kind": "dia_varios",
