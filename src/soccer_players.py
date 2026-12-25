@@ -138,7 +138,7 @@ def attach(fut: dict) -> int:
 
 def publish(fut: dict) -> dict:
     """Lo saca de futbol.json y lo escribe aparte. `d`: la dispersión de cada estadística; `e` y `w`, el número del partido en ESPN y
-    su hora, para seguirlo después en el Historial (soccer_track). Devuelve lo que había."""
+    su hora, para seguirlo después en el Historial (player_track). Devuelve lo que había."""
     games, old = {}, read_json(SITE_DATA / "players.json", {})
     for m in fut.get("matches", []):
         got = m.pop("players", None)

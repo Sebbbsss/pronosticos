@@ -326,8 +326,12 @@ def main() -> None:
     with step("Jugadores de fútbol", errors):
         if fut:
             before = soccer_players.publish(fut)
-            import soccer_track
-            soccer_track.keep(before, read_json(SITE_DATA / "players.json", {}))
+            import player_track
+            player_track.keep("futbol", before, read_json(SITE_DATA / "players.json", {}))
+    for name in ("nba", "nfl", "nhl"):   # lo que decía la página, antes de cambiarla
+        with step(f"Historial de jugadores, {name.upper()}", errors):
+            import player_track
+            player_track.keep(name, read_json(SITE_DATA / f"{name}.json", {}))
     if fut:
         fut["min_ev"] = MIN_EV
     for name, data in (("nba", nba), ("futbol", fut), ("tenis", ten), *extra.items()):
@@ -384,9 +388,10 @@ def main() -> None:
     with step("Partidos de fútbol, jugador por jugador", errors):   # lo último que se le pide a ESPN: si se cansa de tantas fichas, lo demás ya está
         import soccer_box
         soccer_box.update()
-    with step("Historial de jugadores", errors):   # con las fichas recién llegadas
-        import soccer_track
-        soccer_track.settle()
+    for name in ("futbol", "nba", "nfl", "nhl"):   # con las fichas recién llegadas
+        with step(f"Historial de jugadores, {name.upper()}", errors):
+            import player_track
+            player_track.settle(name)
     if skipped:
         print("Registros ilegibles que se saltaron:", dict(skipped))
     if sum(skipped.values()) >= MANY_BAD:

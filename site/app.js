@@ -1269,7 +1269,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Props de NFL</h4><p>Las veces que va a participar cada jugador (pesan mucho sus últimos partidos) por lo que saca de cada una, con parte de lo que concede el rival y acercado al promedio de la liga. También cuenta los partidos en que se queda en blanco y los que el quarterback deja a medias. De los quarterbacks solo sale el que va a jugar, medido por los partidos en que fue titular. Comprobado en 14 temporadas: una L85 pasa entre el 84% y el 90% de las veces, y una L75, entre el 75% y el 83%. Si un jugador sale al campo y no toca el balón, su apuesta se cierra como 0; si no juega, se anula.</p>
   <h4>Props de NHL</h4><p>Los minutos que está jugando cada uno por lo que saca en cada minuto, acercado a lo normal en un delantero o en un defensa, con parte de lo que concede el rival. También cuentan la casa y las eliminatorias y, en golpes, bloqueos y atajadas, el estadio, porque en cada uno los apunta gente distinta. De los porteros sale el que ESPN espera de titular. Comprobado en 15 temporadas: una L85 pasa entre el 87% y el 90% de las veces, y una L75, entre el 78% y el 84%.</p>
   <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–89% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada de 1.45 a 1.62. Si 1xBet tiene precio para esos partidos, sale el par que mejor paga y la página dice si llega a la mínima. En las demás casas, juégala solo si pagan la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
-  <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
+  <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial, que también sigue sin dinero las líneas de los jugadores de fútbol, NBA, NFL y NHL: lo que decían antes de empezar y lo que hizo cada uno. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
   <p>El marcador y el minuto salen también en la lista de partidos, en amarillo mientras se juega, y «En juego» deja solo esos. Donde ESPN no llega, la fuente no da el minuto: se calcula con la hora de inicio, lleva «~» delante y puede fallar 2 o 3 minutos, algo más en la segunda parte. «Sin señal» quiere decir que la fuente dejó de actualizar ese partido: el marcador en gris es el último que dio. Los porcentajes son siempre los de antes de empezar.</p>
   <h4>Últimos 5</h4><p>Los cinco partidos anteriores de cada equipo, en cualquier competición, y sus enfrentamientos de los últimos cinco años. En fútbol, si hubo prórroga o penales lo dice debajo del marcador. Es información para leer el partido: no cambia ningún porcentaje.</p>
   <h4>Posiciones</h4><p>La tabla de la liga, con los dos equipos del partido marcados. La oficial la da ESPN, con sus zonas (Champions, descenso, playoffs), y se pone al día cada hora. En las ligas que ESPN no tiene se calcula con los resultados guardados, y lo dice debajo. «En casa» y «Fuera» salen de esos resultados y solo aparecen si cuadran con la oficial. En las copas sin tabla se ve cómo va cada equipo en su liga. Tampoco cambia ningún porcentaje.</p>
@@ -2334,34 +2334,78 @@ function trackingBlock(tk) {
   return intro + rel + `<table class="ht"><tr><th></th><th class="r">Casos</th><th class="r">Prometido</th><th class="r">Real</th><th class="r">Error mod.</th><th class="r">Error merc.</th></tr>${rows}</table>
     <p class="note">Error (log-loss): más bajo = mejor. Mercado en rojo: acierta más que el modelo, así que ahí manda la cuota. ${tk.n_events} partidos liquidados y ${tk.pending} pendientes; con menos de ~200 casos por fila las diferencias son ruido.</p>`;
 }
-// Historial de los futbolistas (src/soccer_track.py): lo que decía la página antes de empezar y lo que hizo cada uno
-const LOG = { sh: "Tiros", sot: "Tiros al arco", fc: "Faltas", fs: "Faltas recibidas", sv: "Atajadas" }, LOG_ALL = { g: "Marca", a: "Asiste", y: "Ve tarjeta" };
-const logSum = (f) => Object.keys(LOG).reduce((a, s) => a.map((v, i) => v + (f?.sum?.[s]?.[i] || 0)), [0, 0, 0]);
-const logHits = (rows) => `${rows.filter((r) => r[5] > r[3]).length} de ${rows.length}`;
-function logBlock(f) {
-  if (!f) return "";
+// Historial de los jugadores (src/player_track.py): lo que decía la página antes de empezar y lo que hizo cada uno. `sure`: las estadísticas
+// de las que se sigue la línea de 75% o más; `cols`: las que van siempre en la misma columna; `all`: lo que casi nunca llega a tanto y se cuenta con todos
+const MEN = {
+  futbol: { name: "Fútbol", sure: { sh: ["Tiros", "tiro", "tiros"], sot: ["Tiros al arco", "tiro al arco", "tiros al arco"], fc: ["Faltas", "falta", "faltas"], fs: ["Faltas recibidas", "falta recibida", "faltas recibidas"],
+    sv: ["Atajadas", "atajada", "atajadas"] }, all: { g: "Marca", a: "Asiste", y: "Ve tarjeta" }, who: "Todos los titulares" },
+  nba: { name: "NBA", sure: { pts: ["Puntos", "punto", "puntos"], reb: ["Rebotes", "rebote", "rebotes"], ast: ["Asistencias", "asistencia", "asistencias"], fg3m: ["Triples", "triple", "triples"], stl: ["Robos", "robo", "robos"],
+    blk: ["Tapones", "tapón", "tapones"], pra: ["P+R+A"], pr: ["P+R"], pa: ["P+A"], ra: ["R+A"] }, cols: ["pts", "reb", "ast", "fg3m"], all: {} },
+  nfl: { name: "NFL", sure: { pass_yds: ["Yardas de pase", "yd de pase", "yd de pase"], pass_td: ["TD de pase", "TD de pase", "TD de pase"], cmp: ["Pases completos", "completo", "completos"], pass_att: ["Intentos de pase", "intento", "intentos"],
+    rush_yds: ["Yardas por tierra", "yd por tierra", "yd por tierra"], rush_att: ["Acarreos", "acarreo", "acarreos"], rec: ["Recepciones", "recepción", "recepciones"], rec_yds: ["Yardas por recepción", "yd recibida", "yd recibidas"],
+    rr_yds: ["Yardas tierra + recepción"] }, all: { td: "Anota un touchdown" }, who: "Todos los que jugaron" },
+  nhl: { name: "NHL", sure: { sog: ["Tiros a puerta", "tiro a puerta", "tiros a puerta"], hits: ["Golpes", "golpe", "golpes"], blk: ["Tiros bloqueados", "bloqueo", "bloqueos"], saves: ["Atajadas", "atajada", "atajadas"] }, cols: ["sog", "hits", "blk"],
+    all: { goals: "Marca", ast: "Asiste", pts: "Suma un punto" }, who: "Todos los que jugaron" },
+};
+const menSum = (all, sports = Object.keys(MEN)) => sports.flatMap((s) => Object.keys(MEN[s].sure).map((k) => all?.[s]?.sum?.[k])).reduce((a, x) => a.map((v, i) => v + (x?.[i] || 0)), [0, 0, 0]);
+const menHits = (games) => { const l = games.flatMap((g) => g.who.flatMap((w) => w[3])); return `${l.filter((x) => x[3] > x[1]).length} de ${l.length}`; };
+function menBlock() {
+  return `<h4 id="hist-men" tabindex="-1">Líneas de jugadores</h4><p class="note">De cada jugador que jugó (en el fútbol, de cada titular) se sigue la línea más alta a la que la página daba 75% o más antes de empezar. Si la cuenta es buena, lo que decía y lo que pasó se parecen. No suman dinero: las fuentes gratis no dan la cuota de los jugadores.</p>
+    <div class="seg daily-seg">${Object.keys(MEN).map((k) => `<button data-men="${k}" aria-pressed="false">${MEN[k].name}</button>`).join("")}</div><div id="men-box"></div>`;
+}
+function menTable(all, s) {
+  const f = all[s] || {}, m = MEN[s], sum = f.sum || {};
   const row = (name, [n, said, hit] = [0], cls = "") => (n ? `<tr${cls}><td>${name}</td><td class="r">${thousands(n)}</td><td class="r">${pct(said / n, 0)}</td><td class="r"><b>${pct(hit / n, 0)}</b></td></tr>` : ""), sub = (t) => `<tr class="sub"><td colspan="4">${t}</td></tr>`;
-  const intro = `<h4 id="hist-men" tabindex="-1">Jugadores de fútbol</h4><p class="note">De cada titular se sigue la línea más alta a la que la página daba 75% o más antes de empezar. Si la cuenta es buena, lo que decía y lo que pasó se parecen. No suman dinero: ninguna fuente gratis da la cuota de los jugadores.</p>`;
-  if (!f.n) return `${intro}<p class="note">${f.wait ? `${plural(f.wait, "partido jugándose", "partidos jugándose")} o por cerrar. ` : ""}Los primeros resultados salen en la actualización siguiente al final de cada partido.</p>`;
-  const rare = Object.keys(LOG_ALL).map((s) => row(LOG_ALL[s], f.sum[s])).join(""), xi = row("Titular con 75% o más", f.sum.xi);
-  return `${intro}<table class="vs log"><tr><th></th><th class="r">Casos</th><th class="r">Decía</th><th class="r">Pasó</th></tr>
-    ${sub("Líneas de 75% o más")}${Object.keys(LOG).map((s) => row(LOG[s], f.sum[s])).join("")}${row("Todas juntas", logSum(f), ' class="all"')}
-    ${rare ? sub("Todos los titulares") + rare : ""}${xi ? sub("Antes de saberse la alineación") + xi : ""}</table>
+  if (!f.n) return `<p class="note">${f.wait ? `${plural(f.wait, "partido jugándose", "partidos jugándose")} o por cerrar. ` : ""}Los primeros resultados salen en la actualización siguiente al final de cada partido.</p>`;
+  const rare = Object.keys(m.all).map((k) => row(m.all[k], sum[k])).join(""), xi = row("Titular con 75% o más", sum.xi);
+  return `<table class="vs log"><tr><th></th><th class="r">Casos</th><th class="r">Decía</th><th class="r">Pasó</th></tr>
+    ${sub("Líneas de 75% o más")}${Object.keys(m.sure).map((k) => row(m.sure[k][0], sum[k])).join("")}${row("Todas juntas", menSum(all, [s]), ' class="all"')}
+    ${rare ? sub(m.who) + rare : ""}${xi ? sub("Antes de saberse la alineación") + xi : ""}</table>
     <p class="note">${plural(f.n, "partido cerrado", "partidos cerrados")} desde el ${fmt(f.since, { day: "numeric", month: "long" })}${f.wait ? ` y ${f.wait} por cerrar` : ""}. Con menos de unos 200 casos por fila, las diferencias son casi solo suerte.</p>
-    <div id="log-list"></div>`;
+    <div id="log-list"><p class="note">Cargando los partidos…</p></div>`;
 }
-// sus partidos, del más nuevo al más viejo y por días; tocar uno abre sus líneas
-function logGame(g) {
-  const team = g.g.split(" vs "), img = (i) => logo(g.logo?.[i], team[i]);
-  return `<details class="log-g"><summary><i class="chev">${ico("down")}</i><span class="log-t"><span>${img(0)}${esc(team[0])}</span>${g.score?.[0] == null ? "<i>vs</i>" : `<b class="num">${g.score.join(" – ")}</b>`}<span>${esc(team[1])}${img(1)}</span></span><b class="num">${logHits(g.rows)}</b></summary>
-    ${g.rows.map(([n, side, s, line, p, did, ph]) => `<div class="log-r"><span class="leg-i">${RES[did > line ? "won" : "lost"]}</span>${face(ph, n, { crest: img(side) })}<div>${esc(n)}<small>más de ${line} ${LOG[s].toLowerCase()} · ${s === "fs" ? "recibió" : "hizo"} ${did}</small></div><span class="num">${pct(p, 0)}</span></div>`).join("")}</details>`;
+// sus partidos, del más nuevo al más viejo y por días; tocar uno abre lo que hizo cada jugador
+function menGame(g, s) {
+  const team = g.g.split(/ vs | @ /), img = (i) => logo(g.logo?.[i], team[i]);
+  const order = Object.keys(MEN[s].sure), cols = MEN[s].cols || [];
+  const line = ([k, ln, p, did]) => `<div>${RES[did > ln ? "won" : "lost"]}<span>${plural(did, ...MEN[s].sure[k].slice(1))}<small>más de ${ln} · ${pct(p, 0)}</small></span></div>`;
+  const cells = (ls) => { // sin una de las suyas queda el hueco, y la siguiente no cambia de columna
+    const last = Math.max(...ls.map((x) => cols.indexOf(x[0]))), of = (k) => ls.find((x) => x[0] === k);
+    return cols.slice(0, last + 1).map((k) => (of(k) ? line(of(k)) : "<div></div>")).join("") + ls.filter((x) => !cols.includes(x[0]) && order.includes(x[0])).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(line).join("");
+  };
+  const side = (i) => { const men = g.who.filter((w) => w[0] === i); return men.length ? `<div class="log-h">${img(i)}${esc(team[i])}</div>${men.map(([, n, pic, ls]) => `<div class="log-p">${face(s === "futbol" ? pic : headshot(s, pic), n)}<b>${esc(n)}</b><div>${cells(ls)}</div></div>`).join("")}` : ""; };
+  return `<details class="log-g"><summary><i class="chev">${ico("down")}</i><span class="log-t"><span>${img(0)}${esc(team[0])}</span>${g.score?.[0] == null ? `<i>${g.g.includes(" @ ") ? "@" : "vs"}</i>` : `<b class="num">${g.score.join(" – ")}</b>`}<span>${esc(team[1])}${img(1)}</span></span><b class="num">${menHits([g])}</b></summary>${side(0)}${side(1)}</details>`;
 }
-function logList(f, n) {
-  const list = f.games.filter((g) => g?.rows?.length && g.rows.every(Array.isArray) && !isNaN(Date.parse(g.at))), days = new Map();
+function menList(games, s, n, total) {
+  const list = games.filter((g) => g?.who?.length && g.who.every((w) => Array.isArray(w?.[3])) && !isNaN(Date.parse(g.at))), days = new Map();
   list.slice(0, n).forEach((g) => { const d = ecDay(g.at); days.set(d, [...(days.get(d) || []), g]); });
-  const whole = (d) => list.filter((g) => ecDay(g.at) === d), cut = f.n > f.games.length && ecDay(list.at(-1)?.at); // del día más viejo puede faltar parte
-  return [...days].map(([d, gs]) => `<div class="combo-h"><span>${cap(dayOf(d))}</span>${d === cut ? "" : `<b class="num">${logHits(whole(d).flatMap((g) => g.rows))}</b>`}</div>${gs.map((g) => attempt(() => logGame(g)) || "").join("")}`).join("")
+  const cut = total > games.length && ecDay(list.at(-1)?.at); // del día más viejo puede faltar parte
+  return [...days].map(([d, gs]) => `<div class="combo-h"><span>${cap(dayOf(d))}</span>${d === cut ? "" : `<b class="num">${menHits(list.filter((g) => ecDay(g.at) === d))}</b>`}</div>${gs.map((g) => attempt(() => menGame(g, s)) || "").join("")}`).join("")
     + (list.length > n ? `<button class="btn-sm" id="log-more">Ver más (${list.length - n})</button>` : "");
+}
+// la sección dentro del Historial: los partidos de cada deporte se piden al mirarlo
+function bindMen(el, all) {
+  const box = $("#men-box", el), got = {};
+  if (!box) return;
+  const show = async (s) => {
+    S.men = s;
+    $$("[data-men]", el).forEach((b) => { const on = b.dataset.men === s; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    box.innerHTML = attempt(() => menTable(all, s)) ?? BROKEN;
+    if (!$("#log-list", box)) return;
+    const games = (got[s] ??= (await load(`players_log_${s}`))?.games);
+    if (S.men !== s || !box.isConnected) return;
+    let n = 6;
+    const list = $("#log-list", box), draw = () => { // al ver más, siguen abiertos los que lo estaban y el foco pasa al primero nuevo
+      const open = $$(".log-g", list).map((x) => x.open);
+      list.innerHTML = attempt(() => menList(games, s, n, all[s].n)) ?? `<p class="note">No se pudieron cargar los partidos.</p>`;
+      $$(".log-g", list).forEach((x, i) => { x.open = !!open[i]; });
+      if (open.length) $$(".log-g summary", list)[open.length]?.focus();
+      if ($("#log-more", list)) $("#log-more", list).onclick = () => { n += 20; draw(); };
+    };
+    draw();
+  };
+  $$("[data-men]", el).forEach((b) => (b.onclick = () => show(b.dataset.men)));
+  show(MEN[S.men] ? S.men : Object.keys(MEN).find((s) => all[s]?.n) || "futbol");
 }
 // la combinada que se juega y una simple al día, las dos a lo que pagaba 1xBet cuando salieron
 function versusBlock(h) {
@@ -2399,7 +2443,7 @@ async function openHist(view) {
   const row = (name, a) => `<tr><td>${esc(name)}</td><td class="r">${a.n}</td><td class="r">${a.hit == null ? "—" : pct(a.hit, 0)}<span class="note"> / ${a.expected_hit == null ? "—" : pct(a.expected_hit, 0)}</span></td><td class="r">${a.n ? money(a.units) : "—"}</td><td class="r ${evCls(a.roi)}">${evTxt(a.roi)}</td><td class="r">${a.pending}</td></tr>`;
   const tbl = (obj, labels) => `<table class="ht"><tr><th></th><th class="r">Liquid.</th><th class="r">Acierto</th><th class="r">Resultado</th><th class="r">ROI</th><th class="r">Pend.</th></tr>
     ${(labels ? Object.keys(labels) : Object.keys(obj)).filter((k) => obj[k]?.n || obj[k]?.pending).map((k) => row(labels ? labels[k] : k, obj[k])).join("")}</table>`;
-  const now = view === "all" || view === cur?.id, [mn, , mh] = now ? logSum(men) : [0];
+  const now = view === "all" || view === cur?.id, [mn, said, hit] = now ? menSum(men) : [0];
   const day = h.by_kind.dia_todos, kinds = Object.keys(KIND).filter((k) => h.recent.some((e) => e.kind === k));
   openModal(`<div class="prose"><h3>Historial</h3>
   ${seg}
@@ -2407,7 +2451,7 @@ async function openHist(view) {
   <div class="kv"><span>Combinada del día · todos los mercados</span><span class="num nw">${day.n ? `${plural(day.won, "ganada", "ganadas")} de ${day.n} · <b>${money(day.units)}</b>` : day.pending ? "pendiente" : "—"}</span></div>
   <div class="kv"><span>Todos los registros juntos</span><span class="num nw">${t.n ? `${plural(t.won, "ganada", "ganadas")} de ${t.n} · <b>${money(t.units)}</b>` : "—"}</span></div>
   <div class="kv"><span>Pendientes</span><span class="num">${t.pending}</span></div>
-  ${mn ? `<div class="kv"><span>Jugadores de fútbol, líneas de 75% o más</span><span class="num nw">${thousands(mh)} de ${thousands(mn)} · <button class="lnk" id="hist-go">ver</button></span></div>` : ""}
+  ${mn ? `<div class="kv"><span>Líneas de jugadores</span><span class="num nw">decía ${pct(said / mn, 0)}, pasó ${pct(hit / mn, 0)} · <button class="lnk" id="hist-go">ver</button></span></div>` : ""}
   <div class="row-btns"><button class="btn-sm" id="hist-cal">Ver día por día en el calendario</button></div>
   ${attempt(() => versusBlock(h)) || ""}
   <div class="mkt-h hist-h"><h4>Registros</h4>${kinds.length > 1 ? `<select id="hist-kind" aria-label="Tipo de registro"><option value="">Todos los tipos</option>${kinds.map((k) => `<option value="${k}">${esc(KIND[k])}</option>`).join("")}</select>` : ""}</div>
@@ -2419,24 +2463,16 @@ async function openHist(view) {
   <h4>Picks simples por deporte</h4>${tbl(h.by_sport)}
   <h4>Picks simples por mercado</h4>${tbl(h.by_market)}` : ""}
   <p class="note">«Acierto»: lo que ganó / lo que el modelo esperaba. Si queda por debajo durante muchas semanas, el modelo está optimista. Con menos de ~100 apuestas los números son casi solo suerte.</p>
-  ${now ? (attempt(() => logBlock(men)) || "") + trackingBlock(tk) : ""}
+  ${now ? (men ? menBlock() : "") + trackingBlock(tk) : ""}
   <details class="alt"><summary>Cómo se cuenta</summary><p class="note">Cada pick de value y cada combinada se registran al publicarse, con su cuota de ese momento, y se liquidan solos. Es una simulación: supone el mismo monto en todos los registros. Lo que apuestas de verdad está en «Mis apuestas».</p>
   <p class="note">De cada partido y equipo cuenta solo el primer pick simple, porque el ganador y los hándicaps del mismo equipo casi siempre se ganan o se pierden juntos. Y cada pick cuenta en una sola combinada sugerida y en una sola combinada del día, la primera que se publica.</p>
   <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» se liquida a la cuota mínima de ese momento; si se sabía, al lado sale lo que pagaba 1xBet. Cada ✓ o ✗ sale apenas se decide esa selección, aunque el partido siga; los totales de arriba se suman en la siguiente actualización, cada hora.</p>
-  <p class="note">Los jugadores de fútbol van aparte y no suman en los totales. Vale lo último que decía la página antes de empezar el partido, y solo si el jugador salió de titular. Se cierran en la actualización siguiente al final, cuando ESPN publica lo que hizo cada uno; si hubo prórroga o penales el partido no cuenta, porque ESPN lo suma todo junto.</p>
+  <p class="note">Las líneas de los jugadores van aparte y no suman en los totales. Vale lo último que decía la página antes de empezar el partido, y solo de quien jugó o, en el fútbol, de quien salió de titular. Se cierran en la actualización siguiente al final, con lo que ESPN publica de cada uno. La prórroga cuenta, como en las casas, menos en el fútbol: ahí el partido no se cuenta, porque ESPN la suma a los 90 minutos.</p>
   <p class="note">La simple del día solo sirve para comparar y no sale en la portada. Es un equipo que gana, con una cuota justa como la de tu combinada (1.45 a 1.62), y cada mañana sale el que mejor paga 1xBet para su probabilidad. Las dos se comparan al precio que tenía 1xBet cuando salieron; si ese día no había precio, no cuentan.</p></details></div>`, (el) => {
     bindStake(el);
     $("#hist-cal", el).onclick = opens(() => openCal("todo"));
     if ($("#hist-go", el)) $("#hist-go", el).onclick = () => { $("#hist-men", el).focus({ preventScroll: true }); $("#hist-men", el).scrollIntoView({ block: "start" }); };
-    let g = 6;
-    const log = (box) => { // al ver más, siguen abiertos los que lo estaban y el foco pasa al primero nuevo
-      const open = $$(".log-g", box).map((x) => x.open);
-      box.innerHTML = attempt(() => logList(men, g)) || "";
-      $$(".log-g", box).forEach((x, i) => { x.open = !!open[i]; });
-      if (open.length) $$(".log-g summary", box)[open.length]?.focus();
-      if ($("#log-more", box)) $("#log-more", box).onclick = () => { g += 20; log(box); };
-    };
-    if ($("#log-list", el)) log($("#log-list", el));
+    bindMen(el, men);
     $$("[data-st]", el).forEach((b) => (b.onclick = () => openHist(b.dataset.st)));
     let n = 8;
     const list = () => {

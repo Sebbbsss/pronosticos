@@ -65,7 +65,7 @@ los vuelve a medir (un par de minutos) y escribe las tablas `SK` y `QB` para peg
 acabar cada temporada.
 
 Quien juega sin tocar el balón hizo 0, y así se cierra en el Historial, como en las casas; si no jugó, la apuesta se anula. La
-ficha del partido no lo dice, así que se le pregunta a ESPN por su alineación (`espn.played`).
+ficha del partido no lo dice, así que se le pregunta a ESPN por su alineación (`espn.lineup`).
 
 ## Líneas de jugador de la NBA
 
@@ -106,12 +106,19 @@ los últimos partidos; en las copas, con menos de cinco días de descanso y desp
 `src/soccer_players.py` lo junta con las bajas de API-Football (hoy y mañana, unas 12 consultas al día) y escribe
 `site/data/players.json`, que la página pide al abrir «Jugadores». Estos mercados no entran en la combinada del día.
 
-`src/soccer_track.py` mira si se cumplen: de cada partido guarda lo último que se publicó antes de empezar y lo cierra con lo que hizo
-cada titular. Sigue, en cada estadística, la línea más alta a la que la página daba 75% o más; marcar, asistir y ver tarjeta, con todos
-los titulares. El Historial enseña cuánto decía y cuánto pasó, sin sumar dinero: ninguna fuente gratis da la cuota de los jugadores.
-
 Los números salen de los partidos de 2026 y se comprueban en partidos que no vieron. `python src/soccer_fit.py` los vuelve a medir
 (un par de minutos) y escribe las tablas `SPOT`, `LINES` y `START` para pegarlas en `soccer_lines.py`.
+
+## Seguimiento de las líneas de jugadores
+
+`src/player_track.py` mira si se cumplen las de fútbol, NBA, NFL y NHL. De cada partido guarda lo último que se publicó antes de empezar y,
+en la primera actualización después del final, lo cierra con lo que hizo cada jugador. Sigue, en cada estadística, la línea más alta a la
+que la página daba 75% o más; lo que casi nunca llega a tanto (marcar, asistir, ver tarjeta, anotar un touchdown) se cuenta con todos.
+Quien no jugó no cuenta y, en el fútbol, quien no salió de titular tampoco. El Historial enseña cuánto decía y cuánto pasó, sin sumar
+dinero: las fuentes gratis no dan la cuota de los jugadores.
+
+Las sumas van en `data/history/players_{deporte}.json` y no se borran; de los partidos, solo los últimos (`SHOWN`) se pueden mirar uno por
+uno. La página lee `site/data/players_log.json` (las sumas) y, al mirar un deporte, `players_log_{deporte}.json` (sus partidos).
 
 ## Fotos de los jugadores
 

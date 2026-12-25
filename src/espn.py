@@ -29,16 +29,15 @@ def summary(path: str, event: str) -> dict | None:
     return net.try_fetch(f"{BASE}/{path}/summary", {"event": event})
 
 
-def played(event: str, pid: str) -> bool | None:
-    """¿Jugó alguien que no sale en la ficha de un partido de la NFL? Ahí solo están los que tocaron el balón. None si no hay
+def lineup(event: str) -> set | None:
+    """Los números de los que jugaron un partido de la NFL: en su ficha solo están los que tocaron el balón. None si no hay
     manera de saberlo. En 240 casos de 2026 acertó 231; en los otros 9 contaba a uno que no salió del banquillo."""
     url = f"{CORE}/football/leagues/nfl/events/{event}/competitions/{event}/competitors"
     try:
-        teams = net.fetch(url)["items"]
-        row = net.fetch(f"{url}/{teams[0]['id']}/roster/{pid}")   # con cualquiera de los dos equipos contesta lo mismo
+        rows = [p for t in net.fetch(url)["items"] for p in net.fetch(f"{url}/{t['id']}/roster")["entries"]]
+        return {str(p["playerId"]) for p in rows if p.get("didNotPlay") is False} or None
     except (net.Down, *BAD):
         return None
-    return bool(row) and row.get("didNotPlay") is False
 
 
 def merge(items: dict, events: list, day: str, parse) -> bool:
