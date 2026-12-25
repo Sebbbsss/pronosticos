@@ -3274,7 +3274,31 @@
 "odds": null
 }
 },
-"odds_assumed": true
+"odds_assumed": true,
+"now": {
+"prob": 0.689,
+"fair": 1.45,
+"min_odds": 1.5,
+"house": {
+"name": "1xBet",
+"odds": null
+},
+"at": "2026-12-25T06:12+00:00",
+"legs": [
+{
+"prob": 0.797,
+"fair": 1.25,
+"min_odds": 1.29,
+"house": null
+},
+{
+"prob": 0.864,
+"fair": 1.16,
+"min_odds": 1.19,
+"house": null
+}
+]
+}
 },
 "a8607f2c45a7": {
 "kind": "dia_varios",
