@@ -136,14 +136,16 @@ def attach(fut: dict) -> int:
     return n
 
 
-def publish(fut: dict) -> None:
-    """Lo saca de futbol.json y lo escribe aparte. `d`: la dispersión de cada estadística."""
-    games = {}
+def publish(fut: dict) -> dict:
+    """Lo saca de futbol.json y lo escribe aparte. `d`: la dispersión de cada estadística; `e` y `w`, el número del partido en ESPN y
+    su hora, para seguirlo después en el Historial (soccer_track). Devuelve lo que había."""
+    games, old = {}, read_json(SITE_DATA / "players.json", {})
     for m in fut.get("matches", []):
         got = m.pop("players", None)
         if got:
             for r in (r for t in got.values() for r in t["p"]):   # lo que solo servía para la foto
-                r.pop("id", None), r.pop("k", None), r.get("ph") or r.pop("ph", None)
-            games[_ek(f"Fútbol|{m['home']} vs {m['away']}", m["kickoff"])] = got
+                r.pop("k", None), r.get("ph") or r.pop("ph", None)
+            games[_ek(f"Fútbol|{m['home']} vs {m['away']}", m["kickoff"])] = {"e": str(m["espn_id"]), "w": m["kickoff"], **got}
     if games:   # si no se pudieron calcular, siguen los de antes
         write_json(SITE_DATA / "players.json", {"at": now_ec().isoformat(timespec="minutes"), "d": {st: t[-1] for st, t in L.LINES.items()}, "m": games})
+    return old

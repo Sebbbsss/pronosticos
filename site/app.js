@@ -1262,7 +1262,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Fotos</h4><p>Las de NBA, NFL, NHL y MLB son de ESPN; las de fútbol, de API-Football, y las de tenis, de ESPN y TheSportsDB. Si no hay foto, o no está claro de quién es, salen las iniciales. Las del fútbol van llegando equipo por equipo.</p>
   <h4>Fútbol: goles</h4><p>Cada equipo tiene una fuerza de ataque y de defensa, calculada con más peso en los partidos recientes y mezclando goles con xG cuando existe. Un modelo Poisson con corrección Dixon-Coles da la probabilidad de cada marcador, y de ahí salen todos los mercados de goles.</p>
   <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas bajan en partidos muy desparejos (unas 9% menos en el cuarto más desigual, según el backtest). En las ligas británicas, donde hay dato, también cuenta el árbitro, a media fuerza (entero no mejoraba la predicción).</p>
-  <h4>Jugadores de fútbol</h4><p>Lo que hace cada uno por minuto, acercado a lo normal en su puesto y en su liga, por los minutos que suele jugar cuando es titular. Después se corrige por el rival, por jugar en casa y por los goles que se esperan de cada equipo, que ya cuentan lo que dicen las casas. Todo vale si sale de titular: hasta que se confirma la alineación, la página dice con qué probabilidad lo será (de los que dice 75%, lo son 75 de cada 100). Comprobado en más de 11.000 partidos de 2026: lo que dice entre 75% y 85% pasa entre el 79% y el 84% de las veces, y lo que dice 85% o más, entre el 85% y el 91%. ESPN no lleva esta cuenta en todas las competiciones. Las bajas son de API-Football: solo las de hoy y mañana, y no en todas las ligas. Estos mercados no entran en la combinada del día ni en el Historial.</p>
+  <h4>Jugadores de fútbol</h4><p>Lo que hace cada uno por minuto, acercado a lo normal en su puesto y en su liga, por los minutos que suele jugar cuando es titular. Después se corrige por el rival, por jugar en casa y por los goles que se esperan de cada equipo, que ya cuentan lo que dicen las casas. Todo vale si sale de titular: hasta que se confirma la alineación, la página dice con qué probabilidad lo será (de los que dice 75%, lo son 75 de cada 100). Comprobado en más de 11.000 partidos de 2026: lo que dice entre 75% y 85% pasa entre el 79% y el 84% de las veces, y lo que dice 85% o más, entre el 85% y el 91%. ESPN no lleva esta cuenta en todas las competiciones. Las bajas son de API-Football: solo las de hoy y mañana, y no en todas las ligas. Estos mercados no entran en la combinada del día; en el Historial se ve, partido por partido, si lo que decían se cumple.</p>
   <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Cuando hay cuotas, la primera mitad sale de la línea del partido completo, porque en 1.442 partidos acertó más que el modelo.</p>
   <h4>Props de NBA</h4><p>Los minutos que se esperan de cada jugador (pesan mucho sus tres últimos partidos) por lo que saca en cada minuto, con parte de lo que concede el rival. También cuenta los partidos que se le acaban pronto por lesión, faltas o paliza. Comprobado en ocho temporadas: una L85 pasa entre el 86% y el 90% de las veces, y una L75, entre el 77% y el 84%.</p>
   <h4>NFL, NHL y MLB</h4><p>Regresión de ataque, defensa y localía con más peso en lo reciente (parámetros elegidos por backtest). NFL usa distribución normal; NHL goles Poisson y MLB carreras binomial negativa, con prórroga o entradas extra si empatan. En la probabilidad final el mercado pesa entre 85% y 100%.</p>
@@ -2334,6 +2334,35 @@ function trackingBlock(tk) {
   return intro + rel + `<table class="ht"><tr><th></th><th class="r">Casos</th><th class="r">Prometido</th><th class="r">Real</th><th class="r">Error mod.</th><th class="r">Error merc.</th></tr>${rows}</table>
     <p class="note">Error (log-loss): más bajo = mejor. Mercado en rojo: acierta más que el modelo, así que ahí manda la cuota. ${tk.n_events} partidos liquidados y ${tk.pending} pendientes; con menos de ~200 casos por fila las diferencias son ruido.</p>`;
 }
+// Historial de los futbolistas (src/soccer_track.py): lo que decía la página antes de empezar y lo que hizo cada uno
+const LOG = { sh: "Tiros", sot: "Tiros al arco", fc: "Faltas", fs: "Faltas recibidas", sv: "Atajadas" }, LOG_ALL = { g: "Marca", a: "Asiste", y: "Ve tarjeta" };
+const logSum = (f) => Object.keys(LOG).reduce((a, s) => a.map((v, i) => v + (f?.sum?.[s]?.[i] || 0)), [0, 0, 0]);
+const logHits = (rows) => `${rows.filter((r) => r[5] > r[3]).length} de ${rows.length}`;
+function logBlock(f) {
+  if (!f) return "";
+  const row = (name, [n, said, hit] = [0], cls = "") => (n ? `<tr${cls}><td>${name}</td><td class="r">${thousands(n)}</td><td class="r">${pct(said / n, 0)}</td><td class="r"><b>${pct(hit / n, 0)}</b></td></tr>` : ""), sub = (t) => `<tr class="sub"><td colspan="4">${t}</td></tr>`;
+  const intro = `<h4 id="hist-men" tabindex="-1">Jugadores de fútbol</h4><p class="note">De cada titular se sigue la línea más alta a la que la página daba 75% o más antes de empezar. Si la cuenta es buena, lo que decía y lo que pasó se parecen. No suman dinero: ninguna fuente gratis da la cuota de los jugadores.</p>`;
+  if (!f.n) return `${intro}<p class="note">${f.wait ? `${plural(f.wait, "partido jugándose", "partidos jugándose")} o por cerrar. ` : ""}Los primeros resultados salen en la actualización siguiente al final de cada partido.</p>`;
+  const rare = Object.keys(LOG_ALL).map((s) => row(LOG_ALL[s], f.sum[s])).join(""), xi = row("Titular con 75% o más", f.sum.xi);
+  return `${intro}<table class="vs log"><tr><th></th><th class="r">Casos</th><th class="r">Decía</th><th class="r">Pasó</th></tr>
+    ${sub("Líneas de 75% o más")}${Object.keys(LOG).map((s) => row(LOG[s], f.sum[s])).join("")}${row("Todas juntas", logSum(f), ' class="all"')}
+    ${rare ? sub("Todos los titulares") + rare : ""}${xi ? sub("Antes de saberse la alineación") + xi : ""}</table>
+    <p class="note">${plural(f.n, "partido cerrado", "partidos cerrados")} desde el ${fmt(f.since, { day: "numeric", month: "long" })}${f.wait ? ` y ${f.wait} por cerrar` : ""}. Con menos de unos 200 casos por fila, las diferencias son casi solo suerte.</p>
+    <div id="log-list"></div>`;
+}
+// sus partidos, del más nuevo al más viejo y por días; tocar uno abre sus líneas
+function logGame(g) {
+  const team = g.g.split(" vs "), img = (i) => logo(g.logo?.[i], team[i]);
+  return `<details class="log-g"><summary><i class="chev">${ico("down")}</i><span class="log-t"><span>${img(0)}${esc(team[0])}</span>${g.score?.[0] == null ? "<i>vs</i>" : `<b class="num">${g.score.join(" – ")}</b>`}<span>${esc(team[1])}${img(1)}</span></span><b class="num">${logHits(g.rows)}</b></summary>
+    ${g.rows.map(([n, side, s, line, p, did, ph]) => `<div class="log-r"><span class="leg-i">${RES[did > line ? "won" : "lost"]}</span>${face(ph, n, { crest: img(side) })}<div>${esc(n)}<small>más de ${line} ${LOG[s].toLowerCase()} · ${s === "fs" ? "recibió" : "hizo"} ${did}</small></div><span class="num">${pct(p, 0)}</span></div>`).join("")}</details>`;
+}
+function logList(f, n) {
+  const list = f.games.filter((g) => g?.rows?.length && g.rows.every(Array.isArray) && !isNaN(Date.parse(g.at))), days = new Map();
+  list.slice(0, n).forEach((g) => { const d = ecDay(g.at); days.set(d, [...(days.get(d) || []), g]); });
+  const whole = (d) => list.filter((g) => ecDay(g.at) === d), cut = f.n > f.games.length && ecDay(list.at(-1)?.at); // del día más viejo puede faltar parte
+  return [...days].map(([d, gs]) => `<div class="combo-h"><span>${cap(dayOf(d))}</span>${d === cut ? "" : `<b class="num">${logHits(whole(d).flatMap((g) => g.rows))}</b>`}</div>${gs.map((g) => attempt(() => logGame(g)) || "").join("")}`).join("")
+    + (list.length > n ? `<button class="btn-sm" id="log-more">Ver más (${list.length - n})</button>` : "");
+}
 // la combinada que se juega y una simple al día, las dos a lo que pagaba 1xBet cuando salieron
 function versusBlock(h) {
   const rows = [["dia_todos", "Tu combinada"], ["simple_1x", "Una simple al día"]].map(([k, name]) => [name, h.house?.[k] || {}]);
@@ -2356,7 +2385,7 @@ function histRow(e, title = "", k = 1) {
 }
 $("#open-hist").onclick = opens(() => openHist());
 async function openHist(view) {
-  const [all, tk] = await Promise.all([load("history"), load("tracking")]);
+  const [all, tk, men] = await Promise.all([load("history"), load("tracking"), load("players_log")]);
   if (!all) return openModal(`<h3>Historial</h3><p>${NO_DATA}</p>`);
   // Etapas: el modelo cambió y mezclar resultados de antes y después no dice cómo va el actual
   const st = all.stages || [], cur = st.at(-1), split = st.length > 1;
@@ -2370,6 +2399,7 @@ async function openHist(view) {
   const row = (name, a) => `<tr><td>${esc(name)}</td><td class="r">${a.n}</td><td class="r">${a.hit == null ? "—" : pct(a.hit, 0)}<span class="note"> / ${a.expected_hit == null ? "—" : pct(a.expected_hit, 0)}</span></td><td class="r">${a.n ? money(a.units) : "—"}</td><td class="r ${evCls(a.roi)}">${evTxt(a.roi)}</td><td class="r">${a.pending}</td></tr>`;
   const tbl = (obj, labels) => `<table class="ht"><tr><th></th><th class="r">Liquid.</th><th class="r">Acierto</th><th class="r">Resultado</th><th class="r">ROI</th><th class="r">Pend.</th></tr>
     ${(labels ? Object.keys(labels) : Object.keys(obj)).filter((k) => obj[k]?.n || obj[k]?.pending).map((k) => row(labels ? labels[k] : k, obj[k])).join("")}</table>`;
+  const now = view === "all" || view === cur?.id, [mn, , mh] = now ? logSum(men) : [0];
   const day = h.by_kind.dia_todos, kinds = Object.keys(KIND).filter((k) => h.recent.some((e) => e.kind === k));
   openModal(`<div class="prose"><h3>Historial</h3>
   ${seg}
@@ -2377,6 +2407,7 @@ async function openHist(view) {
   <div class="kv"><span>Combinada del día · todos los mercados</span><span class="num nw">${day.n ? `${plural(day.won, "ganada", "ganadas")} de ${day.n} · <b>${money(day.units)}</b>` : day.pending ? "pendiente" : "—"}</span></div>
   <div class="kv"><span>Todos los registros juntos</span><span class="num nw">${t.n ? `${plural(t.won, "ganada", "ganadas")} de ${t.n} · <b>${money(t.units)}</b>` : "—"}</span></div>
   <div class="kv"><span>Pendientes</span><span class="num">${t.pending}</span></div>
+  ${mn ? `<div class="kv"><span>Jugadores de fútbol, líneas de 75% o más</span><span class="num nw">${thousands(mh)} de ${thousands(mn)} · <button class="lnk" id="hist-go">ver</button></span></div>` : ""}
   <div class="row-btns"><button class="btn-sm" id="hist-cal">Ver día por día en el calendario</button></div>
   ${attempt(() => versusBlock(h)) || ""}
   <div class="mkt-h hist-h"><h4>Registros</h4>${kinds.length > 1 ? `<select id="hist-kind" aria-label="Tipo de registro"><option value="">Todos los tipos</option>${kinds.map((k) => `<option value="${k}">${esc(KIND[k])}</option>`).join("")}</select>` : ""}</div>
@@ -2388,13 +2419,24 @@ async function openHist(view) {
   <h4>Picks simples por deporte</h4>${tbl(h.by_sport)}
   <h4>Picks simples por mercado</h4>${tbl(h.by_market)}` : ""}
   <p class="note">«Acierto»: lo que ganó / lo que el modelo esperaba. Si queda por debajo durante muchas semanas, el modelo está optimista. Con menos de ~100 apuestas los números son casi solo suerte.</p>
-  ${view === "all" || view === cur?.id ? trackingBlock(tk) : ""}
+  ${now ? (attempt(() => logBlock(men)) || "") + trackingBlock(tk) : ""}
   <details class="alt"><summary>Cómo se cuenta</summary><p class="note">Cada pick de value y cada combinada se registran al publicarse, con su cuota de ese momento, y se liquidan solos. Es una simulación: supone el mismo monto en todos los registros. Lo que apuestas de verdad está en «Mis apuestas».</p>
   <p class="note">De cada partido y equipo cuenta solo el primer pick simple, porque el ganador y los hándicaps del mismo equipo casi siempre se ganan o se pierden juntos. Y cada pick cuenta en una sola combinada sugerida y en una sola combinada del día, la primera que se publica.</p>
   <p class="note">La combinada del día queda fija con su primera publicación. «Todos los mercados» se liquida a la cuota mínima de ese momento; si se sabía, al lado sale lo que pagaba 1xBet. Cada ✓ o ✗ sale apenas se decide esa selección, aunque el partido siga; los totales de arriba se suman en la siguiente actualización, cada hora.</p>
+  <p class="note">Los jugadores de fútbol van aparte y no suman en los totales. Vale lo último que decía la página antes de empezar el partido, y solo si el jugador salió de titular. Se cierran en la actualización siguiente al final, cuando ESPN publica lo que hizo cada uno; si hubo prórroga o penales el partido no cuenta, porque ESPN lo suma todo junto.</p>
   <p class="note">La simple del día solo sirve para comparar y no sale en la portada. Es un equipo que gana, con una cuota justa como la de tu combinada (1.45 a 1.62), y cada mañana sale el que mejor paga 1xBet para su probabilidad. Las dos se comparan al precio que tenía 1xBet cuando salieron; si ese día no había precio, no cuentan.</p></details></div>`, (el) => {
     bindStake(el);
     $("#hist-cal", el).onclick = opens(() => openCal("todo"));
+    if ($("#hist-go", el)) $("#hist-go", el).onclick = () => { $("#hist-men", el).focus({ preventScroll: true }); $("#hist-men", el).scrollIntoView({ block: "start" }); };
+    let g = 6;
+    const log = (box) => { // al ver más, siguen abiertos los que lo estaban y el foco pasa al primero nuevo
+      const open = $$(".log-g", box).map((x) => x.open);
+      box.innerHTML = attempt(() => logList(men, g)) || "";
+      $$(".log-g", box).forEach((x, i) => { x.open = !!open[i]; });
+      if (open.length) $$(".log-g summary", box)[open.length]?.focus();
+      if ($("#log-more", box)) $("#log-more", box).onclick = () => { g += 20; log(box); };
+    };
+    if ($("#log-list", el)) log($("#log-list", el));
     $$("[data-st]", el).forEach((b) => (b.onclick = () => openHist(b.dataset.st)));
     let n = 8;
     const list = () => {

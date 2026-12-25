@@ -325,7 +325,9 @@ def main() -> None:
         photos.run(fut, ten)
     with step("Jugadores de fútbol", errors):
         if fut:
-            soccer_players.publish(fut)
+            before = soccer_players.publish(fut)
+            import soccer_track
+            soccer_track.keep(before, read_json(SITE_DATA / "players.json", {}))
     if fut:
         fut["min_ev"] = MIN_EV
     for name, data in (("nba", nba), ("futbol", fut), ("tenis", ten), *extra.items()):
@@ -382,6 +384,9 @@ def main() -> None:
     with step("Partidos de fútbol, jugador por jugador", errors):   # lo último que se le pide a ESPN: si se cansa de tantas fichas, lo demás ya está
         import soccer_box
         soccer_box.update()
+    with step("Historial de jugadores", errors):   # con las fichas recién llegadas
+        import soccer_track
+        soccer_track.settle()
     if skipped:
         print("Registros ilegibles que se saltaron:", dict(skipped))
     if sum(skipped.values()) >= MANY_BAD:
