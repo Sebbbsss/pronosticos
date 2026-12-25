@@ -3283,7 +3283,7 @@
 "name": "1xBet",
 "odds": null
 },
-"at": "2026-12-25T06:12+00:00",
+"at": "2026-12-25T11:52+00:00",
 "legs": [
 {
 "prob": 0.797,
@@ -3490,5 +3490,143 @@
 "odds": 1.5
 },
 "odds_assumed": false
+},
+"8d77ded4ce6f": {
+"kind": "simple",
+"created": "2026-12-25T11:52+00:00",
+"day": "2026-12-25",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Stoke vs Wrexham",
+"league": "Championship",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.25,
+"book": "LeoVegas (SE)",
+"prob": 0.325,
+"mkt_prob": 0.325,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E1",
+"home": "Stoke",
+"away": "Wrexham",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.25,
+"prob": 0.325,
+"min_odds": 3.17,
+"status": "pending",
+"ev": 0.056,
+"warning": null,
+"consensus": false
+},
+"d45449394115": {
+"kind": "simple",
+"created": "2026-12-25T11:52+00:00",
+"day": "2026-12-25",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Fulham vs Brighton",
+"league": "Premier League",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"odds": 2.11,
+"book": "1xBet",
+"prob": 0.499,
+"mkt_prob": 0.471,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Fulham",
+"away": "Brighton",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 2.11,
+"prob": 0.499,
+"min_odds": 2.06,
+"status": "pending",
+"ev": 0.054,
+"warning": null,
+"consensus": false
+},
+"2425971d4430": {
+"kind": "sugerida",
+"created": "2026-12-25T11:52+00:00",
+"day": "2026-12-25",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Stoke vs Wrexham",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.25,
+"book": "LeoVegas (SE)",
+"prob": 0.325,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E1",
+"home": "Stoke",
+"away": "Wrexham",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+},
+{
+"sport": "Fútbol",
+"event": "Fulham vs Brighton",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"odds": 2.11,
+"book": "1xBet",
+"prob": 0.499,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Fulham",
+"away": "Brighton",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 6.86,
+"prob": 0.162,
+"min_odds": 6.35,
+"status": "pending",
+"ev": 0.112
 }
 }
