@@ -3459,13 +3459,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/sa.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/ny.png"
-]
+],
+"score": [
+93,
+91
+],
+"result": "won"
 }
 ],
 "odds": 1.5,
 "prob": 0.647,
 "min_odds": 1.59,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -3501,7 +3506,9 @@
 },
 "odds": 1.5
 },
-"odds_assumed": false
+"odds_assumed": false,
+"profit": 0.5,
+"settled": "2026-12-25T19:52+00:00"
 },
 "8d77ded4ce6f": {
 "kind": "simple",
