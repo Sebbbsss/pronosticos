@@ -56,6 +56,25 @@ button { font: inherit; color: inherit; }
 .ghost { background: none; border: 0; border-radius: var(--r); padding: 7px 9px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
 .ghost:hover { color: var(--text); background: var(--surface-2); }
 
+/* ---------- buscador ---------- */
+.find-b { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--r); background: none; color: var(--text); font-size: 19px; cursor: pointer; }
+.find-b:hover { background: var(--surface-2); }
+.modal.find { align-items: flex-start; padding-top: 72px; } .find .modal-box { max-height: calc(100vh - 100px); }
+.find .modal-h { padding-left: 16px; } .find .modal-h > .ico { font-size: 18px; color: var(--muted); } .modal-h:has(#find-q:focus) { border-bottom-color: var(--accent); }
+#find-q { flex: 1; min-width: 0; width: auto; height: 44px; padding: 0; border: 0; background: none; font-size: 17px; outline: 0; }
+#find-list { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.find-tip { margin: 0; padding: 14px 16px; color: var(--text-2); font-size: 13px; }
+/* los resultados usan las mismas columnas que la lista: icono, nombre y dato */
+.find .comp-top { top: 0; } .find .ev:hover { background: var(--surface-2); }
+.find-r { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 0 8px; align-items: center; width: 100%; min-height: 50px; padding: 5px 14px 5px 30px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.find-r:hover { background: var(--surface-2); } .find :is(.ev, .find-r):focus-visible { outline-offset: -3px; }
+.find-i { justify-self: center; display: grid; place-items: center; font-size: 20px; color: var(--text-2); } .find-i > :is(.logo, .dot) { width: 26px; height: 26px; } .find-i > .face { --s: 32px; }
+.find-t { min-width: 0; font-weight: 500; } .find-t > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-r small { font-size: 12px; font-weight: 400; color: var(--text-2); } .find-t .logo { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
+.find-n { display: flex; align-items: center; gap: 5px; white-space: nowrap; } .find-r[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+.find-next { border-bottom: 1px solid var(--line); background: var(--bg); } .find-next .ev { cursor: default; } .find-next .ev:hover { background: none; } .find-next .ev:last-child { border: 0; } .find-next .note { margin: 0; padding: 12px 14px 12px 88px; }
+.find-more { display: block; margin: 8px 14px 10px 88px; }
+
 /* ---------- aviso de datos viejos ---------- */
 .stale { max-width: 1440px; margin: 0 auto; padding: 9px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #f5c4511a; border-bottom: 1px solid var(--line); }
 .stale .ghost { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
@@ -221,7 +240,7 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .pl th:first-child button { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; width: auto; } .pl th:first-child .ico { position: static; margin: 3px 0 0 4px; }
 .pl th[aria-sort] { color: var(--text); } .pl th[aria-sort] .ico { opacity: 1; color: var(--accent); } .pl th button:hover { color: var(--text); }
 .pl-more { margin-top: 10px; padding-block: 7px; }
-.pl table { border-collapse: separate; border-spacing: 0; } .pl :is(th, td):first-child { position: sticky; left: 0; background: var(--bg); } .pl tr.click:hover td:first-child { background: var(--surface-2); }
+.pl tr.sel td, .pl tr.sel td:first-child, .xi li.sel { background: #1d2a40; } .pl table { border-collapse: separate; border-spacing: 0; } .pl :is(th, td):first-child { position: sticky; left: 0; background: var(--bg); } .pl tr.click:hover td:first-child { background: var(--surface-2); }
 .note + .chips { margin-top: 10px; }
 .who { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; } .pl .who { gap: 10px; } .pl td:has(.face) { padding-block: 5px; }
 .kv.st { align-items: center; } .kv.st > :last-child { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
@@ -252,8 +271,8 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .modal-box { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; width: min(620px, 100%); max-height: 90vh; overflow: hidden; }
 .modal-h { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 20px; border-bottom: 1px solid var(--line); }
 .modal-h h2 { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 650; }
-#modal-x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: var(--r); color: var(--text-2); font-size: 18px; cursor: pointer; }
-#modal-x:hover { background: var(--surface-2); color: var(--text); }
+:is(#modal-x, #find-x) { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: var(--r); color: var(--text-2); font-size: 18px; cursor: pointer; }
+:is(#modal-x, #find-x):hover { background: var(--surface-2); color: var(--text); }
 #modal-body { overflow: auto; overscroll-behavior: contain; padding: 14px 20px 22px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #modal-body > .note:first-child, .prose > .note:first-child, .prose > :first-child > .note:first-child { margin-top: 0; }
 .form { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
@@ -478,6 +497,7 @@ input::placeholder { color: var(--muted); } input:hover, select:hover { border-c
   .comp-h, .ev { grid-template-columns: 44px minmax(0, 1fr) repeat(3, 35px); gap: 0 7px; padding-inline: 28px 12px; }
   .no-x :is(.comp-h, .ev) { grid-template-columns: 44px minmax(0, 1fr) repeat(2, 38px); }
   button.comp-h { padding-block: 9px; } .pl-seg button, .pl-seg button.on { padding-block: 10px; } .comp.off .comp-h { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .find-r { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 7px; padding-inline: 28px 12px; } .find-next .note { padding-left: 79px; } .find-more { margin-left: 79px; }
   .list-tools, .list-filter { padding-inline: 12px; } .list-tools .seg button { padding: 8px; }
   @media (max-width: 380px) { .comp-h, .ev { grid-template-columns: 44px minmax(0, 1fr) repeat(3, 33px); gap: 0 5px; } .no-x :is(.comp-h, .ev) { grid-template-columns: 44px minmax(0, 1fr) repeat(2, 36px); } .comp.off .comp-h { grid-template-columns: 44px minmax(0, 1fr) auto; } }
   .d-head, .d-body { padding-inline: 14px; }
@@ -487,7 +507,7 @@ input::placeholder { color: var(--muted); } input:hover, select:hover { border-c
   .odd.pb::before { display: none; } .hb input { width: 72px; }
 }
 @media (max-width: 820px) {
-  .modal { padding: 0; align-items: stretch; }
+  .modal, .modal.find { padding: 0; align-items: stretch; } .find .modal-box { max-height: none; } .find .modal-h { padding-left: 14px; }
   .modal-box { width: 100%; max-height: none; border: 0; border-radius: 0; }
   .modal-h { padding-left: 14px; } #modal-body { padding: 12px 14px 28px; }
 }
@@ -502,7 +522,7 @@ input::placeholder { color: var(--muted); } input:hover, select:hover { border-c
 .kv { gap: 10px; } .kv > :last-child { text-align: right; }
 
 /* guía de hoy */
-@media (min-width: 1421px) { .topbar-in { gap: 8px; } .ghost { padding: 6px 8px; } }
+@media (min-width: 1421px) { .topbar-in { gap: 5px; } .ghost { padding: 6px 7px; } }
 .ghost.hot, .mnav button.hot { color: var(--text); font-weight: 650; }
 .gs { border-top: 1px solid var(--line); padding: 14px 0 14px 34px; }
 .gs-h { display: flex; align-items: center; gap: 10px; margin: 0 0 8px -34px; }

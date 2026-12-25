@@ -369,6 +369,9 @@ def main() -> None:
     with step("Posiciones", errors):
         import standings
         standings.run()
+    with step("Buscador", errors):
+        import teams
+        teams.run()
     if skipped:
         print("Registros ilegibles que se saltaron:", dict(skipped))
     if sum(skipped.values()) >= MANY_BAD:

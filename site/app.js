@@ -23,18 +23,14 @@ const NO_DATA = "No se pudieron cargar los datos. Revisa tu conexión y recarga 
 const attempt = (fn, box) => { try { return fn(); } catch (x) { console.error(x); if (box) box.innerHTML = BROKEN; } };
 const each = (list, fn) => (Array.isArray(list) ? list : []).forEach((x, i) => attempt(() => fn(x, i)));
 const TZ = "America/Guayaquil";
-const fmt = (iso, o) => (iso ? new Date(iso).toLocaleString("es-EC", { timeZone: TZ, hour12: false, ...o }) : "");
+// preparar un formato de fecha es lento y la lista pide cientos: cada uno se prepara una vez
+const FORMATS = {};
+const dateIn = (d, o) => (isNaN(d) ? String(d) : (FORMATS[JSON.stringify(o)] ??= new Intl.DateTimeFormat("es-EC", { timeZone: TZ, ...o })).format(d));
+const fmt = (iso, o) => (iso ? dateIn(new Date(iso), { hour12: false, ...o }) : "");
 const hhmm = (iso) => fmt(iso, { hour: "2-digit", minute: "2-digit" });
-const dayLabel = (iso) => {
-  const d = fmt(iso, { year: "numeric", month: "2-digit", day: "2-digit" });
-  const today = new Date().toLocaleString("es-EC", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
-  const tm = new Date(Date.now() + 864e5).toLocaleString("es-EC", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
-  return d === today ? "Hoy" : d === tm ? "Mañana" : fmt(iso, { weekday: "short", day: "2-digit", month: "short" });
-};
-const dayOffset = (iso) => {
-  const k = (x) => new Date(new Date(x).toLocaleString("en-US", { timeZone: TZ })).setHours(0, 0, 0, 0);
-  return Math.round((k(iso) - k(Date.now())) / 864e5);
-};
+const dayLabel = (iso) => ({ 0: "Hoy", 1: "Mañana" }[dayOffset(iso)] || fmt(iso, { weekday: "short", day: "2-digit", month: "short" }));
+const ecDays = (t) => Math.floor((new Date(t).getTime() - 5 * 36e5) / 864e5); // días enteros, hora de Ecuador (siempre UTC-5)
+const dayOffset = (iso) => ecDays(iso) - ecDays(Date.now());
 const started = (iso) => Date.parse(iso) <= Date.now();
 const initials = (n) => String(n).replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 const FLAGS = { "Inglaterra": "gb-eng", "Escocia": "gb-sct", "Gales": "gb-wls", "España": "es", "Alemania": "de", "Italia": "it", "Francia": "fr", "Países Bajos": "nl", "Holanda": "nl",
@@ -234,7 +230,7 @@ function toggleFav(b) {
   const now = ref && $$("#list .ev, #list .comp-h").find((x) => (ref.dataset.id ? x.dataset.id === ref.dataset.id : x.dataset.k === ref.dataset.k));
   if (now) window.scrollBy(0, now.getBoundingClientRect().top - y);
   if (here) mine()?.focus({ preventScroll: true });
-  $$("#detail .star").filter(same).forEach((x) => x.setAttribute("aria-pressed", on));
+  $$("#detail .star, #find .star").filter(same).forEach((x) => x.setAttribute("aria-pressed", on));
   if (on && ok) toast(lg ? "Esta liga sale ahora al principio" : "Arriba, en Favoritos");
 }
 document.addEventListener("click", (x) => { const b = x.target.closest?.(".star"); if (b) toggleFav(b); });
@@ -326,25 +322,27 @@ function renderList(keep) {
   });
   if (!keep && (!S.sel || !evs.find((e) => e.id === S.sel))) { if (window.innerWidth > 820) select($(".comp:not(.off) .ev", box)?.dataset.id || evs[0].id, false); }
 }
+// Pone al día la hora y el marcador de una fila
+function paintRow(row, e) {
+  const n = evNow(e);
+  put($(".ev-time", row), n.time);
+  $$(".ev-team b", row).forEach((b, i) => {
+    const v = String(n.score?.[i] ?? "");
+    b.classList.toggle("old", !!n.old);
+    if (b.textContent === v) return;
+    if (b.textContent && n.on && e.sport !== "nba") { b.classList.add("new"); setTimeout(() => b.classList.remove("new"), 15000); } // acaba de marcar
+    b.textContent = v;
+  });
+}
 // Cada minuto: hora, marcador y cuántos se están jugando, sin rehacer la lista
 function paintList() {
   const rows = $$("#list .ev"), byId = new Map(S.events.map((e) => [e.id, e]));
   if (S.day === "live" && filtered().map((e) => e.id).sort().join() !== rows.map((r) => r.dataset.id).sort().join()) renderList(true);
   else for (const c of $$("#list .comp")) {
-    const list = $$(".ev", c).map((row) => {
-      const e = byId.get(row.dataset.id), n = evNow(e);
-      put($(".ev-time", row), n.time);
-      $$(".ev-team b", row).forEach((b, i) => {
-        const v = String(n.score?.[i] ?? "");
-        b.classList.toggle("old", !!n.old);
-        if (b.textContent === v) return;
-        if (b.textContent && n.on && e.sport !== "nba") { b.classList.add("new"); setTimeout(() => b.classList.remove("new"), 15000); } // acaba de marcar
-        b.textContent = v;
-      });
-      return e;
-    });
+    const list = $$(".ev", c).map((row) => { const e = byId.get(row.dataset.id); paintRow(row, e); return e; });
     put($(".comp-n", c), compN(list));
   }
+  $$("#find .ev[data-id]").forEach((row) => paintRow(row, byId.get(row.dataset.id)));
   paintCount();
   if (byId.has(S.sel)) paintHead(byId.get(S.sel));
 }
@@ -724,7 +722,7 @@ function nbaPlayers(body, e) {
   body.innerHTML = `${tabs}
     <div class="scroll pl"><table>${plHead(cols)}
     ${plCut(rows).map((p, i) => { const st = p.stats[stat], ref = st.l75 ?? st.l50 ?? 0.5;
-      return `<tr class="click" data-i="${i}"><td>${who(p, p.player, headshot(e.sport, p.player_id))}${p.status ? ` <span class="badge warn">${esc(p.status)}</span>` : ""}</td>
+      return `<tr class="click${p.player === S.pl.who ? " sel" : ""}" data-i="${i}"><td>${who(p, p.player, headshot(e.sport, p.player_id))}${p.status ? ` <span class="badge warn">${esc(p.status)}</span>` : ""}</td>
       <td class="r">${nfl ? p.games : p.min == null ? "—" : Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(dp)}</b></td><td class="r">${st.l85 ?? "—"}</td><td class="r">${st.l75 ?? "—"}</td><td class="r">${st.l50 ?? "—"}</td>
       <td class="l10">${st.l10.map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>${plMore(rows)}
     <p class="note">${PL_HOW} «Últimos 10» se ordena por su promedio.</p><p class="note">L85 y L75 son las líneas más altas que supera con 85% y 75% de probabilidad. En verde, los partidos en que superó L75. Toca un jugador para probar la línea y la cuota de tu casa.${e.sport === "nba" ? "" : PROPS_NOTE[e.sport]}</p>`;
@@ -935,7 +933,8 @@ function lineupsBlock(e) {
   if (!L) return `<p class="note">Las alineaciones aparecen aquí cuando se confirman (~1 h antes del partido; la página se actualiza cada hora).</p>`;
   // «Dominic Calvert-Lewin» no cabe en la columna del celular: ahí sale «D. Calvert-Lewin»
   const cut = (n) => { const j = n.length > 17 ? n.indexOf(" ") : -1; return j < 2 ? esc(n) : `<i>${esc(n.slice(0, j))}</i><i>${esc(n[0])}.</i>${esc(n.slice(j))}`; };
-  const man = ([n, k, pos, u], i, all) => `<li${i && pos !== all[i - 1][2] ? ' class="ln"' : ""}>${face(u, n)}<b class="num">${k ?? ""}</b><span title="${esc(n)}">${cut(n)}</span><small>${LINE[pos] || ""}</small></li>`;
+  const mine = S.pl?.id === e.id && S.pl.who; // al que se buscó
+  const man = ([n, k, pos, u], i, all) => `<li class="${i && pos !== all[i - 1][2] ? "ln" : ""}${n === mine ? " sel" : ""}">${face(u, n)}<b class="num">${k ?? ""}</b><span title="${esc(n)}">${cut(n)}</span><small>${LINE[pos] || ""}</small></li>`;
   const col = (side, name, url) => `<div><div class="xi-h">${logo(url, name)}<b>${esc(name)}</b><span class="note num">${esc(L[side].formation || "")}</span></div><ul class="xi">${(L[side].who || L[side].xi.map((n) => [n])).map(man).join("")}</ul></div>`;
   return sect("Alineaciones confirmadas", `<div class="xi-grid">${col("home", e.home, e.homeLogo)}${col("away", e.away, e.awayLogo)}</div>`);
 }
@@ -954,7 +953,7 @@ function futPlayers(body, e) {
   body.innerHTML = `${lineupsBlock(e)}${tabs}
     <div class="scroll pl"><table>${plHead(cols)}
     ${plCut(rows).map((p, i) => { const st = p[stat], some = st.mean > 0;
-      return `<tr class="${some ? "click" : ""}${p.starter === false ? " bench" : ""}" data-i="${i}"><td>${who(p, p.name, p.ph, p.pos)}${p.starter === true ? ' <span class="badge-ok" title="Titular confirmado">XI</span>' : p.starter === false ? ' <span class="warn" title="No sale de titular: si entra, jugará pocos minutos">suplente</span>' : ""}</td><td class="r">${Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(2)}</b></td>
+      return `<tr class="${some ? "click" : ""}${p.starter === false ? " bench" : ""}${p.name === S.pl.who ? " sel" : ""}" data-i="${i}"><td>${who(p, p.name, p.ph, p.pos)}${p.starter === true ? ' <span class="badge-ok" title="Titular confirmado">XI</span>' : p.starter === false ? ' <span class="warn" title="No sale de titular: si entra, jugará pocos minutos">suplente</span>' : ""}</td><td class="r">${Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(2)}</b></td>
       ${lines.map((L) => `<td class="r">${some ? pct(over(L)(p), 0) : "—"}</td>`).join("")}
       <td class="l10">${last(p).map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>${plMore(rows)}
     <p class="note">${PL_HOW} «Últimos 5» se ordena por su promedio.</p><p class="note">Tiros por 90 minutos ponderados por recencia × minutos recientes × lo que concede el rival. En verde, los partidos en que superó ${ref}. Toca un jugador para probar la línea y la cuota de tu casa.${until ? ` Datos hasta el ${fmt(`${until}T12:00:00-05:00`, { day: "numeric", month: "long" })}: lo de después no está contado.` : ""}</p>`;
@@ -1182,7 +1181,10 @@ function closeModal() { $("#modal").classList.add("hidden"); S.watch = S.onLive 
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 $("#modal-x").onclick = closeModal;
 $("#modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
+  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.("input, select, textarea") && $("#modal").classList.contains("hidden")) { e.preventDefault(); openFind(); }
+});
 
 function lineForm(el, { line, sub, over, l10 }) {
   el.innerHTML = `${sub ? `<p class="note">${esc(sub)}</p>` : ""}<div class="form">
@@ -1234,6 +1236,7 @@ $("#open-calc").onclick = () => openModal(`<h3>Calculadoras</h3>
 
 $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona</h3>
   <h4>Ordenar la página</h4><p>La estrella deja un partido o una liga al principio de la lista; los partidos se quitan solos a los dos días. Dentro de un partido, toca el título de una sección para plegarla o abrirla. En «Jugadores», toca el título de una columna para ordenar por ella, y otra vez para invertir el orden. Las estrellas y lo plegado se recuerdan en este navegador.</p>
+  <h4>Buscar</h4><p>La lupa busca a la vez en todos los deportes: equipos, jugadores y ligas. Vale con el principio del nombre, sin tildes, en español o con el apodo. Si un equipo no juega estos días, tócalo y verás sus próximos partidos. En la computadora se abre también con la tecla «/».</p>
   <h4>Fotos</h4><p>Las de NBA, NFL, NHL y MLB son de ESPN; las de fútbol, de API-Football, y las de tenis, de ESPN y TheSportsDB. Si no hay foto, o no está claro de quién es, salen las iniciales. Las del fútbol van llegando equipo por equipo.</p>
   <h4>Fútbol: goles</h4><p>Cada equipo tiene una fuerza de ataque y de defensa, calculada con más peso en los partidos recientes y mezclando goles con xG cuando existe. Un modelo Poisson con corrección Dixon-Coles da la probabilidad de cada marcador, y de ahí salen todos los mercados de goles.</p>
   <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas bajan en partidos muy desparejos (unas 9% menos en el cuarto más desigual, según el backtest). En las ligas británicas, donde hay dato, también cuenta el árbitro, a media fuerza (entero no mejoraba la predicción).</p>
@@ -1551,7 +1554,7 @@ async function liveTick() {
   for (const l of [...dailyCombos().flatMap((c) => c.legs), ...(S.watch?.() || [])]) {
     if (l.when && started(l.when) && !l.result && Date.parse(l.when) > Date.now() - 4 * 864e5) { (want[legKey(l)] ??= []).push(l); at[legKey(l)] = l.when; }
   }
-  for (const e of S.events) if (inTab(e) && started(e.when) && !e.raw?.time_tbd && Date.parse(e.when) > Date.now() - 12 * 36e5) { want[e.key] ??= []; at[e.key] ??= e.when; }
+  for (const e of S.events) if ((inTab(e) || find.on?.has(e.id)) && started(e.when) && !e.raw?.time_tbd && Date.parse(e.when) > Date.now() - 12 * 36e5) { want[e.key] ??= []; at[e.key] ??= e.when; }
   const last = (k) => live.last[k] || 0, over = (r) => r?.end || /^(aplazado|cancelado)$/.test(r?.txt);
   const keys = Object.keys(want).filter((k) => (want[k].length ? !LIVE[k]?.end || (!LIVE[k].box && want[k].some(isProp)) : !over(LIVE[k])));
   if (!keys.length) return paintList();
@@ -1992,7 +1995,191 @@ function goEvent(e) {
   closeModal(); S.day = "all"; S.onlyValue = false; $("#only-value").checked = false;
   $$("#day-seg button").forEach((d) => d.classList.toggle("on", d.dataset.day === "all"));
   setSport(e.sport); select(e.id);
+  $("#list .ev.sel")?.scrollIntoView({ block: "center" }); // que se vea también en la lista
 }
+
+// ---------- buscador ----------
+// Busca en todos los deportes a la vez, sin mirar pestañas, filtros ni ligas plegadas: los partidos, ligas y jugadores de estos días y,
+// con data/teams.json (se pide al abrirlo), los equipos que no juegan. Al tocar uno de esos, ESPN dice cuándo vuelve a jugar
+const LETTER = { ß: "ss", æ: "ae", œ: "oe", ø: "o", ł: "l", đ: "d", ð: "d", þ: "th", ı: "i" };
+const plain = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’`´.]/g, "").replace(/[ßæœøłđðþı]/g, (c) => LETTER[c]).replace(/[^a-z0-9]+/g, " ").trim();
+const SPORT_AKA = { nba: "baloncesto basquet basketball", nfl: "futbol americano", nhl: "hockey", mlb: "beisbol baseball", tenis: "tenis" };
+const TEAM_PATH = { futbol: "soccer/all", nba: "basketball/nba", nfl: "football/nfl", nhl: "hockey/nhl", mlb: "baseball/mlb" };
+const FIND = [["m", "Partidos", 8], ["l", "Ligas", 5], ["e", "Equipos", 6], ["j", "Jugadores", 6]], FIND_MAX = 60; // cuántos de cada grupo se ven de entrada
+const find = { teams: null, ix: null, got: null, on: null, all: new Set(), next: {} };
+const findOpen = () => !$("#find").classList.contains("hidden");
+
+// Todo lo que se puede encontrar. w: palabras de su nombre y de sus otros nombres; x: las de su liga, su país o su equipo
+function findIndex() {
+  const T = find.teams || {}, aka = {}, busy = new Set(), ix = { m: [], l: new Map(), e: [], j: [] }, words = (t) => [...new Set(plain(t.join(" ")).split(" "))].filter(Boolean);
+  const item = (names, about, x) => { const n = names.map(plain).filter(Boolean);
+    return { ...x, w: words(names), x: words(about), first: n.map((t) => t.replace(/^(a[cs]|a?fc|c[adf]|s[cds]|u[ds]|rc|the) /, "")), ini: n.map((t) => t.split(" ").map((w) => w[0]).join("")) }; };
+  for (const s in TEAM_PATH) each(T[s], (t) => { aka[`${s}|${t[0]}`] = [t[1], t[s === "futbol" ? 3 : 2]]; });
+  each(S.events, (e) => {
+    const two = ["home", "away"].map((s) => {
+      const k = `${e.sport}|${e.sport === "futbol" ? /\/soccer\/500\/(\d+)\.png/.exec(e[`${s}Logo`])?.[1] : e.raw[s]}`;
+      busy.add(k);
+      return [e[s], e.raw[s], ...(aka[k] || [])];
+    });
+    ix.m.push(item(two.flat(), [e.comp, e.compSub, SPORT_AKA[e.sport]], { e, two: two.map(words) }));
+    const k = lgKey(e), lg = ix.l.get(k);
+    if (lg) lg.n++; else ix.l.set(k, item([e.comp, SPORT_AKA[e.sport]], [e.compSub], { sport: e.sport, k: `${e.compSub} · ${e.comp}`, name: e.comp, sub: e.compSub, ico: e.compIco, n: 1 }));
+    for (const side of ["home", "away"]) {
+      const seen = new Set(), man = (name, pic, stats) => { if (!name || seen.has(name)) return; seen.add(name); ix.j.push(item([name], [e[side], e.raw[side]], { e, side, name, pic, stats })); };
+      each(e.raw.players?.[side], (p) => man(p.player, headshot(e.sport, p.player_id), p.stats));
+      each(e.raw.player_shots?.[side]?.players, (p) => man(p.name, p.ph));
+      each(e.raw.lineups?.[side]?.who, (p) => man(p[0], p[3]));
+    }
+  });
+  for (const s in TEAM_PATH) each(T[s], (t) => {
+    if (busy.has(`${s}|${t[0]}`)) return;
+    const lg = s === "futbol" ? T.l[t[2]].slice(0, 2).filter(Boolean) : [SPORT_NAME[s]], file = String(t[0]).toLowerCase();
+    ix.e.push(item(aka[`${s}|${t[0]}`], [...lg, SPORT_AKA[s], /femen/i.test(lg) ? "femenino mujeres" : ""], { s, id: t[0], name: t[1], lg: lg.join(" · "),
+      logo: s === "futbol" ? (t[4] ? "" : `https://a.espncdn.com/i/teamlogos/soccer/500/${file}.png`) : s === "nba" ? nbaLogo(file) : `https://a.espncdn.com/i/teamlogos/${s}/500/scoreboard/${file}.png` }));
+  });
+  const done = (x) => started(x.e.when) && !evNow(x.e).on; // los ya jugados, detrás
+  ix.m.sort((a, b) => done(a) - done(b) || Date.parse(a.e.when) - Date.parse(b.e.when));
+  ix.l = [...ix.l.values()].sort((a, b) => b.n - a.n);
+  return ix;
+}
+
+// ¿Es casi la misma palabra, o su principio? Una letra de más, de menos o cambiada, o dos cruzadas
+const near = (t, w) => t[0] === w[0] && w.length < t.length + 3 && [-1, 0, 1].some((d) => {
+  const v = w.slice(0, t.length + d); let i = 0;
+  while (i < t.length && t[i] === v[i]) i++;
+  const a = t.slice(i), b = v.slice(i);
+  return a.slice(1) === b.slice(1) || a.slice(1) === b || a === b.slice(1) || (a[0] === b[1] && a[1] === b[0] && a.slice(2) === b.slice(2));
+});
+// Cuánto casa una palabra escrita con algo de la lista. 3: así empieza una de su nombre, o son sus iniciales; 2: va por dentro (desde el
+// modo 1) o está casi bien escrita (desde el 3); 1: es de su liga, su país o su equipo
+const fits = (t, x, mode) => (mode !== 2 && (x.w.some((w) => w.startsWith(t)) || (t.length > 2 && x.ini.includes(t))) ? 3
+  : mode && mode !== 2 && t.length > 2 && x.w.some((w) => w.includes(t) || (mode > 2 && t.length > 4 && near(t, w))) ? 2
+  : +x.x.some((w) => (t.length > 1 ? w.startsWith(t) : w === t))); // una letra suelta es una palabra entera: «Serie A»
+const SMALL = new Set("de del la el los las y e vs v contra en club fc cf afc ac as rc cd ud sd".split(" ")); // no distinguen a nadie
+function search(q) {
+  const all = plain(q).split(" ").filter(Boolean), main = all.filter((t) => !SMALL.has(t)), whole = main.length ? main : all, long = whole.filter((t) => t.length > 1);
+  // como empieza el nombre; por dentro; los equipos de esa liga; sin la letra suelta que se está escribiendo; con una letra mal; y, si no, lo que tenga más palabras de las escritas
+  for (const [ts, mode] of [[whole, 0], [whole, 1], [whole, 2], [long, 0], [whole, 3], [whole, 4]]) {
+    const part = mode === 4; let best = 0;
+    if (!ts.length) continue;
+    const got = FIND.map(([k]) => find.ix[k].map((x) => {
+      const p = ts.map((t) => fits(t, x, mode)), n = p.filter((v, i) => v > 1 && ts[i].length > (part ? 2 : 1)).length; // palabras de su nombre
+      if (part ? !n : p.includes(0) || !(n || k === "l" || (mode === 2 && k === "e"))) return null;
+      // «man utd» es un equipo, no el City contra el Newcastle United; «arsenal palace» sí es un partido
+      const one = x.two?.some((w) => ts.every((t) => w.some((v) => v.startsWith(t)))) ? 1 : 0;
+      best = Math.max(best, part ? n : k === "m" ? one : 0);
+      return [x, p.reduce((a, b) => a + b, 0) + x.first.some((f) => f.startsWith(ts.join(" "))), part ? n : one];
+    }).filter(Boolean));
+    const out = got.map((l, i) => l.filter((r) => (!part && i) || r[2] === best).sort((a, b) => b[1] - a[1]).map((r) => r[0]));
+    if (out.some((l) => l.length)) return { out, mode };
+  }
+  return { out: FIND.map(() => []), mode: 0 };
+}
+
+const findRow = (attr, pic, name, sub, right) => `<button class="find-r" ${attr}><span class="find-i">${pic}</span><span class="find-t"><span>${esc(name)}</span><small>${sub}</small></span><small class="find-n">${right}</small></button>`;
+const FIND_ROW = {
+  m: (r, i, x) => evRow(r.e, x, true),
+  l: (r, i) => findRow(`data-l="${i}"`, r.ico.startsWith("<") ? r.ico : esc(r.ico), r.name, esc(r.sub), plural(r.n, "partido", "partidos")),
+  e: (r, i) => `${findRow(`data-e="${i}" aria-expanded="false"`, logo(r.logo, r.name), r.name, esc(r.lg), `Cuándo juega<i class="chev">${ico("down")}</i>`)}<div class="find-next" hidden></div>`,
+  j: (r, i) => { const e = r.e, n = evNow(e);
+    return findRow(`data-j="${i}"`, face(r.pic, r.name), r.name, `${logo(e[`${r.side}Logo`], e[r.side])}${esc(e[r.side])}`, n.on ? '<span class="live">en juego</span>' : started(e.when) ? "jugado" : `${dayTag(e.when)}${e.raw.time_tbd ? "" : ` ${hhmm(e.when)}`}`); },
+};
+function paintFind() {
+  const box = $("#find-list"), q = $("#find-q").value;
+  find.got = find.on = null;
+  if (plain(q).length < 2) { box.innerHTML = `<p class="find-tip">Busca en todos los deportes a la vez. Vale con el principio del nombre, sin tildes o con el apodo.</p>`; return; }
+  const { out, mode } = search(q);
+  find.got = Object.fromEntries(FIND.map(([k], i) => [k, out[i]]));
+  find.on = new Set(out[0].map((x) => x.e.id));
+  box.innerHTML = (mode > 1 ? `<p class="find-tip">${mode === 2 ? "Esa competición no tiene partidos estos días. Algunos de sus equipos:" : "No hay nada escrito así (los jugadores solo salen si juegan estos días). Lo más parecido:"}</p>` : "") + FIND.map(([k, title, top], i) => {
+    const list = out[i], all = Math.min(list.length, FIND_MAX), rows = list.slice(0, find.all.has(k) || all < top + 3 ? all : top);
+    if (!rows.length) return "";
+    const m = k === "m", x = m && rows.some((r) => r.e.p[1]);
+    return `<section class="comp${x ? "" : " no-x"}"><div class="comp-top"><div class="comp-h"><span></span><span class="comp-t"><span class="comp-name">${title}</span></span>${m ? (x ? ["1", "X", "2"] : ["1", "2"]).map((t) => `<span class="ev-c" aria-hidden="true">${t}</span>`).join("") : ""}</div></div>
+      ${rows.map((r, n) => FIND_ROW[k](r, n, x)).join("")}${rows.length < all ? `<button class="btn-sm find-more" data-more="${k}">Ver ${all - rows.length} más</button>` : ""}</section>`;
+  }).join("") || `<p class="find-tip">No encuentro «${esc(q.trim())}». Prueba con otra parte del nombre. Los jugadores y las ligas solo salen si hay partido estos días.${find.teams ? "" : " La lista de equipos no cargó: solo he buscado en los partidos de estos días."}</p>`;
+  if (out[0].some((x) => started(x.e.when) && !inTab(x.e))) { clearTimeout(find.t); find.t = setTimeout(liveTick, 500); } // su marcador aún no se estaba pidiendo
+}
+const readyFind = () => { if (findOpen()) { find.ix = findIndex(); paintFind(); } };
+async function openFind() {
+  const q = $("#find-q");
+  $("#find").classList.remove("hidden");
+  q.focus(); q.select(); // lo último que se buscó sigue ahí; al escribir se reemplaza
+  readyFind();
+  if (find.teams) return;
+  find.teams = await load("teams");
+  if (find.teams) readyFind();
+}
+function closeFind() { $("#find").classList.add("hidden"); find.on = null; $("#open-find").focus({ preventScroll: true }); }
+
+// Los próximos partidos de un equipo que no está en la página
+async function askNext(t) {
+  const j = await getJson(`https://site.api.espn.com/apis/site/v2/sports/${TEAM_PATH[t.s]}/teams/${encodeURIComponent(t.id)}/schedule?lang=es${t.s === "futbol" ? "&fixture=true" : ""}`), out = [];
+  if (!Array.isArray(j?.events)) throw new Error("sin calendario");
+  each(j.events, (x) => {
+    const c = x.competitions[0], team = (s) => { const { displayName: name, logos } = c.competitors.find((p) => p.homeAway === s).team; return { name, logo: logos?.[0]?.href || "" }; };
+    if (c.status?.type?.state === "post" || !(Date.parse(x.date) > Date.now() - 4 * 36e5)) return;
+    out.push({ when: x.date, tbd: x.timeValid === false, teams: [team("home"), team("away")],
+      lg: t.s === "futbol" ? find.teams.l.find((l) => l[2] === x.league?.slug)?.[1] || x.league?.name : x.seasonType?.type === 2 ? "" : x.seasonType?.name });
+  });
+  return out.sort((a, b) => Date.parse(a.when) - Date.parse(b.when)).slice(0, 3);
+}
+async function showNext(b, t) {
+  const box = b.nextElementSibling, k = `${t.s}|${t.id}`, open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", open); box.hidden = !open;
+  if (!open) return;
+  if (!box.innerHTML) box.innerHTML = `<p class="note">Preguntando a ESPN…</p>`;
+  try {
+    const list = await (find.next[k] ??= askNext(t));
+    box.innerHTML = list.map((g) => `<div class="ev"><div class="ev-time num">${started(g.when) ? '<span class="live">en juego</span>' : g.tbd ? '<span title="Hora por confirmar">a conf.</span>' : hhmm(g.when)}<br>${esc(fmt(g.when, { day: "numeric", month: "short" }))}</div>
+      <div class="ev-teams">${g.teams.map((x) => `<div class="ev-team">${logo(x.logo, x.name)}<span>${esc(x.name)}</span></div>`).join("")}${g.lg ? `<div class="ev-lg">${esc(g.lg)}</div>` : ""}</div></div>`).join("") || `<p class="note">ESPN no tiene ningún partido programado de este equipo.</p>`;
+  } catch { delete find.next[k]; box.innerHTML = `<p class="note">ESPN no contestó. Tócalo otra vez en un momento.</p>`; }
+}
+
+function goLeague(l) {
+  S.day = "all"; S.onlyValue = $("#only-value").checked = false;
+  $$("#day-seg button").forEach((d) => d.classList.toggle("on", d.dataset.day === "all"));
+  S.sel = null; setSport(l.sport);
+  if (l.sport === "futbol") { S.league = l.k; renderFilter(); renderList(); }
+  const h = $$("#list button.comp-h").find((x) => x.dataset.k === l.k); // en tenis hay varios torneos en la misma lista
+  if (h && isOff(h)) { fold(h, false, false); foldAll(); }
+  const at = h || $(".list-tools");
+  window.scrollTo(0, at.getBoundingClientRect().top + window.scrollY - 56);
+}
+// Su partido, en «Jugadores», con su fila marcada y una estadística que tenga
+function goPlayer({ e, name, stats }) {
+  goEvent(e);
+  const tab = $$("#detail .tabs button").find((b) => b.textContent === "Jugadores"), draw = (all) => { S.plAll = all; tab.click(); return $("#d-body tr.sel"); };
+  if (!tab) return;
+  S.pl = { id: e.id, side: "", by: "mean", up: false, who: name, stat: stats && (e.sport === "nba" ? NBA_STATS : Object.keys(S.data[e.sport].stat_labels || {})).find((s) => stats[s]) };
+  // si no está entre los primeros de la tabla, se abre entera; un titular sin estadísticas solo sale en la alineación
+  const row = draw(S.plAll) || draw(true) || draw(false) || $("#d-body li.sel");
+  (row?.closest(".mkt.off") || row)?.scrollIntoView({ block: "center" });
+}
+
+$("#open-find").onclick = opens(openFind);
+$("#find-x").onclick = closeFind;
+$("#find").onclick = (e) => { if (e.target.id === "find") closeFind(); };
+$("#find-q").oninput = () => { find.all.clear(); paintFind(); $("#find-list").scrollTop = 0; };
+$("#find-list").addEventListener("touchmove", () => $("#find-q").blur(), { passive: true }); // en el celular, el teclado tapa media lista
+$("#find-list").onclick = (c) => {
+  const b = c.target.closest("[data-id], .find-r, [data-more]"), d = b?.dataset;
+  if (!b) return;
+  if (d.more) { find.all.add(d.more); paintFind(); return; }
+  if (d.e) { showNext(b, find.got.e[d.e]); return; }
+  const got = find.got;
+  closeFind();
+  if (d.l) goLeague(got.l[d.l]); else if (d.j) goPlayer(got.j[d.j]); else goEvent(S.events.find((e) => e.id === d.id));
+};
+// Flechas para recorrer los resultados, Intro para abrir y Esc para salir
+$("#find").addEventListener("keydown", (k) => {
+  const q = $("#find-q"), rows = $$("#find-list :is(.ev[data-id], .find-r)"), i = rows.indexOf(document.activeElement);
+  if (k.key === "Escape") { k.stopPropagation(); closeFind(); }
+  else if (k.key === "ArrowDown" || k.key === "ArrowUp") { k.preventDefault(); const to = i + (k.key === "ArrowDown" ? 1 : -1); (to < 0 ? q : rows[Math.min(to, rows.length - 1)] || q).focus(); }
+  else if (k.key === "Enter" && k.target === q) { if (matchMedia("(pointer: coarse)").matches) q.blur(); else rows[0]?.click(); }
+  else if ((k.key === "Enter" || k.key === " ") && k.target.matches(".ev")) { k.preventDefault(); k.target.click(); }
+  else if (k.key.length === 1 && /\S/.test(k.key) && !k.ctrlKey && !k.metaKey && !k.altKey) q.focus(); // si se sigue escribiendo desde un resultado
+});
 
 // ---------- Guía de hoy: qué mirar y en qué orden ----------
 const isToday = (iso) => dayOffset(iso) === 0;
@@ -2517,5 +2704,5 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     pk.arbs = open(pk.arbs, (x) => x.odds.length && Date.parse(x.when) > Date.now());
     pk.parlays = open(pk.parlays, (c) => c.legs.length && c.legs.every(leg));
   }
-  for (const step of [buildEvents, renderSide, checkStale, liveTick, () => setSport(S.events.some((e) => e.values.length) ? "value" : "futbol"), receiveLink]) attempt(step);
+  for (const step of [buildEvents, renderSide, checkStale, liveTick, () => setSport(S.events.some((e) => e.values.length) ? "value" : "futbol"), receiveLink, readyFind]) attempt(step);
 })();
