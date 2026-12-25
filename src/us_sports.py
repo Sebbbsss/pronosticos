@@ -363,7 +363,8 @@ def run(sport: str) -> dict:
         low = min(f["games"].get(g["home"], 0), f["games"].get(g["away"], 0)) < 4
         return {"event_id": g["id"], "date": g["date"], "home": g["home"], "away": g["away"],
                 "home_name": g["home_name"], "away_name": g["away_name"], "home_logo": g.get("home_logo"),
-                "away_logo": g.get("away_logo"), "mkt": g["mkt"], "model": m, "low_data": low}
+                "away_logo": g.get("away_logo"), "mkt": g["mkt"], "model": m, "low_data": low,
+                **{k: True for k, on in (("post", g.get("season_type") == 3), ("neutral", g.get("neutral"))) if on}}
     out = [x for g in up if (x := safe(one, g))]
     info = {"home_adv": round(f["home_adv"], 2), "sd_margin": round(f["sd_margin"], 1), "sd_total": round(f["sd_total"], 1),
             "mean": round(f["mean"], 2)} if f else None

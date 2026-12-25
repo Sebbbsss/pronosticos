@@ -65,7 +65,7 @@ def sample(seasons, games, box, field) -> list:
                 weeks[int(games[i]["week"])].append(i)
         for ids in weeks.values():
             cut = min(B[i]["date"] for i in ids)
-            hist, factor, lg = props.build("nfl", B, cut)
+            hist, lg = props.build("nfl", B, cut)
             season, prev = quarterbacks.season(B, date.fromisoformat(cut[:10])), {}
             for i in order:
                 if B[i]["date"] < cut:
@@ -83,7 +83,7 @@ def sample(seasons, games, box, field) -> list:
                             continue
                         want, touch, sway = h["use"] = h.get("use") or nfl_lines.use(h["rows"], h["qb"])
                         keep, did = quarterbacks.lost(season.get(t), qb), now[pid][4] if pid in now else {}
-                        out += [(st, h["qb"], s, want[st], touch.get(st, 1), sway.get(st, 1), lg["_mean_" + st], factor.get((opp, st), 1.0), len(h["rows"]),
+                        out += [(st, h["qb"], s, want[st], touch.get(st, 1), sway.get(st, 1), lg["usual"][st], lg["rival"].get((opp, st), 1.0), len(h["rows"]),
                                  1 if h["qb"] else 1 - quarterbacks.MATES.get(st, 0) * keep, max(0, did.get(st, 0)))
                                 for st in stats if st in (nfl_lines.QB if h["qb"] else nfl_lines.SK) and want[st] >= props.MIN_MEAN[st] * 0.8]
     return out

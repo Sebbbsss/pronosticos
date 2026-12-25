@@ -76,6 +76,20 @@ por lesión, faltas o paliza, que son más si sus minutos varían mucho y en eli
 Los números salen de las temporadas 2020 a 2027 (sportsdataverse, con datos de ESPN) y se comprueban en temporadas que no vieron.
 `python src/nba_fit.py` los vuelve a medir (menos de dos minutos) y escribe la tabla `LINES` para pegarla en `nba_model.py`.
 
+## Líneas de jugador de la NHL
+
+`src/nhl_lines.py` multiplica los minutos que está jugando cada uno (memoria de cinco partidos) por lo que saca en cada minuto, que
+tiene una memoria distinta según la estadística (de quince partidos en golpes y atajadas a sesenta en goles y puntos) y se acerca a
+lo normal de la liga para un delantero o un defensa. Después corrige por el rival, la casa y las eliminatorias; y en golpes, bloqueos
+y atajadas también por el estadio, porque en cada uno los apunta gente distinta.
+
+De los porteros sale el que ESPN espera de titular: acertó 29 de 30 a menos de tres horas del partido, y el que jugó el último, 14.
+Si ESPN no dice ninguno, sale el último con el aviso «si es titular».
+
+Los números salen de las temporadas 2013 a 2027 (sportsdataverse, con datos de la propia NHL, que coinciden con los de ESPN) y se
+comprueban en temporadas que no vieron. `python src/nhl_fit.py` los vuelve a medir (menos de dos minutos) y escribe las tablas `SPOT`
+y `LINES` para pegarlas en `nhl_lines.py`.
+
 ## Fotos de los jugadores
 
 Las de NBA, NFL, NHL y MLB las pide la página a ESPN con el número del jugador. Las de fútbol y tenis las busca `src/photos.py`,
