@@ -364,7 +364,7 @@ def fit_counts(df: pd.DataFrame, hcol: str, acol: str, today: pd.Timestamp) -> d
 def nb_over(mean: float, disp: float, line: float) -> float:
     from scipy.stats import nbinom
     k = int(np.floor(line))
-    if disp <= 1.02:
+    if disp <= 1.0001:
         return float(1 - poisson.cdf(k, mean))
     r = mean / (disp - 1)
     return float(1 - nbinom.cdf(k, r, r / (r + mean)))

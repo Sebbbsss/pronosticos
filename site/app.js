@@ -101,7 +101,7 @@ function nbOver(mean, disp, line, z = 0, half = 0) {
   const k = Math.floor(line);
   let cdf = 0;
   mean /= 1 - z * (half ? half / (half + 1) : 1);
-  if (disp <= 1.02) { let p = Math.exp(-mean); for (let i = 0; i <= k; i++) { cdf += p; p *= mean / (i + 1); } }
+  if (disp <= 1.0001) { let p = Math.exp(-mean); for (let i = 0; i <= k; i++) { cdf += p; p *= mean / (i + 1); } }
   else { const r = mean / (disp - 1), q = r / (r + mean); let p = Math.pow(q, r); for (let i = 0; i <= k; i++) { cdf += p; p *= ((i + r) / (i + 1)) * (1 - q); } }
   return Math.min(1, Math.max(0, (1 - z) * (1 - cdf) + (half ? z * Math.max(0, 1 - (k + 1) / (Math.floor(mean) + 1)) ** half : 0)));
 }
