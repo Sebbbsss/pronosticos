@@ -1360,7 +1360,7 @@ function liveTxt(path, { type: t, period: p, displayClock: k = "" }) {
   if (t.completed) return "final";
   if (/DELAY/.test(n)) return "interrumpido";
   if (/HALFTIME/.test(n)) return "descanso";
-  if (sp === "soccer") return /SHOOTOUT/.test(n) ? "penales" : esc(k.replace(/'\+(?=\d)/, "+")) || "en juego";
+  if (sp === "soccer") return /SHOOTOUT/.test(n) ? "penales" : esc(k.replace(/^0'?$/, "").replace(/'\+(?=\d)/, "+")) || "en juego"; // sin reloj en alguna liga pequeña
   if (sp === "baseball") return `${p}.ª entrada`;
   const ice = sp === "hockey", u = ice ? "periodo" : "cuarto";
   if (/shootout|\bSO\b/i.test(t.detail)) return "penales";
