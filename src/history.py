@@ -257,6 +257,10 @@ class Results:
         b = self._get(sport + "_box", lambda: store.load(DATA / f"{sport.lower()}_box")[0])
         return (b or {}).get(str(eid))
 
+    def played(self, eid, pid) -> bool | None:
+        import espn
+        return self._get(f"played_{eid}_{pid}", lambda: espn.played(eid, pid))
+
     def tennis(self, tour, mid):
         import tennis
         ms = self._get("ten_" + tour, lambda: tennis.load(tour.lower())["matches"])
@@ -394,8 +398,11 @@ def settle_leg(l: dict, R: Results) -> str | None:
             return None
         l["score"] = [_n(r["as"]), _n(r["hs"])]
         row = next((s for pid, n, tm, g, s in b["p"] if pid == sp["pid"]), None)
-        if row is None:
-            return "void"
+        if row is None:   # en la NFL puede haber jugado sin tocar el balón: hizo 0 y la casa no la anula
+            ok = R.played(ids["eid"], sp["pid"]) if sport == "NFL" else False
+            if not ok:
+                return None if ok is None else "void"
+            row = {}
         l["val"] = _n(row.get(sp["stat"], 0))
         return _cmp(l["val"], sp["line"], sp["over"])
     if not r:

@@ -54,6 +54,19 @@ veces (la última buena queda una semana en `data/nfl_qb.json`; sin ella, el úl
 (hasta unos 5, más si ataca bien), el rival gana hasta 1.5 y sus compañeros bajan en recepciones, yardas y touchdowns. Los
 números están medidos con los partidos desde 2000 (nflverse); al lado de cada uno dice con cuántos.
 
+## Líneas de jugador de la NFL
+
+`src/nfl_lines.py` calcula cuántas veces va a participar cada uno (pesan mucho sus últimos partidos) y lo que saca de cada vez, con
+una parte de lo que concede el rival, y lo acerca a la media de la liga. Después descuenta los partidos en blanco (el 18% de los de
+un receptor acaban sin una yarda) y los que el quarterback deja a medias. Por eso muchos no tienen L85: ni la línea más baja llega.
+
+Los números salen de las temporadas 2013 a 2026 (nflverse) y se comprueban en temporadas que no vieron. `python src/nfl_fit.py`
+los vuelve a medir (un par de minutos) y escribe las tablas `SK` y `QB` para pegarlas en `nfl_lines.py`; conviene lanzarlo al
+acabar cada temporada.
+
+Quien juega sin tocar el balón hizo 0, y así se cierra en el Historial, como en las casas; si no jugó, la apuesta se anula. La
+ficha del partido no lo dice, así que se le pregunta a ESPN por su alineación (`espn.played`).
+
 ## Fotos de los jugadores
 
 Las de NBA, NFL, NHL y MLB las pide la página a ESPN con el número del jugador. Las de fútbol y tenis las busca `src/photos.py`,

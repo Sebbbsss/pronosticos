@@ -94,13 +94,15 @@ const ico = (n, label = "") => `<svg class="ico" viewBox="0 0 16 16" ${label ? `
 const RES = { won: `<span class="pos">${ico("ok", "Ganada")}</span>`, lost: `<span class="neg">${ico("x", "Perdida")}</span>`, void: ico("dash", "Nula"), pending: ico("wait", "Pendiente"), manual: ico("hand", "La marcas tú") };
 
 // ---------- distribuciones ----------
-function nbOver(mean, disp, line) {
+// Binomial negativa, menos una parte z de partidos en blanco o, con `half`, a medias (repartidos por igual entre 0 y lo normal)
+function nbOver(mean, disp, line, z = 0, half = false) {
   if (!(mean > 0)) return 0;
   const k = Math.floor(line);
   let cdf = 0;
+  mean /= 1 - (half ? z / 2 : z);
   if (disp <= 1.02) { let p = Math.exp(-mean); for (let i = 0; i <= k; i++) { cdf += p; p *= mean / (i + 1); } }
   else { const r = mean / (disp - 1), q = r / (r + mean); let p = Math.pow(q, r); for (let i = 0; i <= k; i++) { cdf += p; p *= ((i + r) / (i + 1)) * (1 - q); } }
-  return Math.min(1, Math.max(0, 1 - cdf));
+  return Math.min(1, Math.max(0, (1 - z) * (1 - cdf) + (half ? z * Math.max(0, 1 - (k + 1) / (Math.floor(mean) + 1)) : 0)));
 }
 function normCdf(x, m, s) {
   const z = (x - m) / (s * Math.SQRT2), t = 1 / (1 + 0.3275911 * Math.abs(z));
@@ -674,7 +676,7 @@ function tenMarkets(body, e) {
 }
 
 const PROPS_NOTE = {
-  nfl: " Salen los que estuvieron en el último partido de su equipo y no están de baja; de los quarterbacks, solo el que va a jugar. «Anota TD»: mira la columna «Proy.» (TD esperados) y toca el jugador; la línea 0.5 es «anota en cualquier momento». Revisa el parte de lesiones antes del partido.",
+  nfl: " Salen los que estuvieron en el último partido de su equipo y no están de baja; de los quarterbacks, solo el que va a jugar. «Anota TD»: mira la columna «Proy.» (TD esperados) y toca el jugador; la línea 0.5 es «anota en cualquier momento». Revisa el parte de lesiones antes del partido. «—» en L85 o L75: ni la línea más baja llega, porque ese jugador se queda en blanco demasiadas veces.",
   nhl: " Los porteros solo cuentan si son titulares (se confirma poco antes del partido). Revisa las líneas de tu casa: muchos props de hockey se liquidan incluyendo la prórroga.",
 };
 const LINE = { G: "Por", P: "Por", D: "Def", M: "Med", F: "Del" };
@@ -734,7 +736,7 @@ function nbaPlayers(body, e) {
   $$("tr.click", body).forEach((tr) => (tr.onclick = () => {
     const p = rows[+tr.dataset.i], st = p.stats[stat];
     lineCalc({ title: `${p.player} · ${labels[stat]}`, pic: face(headshot(e.sport, p.player_id), p.player, { big: true, crest: logo(p.lg, p.side) }), sub: `Contra ${p.opp} · ${p.min != null && e.sport !== "nfl" ? p.min + " min · " : ""}media ${st.mean}`, line: st.l50 ?? 0.5, l10: st.l10,
-      over: (L) => nbOver(st.mean, st.disp, L) });
+      over: (L) => nbOver(st.mean, st.disp, L, st.z, st.half) });
   }));
 }
 
@@ -1246,7 +1248,8 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas bajan en partidos muy desparejos (unas 9% menos en el cuarto más desigual, según el backtest). En las ligas británicas, donde hay dato, también cuenta el árbitro, a media fuerza (entero no mejoraba la predicción).</p>
   <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Cuando hay cuotas, la primera mitad sale de la línea del partido completo, porque en 1.442 partidos acertó más que el modelo. Los props de jugador son minutos proyectados × producción por minuto × lo que concede el rival.</p>
   <h4>NFL, NHL y MLB</h4><p>Regresión de ataque, defensa y localía con más peso en lo reciente (parámetros elegidos por backtest). NFL usa distribución normal; NHL goles Poisson y MLB carreras binomial negativa, con prórroga o entradas extra si empatan. En la probabilidad final el mercado pesa entre 85% y 100%.</p>
-  <h4>Props de NFL y NHL</h4><p>Boxscores de cada partido de la temporada: promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y TD se acercan al promedio de la liga porque son eventos raros. De los quarterbacks solo sale el que va a jugar, y su promedio cuenta los partidos en que fue titular. Calibrado con los últimos 45 días: cuando el modelo dice 75%, pasa entre 72% y 78%. La L85 de receptores y corredores de la NFL es optimista: pasa entre 80% y 82%.</p>
+  <h4>Props de NFL</h4><p>Las veces que va a participar cada jugador (pesan mucho sus últimos partidos) por lo que saca de cada una, con parte de lo que concede el rival y acercado al promedio de la liga. También cuenta los partidos en que se queda en blanco y los que el quarterback deja a medias. De los quarterbacks solo sale el que va a jugar, medido por los partidos en que fue titular. Comprobado en 14 temporadas: una L85 pasa entre el 84% y el 90% de las veces, y una L75, entre el 75% y el 83%. Si un jugador sale al campo y no toca el balón, su apuesta se cierra como 0; si no juega, se anula.</p>
+  <h4>Props de NHL</h4><p>Promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y puntos se acercan al promedio de la liga porque son eventos raros. En los últimos 45 días, cuando el modelo dice 75%, pasa entre el 72% y el 79%.</p>
   <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–89% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada de 1.45 a 1.62. Si 1xBet tiene precio para esos partidos, sale el par que mejor paga y la página dice si llega a la mínima. En las demás casas, juégala solo si pagan la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
   <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
   <p>El marcador y el minuto salen también en la lista de partidos, y «En juego» deja solo los que se están jugando. «Sin señal» quiere decir que la fuente dejó de actualizar ese partido: el marcador en gris es el último que dio. Los porcentajes son siempre los de antes de empezar.</p>

@@ -1,11 +1,11 @@
 """Props de jugadores NFL y NHL desde los boxscores de ESPN (gratis, sin clave).
 
-Por jugador y estadística: promedio con más peso en los partidos recientes (vida media en partidos jugados),
-dispersión binomial negativa sacada de su propia varianza (acercada a la de la liga), y factor del rival
-(lo que concede a ese tipo de jugador frente al promedio, a medias). Juegan los que estuvieron en el último
-partido de su equipo y no están Out / IR en el parte de lesiones; de los quarterbacks, solo el que sale (quarterbacks.py),
-medido por los partidos que jugó de titular: con los ratos de suplente su media se quedaba un 27% corta (2.429 casos).
-Salida en el mismo formato que los props de la NBA: mean, disp, l10, l85/l75/l50.
+NHL: promedio con más peso en los partidos recientes (vida media en partidos jugados), dispersión binomial negativa sacada
+de su propia varianza (acercada a la de la liga), y factor del rival (lo que concede a ese tipo de jugador frente al
+promedio, a medias). NFL: nfl_lines.py. Juegan los que estuvieron en el último partido de su equipo y no están Out / IR en
+el parte de lesiones; de los quarterbacks, solo el que sale (quarterbacks.py), medido por los partidos que jugó de titular:
+con los ratos de suplente su media se quedaba un 27% corta (2.429 casos).
+Salida en el mismo formato que los props de la NBA: mean, disp, l10, l85/l75/l50; en la NFL, además, z y half (_over).
 """
 from __future__ import annotations
 
@@ -16,13 +16,14 @@ from datetime import datetime, timedelta, timezone
 from scipy.stats import nbinom, poisson
 
 import espn
+import nfl_lines
 import quarterbacks
 import respaldo
 import store
 from common import DATA, safe, when
 
 PATH = {"nfl": "football/nfl", "nhl": "hockey/nhl"}
-HALF_LIFE = {"nfl": 6, "nhl": 15}  # en partidos del jugador
+HALF_LIFE = 15  # NHL, en partidos del jugador
 LABELS = {
     "nfl": {"pass_yds": "Yardas de pase", "pass_td": "TD de pase", "cmp": "Pases completos", "pass_att": "Intentos de pase",
             "rush_yds": "Yardas por tierra", "rush_att": "Acarreos", "rec": "Recepciones", "rec_yds": "Yardas por recepción",
@@ -38,12 +39,10 @@ MIN_MEAN = {"pass_yds": 120, "pass_td": 0.5, "cmp": 10, "pass_att": 15, "rush_yd
 GROUP = {"pass_yds": "QB", "pass_td": "QB", "cmp": "QB", "pass_att": "QB", "rush_yds": "ALL", "rush_att": "ALL",
          "rec": "ALL", "rec_yds": "ALL", "rr_yds": "ALL", "td": "ALL", "sog": "SK", "goals": "SK", "ast": "SK",
          "pts": "SK", "blk": "SK", "hits": "SK", "saves": "G"}
-# Calibración (backtest): eventos raros se acercan al promedio de la liga (partidos ficticios) y las yardas
-# llevan algo más de dispersión. Sin esto el modelo decía 44% en goles / TD y pasaba 33-36%.
-SHRINK_K = {"goals": 14, "ast": 9, "pts": 6, "td": 6, "pass_td": 4, "blk": 4}
-DISP_MULT = {"blk": 1.2, "rec_yds": 1.15, "rush_yds": 1.1, "rr_yds": 1.1}
-# Los quarterbacks, aparte: en 7.113 partidos de titular (2012-2026) sus líneas por tierra del 87% solo pasaban el 80%
-DISP_QB = {"pass_yds": 1.25, "cmp": 1.1, "pass_att": 1.15, "rush_yds": 1.6, "rr_yds": 1.6, "rush_att": 1.2}
+# Calibración de la NHL (backtest): eventos raros se acercan al promedio de la liga (partidos ficticios).
+# Sin esto el modelo decía 44% en goles y pasaba 33-36%.
+SHRINK_K = {"goals": 14, "ast": 9, "pts": 6, "blk": 4}
+DISP_MULT = {"blk": 1.2}
 
 
 # ------------------------------------------------------------------ descarga de boxscores
@@ -135,28 +134,31 @@ def injuries(sport: str) -> dict:
 
 
 # ------------------------------------------------------------------ modelo
-def _lines(mean, disp):
+def _lines(v):
     """Líneas .5 más altas que supera con 85% / 75% / 50%."""
-    out = {}
+    out, k, p = {}, 0, prob(v, 0.5)
     for q, key in ((0.85, "l85"), (0.75, "l75"), (0.5, "l50")):
-        best = None
-        for k in range(0, int(mean * 3 + 10)):
-            if _over(mean, disp, k + 0.5) >= q:
-                best = k + 0.5
-            else:
-                break
-        out[key] = best
+        while p >= q:
+            k += 1
+            p = prob(v, k + 0.5)
+        out[key] = k - 0.5 if k else None
     return out
 
 
-def _over(mean, disp, line):
+def _over(mean, disp, line, z=0.0, half=False):
+    """P(superar la línea): binomial negativa, menos una parte `z` de partidos en blanco o, con `half`, a medias (repartidos
+    por igual entre 0 y lo normal). Las mismas cuentas que nbOver en la página."""
     k = math.floor(line)
     if mean <= 0:
         return 0.0
-    if disp <= 1.0001:
-        return float(poisson.sf(k, mean))
-    n = mean / (disp - 1)
-    return float(nbinom.sf(k, n, 1 / disp))
+    m = mean / (1 - (z / 2 if half else z))
+    p = poisson.sf(k, m) if disp <= 1.0001 else nbinom.sf(k, m / (disp - 1), 1 / disp)
+    return float((1 - z) * p + (z * max(0.0, 1 - (k + 1) / (math.floor(m) + 1)) if half else 0))
+
+
+def prob(v, line):
+    """P(superar la línea) de una estadística ya proyectada."""
+    return _over(v["mean"], v["disp"], line, v.get("z", 0), v.get("half"))
 
 
 def build(sport: str, box: dict, cutoff: str | None = None) -> tuple[dict, dict, dict]:
@@ -218,14 +220,20 @@ def build(sport: str, box: dict, cutoff: str | None = None) -> tuple[dict, dict,
     return hist, factor, dl
 
 
-def project(sport, h, st, opp, factor, dl, gone=0.0):
-    """`gone`: lo que falta de su quarterback de siempre (quarterbacks.lost)."""
-    rows = h["rows"][-25:]
+def project(sport, h, st, opp, factor, dl, gone=0.0) -> dict | None:
+    """Lo que se espera de un jugador: mean, disp y, en la NFL, z y half. `gone`: lo que falta de su quarterback de siempre."""
+    rows, fac = h["rows"][-25:], factor.get((opp, st), 1.0)
     if len(rows) < 3:
         return None
-    hl = HALF_LIFE[sport]
+    if sport == "nfl":
+        seen = h["use"] = h.get("use") or nfl_lines.use(h["rows"], h["qb"])
+        if st not in (nfl_lines.QB if h["qb"] else nfl_lines.SK) or seen[0][st] < MIN_MEAN[st] * 0.8:
+            return None
+        keep = 1 if h["qb"] else 1 - quarterbacks.MATES.get(st, 0) * gone
+        mean, d, z = nfl_lines.curve(st, seen, dl.get("_mean_" + st) or max(seen[0][st], 0.01), fac, len(h["rows"]), h["qb"], keep)
+        return {"mean": round(mean, 2), "disp": round(d, 2), "z": round(z, 3), **({"half": 1} if h["qb"] and st in nfl_lines.HALF else {})}
     n = len(rows)
-    w = [0.5 ** ((n - 1 - i) / hl) for i in range(n)]
+    w = [0.5 ** ((n - 1 - i) / HALF_LIFE) for i in range(n)]
     xs = [s.get(st, 0.0) for _, s in rows]
     W = sum(w)
     m = sum(wi * x for wi, x in zip(w, xs)) / W
@@ -234,12 +242,11 @@ def project(sport, h, st, opp, factor, dl, gone=0.0):
     var = sum(wi * (x - m) ** 2 for wi, x in zip(w, xs)) / W * n / max(n - 1, 1)
     d_own = max(1.0, var / m) if m > 0 else 1.0
     neff = W ** 2 / sum(wi * wi for wi in w)
-    d = (neff * d_own + 6 * dl.get(st, d_own)) / (neff + 6) * (DISP_QB if h["qb"] else DISP_MULT).get(st, 1.0)
+    d = (neff * d_own + 6 * dl.get(st, d_own)) / (neff + 6) * DISP_MULT.get(st, 1.0)
     k = SHRINK_K.get(st, 0)
     if k:
         m = (neff * m + k * dl.get("_mean_" + st, m)) / (neff + k)
-    mean = m * factor.get((opp, st), 1.0) * (1 if h["qb"] else 1 - quarterbacks.MATES.get(st, 0) * gone)
-    return mean, d, [int(x) if float(x).is_integer() else x for x in xs[-10:]][::-1], len(rows)
+    return {"mean": round(m * fac, 2), "disp": round(d, 2)}
 
 
 STALE = timedelta(days=21)
@@ -276,11 +283,10 @@ def attach(sport: str, data: dict, box: dict) -> int:
                 for st in LABELS[sport]:
                     if (st == "saves") != (grp == "G"):
                         continue
-                    pr = project(sport, h, st, opp, factor, dl, qb.get("lost") or 0)
-                    if not pr:
-                        continue
-                    mean, d, l10, ng = pr
-                    stats[st] = {"mean": round(mean, 2), "disp": round(d, 2), "l10": l10, **_lines(mean, d)}
+                    v = project(sport, h, st, opp, factor, dl, qb.get("lost") or 0)
+                    if v:
+                        xs = [s.get(st, 0) for _, s in h["rows"][-10:]][::-1]
+                        stats[st] = {**v, "l10": [int(x) if float(x).is_integer() else x for x in xs], **_lines(v)}
                 if stats:
                     toi = [s.get("toi") for _, s in h["rows"][-10:] if s.get("toi")]
                     players[side].append({"player_id": pid, "player": name, "team": team, "opp": opp, "home": int(side == "home"),
@@ -292,53 +298,35 @@ def attach(sport: str, data: dict, box: dict) -> int:
     return n
 
 
-def backtest(sport: str, box: dict, days: int = 45) -> None:
-    """Calibración: con datos anteriores a cada semana, ¿cuántas veces se supera L75 / L50 y log-loss de L50?"""
-    from datetime import timedelta
-    dates = sorted(b["date"] for b in box.values())
-    end = datetime.fromisoformat(dates[-1].replace("Z", "+00:00"))
-    start = end - timedelta(days=days)
-    res = {}
-    wk = start
+def backtest(box: dict, days: int = 45) -> None:
+    """Calibración de la NHL: con datos anteriores a cada semana, ¿cuántas veces se supera cada línea? La de la NFL la hace
+    nfl_fit.py, que además cuenta a quien jugó sin tocar el balón."""
+    end = max(when(b["date"]) for b in box.values())
+    wk, res = end - timedelta(days=days), {}
     while wk < end:
-        cut = wk.strftime("%Y-%m-%dT%H:%MZ")
-        nxt = (wk + timedelta(days=7)).strftime("%Y-%m-%dT%H:%MZ")
-        hist, factor, dl = build(sport, box, cut)
-        ses = quarterbacks.season(box, wk.date()) if sport == "nfl" else {}
+        cut, nxt = (t.strftime("%Y-%m-%dT%H:%MZ") for t in (wk, wk + timedelta(days=7)))
+        hist, factor, dl = build("nhl", box, cut)
         for b in box.values():
             if not (cut <= b["date"] < nxt):
                 continue
-            att = {t: max((s.get("pass_att", 0), pid) for pid, _, tm, _, s in b["p"] if tm == t) for t in {x[2] for x in b["p"]}}
-            for pid, name, team, grp, s in b["p"]:
-                if pid not in hist or (hist[pid]["qb"] and pid != att[team][1]):   # de los quarterbacks, el que jugó de titular
-                    continue
-                opp = b["away"] if team == b["home"] else b["home"]
-                for st in LABELS[sport]:
-                    if (st == "saves") != (grp == "G"):
+            for pid, _, team, grp, s in b["p"]:
+                for st in LABELS["nhl"]:
+                    if pid not in hist or (st == "saves") != (grp == "G"):
                         continue
-                    pr = project(sport, hist[pid], st, opp, factor, dl, quarterbacks.lost(ses.get(team), att[team][1]))
-                    if not pr:
+                    v = project("nhl", hist[pid], st, b["away"] if team == b["home"] else b["home"], factor, dl)
+                    if not v:
                         continue
-                    mean, d = pr[0], pr[1]
-                    L = _lines(mean, d)
-                    y = s.get(st, 0)
-                    r = res.setdefault(st, {"n": 0, "bins": {}})
-                    r["n"] += 1
-                    for line in {L["l75"], L["l50"], math.floor(mean) + 0.5} - {None}:
-                        p = _over(mean, d, line)
-                        bn = r["bins"].setdefault(min(int(p * 10), 9), [0, 0.0, 0])
-                        bn[0] += 1; bn[1] += p; bn[2] += y > line
+                    L, bins = _lines(v), res.setdefault(st, {})
+                    for line in {L["l75"], L["l50"], math.floor(v["mean"]) + 0.5} - {None}:
+                        p = prob(v, line)
+                        bn = bins.setdefault(min(int(p * 10), 9), [0, 0.0, 0])
+                        bn[0] += 1; bn[1] += p; bn[2] += s.get(st, 0) > line
         wk += timedelta(days=7)
-    print(f"Calibración props {sport.upper()} (últimos {days} días): prob. del modelo -> % real que pasó la línea")
-    for st, r in res.items():
-        cells = [f"{b[1] / b[0]:.0%}->{b[2] / b[0]:.0%}" for k, b in sorted(r["bins"].items()) if b[0] >= 40]
-        print(f"  {LABELS[sport][st]:26} " + "  ".join(cells))
+    print(f"Calibración de jugadores de la NHL (últimos {days} días): lo que dice el modelo -> lo que pasó")
+    for st, bins in res.items():
+        print(f"  {LABELS['nhl'][st]:26} " + "  ".join(f"{p / n:.0%}->{hit / n:.0%}" for _, (n, p, hit) in sorted(bins.items()) if n >= 40))
 
 
 if __name__ == "__main__":
-    import sys
     import us_sports
-    for sp in sys.argv[1:] or ("nfl", "nhl"):
-        games = list(us_sports.load(sp)["games"].values())
-        box = update(sp, games)
-        backtest(sp, box)
+    backtest(update("nhl", list(us_sports.load("nhl")["games"].values())))

@@ -22,7 +22,7 @@ from common import DATA, intact, read_json, write_json
 FILE = DATA / "sources.json"
 # fuente -> (dominio, segundos como mucho por actualización, fallos seguidos antes de hacer una pausa)
 SOURCES = {
-    "ESPN": ("site.api.espn.com", 420, 6), "football-data": ("football-data.co.uk", 150, 3),
+    "ESPN": ("api.espn.com", 420, 6), "football-data": ("football-data.co.uk", 150, 3),
     "TheSportsDB": ("thesportsdb.com", 200, 3), "Wikipedia": ("wikipedia.org", 60, 3),
     "The Odds API": ("api.the-odds-api.com", 60, 3), "API-Football": ("api-sports.io", 45, 2),
     "NHL": ("api-web.nhle.com", 45, 2), "MLB": ("statsapi.mlb.com", 45, 2), "nflverse": ("raw.githubusercontent.com", 45, 2),

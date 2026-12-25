@@ -170,7 +170,7 @@ def _football_legs(m: dict, now, days: int, lo: float, hi: float) -> list[dict]:
 
 
 def _us_legs(lab: str, data: dict, g: dict, now, days: int, lo: float, hi: float) -> list[dict]:
-    from props import _over
+    from props import prob
     out = []
     if g.get("low_data") or not _in_window(g["date"], now, days):
         return []
@@ -192,7 +192,7 @@ def _us_legs(lab: str, data: dict, g: dict, now, days: int, lo: float, hi: float
                     if st == "saves":
                         continue
                     for L in {v.get("l85"), v.get("l75")} - {None}:
-                        p = _over(v["mean"], v["disp"], L)
+                        p = prob(v, L)
                         if lo <= p <= hi:
                             out.append(_cand(lab, ev_, g["date"], "Jugador",
                                              f"{pl['player']} más de {L} {labels.get(st, st).lower()}", p, "props calibrados", 2,
