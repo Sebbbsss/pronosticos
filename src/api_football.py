@@ -96,6 +96,11 @@ def squad(team: int) -> list | None:
     return None if got is None else [[p["id"], html.unescape(p["name"]), p.get("number")] for t in got for p in t.get("players") or [] if p.get("id") and p.get("name")]
 
 
+def injuries(d: str) -> list | None:
+    """Bajas y dudas de los partidos de una fecha UTC; None si no contesta. El plan gratis solo da la de hoy y la de mañana."""
+    return _ask("/injuries", {"date": d})
+
+
 def check() -> None:
     """Una vez al día mira que la clave siga valiendo (no gasta consultas): esto solo se usa cuando otra fuente falla, y si
     estuviera roto no se notaría hasta entonces. La respuesta trae datos de la cuenta: ni se guarda ni se imprime."""

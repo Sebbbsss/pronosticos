@@ -184,8 +184,8 @@ def run() -> list[dict]:
                 "home": home, "away": away, "home_logo": r.get("home_logo"), "away_logo": r.get("away_logo"),
                 "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": stats,
                 "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
-                "mkt": mkt, "picks": picks, "player_shots": None, "source": "ESPN", "espn_id": None if is_backup(r["id"]) else r["id"],
-                "low_data": games < 8,
+                "mkt": mkt, "picks": picks, "source": "ESPN", "espn_id": None if is_backup(r["id"]) else r["id"],
+                "low_data": games < 8, **({"neutral": True} if neutral else {}),
             }
         return [x for r in upcoming if (x := safe(one, r))]
     out = _each(league, ((slug, *v) for slug, v in by_slug.items()))
@@ -243,7 +243,7 @@ def run_sportsdb(active: list[str]) -> list[dict]:
                 "home": home, "away": away, "home_logo": r.get("home_logo"), "away_logo": r.get("away_logo"),
                 "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": {},
                 "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
-                "mkt": {}, "picks": [], "player_shots": None, "source": "TheSportsDB", "low_data": games < 8,
+                "mkt": {}, "picks": [], "source": "TheSportsDB", "low_data": games < 8,
             }
         return [x for r in up if (x := safe(one, r))]
     out = _each(league, ((lid,) for lid in active))
@@ -307,7 +307,7 @@ def run_wikicups(cups: dict) -> list[dict]:
                 "home": r["home"], "away": r["away"], "home_logo": None, "away_logo": None,
                 "referee": None, "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": {},
                 "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
-                "mkt": {}, "picks": [], "player_shots": None, "source": "Wikipedia", "low_data": games < 8,
+                "mkt": {}, "picks": [], "source": "Wikipedia", "low_data": games < 8,
             }
         return [x for r in up if (x := safe(one, r))]
     out = _each(league, cups.items())

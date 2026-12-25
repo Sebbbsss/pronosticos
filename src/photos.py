@@ -27,9 +27,10 @@ EMPTY = {"teams": {}, "seen": {}, "days": {}, "tennis": {}, "left": []}
 URL = {"a": "https://media.api-sports.io/football/players/{}.png", "e": "https://a.espncdn.com/i/headshots/soccer/players/full/{}.png",
        "t": "https://a.espncdn.com/i/headshots/tennis/players/full/{}.png"}
 GREY = 5192                  # lo que pesa el dibujo gris que API-Football pone a quien no tiene foto
-RESERVE, PER_RUN = 45, 8     # consultas del día que no se tocan (liquidar, y el calendario si ESPN falla) y plantillas por actualización: deja 10 por minuto
+RESERVE, PER_RUN = 55, 8     # consultas del día que no se tocan (bajas, liquidar, y el calendario si ESPN falla) y plantillas por actualización: deja 10 por minuto
 AHEAD = timedelta(hours=36)  # de qué partidos se va pidiendo la plantilla
 SQUAD_DAYS, AGAIN = 60, 30   # días que vale una plantilla, y días hasta volver a buscar una foto que no estaba
+LOOKS = 400                  # fotos nuevas que se miran de una vez: las de los partidos más lejanos esperan a la siguiente actualización
 TENNIS_RUN = 6               # tenistas por actualización: TheSportsDB pide una pausa de 6,5 s entre consultas
 LETTERS = str.maketrans({"ø": "o", "ł": "l", "đ": "d", "ð": "d", "ı": "i", "æ": "ae", "œ": "oe", "ß": "ss", "þ": "th", "'": "", "’": "", "`": ""})
 
@@ -82,7 +83,7 @@ def _look(st: dict, codes) -> None:
         st["seen"][c] = "" if n and n != GREY else _today()
     todo = [c for c in dict.fromkeys(codes) if c not in st["seen"]]
     with ThreadPoolExecutor(8) as ex:
-        list(ex.map(one, todo))
+        list(ex.map(one, todo[:LOOKS]))
 
 
 def _first(st: dict, codes) -> str | None:
@@ -107,11 +108,11 @@ def _fixture(r: dict, slug: str) -> dict | None:
 
 
 def _squads(st: dict, games: list) -> int:
-    """Pide las plantillas que faltan, primero las de los partidos que ya enseñan jugadores y luego las de los más próximos."""
+    """Pide las plantillas que faltan, primero las de los partidos con alineación y luego las de los más próximos."""
     now, n = datetime.now(timezone.utc), 0
     utc = now.date().isoformat()
     soon = sorted((g for g in games if now - timedelta(hours=3) < when(g[2]["date"]) < now + AHEAD),
-                  key=lambda g: (not (g[0].get("lineups") or g[0].get("player_shots")), g[2]["date"]))
+                  key=lambda g: (not g[0].get("lineups"), g[2]["date"]))
     lack = [g for g in soon if any(str(g[2][f"{s}_id"]) not in st["teams"] for s in ("home", "away"))]
     if st["left"] and st["left"][0] == utc and st["left"][1] <= RESERVE:
         return 0
@@ -156,23 +157,22 @@ def soccer(fut: dict, st: dict) -> str:
     for m, slug, r in games:
         for s in ("home", "away"):
             tid = str(r[f"{s}_id"])
-            t, xi = st["teams"].get(tid) or [0, "", []], ((m.get("lineups") or {}).get(s) or {}).get("who") or []
-            shots = ((m.get("player_shots") or {}).get(s) or {}).get("players") or []
-            hits = [pick(n, k, t[2]) for n, k, _, _ in xi]
-            if t[2] and xi and sum(h is not None for h in hits) < len(xi) / 2:   # no es la plantilla de este equipo
-                hits, st["teams"][tid] = [None] * len(xi), [0, _today(), []]
-                t = st["teams"][tid]
-            elif t[2] and hits.count(None) > 1 and _old(t[1], 7):   # fichajes: se vuelve a pedir
+            t = st["teams"].get(tid) or [0, "", []]
+            # la alineación, [nombre, dorsal, línea, número de ESPN, …], y la lista de «Jugadores»: la foto va donde el número y en `ph`
+            xi, rows = (((m.get(k) or {}).get(s) or {}).get(w) or [] for k, w in (("lineups", "who"), ("players", "p")))
+            who = [(p, 3, p[0], p[1], p[3]) for p in xi] + [(p, "ph", p["n"], p["k"], p["id"]) for p in rows]
+            hits = [pick(n, k, t[2]) for _, _, n, k, _ in who]
+            first = hits[:11]   # los titulares, o los que más probabilidad tienen de serlo
+            if t[2] and who and sum(h is not None for h in first) < len(first) / 2:   # no es la plantilla de este equipo
+                hits, st["teams"][tid] = [None] * len(who), [0, _today(), []]
+            elif t[2] and first.count(None) > 1 and _old(t[1], 7):   # fichajes: se vuelve a pedir
                 t[1] = ""
-            for p, h in zip(xi, hits):
-                own, af = [f"e{p[3]}"], [f"a{h}"] if h else []
-                jobs.append((p, 3, own + af if slug.startswith("ned.") else af + own))   # las de ESPN son casi todas de la liga holandesa
-            for p in shots:
-                h = pick(p["name"], None, t[2])
-                jobs.append((p, "ph", [f"a{h}"] if h else []))
+            for (p, key, _, _, i), h in zip(who, hits):
+                own, af = [f"e{i}"], [f"a{h}"] if h else []
+                jobs.append((p, key, own + af if slug.startswith("ned.") else af + own))   # las de ESPN son casi todas de la liga holandesa
     # primero la preferida de cada uno; la otra solo se mira si esa no está
     for i in (0, 1):
-        _look(st, [c[i] for _, _, c in jobs if len(c) > i and not _first(st, c[:i])])
+        _look(st, [c[i] for _, _, c in jobs if len(c) > i and all(st["seen"].get(x) for x in c[:i])])
     for p, k, c in jobs:
         p[k] = _first(st, c)
     return f"{sum(bool(p[k]) for p, k, _ in jobs)} de {len(jobs)} futbolistas, {new} plantillas nuevas ({sum(bool(t[2]) for t in st['teams'].values())} en total" + \

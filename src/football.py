@@ -605,12 +605,6 @@ def run() -> dict:
                 if s:
                     stats[k] = s
         picks, mkt = market_picks(r, gm, home, away)
-        try:
-            import player_shots
-            pshots = player_shots.project(div, home, away, stat_fits[div].get("shots"), stat_fits[div].get("sot"))
-        except Exception as e:  # nunca romper el pipeline por esto
-            print("Aviso tiros por jugador:", e)
-            pshots = None
         country, league = (MAIN.get(div) or NEW.get(div))
         low_data = min(gf["games"].get(home, 0), gf["games"].get(away, 0)) < 8
         return {
@@ -618,7 +612,7 @@ def run() -> dict:
             "home": home, "away": away, "referee": r.get("Referee") if isinstance(r.get("Referee"), str) else None,
             "xg_home": round(lh, 2), "xg_away": round(la, 2), "goals": gm, "stats": stats,
             "fair": {"1": fair_odds(gm["1"]), "X": fair_odds(gm["X"]), "2": fair_odds(gm["2"])},
-            "mkt": mkt, "picks": picks, "low_data": low_data, "player_shots": pshots,
+            "mkt": mkt, "picks": picks, "low_data": low_data,
         }
     matches = [m for r in fixtures if (m := safe(one, r))]
     matches.sort(key=lambda m: m["kickoff"])

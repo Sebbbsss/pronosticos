@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import espn
+import soccer_box
 from common import CONFIG, DATA, intact, read_json, safe, write_json
 
 DIR = DATA / "lineups"
@@ -33,7 +34,7 @@ def _rosters(j: dict) -> dict:
         names = {p["athlete"]["id"]: p["athlete"].get("displayName") or p["athlete"].get("fullName") for p in first}
         if len(st) >= 11:
             who = [[names[p["athlete"]["id"]], int(k) if (k := str(p.get("jersey") or "")).isdigit() else None,
-                    line((p.get("position") or {}).get("abbreviation")), str(p["athlete"]["id"])] for p in first]
+                    line(pos := (p.get("position") or {}).get("abbreviation")), str(p["athlete"]["id"]), soccer_box.spot(pos)] for p in first]
             who.sort(key=lambda w: "PDMF".find(w[2]) if w[2] else 9)
             out[t["team"]["displayName"]] = {"xi": st, "names": names, "formation": t.get("formation"), "side": t.get("homeAway"), "who": who}
     return out
@@ -158,16 +159,14 @@ def _espn_event(slug, m):
 
 
 def attach(fut) -> int:
-    """Titulares confirmados de los partidos que empiezan en las próximas 3 h (ESPN los publica ~1 h antes).
-    En el modelo de goles la rotación NO se usa (backtest: efecto ~0). Sí se usa en los props de tiros:
-    los jugadores que no son titulares se marcan como suplentes."""
+    """Titulares confirmados de los partidos que empiezan en las próximas 3 h (ESPN los publica ~1 h antes) o se están jugando.
+    En el modelo de goles la rotación NO se usa (backtest: efecto ~0). Sí en los jugadores: solo salen los titulares."""
     from history import DIV_ESPN
-    from odds_api import _sim
     now = datetime.now(timezone.utc)
     n = 0
     for m in (fut or {}).get("matches", []):
         t = datetime.fromisoformat(m["kickoff"])
-        if not (now - timedelta(minutes=20) <= t <= now + timedelta(hours=3)):
+        if not (now - timedelta(hours=3) <= t <= now + timedelta(hours=3)):
             continue
         slug = m["div"] if m.get("source") == "ESPN" else DIV_ESPN.get(m.get("div"))
         if not slug:
@@ -177,12 +176,7 @@ def attach(fut) -> int:
         if "home" not in ro or "away" not in ro:   # por el lado y no por el nombre: «Man United» en ESPN es «Manchester United»
             continue
         n += 1
-        # «who»: [nombre, dorsal, puesto, número de ESPN]; photos.py cambia el número por la foto
+        # «who»: [nombre, dorsal, línea, número de ESPN, puesto (soccer_box.SPOT)]; photos.py cambia el número por la foto
         m["lineups"] = {s: {"formation": ro[s]["formation"], "xi": [w[0] for w in ro[s]["who"]], "who": ro[s]["who"]} for s in ("home", "away")}
-        ps = m.get("player_shots") or {}
-        for side in ("home", "away"):
-            xi = m["lineups"][side]["xi"]
-            for pl in (ps.get(side) or {}).get("players", []):
-                pl["starter"] = any(_sim(pl["name"], x) >= 0.85 for x in xi)
     print(f"Alineaciones confirmadas: {n} partidos")
     return n

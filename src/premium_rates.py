@@ -5,6 +5,9 @@ Son una foto del 21/12/2026, de una prueba gratuita que caduca: pasados `MAX_AGE
 dejan de usar (entonces las estadísticas salen de ESPN)."""
 from __future__ import annotations
 
+import difflib
+import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
 
 from common import DATA, read_json, when
@@ -15,7 +18,31 @@ MAX_AGE = timedelta(days=60)
 COMP = {"BRA": "comp_4795", "ARG": "comp_4540", "MEX": "comp_298265",
         "ecu.1": "comp_1917", "conmebol.libertadores": "comp_0499"}
 _KEYS = {"corners": ["corners"], "cards": ["yellow", "red"], "sot": ["sot"], "shots": ["shots"], "fouls": ["fouls"]}
+# nombre en football-data -> en TheStatsAPI cuando el parecido de texto no basta
+ALIASES = {
+    "man united": "manchester united", "man city": "manchester city", "nott'm forest": "nottingham forest",
+    "wolves": "wolverhampton", "spurs": "tottenham", "ath bilbao": "athletic", "ath madrid": "atletico madrid",
+    "betis": "real betis", "sociedad": "real sociedad", "vallecano": "rayo vallecano", "espanol": "espanyol",
+    "celta": "celta vigo", "milan": "ac milan", "inter": "inter", "roma": "roma", "verona": "hellas verona",
+    "bayern munich": "bayern", "dortmund": "borussia dortmund", "m'gladbach": "monchengladbach",
+    "leverkusen": "leverkusen", "ein frankfurt": "eintracht frankfurt", "fc koln": "koln", "paris sg": "paris saint",
+    "st etienne": "saint-etienne", "st pauli": "st. pauli", "hamburg": "hamburger",
+}
 _rates = None
+
+
+def _norm(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"\b(fc|cf|afc|sc|ac|ssc|as|us|1\.|sv|vfb|vfl|tsg|rc|ogc|stade|club|de)\b", " ", s).strip()
+
+
+def match_team(fd_name: str, names: list[str]) -> str | None:
+    nk = _norm(ALIASES.get(fd_name.lower(), fd_name.lower()))
+    for n in names:  # contención directa
+        if nk and nk in _norm(n):
+            return n
+    best = difflib.get_close_matches(nk, [_norm(n) for n in names], n=1, cutoff=0.6)
+    return names[[_norm(n) for n in names].index(best[0])] if best else None
 
 
 def _load():
@@ -28,7 +55,6 @@ def _load():
 
 def fit(league_key, stat: str, team_names: list[str]) -> dict | None:
     """Fit estilo fit_counts con nombres de equipo traducidos a los de la fuente que pide."""
-    from player_shots import match_team
     comp = (_load().get(COMP.get(league_key)) or {}).get("stats") or {}
     parts = [comp.get(k) for k in _KEYS[stat]]
     if not parts or any(p is None for p in parts):

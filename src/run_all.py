@@ -316,9 +316,16 @@ def main() -> None:
             fair.nba(v, SPORT_WEIGHT[k.upper()], TOTAL_WEIGHT[k.upper()])
         fair.tennis(ten, SPORT_WEIGHT["Tenis"])
         final_ev(nba, fut, extra, ten)
+    with step("Jugadores de fútbol", errors):   # después de la cuota mínima: usa los goles que esperan las casas
+        import soccer_players
+        if fut:
+            soccer_players.attach(fut)
     with step("Fotos", errors):
         import photos
         photos.run(fut, ten)
+    with step("Jugadores de fútbol", errors):
+        if fut:
+            soccer_players.publish(fut)
     if fut:
         fut["min_ev"] = MIN_EV
     for name, data in (("nba", nba), ("futbol", fut), ("tenis", ten), *extra.items()):
@@ -372,6 +379,9 @@ def main() -> None:
     with step("Buscador", errors):
         import teams
         teams.run()
+    with step("Partidos de fútbol, jugador por jugador", errors):   # lo último que se le pide a ESPN: si se cansa de tantas fichas, lo demás ya está
+        import soccer_box
+        soccer_box.update()
     if skipped:
         print("Registros ilegibles que se saltaron:", dict(skipped))
     if sum(skipped.values()) >= MANY_BAD:

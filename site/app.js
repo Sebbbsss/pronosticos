@@ -394,7 +394,7 @@ function renderDetail(e) {
   $("#back").onclick = () => document.body.classList.remove("show-detail");
   const bar = $(".tabs"), more = () => bar.classList.toggle("more", bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 14);
   bar.onscroll = more; new ResizeObserver(more).observe(bar); document.fonts?.ready.then(more);
-  const body = $("#d-body"), show = (i) => attempt(() => { S.view = `${e.sport}|${tabs[i]}`; conf[i][1](body, e); houseBar(body, e); secAll(); }, body);
+  const body = $("#d-body"), show = (i) => attempt(() => { S.view = `${e.sport}|${tabs[i]}`; S.drawn = conf[i][1](body, e); houseBar(body, e); secAll(); }, body); // drawn: las que piden sus datos aparte, cuando acaban
   $$(".tabs button").forEach((b) => (b.onclick = () => {
     $$(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
     const l = b.offsetLeft - bar.offsetLeft, r = l + b.offsetWidth + 52; // entera, sin que la tape el desvanecido
@@ -938,9 +938,9 @@ function paintTables(box, e, f) {
   }));
 }
 
-function lineupsBlock(e) {
+function lineupsBlock(e, more = "") {
   const L = e.raw.lineups;
-  if (!L) return `<p class="note">Las alineaciones aparecen aquí cuando se confirman (~1 h antes del partido; la página se actualiza cada hora).</p>`;
+  if (!L) return `<p class="note">La alineación sale aquí cuando se confirma, más o menos una hora antes del partido.${more}</p>`;
   // «Dominic Calvert-Lewin» no cabe en la columna del celular: ahí sale «D. Calvert-Lewin»
   const cut = (n) => { const j = n.length > 17 ? n.indexOf(" ") : -1; return j < 2 ? esc(n) : `<i>${esc(n.slice(0, j))}</i><i>${esc(n[0])}.</i>${esc(n.slice(j))}`; };
   const mine = S.pl?.id === e.id && S.pl.who; // al que se buscó
@@ -948,30 +948,42 @@ function lineupsBlock(e) {
   const col = (side, name, url) => `<div><div class="xi-h">${logo(url, name)}<b>${esc(name)}</b><span class="note num">${esc(L[side].formation || "")}</span></div><ul class="xi">${(L[side].who || L[side].xi.map((n) => [n])).map(man).join("")}</ul></div>`;
   return sect("Alineaciones confirmadas", `<div class="xi-grid">${col("home", e.home, e.homeLogo)}${col("away", e.away, e.awayLogo)}</div>`);
 }
-function futPlayers(body, e) {
-  const ps = e.raw.player_shots;
-  if (!ps) { body.innerHTML = lineupsBlock(e) + `<div class="empty">Sin tiros por jugador en este partido. Venían de una prueba gratuita que solo cubría unas pocas ligas, y cuando se quedan viejos dejan de mostrarse.</div>`; return; }
-  const until = [ps.home?.until, ps.away?.until].filter(Boolean).sort()[0];
-  const lab = { shots: "Tiros", sot: "Tiros al arco" }, { stat, side } = plPick(e, Object.keys(lab)), tabs = plTabs(e, Object.keys(lab), lab), draw = () => futPlayers(body, e);
-  const over = (L) => (p) => (p[stat].mean > 0 ? nbOver(p[stat].mean, p[stat].disp, L) : null); // sin ninguno en sus partidos no hay de dónde sacar una probabilidad
-  const last = (p) => (stat === "shots" ? p.l5_shots : p.l5_sot), lines = [0.5, 1.5, 2.5];
-  const cols = [["name", "Jugador", (p) => p.name], ["min", "Min", (p) => p.min], ["mean", "Proy.", (p) => p[stat].mean], ...lines.map((L) => [`o${L}`, `Más de ${L}`, over(L)]), ["last", "Últimos 5", (p) => avg(last(p))]];
-  const rows = plSort(["home", "away"].filter((k) => !side || k === side).flatMap((k) => (ps[k]?.players || []).map((p) => ({ ...p, side: e[k], lg: e[`${k}Logo`] })))
-    .sort((a, b) => b[stat].mean - a[stat].mean), cols);
-  if (!rows.length) { body.innerHTML = `${lineupsBlock(e)}${tabs}<div class="empty">Sin tiros por jugador de ${esc(side ? e[side] : "este partido")}.</div>`; bindPl(body, draw); return; }
-  const ref = stat === "shots" ? 1.5 : 0.5;
-  body.innerHTML = `${lineupsBlock(e)}${tabs}
+// players.json se pide al abrir la pestaña. d es la dispersión de cada estadística y m los partidos, con los dos equipos: xi, si ya hay
+// alineación; o, las bajas [nombre, motivo], y p, los jugadores: x es lo que se espera de él si sale de titular; l, lo que hizo en sus últimos
+// partidos, una cifra por partido; t, los minutos que jugó, negativos si entró de suplente, y s, la probabilidad de que sea titular
+const futPlayers = (body, e) => lazyTab(body, e, "players", "Cargando jugadores…", paintPlayers);
+const FUT_PL = { sh: ["Tiros", 0.5, 1.5, 2.5], sot: ["Tiros al arco", 0.5, 1.5, 2.5], g: ["Goles", 0.5, 1.5], a: ["Asistencias", 0.5, 1.5], fc: ["Faltas", 0.5, 1.5, 2.5],
+  fs: ["Faltas recibidas", 0.5, 1.5, 2.5], y: ["Tarjetas", 0.5], sv: ["Atajadas", 1.5, 2.5, 3.5, 4.5] };
+const FUT_COL = { g: ["Marca", "Marca 2+"], a: ["Asiste", "Asiste 2+"], y: ["Ve tarjeta"] }; // más claro que «Más de 0.5»
+function paintPlayers(box, e, f) {
+  const m = f?.m?.[e.key], both = ["home", "away"], arr = (x) => (Array.isArray(x) ? x : []);
+  const all = both.flatMap((k) => arr(m?.[k]?.p).filter((p) => p?.n && p.x && p.l).map((p) => ({ ...p, s: m[k].xi ? 1 : p.s, k, side: e[k], lg: e[`${k}Logo`] })));
+  const out = both.map((k) => [k, arr(m?.[k]?.o).filter((o) => o?.[0])]).filter(([, o]) => o.length);
+  const outs = out.length ? sect("Bajas", out.map(([k, o]) => `<div class="pl-out">${logo(e[`${k}Logo`], e[k])}<p><b>${esc(e[k])}</b> ${o.map(([n, w]) => `${esc(n)} <small>${esc(w)}</small>`).join(", ")}</p></div>`).join("")) : "";
+  const list = Object.keys(FUT_PL).filter((s) => all.some((p) => p.x[s] != null)), lab = Object.fromEntries(list.map((s) => [s, FUT_PL[s][0]]));
+  if (!list.length) {
+    box.innerHTML = `${e.raw.espn_id ? lineupsBlock(e) : ""}<div class="empty">${!f ? "No se pudieron cargar los jugadores. Toca otra vez «Jugadores» para volver a intentarlo." : e.raw.espn_id ? "Sin datos de los jugadores de este partido: ESPN no los publica en esta competición, o todavía hay pocos partidos de estos equipos." : "Ninguna fuente gratuita trae las alineaciones ni los datos de los jugadores de esta competición."}</div>${outs}`;
+    return;
+  }
+  const { stat, side } = plPick(e, list), lines = FUT_PL[stat].slice(1), some = all.filter((p) => p.x[stat] != null && (!side || p.k === side)).sort((a, b) => b.x[stat] - a.x[stat]);
+  const over = (p, L) => nbOver(p.x[stat], f.d?.[stat] || 1, L), last = (p) => [...(p.l[stat] || "")].map((c) => parseInt(c, 36)), known = !all.some((p) => p.s < 1);
+  const cols = [["name", "Jugador", (p) => p.n], ["mean", "Proy.", (p) => p.x[stat]], ...lines.map((L, i) => [`o${L}`, FUT_COL[stat]?.[i] || `+${L}`, (p) => over(p, L)]), ["last", "Últimos 5", (p) => avg(last(p))]];
+  const bench = (p) => p.s < 0.5, rows = [some.filter((p) => !bench(p)), some.filter(bench)].flatMap((l) => plSort(l, cols)); // detrás, quien seguramente no sale de titular
+  const top = lineupsBlock(e, known ? "" : " Mientras tanto salen los que pueden ser titulares, con su probabilidad de serlo: los demás números valen <b>si sale de titular</b>."), tabs = plTabs(e, list, lab), draw = () => paintPlayers(box, e, f);
+  if (!rows.length) { box.innerHTML = `${top}${tabs}<div class="empty">Sin proyección de «${esc(lab[stat])}» para ${esc(e[side])}.</div>${outs}`; bindPl(box, draw); return; }
+  const did = { g: "marcó", a: "asistió", y: "vio tarjeta" }[stat], refOf = (p) => (did ? lines[0] : lines.filter((L) => over(p, L) >= 0.5).pop() ?? lines[0]); // la línea más alta que pasa más veces de las que falla
+  box.innerHTML = `${top}${tabs}
     <div class="scroll pl"><table>${plHead(cols)}
-    ${plCut(rows).map((p, i) => { const st = p[stat], some = st.mean > 0;
-      return `<tr class="${some ? "click" : ""}${p.starter === false ? " bench" : ""}${p.name === S.pl.who ? " sel" : ""}" data-i="${i}"><td>${who(p, p.name, p.ph, p.pos)}${p.starter === true ? ' <span class="badge-ok" title="Titular confirmado">XI</span>' : p.starter === false ? ' <span class="warn" title="No sale de titular: si entra, jugará pocos minutos">suplente</span>' : ""}</td><td class="r">${Math.round(p.min)}</td><td class="r"><b>${st.mean.toFixed(2)}</b></td>
-      ${lines.map((L) => `<td class="r">${some ? pct(over(L)(p), 0) : "—"}</td>`).join("")}
-      <td class="l10">${last(p).map((v) => `<span class="${v > ref ? "hit" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>${plMore(rows)}
-    <p class="note">${PL_HOW} «Últimos 5» se ordena por su promedio.</p><p class="note">Tiros por 90 minutos ponderados por recencia × minutos recientes × lo que concede el rival. En verde, los partidos en que superó ${ref}. Toca un jugador para probar la línea y la cuota de tu casa.${until ? ` Datos hasta el ${fmt(`${until}T12:00:00-05:00`, { day: "numeric", month: "long" })}: lo de después no está contado.` : ""}</p>`;
-  bindPl(body, draw);
-  $$("tr.click", body).forEach((tr) => (tr.onclick = () => {
-    const p = rows[+tr.dataset.i], st = p[stat];
-    lineCalc({ title: `${p.name} · ${lab[stat]}`, pic: face(p.ph, p.name, { big: true, crest: logo(p.lg, p.side) }), sub: `${p.side} · ${p.min} min recientes · media proyectada ${st.mean}`, line: ref,
-      l10: last(p), over: (L) => nbOver(st.mean, st.disp, L) });
+    ${plCut(rows).map((p, i) => { const ref = refOf(p);
+      return `<tr class="click${bench(p) ? " bench" : ""}${p.n === S.pl.who ? " sel" : ""}" data-i="${i}"><td><span class="who" title="${esc(p.side)}">${face(p.ph, p.n, { crest: logo(p.lg, p.side) })}<span>${esc(p.n)}${doubt(p.d)}<small>${p.s < 1 ? `titular ${pct(p.s, 0)} · ` : ""}${p.m} min</small></span></span></td><td class="r"><b>${p.x[stat].toFixed(2)}</b></td>
+      ${lines.map((L) => { const v = over(p, L), t = pct(v, 0); return `<td class="r">${L === ref && !did && v >= 0.5 ? `<b>${t}</b>` : t}</td>`; }).join("")}
+      <td class="l10">${last(p).map((v, j) => `<span class="${v > ref ? "hit" : ""}${p.t?.[j] < 0 ? " sub" : ""}">${v}</span>`).join("")}</td></tr>`; }).join("")}</table></div>${plMore(rows)}
+    <p class="note">${did ? `En verde, los partidos en que ${did}` : `«+${lines[1]}» es más de ${lines[1]}. En negrita, la línea más alta que pasa al menos la mitad de las veces; en verde, los partidos en que la pasó (sin negrita, la +${lines[0]})`}; más apagados, los que entró de suplente. Toca un jugador para probar la línea y la cuota de tu casa.</p>
+    ${outs}<p class="note">${PL_HOW} «Últimos 5» se ordena por su promedio.${out.length ? " Las bajas son de API-Football." : ""}</p>`;
+  bindPl(box, draw);
+  $$("tr.click", box).forEach((tr) => (tr.onclick = () => {
+    const p = rows[+tr.dataset.i];
+    lineCalc({ title: `${p.n} · ${lab[stat]}`, pic: face(p.ph, p.n, { big: true, crest: logo(p.lg, p.side) }), sub: `${p.side} · si sale de titular, unos ${p.m} min y ${p.x[stat].toFixed(2)} de media`, line: refOf(p), l10: last(p), over: (L) => over(p, L) });
   }));
 }
 
@@ -1250,6 +1262,7 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Fotos</h4><p>Las de NBA, NFL, NHL y MLB son de ESPN; las de fútbol, de API-Football, y las de tenis, de ESPN y TheSportsDB. Si no hay foto, o no está claro de quién es, salen las iniciales. Las del fútbol van llegando equipo por equipo.</p>
   <h4>Fútbol: goles</h4><p>Cada equipo tiene una fuerza de ataque y de defensa, calculada con más peso en los partidos recientes y mezclando goles con xG cuando existe. Un modelo Poisson con corrección Dixon-Coles da la probabilidad de cada marcador, y de ahí salen todos los mercados de goles.</p>
   <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas bajan en partidos muy desparejos (unas 9% menos en el cuarto más desigual, según el backtest). En las ligas británicas, donde hay dato, también cuenta el árbitro, a media fuerza (entero no mejoraba la predicción).</p>
+  <h4>Jugadores de fútbol</h4><p>Lo que hace cada uno por minuto, acercado a lo normal en su puesto y en su liga, por los minutos que suele jugar cuando es titular. Después se corrige por el rival, por jugar en casa y por los goles que se esperan de cada equipo, que ya cuentan lo que dicen las casas. Todo vale si sale de titular: hasta que se confirma la alineación, la página dice con qué probabilidad lo será (de los que dice 75%, lo son 75 de cada 100). Comprobado en más de 11.000 partidos de 2026: lo que dice entre 75% y 85% pasa entre el 79% y el 84% de las veces, y lo que dice 85% o más, entre el 85% y el 91%. ESPN no lleva esta cuenta en todas las competiciones. Las bajas son de API-Football: solo las de hoy y mañana, y no en todas las ligas. Estos mercados no entran en la combinada del día ni en el Historial.</p>
   <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Cuando hay cuotas, la primera mitad sale de la línea del partido completo, porque en 1.442 partidos acertó más que el modelo.</p>
   <h4>Props de NBA</h4><p>Los minutos que se esperan de cada jugador (pesan mucho sus tres últimos partidos) por lo que saca en cada minuto, con parte de lo que concede el rival. También cuenta los partidos que se le acaban pronto por lesión, faltas o paliza. Comprobado en ocho temporadas: una L85 pasa entre el 86% y el 90% de las veces, y una L75, entre el 77% y el 84%.</p>
   <h4>NFL, NHL y MLB</h4><p>Regresión de ataque, defensa y localía con más peso en lo reciente (parámetros elegidos por backtest). NFL usa distribución normal; NHL goles Poisson y MLB carreras binomial negativa, con prórroga o entradas extra si empatan. En la probabilidad final el mercado pesa entre 85% y 100%.</p>
@@ -2022,7 +2035,7 @@ const plain = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u
 const SPORT_AKA = { nba: "baloncesto basquet basketball", nfl: "futbol americano", nhl: "hockey", mlb: "beisbol baseball", tenis: "tenis" };
 const TEAM_PATH = { futbol: "soccer/all", nba: "basketball/nba", nfl: "football/nfl", nhl: "hockey/nhl", mlb: "baseball/mlb" };
 const FIND = [["m", "Partidos", 8], ["l", "Ligas", 5], ["e", "Equipos", 6], ["j", "Jugadores", 6]], FIND_MAX = 60; // cuántos de cada grupo se ven de entrada
-const find = { teams: null, ix: null, got: null, on: null, all: new Set(), next: {} };
+const find = { teams: null, men: null, ix: null, got: null, on: null, all: new Set(), next: {} };
 const findOpen = () => !$("#find").classList.contains("hidden");
 
 // Todo lo que se puede encontrar. w: palabras de su nombre y de sus otros nombres; x: las de su liga, su país o su equipo
@@ -2043,7 +2056,7 @@ function findIndex() {
     for (const side of ["home", "away"]) {
       const seen = new Set(), man = (name, pic, stats) => { if (!name || seen.has(name)) return; seen.add(name); ix.j.push(item([name], [e[side], e.raw[side]], { e, side, name, pic, stats })); };
       each(e.raw.players?.[side], (p) => man(p.player, headshot(e.sport, p.player_id), p.stats));
-      each(e.raw.player_shots?.[side]?.players, (p) => man(p.name, p.ph));
+      each(find.men?.[e.key]?.[side]?.p, (p) => man(p.n, p.ph, p.x));
       each(e.raw.lineups?.[side]?.who, (p) => man(p[0], p[3]));
     }
   });
@@ -2122,9 +2135,8 @@ async function openFind() {
   $("#find").classList.remove("hidden");
   q.focus(); q.select(); // lo último que se buscó sigue ahí; al escribir se reemplaza
   readyFind();
-  if (find.teams) return;
-  find.teams = await load("teams");
-  if (find.teams) readyFind();
+  if (!find.teams) load("teams").then((t) => { if (t) { find.teams = t; readyFind(); } });
+  if (!find.men) (LAZY.players ??= load("players")).then((f) => { if (f) { find.men = f.m; readyFind(); } else delete LAZY.players; });
 }
 function closeFind() { $("#find").classList.add("hidden"); find.on = null; $("#open-find").focus({ preventScroll: true }); }
 
@@ -2163,14 +2175,14 @@ function goLeague(l) {
   window.scrollTo(0, at.getBoundingClientRect().top + window.scrollY - 56);
 }
 // Su partido, en «Jugadores», con su fila marcada y una estadística que tenga
-function goPlayer({ e, name, stats }) {
+async function goPlayer({ e, name, stats }) {
   goEvent(e);
-  const tab = $$("#detail .tabs button").find((b) => b.textContent === "Jugadores"), draw = (all) => { S.plAll = all; tab.click(); return $("#d-body tr.sel"); };
+  const tab = $$("#detail .tabs button").find((b) => b.textContent === "Jugadores"), draw = async (all) => { S.plAll = all; tab.click(); await S.drawn; return tab.isConnected && $("#d-body tr.sel"); };
   if (!tab) return;
-  S.pl = { id: e.id, side: "", by: "mean", up: false, who: name, stat: stats && (e.sport === "nba" ? NBA_STATS : Object.keys(S.data[e.sport].stat_labels || {})).find((s) => stats[s]) };
+  S.pl = { id: e.id, side: "", by: "mean", up: false, who: name, stat: stats && (e.sport === "nba" ? NBA_STATS : Object.keys(e.sport === "futbol" ? FUT_PL : S.data[e.sport].stat_labels || {})).find((s) => stats[s]) };
   // si no está entre los primeros de la tabla, se abre entera; un titular sin estadísticas solo sale en la alineación
-  const row = draw(S.plAll) || draw(true) || draw(false) || $("#d-body li.sel");
-  (row?.closest(".mkt.off") || row)?.scrollIntoView({ block: "center" });
+  const row = (await draw(S.plAll)) || (await draw(true)) || (await draw(false)) || (tab.isConnected && $("#d-body li.sel"));
+  if (row) (row.closest(".mkt.off") || row).scrollIntoView({ block: "center" });
 }
 
 $("#open-find").onclick = opens(openFind);

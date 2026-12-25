@@ -1,8 +1,7 @@
 """Convierte la caché cruda de TheStatsAPI en tasas derivadas (estas sí se publican en el repo).
 
-data/derived/player_rates.json : por liga y equipo, tiros y tiros al arco por 90 de cada jugador, minutos recientes
-data/derived/team_rates.json   : por liga, medias de liga y factores por equipo (local/visita) de córners,
-                                 tarjetas, tiros, tiros al arco, faltas y xG
+data/derived/team_rates.json : por liga, medias de liga y factores por equipo (local/visita) de córners,
+                               tarjetas, tiros, tiros al arco, faltas y xG
 """
 from __future__ import annotations
 
@@ -22,7 +21,7 @@ STATS = {"corners": "corner_kicks", "yellow": "yellow_cards", "red": "red_cards"
 
 
 def load_cache():
-    matches, stats, players = {}, {}, {}
+    matches, stats = {}, {}
     comp_name = {}
     for f in CACHE.glob("*.json"):
         j = json.loads(f.read_text(encoding="utf-8"))
@@ -30,14 +29,12 @@ def load_cache():
         if key.startswith("/football/matches?"):
             for m in j.get("data", []):
                 matches[m["id"]] = m
-        elif key.endswith("/player-stats?") and "data" in j:
-            players[key.split("/")[3]] = j["data"]
         elif key.endswith("/stats?") and "/matches/" in key and "data" in j:
             stats[key.split("/")[3]] = j["data"]
     cov = DATA / "premium" / "thestats_coverage.json"
     if cov.exists():
         comp_name = {c["id"]: f'{c["country"]} · {c["name"]}' for c in json.loads(cov.read_text(encoding="utf-8"))}
-    return matches, stats, players, comp_name
+    return matches, stats, comp_name
 
 
 def _w(date: str, now: datetime) -> float:
@@ -85,63 +82,14 @@ def build_teams(matches, stats, comp_name, now):
     return out
 
 
-def build_players(matches, players, comp_name, now):
-    acc = defaultdict(lambda: defaultdict(list))  # comp -> player_id -> apariciones
-    team_names = {}
-    for mid, rows in players.items():
-        m = matches.get(mid)
-        if not m:
-            continue
-        for t in ("home_team", "away_team"):
-            team_names[m[t]["id"]] = m[t]["name"]
-        for p in rows:
-            mins = p.get("minutes_played") or 0
-            if not p.get("played") or mins <= 0:
-                continue
-            sh = p.get("shooting") or {}
-            acc[m["competition_id"]][p["player_id"]].append({
-                "date": m["utc_date"], "team": team_names.get(p.get("team_id"), p.get("team_id")), "name": p["player_name"],
-                "pos": p.get("position"), "min": mins, "started": bool(p.get("started")),
-                "shots": sh.get("total_shots") or 0, "sot": sh.get("shots_on_target") or 0, "xg": sh.get("expected_goals"),
-            })
-    out = {}
-    for comp, plist in acc.items():
-        teams = defaultdict(list)
-        for pid, apps in plist.items():
-            apps.sort(key=lambda x: x["date"])
-            last = apps[-1]
-            w = np.array([_w(a["date"], now) for a in apps])
-            mins = np.array([a["min"] for a in apps], float)
-            tot_min = float((mins * w).sum())
-            if tot_min < 90:
-                continue
-            per90 = lambda k: float((np.array([a[k] for a in apps], float) * w).sum() / tot_min * 90)  # noqa: E731
-            recent = apps[-5:]
-            teams[last["team"]].append({
-                "id": pid, "name": last["name"], "pos": last["pos"], "games": len(apps),
-                "starts": sum(a["started"] for a in apps),
-                "min_recent": round(float(np.mean([a["min"] for a in recent])), 1),
-                "shots90": round(per90("shots"), 3), "sot90": round(per90("sot"), 3),
-                "l5_shots": [a["shots"] for a in recent], "l5_sot": [a["sot"] for a in recent],
-                "last_date": last["date"][:10],
-            })
-        out[comp] = {"name": comp_name.get(comp, comp),
-                     "teams": {t: sorted(v, key=lambda x: -x["shots90"]) for t, v in teams.items()}}
-    return out
-
-
 def main():
     now = datetime.now(timezone.utc)
-    matches, stats, players, comp_name = load_cache()
-    print(f"caché: {len(matches)} partidos, {len(stats)} con estadísticas, {len(players)} con jugadores")
+    matches, stats, comp_name = load_cache()
+    print(f"caché: {len(matches)} partidos, {len(stats)} con estadísticas")
     teams = build_teams(matches, stats, comp_name, now)
-    pl = build_players(matches, players, comp_name, now)
     write_json(OUT / "team_rates.json", {"built": now.isoformat(timespec="minutes"), "source": "TheStatsAPI", "competitions": teams})
-    write_json(OUT / "player_rates.json", {"built": now.isoformat(timespec="minutes"), "source": "TheStatsAPI", "competitions": pl})
     for c, v in teams.items():
         print(f"  equipos  {v['name']}: {v['matches']} partidos, stats {list(v['stats'])}")
-    for c, v in pl.items():
-        print(f"  jugadores {v['name']}: {len(v['teams'])} equipos, {sum(len(x) for x in v['teams'].values())} jugadores")
 
 
 if __name__ == "__main__":

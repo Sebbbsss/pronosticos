@@ -25,7 +25,7 @@ cortas, reintentos, un tope de tiempo por fuente y otro para toda la actualizaci
 | football-data.co.uk | 33 ligas de fútbol: resultados, cuotas (dos veces por semana) y estadísticas | lo guardado; el calendario, los resultados y las cuotas (DraftKings) también están en ESPN |
 | TheSportsDB, Wikipedia | ligas y copas que las otras no traen; de TheSportsDB, también el marcador en vivo (sin el minuto, que la página calcula con la hora de inicio) y los escudos de las ligas que no están en ESPN, y las fotos de los tenistas menos conocidos | lo guardado |
 | The Odds API | cuotas de varias casas y lo que paga 1xBet (500 créditos al mes) | sin cuotas de hoy no se marca «value» ni se sabe el precio de 1xBet; las probabilidades siguen |
-| API-Football | ligas que faltan, respaldo del fútbol y fotos de los futbolistas (100 consultas al día) | lo guardado |
+| API-Football | ligas que faltan, respaldo del fútbol, fotos de los futbolistas y bajas (100 consultas al día) | lo guardado |
 
 El tenis no tiene respaldo gratis. El Historial espera un resultado hasta 21 días antes de darlo por perdido y guarda una copia
 de la actualización anterior (`*.bak`).
@@ -90,13 +90,32 @@ Los números salen de las temporadas 2013 a 2027 (sportsdataverse, con datos de 
 comprueban en temporadas que no vieron. `python src/nhl_fit.py` los vuelve a medir (menos de dos minutos) y escribe las tablas `SPOT`
 y `LINES` para pegarlas en `nhl_lines.py`.
 
+## Líneas de jugador de fútbol
+
+ESPN dice en la ficha de cada partido qué hizo cada futbolista: tiros, goles, asistencias, faltas, tarjetas y atajadas.
+`src/soccer_box.py` pide cada ficha una sola vez, hasta 200 por actualización, y la guarda un año en `data/soccer_box`. Va lo
+último, porque ESPN deja de contestar un rato a quien le pregunta demasiado seguido. En algunas competiciones no lleva esa cuenta,
+y ahí no hay jugadores.
+
+`src/soccer_lines.py` multiplica lo que hace cada uno por minuto, acercado a lo normal de su puesto y su liga, por los minutos que
+suele jugar de titular, y lo corrige por el rival, la casa y los goles que se esperan de cada equipo. A quien entró de suplente se
+le suman unos minutos (ESPN no cuenta el descuento, y al final se tira más): sin eso, los suplentes habituales salían hasta un 20%
+altos. También dice con qué probabilidad será titular cada uno, por quién jugó, quién se quedó en el banquillo y quién ni eso en
+los últimos partidos; en las copas y después de una pausa larga sabe menos. Con la alineación confirmada salen solo los once.
+
+`src/soccer_players.py` lo junta con las bajas de API-Football (hoy y mañana, unas 12 consultas al día) y escribe
+`site/data/players.json`, que la página pide al abrir «Jugadores». Estos mercados no entran en la combinada del día ni en el Historial.
+
+Los números salen de los partidos de 2026 y se comprueban en partidos que no vieron. `python src/soccer_fit.py` los vuelve a medir
+(un par de minutos) y escribe las tablas `SPOT`, `LINES` y `START` para pegarlas en `soccer_lines.py`.
+
 ## Fotos de los jugadores
 
 Las de NBA, NFL, NHL y MLB las pide la página a ESPN con el número del jugador. Las de fútbol y tenis las busca `src/photos.py`,
 una vez por jugador, y las apunta en `data/photos.json`:
 
 - Fútbol: la plantilla del equipo sale de API-Football (vale 60 días; se piden hasta 8 por actualización, de los partidos de las
-  próximas 36 horas, y siempre quedan 45 consultas del día para el respaldo). Cada titular se reconoce por el nombre y el dorsal.
+  próximas 36 horas, y siempre quedan 55 consultas del día para las bajas y el respaldo). Cada titular se reconoce por el nombre y el dorsal.
 - Tenis: ESPN tiene a los más conocidos; los demás se buscan por el nombre en TheSportsDB, 6 por actualización.
 
 Si no está claro de quién es una foto no se pone, y salen las iniciales. No se guarda ninguna imagen: la página las enseña desde
