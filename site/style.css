@@ -243,7 +243,7 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .pl tr.sel td, .pl tr.sel td:first-child, .xi li.sel { background: #1d2a40; } .pl table { border-collapse: separate; border-spacing: 0; } .pl :is(th, td):first-child { position: sticky; left: 0; background: var(--bg); } .pl tr.click:hover td:first-child { background: var(--surface-2); }
 .note + .chips { margin-top: 10px; }
 .who { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; } .pl .who { gap: 10px; } .pl td:has(.face) { padding-block: 5px; }
-.kv.st { align-items: center; } .kv.st > :last-child { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.kv.st { align-items: center; } .kv.st > :first-child { flex: none; } .kv.st > :last-child { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .lc-p { display: flex; align-items: center; gap: 16px; } .lc-p .note { margin: 0; font-size: 13px; }
 .l10 span { display: inline-block; min-width: 19px; text-align: center; border-radius: 3px; margin-right: 2px; font-size: 11px; padding: 1px 2px; background: #ff7a731f; color: #ffa8a3; }
 .l10 span.hit { background: #3ddc911f; color: #7deab5; }

@@ -11,6 +11,8 @@ from common import BAD, DATA, intact, read_json, skipped, when, write_json
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports"
 INJURIES = DATA / "injuries.json"
+# Estados con los que un jugador no juega (los demás, como «Questionable», son dudas)
+OUT = ("out", "injured reserve", "doubtful", "suspension", "physically unable", "non-football", "ir")
 
 
 def scoreboard(path: str, day: str | None = None, **params) -> dict | None:

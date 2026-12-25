@@ -46,6 +46,14 @@ Los 500 créditos del mes se reparten por días de Ecuador (sábado y domingo, e
 tercio de los de hoy se guarda para preguntar partido a partido. La consulta de antes del partido se hace aunque ya no queden
 para ese día (6 créditos como mucho).
 
+## Quarterback de la NFL
+
+`src/quarterbacks.py` dice quién sale: el primero sano de la lista de titulares de ESPN, que en 2025 y 2026 acertó el 96% de las
+veces (la última buena queda una semana en `data/nfl_qb.json`; sin ella, el último que jugó y no está de baja, que acierta el
+91%). Si no es el que más ha jugado esta temporada, su equipo pierde puntos según la parte de los pases que lanzaba el que falta
+(hasta unos 5, más si ataca bien), el rival gana hasta 1.5 y sus compañeros bajan en recepciones, yardas y touchdowns. Los
+números están medidos con los partidos desde 2000 (nflverse); al lado de cada uno dice con cuántos.
+
 ## Fotos de los jugadores
 
 Las de NBA, NFL, NHL y MLB las pide la página a ESPN con el número del jugador. Las de fútbol y tenis las busca `src/photos.py`,

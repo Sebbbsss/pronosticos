@@ -3,7 +3,8 @@
 Por jugador y estadística: promedio con más peso en los partidos recientes (vida media en partidos jugados),
 dispersión binomial negativa sacada de su propia varianza (acercada a la de la liga), y factor del rival
 (lo que concede a ese tipo de jugador frente al promedio, a medias). Juegan los que estuvieron en el último
-partido de su equipo y no están Out / IR en el parte de lesiones.
+partido de su equipo y no están Out / IR en el parte de lesiones; de los quarterbacks, solo el que sale (quarterbacks.py),
+medido por los partidos que jugó de titular: con los ratos de suplente su media se quedaba un 27% corta (2.429 casos).
 Salida en el mismo formato que los props de la NBA: mean, disp, l10, l85/l75/l50.
 """
 from __future__ import annotations
@@ -15,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from scipy.stats import nbinom, poisson
 
 import espn
+import quarterbacks
 import respaldo
 import store
 from common import DATA, safe, when
@@ -39,8 +41,9 @@ GROUP = {"pass_yds": "QB", "pass_td": "QB", "cmp": "QB", "pass_att": "QB", "rush
 # Calibración (backtest): eventos raros se acercan al promedio de la liga (partidos ficticios) y las yardas
 # llevan algo más de dispersión. Sin esto el modelo decía 44% en goles / TD y pasaba 33-36%.
 SHRINK_K = {"goals": 14, "ast": 9, "pts": 6, "td": 6, "pass_td": 4, "blk": 4}
-DISP_MULT = {"blk": 1.2, "rec_yds": 1.15, "rush_yds": 1.1, "rr_yds": 1.1, "pass_yds": 1.15, "pass_att": 1.1}
-OUT = ("out", "injured reserve", "doubtful", "suspension", "physically unable", "non-football", "ir")
+DISP_MULT = {"blk": 1.2, "rec_yds": 1.15, "rush_yds": 1.1, "rr_yds": 1.1}
+# Los quarterbacks, aparte: en 7.113 partidos de titular (2012-2026) sus líneas por tierra del 87% solo pasaban el 80%
+DISP_QB = {"pass_yds": 1.25, "cmp": 1.1, "pass_att": 1.15, "rush_yds": 1.6, "rr_yds": 1.6, "rush_att": 1.2}
 
 
 # ------------------------------------------------------------------ descarga de boxscores
@@ -163,10 +166,16 @@ def build(sport: str, box: dict, cutoff: str | None = None) -> tuple[dict, dict,
     allowed: dict[tuple, list] = {}  # (equipo_defensor, grupo, stat) -> valores por partido
     for b in games:
         tot: dict[tuple, float] = {}
+        att: dict[str, float] = {}   # pases que lanzó cada equipo
+        for _, _, team, _, s in b["p"]:
+            att[team] = att.get(team, 0) + s.get("pass_att", 0)
         for pid, name, team, grp, s in b["p"]:
-            h = hist.setdefault(pid, {"name": name, "team": team, "g": grp, "rows": []})
+            h = hist.setdefault(pid, {"name": name, "team": team, "g": grp, "rows": [], "led": [], "qb": 0})
             h["team"], h["name"] = team, name
             h["rows"].append((b["date"], s))
+            h["qb"] += s.get("pass_att", 0) - s.get("rush_att", 0) - s.get("tgt", 0)
+            if s.get("pass_att", 0) * 2 >= att[team] > 0:
+                h["led"].append((b["date"], s))
             opp = b["away"] if team == b["home"] else b["home"]
             for st, v in s.items():
                 if st in GROUP:
@@ -175,6 +184,10 @@ def build(sport: str, box: dict, cutoff: str | None = None) -> tuple[dict, dict,
                             tot[(opp, g, st)] = tot.get((opp, g, st), 0) + v
         for k, v in tot.items():
             allowed.setdefault(k, []).append(v)
+    for h in hist.values():
+        h["qb"] = h["qb"] > 0   # lanza más de lo que corre o recibe: es quarterback, y no otro con un pase suelto
+        if h["qb"]:
+            h["rows"] = h["led"]
     # factor del rival: últimos ~10 partidos (NFL 8), relativo a la liga, a medias
     n_last = 8 if sport == "nfl" else 12
     league: dict[tuple, list] = {}
@@ -205,7 +218,8 @@ def build(sport: str, box: dict, cutoff: str | None = None) -> tuple[dict, dict,
     return hist, factor, dl
 
 
-def project(sport, h, st, opp, factor, dl):
+def project(sport, h, st, opp, factor, dl, gone=0.0):
+    """`gone`: lo que falta de su quarterback de siempre (quarterbacks.lost)."""
     rows = h["rows"][-25:]
     if len(rows) < 3:
         return None
@@ -220,11 +234,11 @@ def project(sport, h, st, opp, factor, dl):
     var = sum(wi * (x - m) ** 2 for wi, x in zip(w, xs)) / W * n / max(n - 1, 1)
     d_own = max(1.0, var / m) if m > 0 else 1.0
     neff = W ** 2 / sum(wi * wi for wi in w)
-    d = (neff * d_own + 6 * dl.get(st, d_own)) / (neff + 6) * DISP_MULT.get(st, 1.0)
+    d = (neff * d_own + 6 * dl.get(st, d_own)) / (neff + 6) * (DISP_QB if h["qb"] else DISP_MULT).get(st, 1.0)
     k = SHRINK_K.get(st, 0)
     if k:
         m = (neff * m + k * dl.get("_mean_" + st, m)) / (neff + k)
-    mean = m * factor.get((opp, st), 1.0)
+    mean = m * factor.get((opp, st), 1.0) * (1 if h["qb"] else 1 - quarterbacks.MATES.get(st, 0) * gone)
     return mean, d, [int(x) if float(x).is_integer() else x for x in xs[-10:]][::-1], len(rows)
 
 
@@ -246,19 +260,23 @@ def attach(sport: str, data: dict, box: dict) -> int:
             b = last.get(team)
             if not b or datetime.now(timezone.utc) - when(b["date"]) > STALE:   # temporada nueva o fuente caída: ya no se sabe quién juega
                 continue
-            for pid, name, tm, grp, _ in b["p"]:
-                if tm != team or pid not in hist:
-                    continue
-                status = inj.get(name, "")
+            who = [(pid, name, grp) for pid, name, tm, grp, _ in b["p"] if tm == team and pid in hist]
+            qb = (((g.get("model") or {}).get("starters") or {}).get("qb") or {}).get(side) or {}
+            if sport == "nfl":
+                who = [x for x in who if not hist[x[0]]["qb"] and x[0] != qb.get("id")]
+                if qb.get("id") in hist:
+                    who.insert(0, (qb["id"], qb["name"], "QB"))
+            for pid, name, grp in who:
+                status = qb["status"] if pid == qb.get("id") else inj.get(name, "")
                 status = "" if status.lower() in ("active", "") else status
-                if status.lower().startswith(OUT):
+                if status.lower().startswith(espn.OUT):
                     continue
                 h = hist[pid]
                 stats = {}
                 for st in LABELS[sport]:
                     if (st == "saves") != (grp == "G"):
                         continue
-                    pr = project(sport, h, st, opp, factor, dl)
+                    pr = project(sport, h, st, opp, factor, dl, qb.get("lost") or 0)
                     if not pr:
                         continue
                     mean, d, l10, ng = pr
@@ -286,17 +304,19 @@ def backtest(sport: str, box: dict, days: int = 45) -> None:
         cut = wk.strftime("%Y-%m-%dT%H:%MZ")
         nxt = (wk + timedelta(days=7)).strftime("%Y-%m-%dT%H:%MZ")
         hist, factor, dl = build(sport, box, cut)
+        ses = quarterbacks.season(box, wk.date()) if sport == "nfl" else {}
         for b in box.values():
             if not (cut <= b["date"] < nxt):
                 continue
+            att = {t: max((s.get("pass_att", 0), pid) for pid, _, tm, _, s in b["p"] if tm == t) for t in {x[2] for x in b["p"]}}
             for pid, name, team, grp, s in b["p"]:
-                if pid not in hist:
+                if pid not in hist or (hist[pid]["qb"] and pid != att[team][1]):   # de los quarterbacks, el que jugó de titular
                     continue
                 opp = b["away"] if team == b["home"] else b["home"]
                 for st in LABELS[sport]:
                     if (st == "saves") != (grp == "G"):
                         continue
-                    pr = project(sport, hist[pid], st, opp, factor, dl)
+                    pr = project(sport, hist[pid], st, opp, factor, dl, quarterbacks.lost(ses.get(team), att[team][1]))
                     if not pr:
                         continue
                     mean, d = pr[0], pr[1]

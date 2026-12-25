@@ -18,6 +18,7 @@ import numpy as np
 from scipy.stats import nbinom, norm, poisson
 
 import espn
+import quarterbacks
 import respaldo
 import store
 from common import DATA, ECUADOR, american_to_decimal, devig, espn_ended, ev, r3, safe
@@ -251,27 +252,18 @@ def markets(cfg, f, g, adj=(1.0, 1.0)) -> dict | None:
     return out
 
 
-QB_OWN, QB_OPP = 3.0, 1.0
-QB_OUT = ("out", "injured reserve", "doubtful", "suspension", "ir")
-
-
-def qb_status() -> dict:
-    """QB titular de cada equipo (más intentos de pase en su último partido) y si figura fuera."""
-    import props
-    box, _ = store.load(DATA / "nfl_box")
-    inj = props.injuries("nfl")
-    last = {}
-    for b in sorted(box.values(), key=lambda b: b["date"]):
-        for t in (b["home"], b["away"]):
-            last[t] = b
-    out = {}
-    for t, b in last.items():
-        qbs = [(s.get("pass_att", 0), name, pid) for pid, name, team, grp, s in b["p"] if team == t and grp == "QB"]
-        if qbs:
-            _, name, pid = max(qbs)
-            st = inj.get(name, "")
-            out[t] = {"id": pid, "name": name, "status": "" if st.lower() == "active" else st, "out": st.lower().startswith(QB_OUT)}
-    return out
+def qb_adj(f: dict, g: dict, qb: dict) -> tuple[tuple, dict]:
+    """Lo que cambia el marcador si no sale el quarterback de siempre: menos puntos para su equipo y alguno más para el rival."""
+    pr, info = predict(f, g["home"], g["away"], g.get("neutral")), {k: dict(qb[g[k]]) for k in ("home", "away") if g[k] in qb}
+    if not pr:
+        return (1.0, 1.0), info
+    pts = dict(zip(("home", "away"), pr))
+    for k, rival in (("home", "away"), ("away", "home")):
+        if x := info.get(k, {}).get("lost"):
+            less, more = quarterbacks.points(float(f["beta"][2 + f["idx"][g[k]]]), x), quarterbacks.OPP * x
+            pts[k], pts[rival] = pts[k] - less, pts[rival] + more
+            info[k].update(pts=round(-less, 1), rival=round(more, 1))
+    return (max(pts["home"], 3) / pr[0], max(pts["away"], 3) / pr[1]), info
 
 
 def starter_ratings(sport: str, cutoff: str) -> dict | None:
@@ -339,7 +331,9 @@ def run(sport: str) -> dict:
     up = sorted([g for g in games if g["state"] == "pre"
                  and lo <= datetime.fromisoformat(g["date"].replace("Z", "+00:00")) <= hi], key=lambda g: g["date"])
     R = starter_ratings(sport, today.isoformat() + "T23:59Z")
-    qb = qb_status() if sport == "nfl" else {}
+    qb = {}
+    if sport == "nfl" and up:
+        qb = quarterbacks.status(sorted({g[k] for g in up for k in ("home", "away")}), store.load(DATA / "nfl_box")[0], today)
     pf = park_factors(games, today) if sport == "mlb" else {}
 
     def one(g: dict) -> dict | None:
@@ -356,18 +350,9 @@ def run(sport: str) -> dict:
             adj = (adj[0] * (1 - B2B_NHL * bh) * (1 + B2B_NHL * ba), adj[1] * (1 - B2B_NHL * ba) * (1 + B2B_NHL * bh))
             if bh or ba:
                 ctx["b2b"] = [bh, ba]
-        if sport == "nfl":  # QB titular fuera: ~-3 puntos propios, +1 del rival
-            base = f["mean"] if f else 22.0
-            fh = fa = 1.0
-            for team, key in ((g["home"], "home"), (g["away"], "away")):
-                q = qb.get(team)
-                if q and q["out"]:
-                    if key == "home":
-                        fh *= 1 - QB_OWN / base; fa *= 1 + QB_OPP / base
-                    else:
-                        fa *= 1 - QB_OWN / base; fh *= 1 + QB_OPP / base
-            adj = (adj[0] * fh, adj[1] * fa)
-            info = {"qb": {k: qb.get(g[k]) for k in ("home", "away")}}
+        if qb and f:
+            adj, who = qb_adj(f, g, qb)
+            info = {"qb": who}
         m = markets(cfg, f, g, adj) if f else None
         if not m:
             return None
