@@ -3148,5 +3148,323 @@
 "ev": 0.056,
 "warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
 "consensus": false
+},
+"490229a68f97": {
+"kind": "dia_todos",
+"created": "2026-12-25T05:48+00:00",
+"day": "2026-12-25",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Al Jazira vs Al Dhafra",
+"when": "2026-12-25T07:50:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.797,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-25T07:50:00-05:00",
+"div": "sdb.4678",
+"home": "Al Jazira",
+"away": "Al Dhafra"
+},
+"src": "solo modelo",
+"tier": 2,
+"logos": [
+"https://r2.thesportsdb.com/images/media/team/badge/uknsoq1642708421.png",
+"https://r2.thesportsdb.com/images/media/team/badge/613mvk1753982733.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Shabab Al-Ahli Dubai vs Al Wahda",
+"when": "2026-12-25T10:35:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Shabab Al-Ahli Dubai",
+"prob": 0.864,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-25T10:35:00-05:00",
+"div": "sdb.4678",
+"home": "Shabab Al-Ahli Dubai",
+"away": "Al Wahda"
+},
+"src": "solo modelo",
+"tier": 2,
+"logos": [
+"https://r2.thesportsdb.com/images/media/team/badge/k21gkm1617893374.png",
+"https://r2.thesportsdb.com/images/media/team/badge/99xc7w1578858847.png"
+]
+}
+],
+"odds": 1.5,
+"prob": 0.689,
+"min_odds": 1.5,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Al Jazira vs Al Dhafra",
+"when": "2026-12-25T07:50:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.797,
+"fair": 1.25,
+"min_odds": 1.29,
+"src": "solo modelo",
+"tier": 2,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-25T07:50:00-05:00",
+"div": "sdb.4678",
+"home": "Al Jazira",
+"away": "Al Dhafra"
+},
+"house": null
+},
+{
+"sport": "Fútbol",
+"event": "Shabab Al-Ahli Dubai vs Al Wahda",
+"when": "2026-12-25T10:35:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Shabab Al-Ahli Dubai",
+"prob": 0.864,
+"fair": 1.16,
+"min_odds": 1.19,
+"src": "solo modelo",
+"tier": 2,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-25T10:35:00-05:00",
+"div": "sdb.4678",
+"home": "Shabab Al-Ahli Dubai",
+"away": "Al Wahda"
+},
+"house": null
+}
+],
+"prob": 0.689,
+"fair": 1.45,
+"min_odds": 1.5,
+"house": {
+"name": "1xBet",
+"odds": null
+}
+},
+"odds_assumed": true
+},
+"a8607f2c45a7": {
+"kind": "dia_varios",
+"created": "2026-12-25T05:48+00:00",
+"day": "2026-12-25",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "West Ham vs Norwich",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el West Ham",
+"prob": 0.862,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E1",
+"home": "West Ham",
+"away": "Norwich"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/371.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/381.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Wolves vs Swansea",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.8,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E1",
+"home": "Wolves",
+"away": "Swansea"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/380.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/318.png"
+]
+}
+],
+"odds": 1.49,
+"prob": 0.69,
+"min_odds": 1.49,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "West Ham vs Norwich",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el West Ham",
+"prob": 0.862,
+"fair": 1.16,
+"min_odds": 1.19,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E1",
+"home": "West Ham",
+"away": "Norwich"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Wolves vs Swansea",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.8,
+"fair": 1.25,
+"min_odds": 1.29,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E1",
+"home": "Wolves",
+"away": "Swansea"
+}
+}
+],
+"prob": 0.69,
+"fair": 1.45,
+"min_odds": 1.49
+},
+"odds_assumed": true
+},
+"05f6db98ee0d": {
+"kind": "simple_1x",
+"created": "2026-12-25T05:48+00:00",
+"day": "2026-12-25",
+"legs": [
+{
+"sport": "NBA",
+"event": "SA @ NY",
+"when": "2026-12-25T17:00Z",
+"market": "Ganador",
+"pick": "Gana SA",
+"prob": 0.647,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-25T17:00Z",
+"eid": "401909097"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/sa.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/ny.png"
+]
+}
+],
+"odds": 1.5,
+"prob": 0.647,
+"min_odds": 1.59,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "NBA",
+"event": "SA @ NY",
+"when": "2026-12-25T17:00Z",
+"market": "Ganador",
+"pick": "Gana SA",
+"prob": 0.647,
+"fair": 1.55,
+"min_odds": 1.59,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-25T17:00Z",
+"eid": "401909097"
+},
+"house": 1.5
+}
+],
+"prob": 0.647,
+"fair": 1.55,
+"min_odds": 1.59,
+"house": {
+"name": "1xBet",
+"odds": 1.5,
+"at": "2026-12-25T05:48+00:00"
+},
+"odds": 1.5
+},
+"odds_assumed": false
 }
 }
