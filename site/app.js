@@ -2176,7 +2176,7 @@ $("#find").addEventListener("keydown", (k) => {
   const q = $("#find-q"), rows = $$("#find-list :is(.ev[data-id], .find-r)"), i = rows.indexOf(document.activeElement);
   if (k.key === "Escape") { k.stopPropagation(); closeFind(); }
   else if (k.key === "ArrowDown" || k.key === "ArrowUp") { k.preventDefault(); const to = i + (k.key === "ArrowDown" ? 1 : -1); (to < 0 ? q : rows[Math.min(to, rows.length - 1)] || q).focus(); }
-  else if (k.key === "Enter" && k.target === q) { if (matchMedia("(pointer: coarse)").matches) q.blur(); else rows[0]?.click(); }
+  else if (k.key === "Enter" && k.target === q) { k.preventDefault(); if (matchMedia("(pointer: coarse)").matches) q.blur(); else rows[0]?.click(); } // sin eso, el mismo Intro pulsaría la lupa, que recibe el foco al cerrar
   else if ((k.key === "Enter" || k.key === " ") && k.target.matches(".ev")) { k.preventDefault(); k.target.click(); }
   else if (k.key.length === 1 && /\S/.test(k.key) && !k.ctrlKey && !k.metaKey && !k.altKey) q.focus(); // si se sigue escribiendo desde un resultado
 });
