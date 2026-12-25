@@ -40,8 +40,9 @@ def season(year: int) -> dict:
 
 
 def sample(years: list) -> np.ndarray:
-    """Una fila por jugador que habría salido en la página y que después jugó (uno de cada dos partidos: sobran): temporada, puesto, casa, eliminatorias, minutos
-    previstos y, por estadística, lo que saca, lo normal, el rival, el estadio, el suyo y lo que hizo."""
+    """Una fila por jugador que habría salido en la página y que después jugó: temporada, puesto, casa, eliminatorias, minutos
+    previstos y, por estadística, lo que saca, lo normal, el rival, el estadio, el suyo y lo que hizo. De los que no son porteros
+    basta con uno de cada dos partidos."""
     with ThreadPoolExecutor(3) as ex:
         old = dict(zip(range(years[0] - 1, years[-1] + 1), ex.map(season, range(years[0] - 1, years[-1] + 1))))
     rows = []
@@ -49,7 +50,7 @@ def sample(years: list) -> np.ndarray:
         box = sorted((old[year - 1] | old[year]).items(), key=lambda x: (x[1]["date"], x[0]))
         teams, X, days = [(b["home"], b["away"]) for _, b in box], np.stack([M.totals(b) for _, b in box]), np.array([b["date"] for _, b in box])
         known, hist, last = {}, {}, {}
-        for i, (gid, b) in enumerate(box):
+        for gid, b in box:
             now = gid.startswith(str(year - 1))
             if now and b["date"] not in known:
                 n = np.searchsorted(days, b["date"])
@@ -138,10 +139,8 @@ def main() -> None:
         skater = X[:, 1] < 2
         jobs = [(st, X[skater != (st == "saves")][:, [0, 1, 2, 3, 4, *range(5 + j, 47, 7)]]) for j, st in enumerate(M.STATS)]
         done = list(ex.map(fit, jobs))
-    Y, toi = X[skater][:, 40:46], None
-    F, D = X[X[:, 1] == 0], X[X[:, 1] == 1]
-    spot = [["1" if st == "hits" else str(round(float(G[:, 40 + j].sum() / G[:, 4].sum() / (X[skater][:, 40 + j].sum() / X[skater][:, 4].sum())), 3))
-             for j, st in enumerate(M.STATS[:6])] for G in (F, D)]
+    per = lambda on: X[on][:, 40:46].sum(0) / X[on][:, 4].sum()   # noqa: E731  lo que se saca por minuto
+    spot = [["1" if st == "hits" else str(round(float(v), 3)) for st, v in zip(M.STATS, per(X[:, 1] == k) / per(skater))] for k in (0, 1)]
     print("SPOT = {" + ", ".join(f'"{k}": np.array([{", ".join(v)}, 1])' for k, v in zip("FD", spot)) + "}")
     print("LINES = {", *(f"    {line}   # {how}" for line, how in done), "}", sep="\n")
 
