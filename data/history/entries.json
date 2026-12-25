@@ -3518,7 +3518,11 @@
 "away": "Wrexham",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/336.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/352.png"
+]
 }
 ],
 "odds": 3.25,
@@ -3559,7 +3563,11 @@
 "away": "Brighton",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+]
 }
 ],
 "odds": 2.11,
@@ -3595,7 +3603,11 @@
 "away": "Wrexham",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/336.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/352.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -3620,7 +3632,11 @@
 "away": "Brighton",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+]
 }
 ],
 "odds": 6.86,

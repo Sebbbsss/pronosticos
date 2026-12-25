@@ -353,7 +353,7 @@
 "when": "2026-12-27T06:30:00-05:00"
 },
 "mkt_close": 0.306,
-"close_seen": "2026-12-25T06:12+00:00",
+"close_seen": "2026-12-25T11:52+00:00",
 "odds_close": 3.4,
 "clv": 0.0404
 },
@@ -380,7 +380,7 @@
 "when": "2026-12-26T10:00:00-05:00"
 },
 "mkt_close": 0.818,
-"close_seen": "2026-12-25T06:12+00:00",
+"close_seen": "2026-12-25T11:52+00:00",
 "odds_close": 1.2,
 "clv": -0.002
 },
@@ -407,7 +407,7 @@
 "when": "2026-12-26T07:30:00-05:00"
 },
 "mkt_close": 0.738,
-"close_seen": "2026-12-25T06:12+00:00",
+"close_seen": "2026-12-25T11:52+00:00",
 "odds_close": 1.36,
 "clv": 0.0627
 },
@@ -434,7 +434,7 @@
 "when": "2026-12-27T09:00:00-05:00"
 },
 "mkt_close": 0.334,
-"close_seen": "2026-12-25T06:12+00:00",
+"close_seen": "2026-12-25T11:52+00:00",
 "odds_close": 3.1,
 "clv": 0.0354
 },
@@ -461,7 +461,7 @@
 "when": "2026-12-28T13:45:00-05:00"
 },
 "mkt_close": 0.304,
-"close_seen": "2026-12-25T06:12+00:00",
+"close_seen": "2026-12-25T11:52+00:00",
 "odds_close": 3.4,
 "clv": 0.0336
 },
@@ -488,7 +488,7 @@
 "when": "2026-12-26T10:00:00-05:00"
 },
 "mkt_close": 0.274,
-"close_seen": "2026-12-25T06:12+00:00",
+"close_seen": "2026-12-25T11:52+00:00",
 "odds_close": 3.52,
 "clv": -0.0136
 },
@@ -514,10 +514,10 @@
 "away": "DEN",
 "when": "2026-12-26T03:30Z"
 },
-"mkt_close": 0.362,
-"close_seen": "2026-12-25T06:12+00:00",
+"mkt_close": 0.363,
+"close_seen": "2026-12-25T11:52+00:00",
 "odds_close": 2.83,
-"clv": -0.066
+"clv": -0.0635
 },
 "NFL|CIN @ IND|2026-12-26|Ganador|IND": {
 "sport": "NFL",
@@ -541,9 +541,66 @@
 "away": "CIN",
 "when": "2026-12-26T21:30Z"
 },
-"mkt_close": 0.236,
-"close_seen": "2026-12-25T06:12+00:00",
-"odds_close": 4.08,
-"clv": -0.0324
+"mkt_close": 0.233,
+"close_seen": "2026-12-25T11:52+00:00",
+"odds_close": 4.14,
+"clv": -0.0447
+},
+"Fútbol|Stoke vs Wrexham|2026-12-26|1X2|X": {
+"sport": "Fútbol",
+"event": "Stoke vs Wrexham",
+"market": "1X2",
+"pick": "X",
+"when": "2026-12-26T10:00:00-05:00",
+"seen": "2026-12-25T11:52+00:00",
+"odds": 3.25,
+"book": "LeoVegas (SE)",
+"prob": 0.325,
+"mkt_open": 0.325,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E1",
+"home": "Stoke",
+"away": "Wrexham",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"mkt_close": 0.325,
+"close_seen": "2026-12-25T11:52+00:00",
+"odds_close": 3.25,
+"clv": 0.0563
+},
+"Fútbol|Fulham vs Brighton|2026-12-26|Goles|Menos de 2.5": {
+"sport": "Fútbol",
+"event": "Fulham vs Brighton",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"when": "2026-12-26T10:00:00-05:00",
+"seen": "2026-12-25T11:52+00:00",
+"odds": 2.11,
+"book": "1xBet",
+"prob": 0.499,
+"mkt_open": 0.471,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Fulham",
+"away": "Brighton",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"mkt_close": 0.471,
+"close_seen": "2026-12-25T11:52+00:00",
+"odds_close": 2.11,
+"clv": -0.0062
 }
 }
