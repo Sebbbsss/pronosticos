@@ -145,15 +145,15 @@ def _lines(v):
     return out
 
 
-def _over(mean, disp, line, z=0.0, half=False):
-    """P(superar la línea): binomial negativa, menos una parte `z` de partidos en blanco o, con `half`, a medias (repartidos
-    por igual entre 0 y lo normal). Las mismas cuentas que nbOver en la página."""
+def _over(mean, disp, line, z=0.0, half=0):
+    """P(superar la línea): binomial negativa, menos una parte `z` de partidos en blanco o, con `half`, a medias: 1 = repartidos
+    por igual entre 0 y lo normal, 2 = más cerca del 0. Las mismas cuentas que nbOver en la página."""
     k = math.floor(line)
     if mean <= 0:
         return 0.0
-    m = mean / (1 - (z / 2 if half else z))
+    m = mean / (1 - z * (half / (half + 1) if half else 1))
     p = poisson.sf(k, m) if disp <= 1.0001 else nbinom.sf(k, m / (disp - 1), 1 / disp)
-    return float((1 - z) * p + (z * max(0.0, 1 - (k + 1) / (math.floor(m) + 1)) if half else 0))
+    return float((1 - z) * p + (z * max(0.0, 1 - (k + 1) / (math.floor(m) + 1)) ** half if half else 0))
 
 
 def prob(v, line):

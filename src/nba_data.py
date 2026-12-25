@@ -193,6 +193,7 @@ def _next(ev: dict) -> dict | None:
     return {
         "event_id": ev["id"], "date": ev["date"], "home": t["home"], "away": t["away"],
         "home_name": names["home"], "away_name": names["away"],
+        "post": (ev.get("season") or {}).get("type") == 3,   # eliminatorias
         "mkt": {
             "book": (odds.get("provider") or {}).get("name"),
             "home_ml": american_to_decimal(ml_h), "away_ml": american_to_decimal(ml_a),

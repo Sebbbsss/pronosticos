@@ -23,7 +23,7 @@ cortas, reintentos, un tope de tiempo por fuente y otro para toda la actualizaci
 |---|---|---|
 | ESPN | calendario, resultados, estadísticas, tablas de posiciones y fotos de todos los deportes; marcador en vivo y, en el buscador, cuándo vuelve a jugar un equipo | lo guardado, y `src/respaldo.py`: NHL y MLB (sus propias ligas), nflverse (NFL), The Odds API (NBA), API-Football (fútbol) |
 | football-data.co.uk | 33 ligas de fútbol: resultados, cuotas (dos veces por semana) y estadísticas | lo guardado; el calendario, los resultados y las cuotas (DraftKings) también están en ESPN |
-| TheSportsDB, Wikipedia | ligas y copas que las otras no traen; de TheSportsDB, también el marcador en vivo y los escudos de las ligas que no están en ESPN, y las fotos de los tenistas menos conocidos | lo guardado |
+| TheSportsDB, Wikipedia | ligas y copas que las otras no traen; de TheSportsDB, también el marcador en vivo (sin el minuto, que la página calcula con la hora de inicio) y los escudos de las ligas que no están en ESPN, y las fotos de los tenistas menos conocidos | lo guardado |
 | The Odds API | cuotas de varias casas y lo que paga 1xBet (500 créditos al mes) | sin cuotas de hoy no se marca «value» ni se sabe el precio de 1xBet; las probabilidades siguen |
 | API-Football | ligas que faltan, respaldo del fútbol y fotos de los futbolistas (100 consultas al día) | lo guardado |
 
@@ -66,6 +66,15 @@ acabar cada temporada.
 
 Quien juega sin tocar el balón hizo 0, y así se cierra en el Historial, como en las casas; si no jugó, la apuesta se anula. La
 ficha del partido no lo dice, así que se le pregunta a ESPN por su alineación (`espn.played`).
+
+## Líneas de jugador de la NBA
+
+`src/nba_model.py` multiplica los minutos previstos (memoria de tres partidos) por lo que saca en cada uno (memoria de quince,
+acercado a lo normal de la liga) y por parte de lo que concede el rival. Después descuenta los partidos que se le acaban pronto
+por lesión, faltas o paliza, que son más si sus minutos varían mucho y en eliminatorias. Sin eso, una L85 pasaba el 84% de las veces.
+
+Los números salen de las temporadas 2020 a 2027 (sportsdataverse, con datos de ESPN) y se comprueban en temporadas que no vieron.
+`python src/nba_fit.py` los vuelve a medir (menos de dos minutos) y escribe la tabla `LINES` para pegarla en `nba_model.py`.
 
 ## Fotos de los jugadores
 

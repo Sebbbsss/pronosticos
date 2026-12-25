@@ -6,8 +6,8 @@ para el partido completo y para la primera mitad. La diferencia y el total se tr
 normales con la desviación de los residuos del propio modelo.
 
 Jugadores: minutos proyectados x producción por minuto (ponderada por recencia), ajustada por lo
-que concede el rival en esa estadística. Distribución binomial negativa con la dispersión del
-propio jugador, encogida hacia la de la liga.
+que concede el rival en esa estadística. Distribución binomial negativa más una parte de partidos
+cortos (lesión, faltas, paliza).
 """
 from __future__ import annotations
 
@@ -15,9 +15,10 @@ from datetime import date, datetime, timedelta
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm, nbinom
+from scipy.stats import norm
 
 from common import ECUADOR, ev, devig, fair_odds, r3, safe
+from props import _lines
 
 HALF_LIFE_DAYS = 35
 RIDGE = 6.0
@@ -190,42 +191,48 @@ def opponent_factors(p: pd.DataFrame, today: date) -> dict[str, dict[str, float]
     return out
 
 
-def league_dispersion(p: pd.DataFrame) -> dict[str, float]:
-    out = {}
-    for s in STATS:
-        q = p[p["min"] >= 20].groupby("player_id")[s].agg(["mean", "var", "count"])
-        q = q[(q["count"] >= 8) & (q["mean"] > 0.5)]
-        out[s] = float(np.clip((q["var"] / q["mean"]).median(), 1.0, 6.0)) if len(q) else 1.5
-    return out
+# Con lo que devuelve `use`, por estadística y de cuatro en cuatro: la media (base, exponente, rival, eliminatorias), la parte
+# de partidos cortos (base, minutos, irregular, eliminatorias) y la dispersión (base, minutos, irregular, media). Los números
+# los saca nba_fit.py de las temporadas 2020 a 2027
+LINES = {"pts": (0.066, 0.98, 0.903, -0.073, -1.75, -2.872, 0.955, 0.572, 1.127, 0.661, 0.032, -0.267),
+         "reb": (0.016, 0.987, 0.827, -0.011, -3.728, -1.38, 1.923, 0.926, -2.031, -1.292, 0.325, 0.721),
+         "ast": (0.01, 1.009, 0.846, -0.138, -3.662, -0.626, 1.658, 0.993, -1.766, -1.236, 0.417, 0.539),
+         "fg3m": (0.069, 0.928, 0.579, -0.084, -1.388, -1.871, 0.706, 0.564, -2.658, 0.489, -0.197, -2.542),
+         "pra": (0.014, 0.998, 0.964, -0.062, -2.822, -2.116, 1.389, 0.716, 1.776, 0.211, 0.159, -0.358),
+         "pr": (0.044, 0.987, 0.973, -0.053, -2.613, -2.352, 1.294, 0.651, 1.459, 0.246, 0.115, -0.277),
+         "pa": (0.013, 1.0, 0.89, -0.082, -2.312, -2.665, 1.194, 0.784, 1.352, 0.419, 0.099, -0.296),
+         "ra": (0.027, 0.99, 0.956, -0.052, -3.589, -1.188, 1.821, 0.955, -1.481, -1.098, 0.337, 0.496),
+         "stl": (-0.03, 0.696, 0.673, -0.048, -1.874, -2.325, 0.75, 0.826, -2.951, -0.431, 0.04, -0.582),
+         "blk": (-0.057, 0.891, 0.842, 0.055, -3.211, 0.512, -1.23, 0.147, -1.852, -1.209, 0.382, 0.495)}
+RATE, MINS, SWAY = 15, 3, 10   # memoria en partidos: lo que saca por minuto, los minutos previstos y cuánto varían
+PRIOR = 30                     # minutos que pesa lo normal de la liga en lo que saca por minuto
+SHORT = 2                      # forma de los partidos cortos: `half` en props._over
 
 
-def prob_over(mean: float, disp: float, line: float) -> float:
-    k = int(np.floor(line))
-    if disp <= 1.02:
-        from scipy.stats import poisson
-        return float(1 - poisson.cdf(k, mean))
-    r = mean / (disp - 1)
-    return float(1 - nbinom.cdf(k, r, r / (r + mean)))
+def use(x: np.ndarray, mins: np.ndarray, usual: np.ndarray) -> tuple[np.ndarray, float, float]:
+    """De los partidos de un jugador, del más viejo al más nuevo: lo que se espera de cada estadística sin corregir, los minutos
+    previstos y cuánto varían (1 = lo normal). `usual`: lo que saca la liga por minuto."""
+    age = np.arange(len(mins))[::-1]
+    w, near, mid = (0.5 ** (age / h) for h in (RATE, MINS, SWAY))
+    want, avg = near @ mins / near.sum(), mid @ mins / mid.sum()
+    sd = (mid @ (mins - avg) ** 2 / mid.sum() * len(mins) / (len(mins) - 1)) ** 0.5
+    return (w @ x + usual * PRIOR) / (w @ mins + PRIOR) * want, want, max(sd / avg / 0.25, 0.16)
 
 
-def alt_line(mean: float, disp: float, target: float) -> float | None:
-    """Línea .5 más alta con P(más de) >= target."""
-    best = None
-    for k in range(0, int(mean * 2) + 2):
-        line = k + 0.5
-        if prob_over(mean, disp, line) >= target:
-            best = line
-        else:
-            break
-    return best
+def curve(st: str, want: float, mins: float, sway: float, fac: float, post: bool) -> dict:
+    t, m, v = LINES[st], np.log(mins / 24), np.log(sway)
+    mean = np.exp(t[0] + t[1] * np.log(want) + t[2] * np.log(fac) + t[3] * post)
+    z = min(1 / (1 + np.exp(-t[4] - t[5] * m - t[6] * v - t[7] * post)), 0.6)
+    disp = 1 + np.exp(t[8] + t[9] * m + t[10] * v + t[11] * np.log(mean))
+    return {"mean": round(float(mean), 2), "disp": round(float(disp), 2), "z": round(float(z), 3), "half": SHORT}
 
 
 STALE_DAYS = 14   # sin estadísticas del equipo en este tiempo (temporada nueva, fuente caída) ya no se sabe quién juega
 
 
-def player_projections(players: pd.DataFrame, team: str, opp: str, is_home: int, opp_f: dict, disp_l: dict,
-                       inj: dict, today: date) -> list[dict]:
-    p = players[players["team"] == team].sort_values("date")
+def player_projections(players: pd.DataFrame, team: str, opp: str, is_home: int, opp_f: dict, usual: np.ndarray,
+                       inj: dict, today: date, post: bool = False) -> list[dict]:
+    p = players[players["team"] == team]
     if p.empty:
         return []
     team_dates = sorted(p["date"].unique())
@@ -236,37 +243,23 @@ def player_projections(players: pd.DataFrame, team: str, opp: str, is_home: int,
     out = []
     for pid, x in p.groupby("player_id"):
         name = x["player"].iloc[-1]
-        xr = x[x["date"].isin(recent)]
-        if not (set(x["date"]) & last3) and len(xr) < 3:
-            continue  # no juega últimamente (o fue traspasado)
+        if len(x) < 3 or not (set(x["date"]) & last3) and x["date"].isin(recent).sum() < 3:
+            continue  # no juega últimamente
         status = inj.get(name, "")
         if status.lower() == "out":
             continue
-        x = x.tail(25)
-        n = len(x)
-        w = 0.5 ** (np.arange(n)[::-1] / 8)  # vida media 8 partidos
-        wm = 0.5 ** (np.arange(min(n, 10))[::-1] / 4)
-        mins = float(np.average(x["min"].tail(10), weights=wm))
-        if mins < 12 or n < 3:
+        x = players[players["player_id"] == pid]   # si cambió de equipo, cuenta también lo que hizo en el otro
+        if x["team"].iloc[-1] != team:
+            continue
+        want, mins, sway = use(x[STATS].to_numpy(float), x["min"].to_numpy(float), usual)
+        if mins < 12:
             continue
         row = {"player_id": pid, "player": name, "team": team, "opp": opp, "home": is_home, "status": status,
-               "games": n, "min": round(mins, 1), "stats": {}}
-        for s in STATS:
-            rate = np.average(x[s] / x["min"], weights=w)
-            mean = rate * mins * opp_f.get(opp, {}).get(s, 1.0)
-            # dispersión del jugador (var/media de su producción ajustada a minutos), encogida a la liga
-            exp_g = rate * x["min"]
-            resid_var = np.average((x[s] - exp_g) ** 2, weights=w) + np.var(x["min"]) * rate ** 2 * 0.5
-            d_pl = resid_var / max(mean, 0.3)
-            disp = float(np.clip((d_pl * n + disp_l[s] * 10) / (n + 10), 1.0, 8.0))
-            if mean < 0.2:
-                continue
-            row["stats"][s] = {
-                "mean": round(float(mean), 2), "disp": round(disp, 2),
-                "l10": [int(v) for v in x[s].tail(10).tolist()],
-                "l85": alt_line(mean, disp, 0.85), "l75": alt_line(mean, disp, 0.75),
-                "l50": alt_line(mean, disp, 0.5),
-            }
+               "games": len(x), "min": round(float(mins), 1), "stats": {}}
+        for s, w in zip(STATS, want):
+            v = curve(s, max(w, 0.02), mins, sway, opp_f.get(opp, {}).get(s, 1.0), post)
+            if v["mean"] >= 0.2:
+                row["stats"][s] = {**v, "l10": [int(n) for n in x[s].tail(10)], **_lines(v)}
         out.append(row)
     out.sort(key=lambda r: -r["min"])
     return out
@@ -275,11 +268,11 @@ def player_projections(players: pd.DataFrame, team: str, opp: str, is_home: int,
 # ---------------------------------------------------------------- orquestación
 def run(games: pd.DataFrame, players: pd.DataFrame, upcoming: list[dict], inj: dict, today: date) -> dict:
     games = _b2b(games)
-    players = _add_combos(players.dropna(subset=["pts", "reb", "ast"]))
+    players = _add_combos(players[players["min"] > 0].dropna(subset=["pts", "reb", "ast"])).sort_values("date", kind="stable")
     full = fit_team(games, "home_pts", "away_pts", today)
     half = fit_team(games, "home_h1", "away_h1", today)
     opp_f = opponent_factors(players, today)
-    disp_l = league_dispersion(players)
+    usual = (players[STATS].sum() / players["min"].sum()).to_numpy()
     played = set(zip(pd.concat([games["home"], games["away"]]), pd.concat([games["date"], games["date"]])))
 
     def one(g: dict) -> dict | None:
@@ -298,8 +291,8 @@ def run(games: pd.DataFrame, players: pd.DataFrame, upcoming: list[dict], inj: d
             **{k: g[k] for k in ("event_id", "date", "home", "away", "home_name", "away_name", "mkt")},
             "model": tm,
             "players": {
-                "home": player_projections(players, g["home"], g["away"], 1, opp_f, disp_l, inj, today),
-                "away": player_projections(players, g["away"], g["home"], 0, opp_f, disp_l, inj, today),
+                "home": player_projections(players, g["home"], g["away"], 1, opp_f, usual, inj, today, bool(g.get("post"))),
+                "away": player_projections(players, g["away"], g["home"], 0, opp_f, usual, inj, today, bool(g.get("post"))),
             },
         }
     out_games = [x for g in upcoming if (x := safe(one, g))]

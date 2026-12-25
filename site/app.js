@@ -94,15 +94,16 @@ const ico = (n, label = "") => `<svg class="ico" viewBox="0 0 16 16" ${label ? `
 const RES = { won: `<span class="pos">${ico("ok", "Ganada")}</span>`, lost: `<span class="neg">${ico("x", "Perdida")}</span>`, void: ico("dash", "Nula"), pending: ico("wait", "Pendiente"), manual: ico("hand", "La marcas tú") };
 
 // ---------- distribuciones ----------
-// Binomial negativa, menos una parte z de partidos en blanco o, con `half`, a medias (repartidos por igual entre 0 y lo normal)
-function nbOver(mean, disp, line, z = 0, half = false) {
+// Binomial negativa, menos una parte z de partidos en blanco o, con `half`, a medias: 1 = repartidos por igual entre 0 y lo
+// normal, 2 = más cerca del 0
+function nbOver(mean, disp, line, z = 0, half = 0) {
   if (!(mean > 0)) return 0;
   const k = Math.floor(line);
   let cdf = 0;
-  mean /= 1 - (half ? z / 2 : z);
+  mean /= 1 - z * (half ? half / (half + 1) : 1);
   if (disp <= 1.02) { let p = Math.exp(-mean); for (let i = 0; i <= k; i++) { cdf += p; p *= mean / (i + 1); } }
   else { const r = mean / (disp - 1), q = r / (r + mean); let p = Math.pow(q, r); for (let i = 0; i <= k; i++) { cdf += p; p *= ((i + r) / (i + 1)) * (1 - q); } }
-  return Math.min(1, Math.max(0, (1 - z) * (1 - cdf) + (half ? z * Math.max(0, 1 - (k + 1) / (Math.floor(mean) + 1)) : 0)));
+  return Math.min(1, Math.max(0, (1 - z) * (1 - cdf) + (half ? z * Math.max(0, 1 - (k + 1) / (Math.floor(mean) + 1)) ** half : 0)));
 }
 function normCdf(x, m, s) {
   const z = (x - m) / (s * Math.SQRT2), t = 1 / (1 + 0.3275911 * Math.abs(z));
@@ -239,16 +240,18 @@ document.addEventListener("click", (x) => { const b = x.target.closest?.(".star"
 
 // Cómo va un partido de la lista: si se está jugando, su marcador [local, visitante], el momento y las dos líneas cortas de la hora
 const LASTS = { futbol: 2, nba: 2.7, nfl: 3.4, nhl: 2.8, mlb: 3.3, tenis: 3 }; // horas que suele durar: sin marcador, pasadas esas se da por jugado
-const BRIEF = { descanso: "desc.", penales: "pen.", "por empezar": "en breve", interrumpido: "parado", suspendido: "susp.", aplazado: "aplaz.", cancelado: "canc." };
+const BRIEF = { "por empezar": "en breve", interrumpido: "parado", suspendido: "susp.", aplazado: "aplaz.", cancelado: "canc." };
+// «24'», «~24'» o «45+2'», en grande; si no es un minuto, el texto tal cual
+const minHtml = (t) => (/^~?\d+(\+\d*)?'$/.test(t) ? `<b class="num"${t[0] === "~" ? ' title="Minuto aproximado: sale de la hora de inicio"' : ""}>${t}</b>` : t);
 function evNow(e) {
   const tbd = e.raw?.time_tbd, hour = tbd ? '<span title="Hora por confirmar">a conf.</span>' : hhmm(e.when), fin = [].concat(live.ix?.[e.key] || []);
   const r = LIVE[e.key] || (fin[0] === "fin" && { txt: "final", on: false, pts: [+fin[1], +fin[2]] }), amber = (t) => `<span class="live">${t}</span>`;
   const mid = Date.now() - Date.parse(e.when) < LASTS[e.sport] * 36e5;
   if (r && (r.pts || !r.on)) { // empezado y sin marcador: por la hora
-    const t = r.txt.replace(" tiempo", " T").replace(" cuarto", " C").replace(" periodo", " P").replace(" entrada", " ent.").replace("prórroga", "prórr.");
+    const t = r.txt.replace(" cuarto", " C").replace(" periodo", " P").replace(" entrada", " ent.").replace("prórroga", "prórr.");
     const two = /^(.+?) ([\d:.]+(?: s)?)$/.exec(t) || /^(fin) del (.+)$/.exec(t), b = BRIEF[t] || t;
     if (r.old) return { on: mid, old: true, txt: "sin señal", score: r.pts, time: `${hour}<br><span title="La fuente dejó de actualizarlo: es el último marcador que dio">sin señal</span>` };
-    return { on: r.on, txt: r.txt, score: r.pts || null, time: two ? amber(`${two[1]}<br>${two[2]}`) : `${hour}<br>${r.on ? amber(b) : b}` };
+    return { on: r.on, txt: r.txt, score: r.pts || null, time: two ? amber(`${two[1]}<br>${two[1] === "fin" ? two[2] : `<b class="num">${two[2]}</b>`}`) : r.on ? amber(minHtml(b)) : `${hour}<br>${b}` };
   }
   if (tbd || !started(e.when)) return { on: false, time: `${hour}<br>${dayLabel(e.when) === "Hoy" ? "" : esc(dayLabel(e.when).replace(/^(\S+?),? (\d+) .*/, "$1 $2"))}` };
   return { on: mid, time: `${hour}<br>${mid ? amber("en juego") : "jugado"}` };
@@ -263,7 +266,7 @@ function evRow(e, x, lg) {
   const [h, d, a] = e.p, top = Math.max(h, d, a);
   const best = e.values.slice().sort((x, y) => y.ev - x.ev)[0];
   const cell = (p, who, c) => `<span class="ev-p num ${c}${p === top ? " fav" : ""}" title="${who}">${pct(p, 0)}</span>`;
-  const n = evNow(e), pts = (i) => `<b class="num${n.old ? " old" : ""}">${n.score ? n.score[i] : ""}</b>`;
+  const n = evNow(e), pts = (i) => `<b class="num${n.old ? " old" : n.on ? " live" : ""}">${n.score ? n.score[i] : ""}</b>`;
   return `<div class="ev-w">${starOf(e)}<div class="ev ${S.sel === e.id ? "sel" : ""}" data-id="${esc(e.id)}" role="button" tabindex="0">
     <div class="ev-time num">${n.time}</div>
     <div class="ev-teams">
@@ -330,7 +333,7 @@ function paintRow(row, e) {
   put($(".ev-time", row), n.time);
   $$(".ev-team b", row).forEach((b, i) => {
     const v = String(n.score?.[i] ?? "");
-    b.classList.toggle("old", !!n.old);
+    b.classList.toggle("old", !!n.old); b.classList.toggle("live", n.on && !n.old);
     if (b.textContent === v) return;
     if (b.textContent && n.on && e.sport !== "nba") { b.classList.add("new"); setTimeout(() => b.classList.remove("new"), 15000); } // acaba de marcar
     b.textContent = v;
@@ -404,8 +407,8 @@ function renderDetail(e) {
 // Ya empezado, el número grande es el marcador y lo que se esperaba baja a una línea
 function paintHead(e) {
   const n = evNow(e), s = n.score;
-  $$(".d-proj").forEach((b, i) => put(b, s ? s[i] : e.proj[i]));
-  put($(".d-lab"), s ? `<b${n.on ? ' class="live"' : ""}>${n.txt}</b>` : e.projLabel);
+  $$(".d-proj").forEach((b, i) => { put(b, s ? s[i] : e.proj[i]); b.classList.toggle("live", !!s && n.on && !n.old); });
+  put($(".d-lab"), s ? `<span class="${n.on && !n.old ? "live" : ""}">${minHtml(n.txt)}</span>` : e.projLabel);
   $(".d-note").hidden = !n.on;
   put($(".d-exp"), s ? `Antes de empezar: ${e.proj.join(" – ")} ${e.projLabel}` : "");
 }
@@ -1246,13 +1249,14 @@ $("#open-info").onclick = () => openModal(`<div class="prose"><h3>Cómo funciona
   <h4>Fotos</h4><p>Las de NBA, NFL, NHL y MLB son de ESPN; las de fútbol, de API-Football, y las de tenis, de ESPN y TheSportsDB. Si no hay foto, o no está claro de quién es, salen las iniciales. Las del fútbol van llegando equipo por equipo.</p>
   <h4>Fútbol: goles</h4><p>Cada equipo tiene una fuerza de ataque y de defensa, calculada con más peso en los partidos recientes y mezclando goles con xG cuando existe. Un modelo Poisson con corrección Dixon-Coles da la probabilidad de cada marcador, y de ahí salen todos los mercados de goles.</p>
   <h4>Fútbol: córners, tarjetas y tiros</h4><p>Lo que genera cada equipo de local o de visitante, multiplicado por lo que concede el rival en su condición, acercado al promedio de la liga en la medida que indicó el backtest. Las tarjetas bajan en partidos muy desparejos (unas 9% menos en el cuarto más desigual, según el backtest). En las ligas británicas, donde hay dato, también cuenta el árbitro, a media fuerza (entero no mejoraba la predicción).</p>
-  <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Cuando hay cuotas, la primera mitad sale de la línea del partido completo, porque en 1.442 partidos acertó más que el modelo. Los props de jugador son minutos proyectados × producción por minuto × lo que concede el rival.</p>
+  <h4>Baloncesto</h4><p>Regresión de ataque, defensa, localía y back-to-back para el partido y la primera mitad. Cuando hay cuotas, la primera mitad sale de la línea del partido completo, porque en 1.442 partidos acertó más que el modelo.</p>
+  <h4>Props de NBA</h4><p>Los minutos que se esperan de cada jugador (pesan mucho sus tres últimos partidos) por lo que saca en cada minuto, con parte de lo que concede el rival. También cuenta los partidos que se le acaban pronto por lesión, faltas o paliza. Comprobado en ocho temporadas: una L85 pasa entre el 86% y el 90% de las veces, y una L75, entre el 77% y el 84%.</p>
   <h4>NFL, NHL y MLB</h4><p>Regresión de ataque, defensa y localía con más peso en lo reciente (parámetros elegidos por backtest). NFL usa distribución normal; NHL goles Poisson y MLB carreras binomial negativa, con prórroga o entradas extra si empatan. En la probabilidad final el mercado pesa entre 85% y 100%.</p>
   <h4>Props de NFL</h4><p>Las veces que va a participar cada jugador (pesan mucho sus últimos partidos) por lo que saca de cada una, con parte de lo que concede el rival y acercado al promedio de la liga. También cuenta los partidos en que se queda en blanco y los que el quarterback deja a medias. De los quarterbacks solo sale el que va a jugar, medido por los partidos en que fue titular. Comprobado en 14 temporadas: una L85 pasa entre el 84% y el 90% de las veces, y una L75, entre el 75% y el 83%. Si un jugador sale al campo y no toca el balón, su apuesta se cierra como 0; si no juega, se anula.</p>
   <h4>Props de NHL</h4><p>Promedio de cada jugador con más peso en lo reciente, ajustado por lo que concede el rival, con su propia dispersión. Goles, asistencias y puntos se acercan al promedio de la liga porque son eventos raros. En los últimos 45 días, cuando el modelo dice 75%, pasa entre el 72% y el 79%.</p>
   <h4>Combinada del día</h4><p>«Con cuotas reales»: dos selecciones de cuota 1.13–1.25 en las que modelo y mercado coinciden (ambos ≥ 76%), sin avisos; si no hay dos, no se arma. «Todos los mercados»: dos selecciones de 78–89% de cualquier mercado del modelo (goles, doble oportunidad, córners, tarjetas, tiros, ganador, props de NFL/NHL), una por partido, cuota justa combinada de 1.45 a 1.62. Si 1xBet tiene precio para esos partidos, sale el par que mejor paga y la página dice si llega a la mínima. En las demás casas, juégala solo si pagan la «mín». Solo usa partidos de hoy (hora Ecuador). «Varios días»: la misma idea pero mezclando partidos de hoy, mañana y pasado mañana. Cada selección lleva su etiqueta: ${TAGS[1]} si la probabilidad mezcla las cuotas del mercado, ${TAGS[2]} si no hay cuotas con que compararla.</p>
   <h4>Resultados</h4><p>Mientras se juega, la página pide el marcador cada minuto (a ESPN y, en las ligas que ESPN no lleva, a TheSportsDB) y cierra cada selección con ✓ o ✗ en cuanto queda decidida, aunque el partido siga. Si anulan un gol, se corrige sola. Al terminar, la siguiente actualización (cada hora) lo confirma y lo suma al Historial. En fútbol cuentan los 90 minutos con su descuento, sin prórroga ni penales. Solo esperan a esa actualización el tenis y algunas copas nacionales.</p>
-  <p>El marcador y el minuto salen también en la lista de partidos, y «En juego» deja solo los que se están jugando. «Sin señal» quiere decir que la fuente dejó de actualizar ese partido: el marcador en gris es el último que dio. Los porcentajes son siempre los de antes de empezar.</p>
+  <p>El marcador y el minuto salen también en la lista de partidos, en amarillo mientras se juega, y «En juego» deja solo esos. Donde ESPN no llega, la fuente no da el minuto: se calcula con la hora de inicio, lleva «~» delante y puede fallar 2 o 3 minutos, algo más en la segunda parte. «Sin señal» quiere decir que la fuente dejó de actualizar ese partido: el marcador en gris es el último que dio. Los porcentajes son siempre los de antes de empezar.</p>
   <h4>Últimos 5</h4><p>Los cinco partidos anteriores de cada equipo, en cualquier competición, y sus enfrentamientos de los últimos cinco años. En fútbol, si hubo prórroga o penales lo dice debajo del marcador. Es información para leer el partido: no cambia ningún porcentaje.</p>
   <h4>Posiciones</h4><p>La tabla de la liga, con los dos equipos del partido marcados. La oficial la da ESPN, con sus zonas (Champions, descenso, playoffs), y se pone al día cada hora. En las ligas que ESPN no tiene se calcula con los resultados guardados, y lo dice debajo. «En casa» y «Fuera» salen de esos resultados y solo aparecen si cuadran con la oficial. En las copas sin tabla se ve cómo va cada equipo en su liga. Tampoco cambia ningún porcentaje.</p>
   <h4>Calendario y banca</h4><p>Cada apuesta cuenta en el día en que se jugó el partido que la decidió, hora de Ecuador. La banca empieza con $100 y sigue la combinada del día de «Todos los mercados», pagada a su cuota mínima; cada vez que llega a la meta, la meta y el monto se multiplican por diez. En «Mis apuestas» cuenta lo que jugaste de verdad, con la cuota que te dieron.</p>
@@ -1356,7 +1360,7 @@ function liveTxt(path, { type: t, period: p, displayClock: k = "" }) {
   if (t.completed) return "final";
   if (/DELAY/.test(n)) return "interrumpido";
   if (/HALFTIME/.test(n)) return "descanso";
-  if (sp === "soccer") return /SHOOTOUT/.test(n) ? "penales" : esc(k) || "en juego";
+  if (sp === "soccer") return /SHOOTOUT/.test(n) ? "penales" : esc(k.replace(/'\+(?=\d)/, "+")) || "en juego";
   if (sp === "baseball") return `${p}.ª entrada`;
   const ice = sp === "hockey", u = ice ? "periodo" : "cuarto";
   if (/shootout|\bSO\b/i.test(t.detail)) return "penales";
@@ -1399,14 +1403,18 @@ function readLive(path, j) {
   }
   return r;
 }
-// TheSportsDB solo da el marcador y la parte del partido. En la prórroga ya no dice cómo iba a los 90 minutos
-const SDB = { NS: "por empezar", "NOT STARTED": "por empezar", TBD: "por empezar", "1H": "1.er tiempo", HT: "descanso", "2H": "2.º tiempo", LIVE: "en juego", INT: "interrumpido",
+// TheSportsDB solo da el marcador y la parte del partido. En la prórroga ya no dice cómo iba a los 90 minutos.
+// El minuto se saca de la hora prevista y por eso lleva «~»: en 38 partidos de los que se sabe la hora de verdad, el primer
+// tiempo empezó 1 minuto después (9 de cada 10, menos de 3) y el segundo, a los 64 (8 de cada 10, entre 62 y 68)
+const HALF = { "1H": [0.7, 0], "2H": [64.4, 45] };
+const minute = (m, base) => (m > 45 ? `${base + 45}+'` : `~${base + Math.max(1, Math.ceil(m))}'`);
+const SDB = { NS: "por empezar", "NOT STARTED": "por empezar", TBD: "por empezar", HT: "descanso", LIVE: "en juego", INT: "interrumpido",
   SUSP: "suspendido", ABD: "suspendido", ABANDONED: "suspendido", PST: "aplazado", POSTPONED: "aplazado", CANC: "cancelado", CANCELLED: "cancelado",
   ET: "prórroga", BT: "prórroga", P: "penales", FT: "final", "MATCH FINISHED": "final", AET: "final", PEN: "final", AP: "final" };
 function readSdb(j) {
   const e = j?.events?.[0], st = String(e?.strStatus ?? "").trim().toUpperCase(), min = (Date.now() - Date.parse(`${e?.strTimestamp}Z`)) / 6e4;
   // a veces se queda parado: sigue «por empezar» o en una parte que ya tuvo que acabar. El marcador es el último que dio
-  const old = min > { NS: 15, "NOT STARTED": 15, TBD: 15, "1H": 65, HT: 80, "2H": 130 }[st], txt = old ? "en juego" : SDB[st];
+  const old = min > { NS: 15, "NOT STARTED": 15, TBD: 15, "1H": 65, HT: 80, "2H": 130 }[st], half = HALF[st], txt = old ? "en juego" : half ? minute(min - half[0], half[1]) : SDB[st];
   if (!txt) return null;
   const et = /^(ET|BT|P|AET|PEN|AP)$/.test(st), end = txt === "final", on = old || /^([12]H|HT|LIVE|INT|ET|BT|P)$/.test(st);
   const pts = [e.intHomeScore, e.intAwayScore].map((v) => (/^\d{1,2}$/.test(v) ? +v : null)), ok = (on || end) && !et && !pts.includes(null);
@@ -1494,8 +1502,8 @@ const pickHtml = (l) => `${isProp(l) ? face(headshot(vkeyOf(l).split("|")[0].toL
 function legCard(l, nums) {
   const n = legNow(l), lg = legLogos(l);
   return `<div class="leg"><span class="leg-i">${n.icon}</span><div class="leg-p">${pickHtml(l)}${tag(l)}</div>${nums}
-    <div class="leg-g">${sides(l).map((t, i) => `<div class="ev-team">${logo(lg?.[i], t)}<span title="${esc(t)}">${esc(t)}</span>${n.score ? `<b class="num">${n.score[i]}</b>` : ""}</div>`).join("")}</div>
-    <span class="leg-s${n.live ? " live" : ""}">${[n.early, n.txt, n.val].filter(Boolean).join("<br>")}</span></div>`;
+    <div class="leg-g">${sides(l).map((t, i) => `<div class="ev-team">${logo(lg?.[i], t)}<span title="${esc(t)}">${esc(t)}</span>${n.score ? `<b class="num${n.live ? " live" : ""}">${n.score[i]}</b>` : ""}</div>`).join("")}</div>
+    <span class="leg-s${n.live ? " live" : ""}">${[n.early, minHtml(n.txt), n.val].filter(Boolean).join("<br>")}</span></div>`;
 }
 // pata en una línea (Historial, Mis apuestas, Guía…)
 function legLine(l, right = "", market = "") {
