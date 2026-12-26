@@ -353,7 +353,7 @@
 "when": "2026-12-27T06:30:00-05:00"
 },
 "mkt_close": 0.331,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 3.25,
 "clv": 0.1254
 },
@@ -382,7 +382,8 @@
 "mkt_close": 0.842,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 1.2,
-"clv": 0.0272
+"clv": 0.0272,
+"closed": true
 },
 "Fútbol|Club Brugge vs Charleroi|2026-12-26|1X2|1 Club Brugge": {
 "sport": "Fútbol",
@@ -435,7 +436,7 @@
 "when": "2026-12-27T09:00:00-05:00"
 },
 "mkt_close": 0.361,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 2.95,
 "clv": 0.1191
 },
@@ -462,7 +463,7 @@
 "when": "2026-12-28T13:45:00-05:00"
 },
 "mkt_close": 0.304,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 3.4,
 "clv": 0.0336
 },
@@ -491,7 +492,8 @@
 "mkt_close": 0.293,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 3.37,
-"clv": 0.0548
+"clv": 0.0548,
+"closed": true
 },
 "NBA|DEN @ GS|2026-12-26|Ganador|GS": {
 "sport": "NBA",
@@ -544,7 +546,7 @@
 "when": "2026-12-26T21:30Z"
 },
 "mkt_close": 0.227,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 4.45,
 "clv": -0.0693
 },
@@ -573,7 +575,8 @@
 "mkt_close": 0.331,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 3.25,
-"clv": 0.0757
+"clv": 0.0757,
+"closed": true
 },
 "Fútbol|Fulham vs Brighton|2026-12-26|Goles|Menos de 2.5": {
 "sport": "Fútbol",
@@ -603,7 +606,8 @@
 "mkt_close": 0.495,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 2.04,
-"clv": 0.0444
+"clv": 0.0444,
+"closed": true
 },
 "Fútbol|Adelaide United FC vs Central Coast Mariners FC|2026-12-27|1X2|2 Central Coast Mariners FC": {
 "sport": "Fútbol",
@@ -628,7 +632,7 @@
 "when": "2026-12-27T04:00:00-05:00"
 },
 "mkt_close": 0.236,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 4.25,
 "clv": 0.003
 },
@@ -658,7 +662,7 @@
 "when": "2026-12-26T12:30:00-05:00"
 },
 "mkt_close": 0.327,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 2.92,
 "clv": -0.0353
 },
@@ -688,7 +692,7 @@
 "when": "2026-12-26T12:30:00-05:00"
 },
 "mkt_close": 0.545,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 1.85,
 "clv": 0.0083
 },
@@ -715,7 +719,7 @@
 "when": "2026-12-27T09:00:00-05:00"
 },
 "mkt_close": 0.316,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 3.22,
 "clv": 0.0365
 },
@@ -744,7 +748,8 @@
 "mkt_close": 0.282,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 3.7,
-"clv": 0.0349
+"clv": 0.0349,
+"closed": true
 },
 "Fútbol|Everton vs Sunderland|2026-12-26|1X2|X": {
 "sport": "Fútbol",
@@ -771,7 +776,8 @@
 "mkt_close": 0.275,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 3.62,
-"clv": -0.01
+"clv": -0.01,
+"closed": true
 },
 "Fútbol|Avellino vs Juve Stabia|2026-12-26|1X2|1 Avellino": {
 "sport": "Fútbol",
@@ -796,7 +802,7 @@
 "when": "2026-12-26T11:15:00-05:00"
 },
 "mkt_close": 0.532,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 1.88,
 "clv": 0.0214
 },
@@ -823,7 +829,7 @@
 "when": "2026-12-27T09:00:00-05:00"
 },
 "mkt_close": 0.316,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 3.25,
 "clv": 0.027
 },
@@ -850,7 +856,7 @@
 "when": "2026-12-27T13:30:00-05:00"
 },
 "mkt_close": 0.334,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 3.15,
 "clv": 0.0521
 },
@@ -877,7 +883,7 @@
 "when": "2026-12-27T18:00Z"
 },
 "mkt_close": 0.411,
-"close_seen": "2026-12-26T14:59+00:00",
+"close_seen": "2026-12-26T15:57+00:00",
 "odds_close": 2.4,
 "clv": -0.0136
 },
@@ -965,7 +971,8 @@
 "mkt_close": 0.449,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 2.23,
-"clv": -0.0212
+"clv": -0.0212,
+"closed": true
 },
 "Fútbol|Preston vs Derby|2026-12-26|1X2|X": {
 "sport": "Fútbol",
@@ -992,7 +999,8 @@
 "mkt_close": 0.303,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 3.4,
-"clv": 0.0302
+"clv": 0.0302,
+"closed": true
 },
 "Fútbol|Fulham vs Brighton|2026-12-26|1X2|X": {
 "sport": "Fútbol",
@@ -1019,6 +1027,7 @@
 "mkt_close": 0.26,
 "close_seen": "2026-12-26T14:59+00:00",
 "odds_close": 3.95,
-"clv": 0.027
+"clv": 0.027,
+"closed": true
 }
 }
