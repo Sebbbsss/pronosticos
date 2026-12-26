@@ -4105,7 +4105,7 @@
 "odds": 1.45,
 "at": "2026-12-26T05:42+00:00"
 },
-"at": "2026-12-26T11:58+00:00",
+"at": "2026-12-26T12:58+00:00",
 "legs": [
 {
 "prob": 0.801,
@@ -4334,7 +4334,11 @@
 "away": "Verona",
 "when": "2026-12-27T13:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/2734.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/119.png"
+]
 }
 ],
 "odds": 3.15,
@@ -4371,7 +4375,11 @@
 "away": "NE",
 "when": "2026-12-27T18:00Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ne.png",
+"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyj.png"
+]
 }
 ],
 "odds": 2.4,
@@ -4409,7 +4417,11 @@
 "away": "Middlesbrough",
 "when": "2026-12-26T07:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/398.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/369.png"
+]
 }
 ],
 "odds": 2.17,
@@ -4447,7 +4459,11 @@
 "away": "Leeds",
 "when": "2026-12-26T07:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/357.png"
+]
 }
 ],
 "odds": 3.65,
@@ -4488,7 +4504,11 @@
 "away": "Bournemouth",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/349.png"
+]
 }
 ],
 "odds": 2.18,
@@ -4526,7 +4546,11 @@
 "away": "Derby",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/394.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/374.png"
+]
 }
 ],
 "odds": 3.4,
