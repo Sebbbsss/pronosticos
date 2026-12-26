@@ -4381,13 +4381,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/por.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/wsh.png"
-]
+],
+"score": [
+113,
+123
+],
+"result": "lost"
 }
 ],
 "odds": 1.46,
 "prob": 0.663,
 "min_odds": 1.55,
-"status": "pending",
+"status": "lost",
 "display": {
 "legs": [
 {
@@ -4423,7 +4428,9 @@
 },
 "odds": 1.46
 },
-"odds_assumed": false
+"odds_assumed": false,
+"profit": -1.0,
+"settled": "2026-12-26T20:49+00:00"
 },
 "a17d2bb30445": {
 "kind": "simple",
