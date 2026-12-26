@@ -2809,16 +2809,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/570.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/3616.png"
-]
+],
+"score": [
+2,
+2
+],
+"result": "lost"
 }
 ],
 "odds": 1.44,
 "prob": 0.719,
 "min_odds": 1.43,
-"status": "pending",
+"status": "lost",
 "ev": 0.035,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-26T14:59+00:00"
 },
 "e4843c15a5a4": {
 "kind": "simple",
@@ -2996,14 +3003,21 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/570.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/3616.png"
-]
+],
+"score": [
+2,
+2
+],
+"result": "lost"
 }
 ],
 "odds": 4.9,
 "prob": 0.22,
 "min_odds": 4.68,
-"status": "pending",
-"ev": 0.077
+"status": "lost",
+"ev": 0.077,
+"profit": -1.0,
+"settled": "2026-12-26T14:59+00:00"
 },
 "022abef02bea": {
 "kind": "simple",
@@ -4097,26 +4111,26 @@
 },
 "odds_assumed": true,
 "now": {
-"prob": 0.674,
-"fair": 1.48,
-"min_odds": 1.53,
+"prob": 0.668,
+"fair": 1.5,
+"min_odds": 1.54,
 "house": {
 "name": "1xBet",
 "odds": 1.45,
 "at": "2026-12-26T13:58+00:00"
 },
-"at": "2026-12-26T13:59+00:00",
+"at": "2026-12-26T14:59+00:00",
 "legs": [
 {
-"prob": 0.801,
-"fair": 1.25,
-"min_odds": 1.29,
+"prob": 0.807,
+"fair": 1.24,
+"min_odds": 1.28,
 "house": 1.24
 },
 {
-"prob": 0.842,
-"fair": 1.19,
-"min_odds": 1.22,
+"prob": 0.828,
+"fair": 1.21,
+"min_odds": 1.24,
 "house": 1.17
 }
 ]
@@ -4421,16 +4435,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/398.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/369.png"
-]
+],
+"score": [
+1,
+0
+],
+"result": "lost"
 }
 ],
 "odds": 2.17,
 "prob": 0.48,
 "min_odds": 2.15,
-"status": "pending",
+"status": "lost",
 "ev": 0.042,
 "warning": null,
-"consensus": true
+"consensus": true,
+"profit": -1.0,
+"settled": "2026-12-26T14:59+00:00"
 },
 "03ce68b8adcf": {
 "kind": "simple",
@@ -4463,16 +4484,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/357.png"
-]
+],
+"score": [
+2,
+0
+],
+"result": "lost"
 }
 ],
 "odds": 3.65,
 "prob": 0.284,
 "min_odds": 3.63,
-"status": "pending",
+"status": "lost",
 "ev": 0.036,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-26T14:59+00:00"
 },
 "fc7403e5fa89": {
 "kind": "simple",
@@ -4588,7 +4616,11 @@
 "away": "Brighton",
 "when": "2026-12-26T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+]
 }
 ],
 "odds": 3.95,

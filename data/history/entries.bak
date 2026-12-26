@@ -4097,27 +4097,27 @@
 },
 "odds_assumed": true,
 "now": {
-"prob": 0.663,
-"fair": 1.51,
-"min_odds": 1.55,
+"prob": 0.674,
+"fair": 1.48,
+"min_odds": 1.53,
 "house": {
 "name": "1xBet",
 "odds": 1.45,
-"at": "2026-12-26T05:42+00:00"
+"at": "2026-12-26T13:58+00:00"
 },
-"at": "2026-12-26T12:58+00:00",
+"at": "2026-12-26T13:59+00:00",
 "legs": [
 {
 "prob": 0.801,
 "fair": 1.25,
 "min_odds": 1.29,
-"house": 1.22
+"house": 1.24
 },
 {
-"prob": 0.828,
-"fair": 1.21,
-"min_odds": 1.24,
-"house": 1.19
+"prob": 0.842,
+"fair": 1.19,
+"min_odds": 1.22,
+"house": 1.17
 }
 ]
 }
@@ -4558,6 +4558,44 @@
 "min_odds": 3.4,
 "status": "pending",
 "ev": 0.03,
+"warning": null,
+"consensus": false
+},
+"aade896c38c1": {
+"kind": "simple",
+"created": "2026-12-26T13:59+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Fulham vs Brighton",
+"league": "Premier League",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.95,
+"book": "Coolbet",
+"prob": 0.262,
+"mkt_prob": 0.26,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Fulham",
+"away": "Brighton",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.95,
+"prob": 0.262,
+"min_odds": 3.93,
+"status": "pending",
+"ev": 0.037,
 "warning": null,
 "consensus": false
 }
