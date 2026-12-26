@@ -4009,16 +4009,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/4055.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/3975.png"
-]
+],
+"score": [
+6,
+0
+],
+"result": "won"
 }
 ],
 "odds": 1.92,
 "prob": 0.538,
 "min_odds": 1.91,
-"status": "pending",
+"status": "won",
 "ev": 0.033,
 "warning": null,
-"consensus": true
+"consensus": true,
+"profit": 0.92,
+"settled": "2026-12-26T18:58+00:00"
 },
 "9935cd819654": {
 "kind": "simple",
