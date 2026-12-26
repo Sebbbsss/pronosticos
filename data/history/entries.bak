@@ -3663,5 +3663,581 @@
 "min_odds": 6.35,
 "status": "pending",
 "ev": 0.112
+},
+"c513f8da6a98": {
+"kind": "simple",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Adelaide United FC vs Central Coast Mariners FC",
+"league": "A-League",
+"when": "2026-12-27T04:00:00-05:00",
+"market": "1X2",
+"pick": "2 Central Coast Mariners FC",
+"odds": 4.25,
+"book": "GTbets",
+"prob": 0.259,
+"mkt_prob": 0.236,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "aus.1",
+"home": "Adelaide United FC",
+"away": "Central Coast Mariners FC",
+"when": "2026-12-27T04:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 4.25,
+"prob": 0.259,
+"min_odds": 3.98,
+"status": "pending",
+"ev": 0.099,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"consensus": false
+},
+"387a3eebc8ca": {
+"kind": "simple",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Hull vs Liverpool",
+"league": "Premier League",
+"when": "2026-12-26T12:30:00-05:00",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"odds": 2.95,
+"book": "Betsson",
+"prob": 0.371,
+"mkt_prob": 0.324,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Hull",
+"away": "Liverpool",
+"when": "2026-12-26T12:30:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 2.95,
+"prob": 0.371,
+"min_odds": 2.78,
+"status": "pending",
+"ev": 0.094,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"consensus": false
+},
+"4581f5c0b8be": {
+"kind": "simple",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Arezzo vs Vicenza",
+"league": "Serie B",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.28,
+"book": "Marathon Bet",
+"prob": 0.319,
+"mkt_prob": 0.319,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I2",
+"home": "Arezzo",
+"away": "Vicenza",
+"when": "2026-12-27T09:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.28,
+"prob": 0.319,
+"min_odds": 3.23,
+"status": "pending",
+"ev": 0.046,
+"warning": null,
+"consensus": false
+},
+"e5e0413b7650": {
+"kind": "simple",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Tottenham vs Bournemouth",
+"league": "Premier League",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.67,
+"book": "1xBet",
+"prob": 0.283,
+"mkt_prob": 0.283,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Tottenham",
+"away": "Bournemouth",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.67,
+"prob": 0.283,
+"min_odds": 3.64,
+"status": "pending",
+"ev": 0.038,
+"warning": null,
+"consensus": false
+},
+"b1ac21c848f6": {
+"kind": "simple",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Everton vs Sunderland",
+"league": "Premier League",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.6,
+"book": "Unibet (SE)",
+"prob": 0.288,
+"mkt_prob": 0.289,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Everton",
+"away": "Sunderland",
+"when": "2026-12-26T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.6,
+"prob": 0.288,
+"min_odds": 3.58,
+"status": "pending",
+"ev": 0.037,
+"warning": null,
+"consensus": false
+},
+"b9737835599f": {
+"kind": "simple",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Avellino vs Juve Stabia",
+"league": "Serie B",
+"when": "2026-12-26T11:15:00-05:00",
+"market": "1X2",
+"pick": "1 Avellino",
+"odds": 1.92,
+"book": "Unibet (SE)",
+"prob": 0.538,
+"mkt_prob": 0.538,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I2",
+"home": "Avellino",
+"away": "Juve Stabia",
+"when": "2026-12-26T11:15:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 1.92,
+"prob": 0.538,
+"min_odds": 1.91,
+"status": "pending",
+"ev": 0.033,
+"warning": null,
+"consensus": true
+},
+"9935cd819654": {
+"kind": "simple",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Virtus Entella vs Benevento",
+"league": "Serie B",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.25,
+"book": "Unibet (SE)",
+"prob": 0.317,
+"mkt_prob": 0.317,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I2",
+"home": "Virtus Entella",
+"away": "Benevento",
+"when": "2026-12-27T09:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.25,
+"prob": 0.317,
+"min_odds": 3.25,
+"status": "pending",
+"ev": 0.03,
+"warning": null,
+"consensus": false
+},
+"0bfdac29c4e7": {
+"kind": "dia_todos",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Ipswich vs Brentford",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "X2 (Brentford o empate)",
+"prob": 0.807,
+"spec": {
+"t": "res",
+"k": "X2"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E0",
+"home": "Ipswich",
+"away": "Brentford"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/337.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Celtic vs Motherwell",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Gana Celtic",
+"prob": 0.828,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "SC0",
+"home": "Celtic",
+"away": "Motherwell"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/256.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/266.png"
+]
+}
+],
+"odds": 1.54,
+"prob": 0.668,
+"min_odds": 1.54,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Ipswich vs Brentford",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "X2 (Brentford o empate)",
+"prob": 0.807,
+"fair": 1.24,
+"min_odds": 1.28,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "X2"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E0",
+"home": "Ipswich",
+"away": "Brentford"
+},
+"house": 1.22
+},
+{
+"sport": "Fútbol",
+"event": "Celtic vs Motherwell",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Gana Celtic",
+"prob": 0.828,
+"fair": 1.21,
+"min_odds": 1.24,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "SC0",
+"home": "Celtic",
+"away": "Motherwell"
+},
+"house": 1.19
+}
+],
+"prob": 0.668,
+"fair": 1.5,
+"min_odds": 1.54,
+"house": {
+"name": "1xBet",
+"odds": 1.45,
+"at": "2026-12-26T05:42+00:00"
+}
+},
+"odds_assumed": true
+},
+"b87ae48e66f1": {
+"kind": "dia_varios",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Fulham vs Brighton",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Brighton",
+"prob": 0.821,
+"spec": {
+"t": "score",
+"k": "away_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E0",
+"home": "Fulham",
+"away": "Brighton"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Catanzaro vs Empoli",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Catanzaro",
+"prob": 0.84,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T09:00:00-05:00",
+"div": "I2",
+"home": "Catanzaro",
+"away": "Empoli"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/3257.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/2574.png"
+]
+}
+],
+"odds": 1.49,
+"prob": 0.69,
+"min_odds": 1.49,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Fulham vs Brighton",
+"when": "2026-12-26T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Brighton",
+"prob": 0.821,
+"fair": 1.22,
+"min_odds": 1.25,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "score",
+"k": "away_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-26T10:00:00-05:00",
+"div": "E0",
+"home": "Fulham",
+"away": "Brighton"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Catanzaro vs Empoli",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Catanzaro",
+"prob": 0.84,
+"fair": 1.19,
+"min_odds": 1.23,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T09:00:00-05:00",
+"div": "I2",
+"home": "Catanzaro",
+"away": "Empoli"
+}
+}
+],
+"prob": 0.69,
+"fair": 1.45,
+"min_odds": 1.49
+},
+"odds_assumed": true
+},
+"f43a250dcbcd": {
+"kind": "simple_1x",
+"created": "2026-12-26T05:42+00:00",
+"day": "2026-12-26",
+"legs": [
+{
+"sport": "NBA",
+"event": "POR @ WSH",
+"when": "2026-12-26T18:00Z",
+"market": "Ganador",
+"pick": "Gana POR",
+"prob": 0.663,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-26T18:00Z",
+"eid": "401910187"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/por.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/wsh.png"
+]
+}
+],
+"odds": 1.46,
+"prob": 0.663,
+"min_odds": 1.55,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "NBA",
+"event": "POR @ WSH",
+"when": "2026-12-26T18:00Z",
+"market": "Ganador",
+"pick": "Gana POR",
+"prob": 0.663,
+"fair": 1.51,
+"min_odds": 1.55,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-26T18:00Z",
+"eid": "401910187"
+},
+"house": 1.46
+}
+],
+"prob": 0.663,
+"fair": 1.51,
+"min_odds": 1.55,
+"house": {
+"name": "1xBet",
+"odds": 1.46,
+"at": "2026-12-26T05:42+00:00"
+},
+"odds": 1.46
+},
+"odds_assumed": false
 }
 }
