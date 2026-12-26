@@ -2636,7 +2636,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/559.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/5807.png"
-]
+],
+"score": [
+0,
+3
+],
+"result": "won"
 }
 ],
 "odds": 1.49,
