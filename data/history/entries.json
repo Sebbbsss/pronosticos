@@ -5148,7 +5148,7 @@
 "odds": 1.44,
 "at": "2026-12-27T12:04+00:00"
 },
-"at": "2026-12-27T12:04+00:00",
+"at": "2026-12-27T13:04+00:00",
 "legs": [
 {
 "prob": 0.818,
@@ -5387,7 +5387,11 @@
 "away": "ATL",
 "when": "2026-12-28T00:00Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/sa.png"
+]
 }
 ],
 "odds": 3.05,
@@ -5424,7 +5428,11 @@
 "away": "UTAH",
 "when": "2026-12-27T23:00Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/utah.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/sac.png"
+]
 }
 ],
 "odds": 2.25,
@@ -5462,7 +5470,11 @@
 "away": "Arsenal",
 "when": "2026-12-27T14:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
+]
 }
 ],
 "odds": 1.46,
@@ -5498,7 +5510,11 @@
 "away": "Verona",
 "when": "2026-12-27T13:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/2734.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/119.png"
+]
 },
 {
 "sport": "NBA",
@@ -5520,7 +5536,11 @@
 "away": "UTAH",
 "when": "2026-12-27T23:00Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/utah.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/sac.png"
+]
 }
 ],
 "odds": 7.09,
