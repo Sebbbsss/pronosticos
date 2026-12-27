@@ -465,7 +465,7 @@
 "when": "2026-12-28T13:45:00-05:00"
 },
 "mkt_close": 0.295,
-"close_seen": "2026-12-27T17:23+00:00",
+"close_seen": "2026-12-27T18:05+00:00",
 "odds_close": 3.35,
 "clv": 0.003
 },
@@ -865,7 +865,7 @@
 "when": "2026-12-27T13:30:00-05:00"
 },
 "mkt_close": 0.335,
-"close_seen": "2026-12-27T17:23+00:00",
+"close_seen": "2026-12-27T18:05+00:00",
 "odds_close": 3.15,
 "clv": 0.0553
 },
@@ -894,7 +894,8 @@
 "mkt_close": 0.432,
 "close_seen": "2026-12-27T17:23+00:00",
 "odds_close": 2.25,
-"clv": 0.0368
+"clv": 0.0368,
+"closed": true
 },
 "Fútbol|Sheffield United vs Middlesbrough|2026-12-26|1X2|2 Middlesbrough": {
 "sport": "Fútbol",
@@ -1064,7 +1065,8 @@
 "mkt_close": 0.278,
 "close_seen": "2026-12-27T17:23+00:00",
 "odds_close": 3.8,
-"clv": 0.0286
+"clv": 0.0286,
+"closed": true
 },
 "NBA|PHI @ LAC|2026-12-28|Ganador|LAC": {
 "sport": "NBA",
@@ -1088,10 +1090,10 @@
 "away": "PHI",
 "when": "2026-12-28T02:00Z"
 },
-"mkt_close": 0.251,
-"close_seen": "2026-12-27T17:23+00:00",
-"odds_close": 4.1,
-"clv": 0.004
+"mkt_close": 0.245,
+"close_seen": "2026-12-27T18:05+00:00",
+"odds_close": 4.25,
+"clv": -0.02
 },
 "NHL|DAL @ MTL|2026-12-28|Hándicap|DAL -1.5": {
 "sport": "NHL",
@@ -1117,7 +1119,7 @@
 "when": "2026-12-28T00:00Z"
 },
 "mkt_close": 0.314,
-"close_seen": "2026-12-27T17:23+00:00",
+"close_seen": "2026-12-27T18:05+00:00",
 "odds_close": 3.3,
 "clv": 0.0205
 },
@@ -1146,10 +1148,10 @@
 "away": "Arsenal",
 "when": "2026-12-27T14:00:00-05:00"
 },
-"mkt_close": 0.406,
-"close_seen": "2026-12-27T17:23+00:00",
-"odds_close": 2.46,
-"clv": -0.0012
+"mkt_close": 0.421,
+"close_seen": "2026-12-27T18:05+00:00",
+"odds_close": 2.33,
+"clv": 0.0357
 },
 "NBA|ATL @ SA|2026-12-28|Ganador|ATL": {
 "sport": "NBA",
@@ -1173,10 +1175,10 @@
 "away": "ATL",
 "when": "2026-12-28T00:00Z"
 },
-"mkt_close": 0.343,
-"close_seen": "2026-12-27T17:23+00:00",
-"odds_close": 3.05,
-"clv": 0.0461
+"mkt_close": 0.342,
+"close_seen": "2026-12-27T18:05+00:00",
+"odds_close": 2.9,
+"clv": 0.0431
 },
 "NBA|UTAH @ SAC|2026-12-27|Ganador|SAC": {
 "sport": "NBA",
@@ -1200,10 +1202,10 @@
 "away": "UTAH",
 "when": "2026-12-27T23:00Z"
 },
-"mkt_close": 0.463,
-"close_seen": "2026-12-27T17:23+00:00",
-"odds_close": 2.25,
-"clv": 0.0417
+"mkt_close": 0.448,
+"close_seen": "2026-12-27T18:05+00:00",
+"odds_close": 2.23,
+"clv": 0.008
 },
 "Fútbol|Crystal Palace vs Arsenal|2026-12-27|1X2|2 Arsenal": {
 "sport": "Fútbol",
@@ -1227,10 +1229,10 @@
 "away": "Arsenal",
 "when": "2026-12-27T14:00:00-05:00"
 },
-"mkt_close": 0.715,
-"close_seen": "2026-12-27T17:23+00:00",
-"odds_close": 1.46,
-"clv": 0.0439
+"mkt_close": 0.693,
+"close_seen": "2026-12-27T18:05+00:00",
+"odds_close": 1.48,
+"clv": 0.0118
 },
 "NFL|NE @ NYJ|2026-12-27|Hándicap|NE +2.5": {
 "sport": "NFL",
@@ -1258,6 +1260,7 @@
 "mkt_close": 0.483,
 "close_seen": "2026-12-27T17:23+00:00",
 "odds_close": 2.01,
-"clv": -0.0292
+"clv": -0.0292,
+"closed": true
 }
 }
