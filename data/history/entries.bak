@@ -2739,16 +2739,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/2573.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/2923.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "won"
 }
 ],
 "odds": 3.4,
 "prob": 0.306,
 "min_odds": 3.37,
-"status": "pending",
+"status": "won",
 "ev": 0.04,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": 2.4,
+"settled": "2026-12-27T14:04+00:00"
 },
 "517b6726c5bb": {
 "kind": "simple",
@@ -3004,7 +3011,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/2573.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/2923.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "won"
 },
 {
 "sport": "Fútbol",
@@ -5315,13 +5327,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/262.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/258.png"
-]
+],
+"score": [
+1,
+0
+],
+"result": "won"
 }
 ],
 "odds": 1.57,
 "prob": 0.639,
 "min_odds": 1.61,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -5359,7 +5376,9 @@
 },
 "odds": 1.57
 },
-"odds_assumed": false
+"odds_assumed": false,
+"profit": 0.57,
+"settled": "2026-12-27T14:04+00:00"
 },
 "84c30ec19830": {
 "kind": "simple",
