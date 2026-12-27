@@ -5612,5 +5612,46 @@
 "min_odds": 6.64,
 "status": "pending",
 "ev": 0.099
+},
+"168eec695dbf": {
+"kind": "simple",
+"created": "2026-12-27T20:06+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Fulham vs Arsenal",
+"league": "Premier League",
+"when": "2026-12-30T14:30:00-05:00",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"odds": 2.1,
+"book": "DraftKings",
+"prob": 0.493,
+"mkt_prob": 0.453,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Fulham",
+"away": "Arsenal",
+"when": "2026-12-30T14:30:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 2.1,
+"prob": 0.493,
+"min_odds": 2.09,
+"status": "pending",
+"ev": 0.035,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"consensus": false
 }
 }
