@@ -4774,5 +4774,535 @@
 "consensus": false,
 "profit": -1.0,
 "settled": "2026-12-26T17:57+00:00"
+},
+"19b1adf7e999": {
+"kind": "simple",
+"created": "2026-12-27T05:32+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "NFL",
+"event": "ARI @ NO",
+"when": "2026-12-27T18:00Z",
+"market": "Ganador",
+"pick": "ARI",
+"odds": 3.7,
+"book": "Tipico",
+"prob": 0.29,
+"mkt_prob": 0.279,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NFL",
+"eid": "401873148",
+"home": "NO",
+"away": "ARI",
+"when": "2026-12-27T18:00Z"
+},
+"tier": 1
+}
+],
+"odds": 3.7,
+"prob": 0.29,
+"min_odds": 3.55,
+"status": "pending",
+"ev": 0.071,
+"warning": null,
+"consensus": false
+},
+"898c082b158c": {
+"kind": "simple",
+"created": "2026-12-27T05:32+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "NBA",
+"event": "PHI @ LAC",
+"when": "2026-12-28T02:00Z",
+"market": "Ganador",
+"pick": "LAC",
+"odds": 4.0,
+"book": "William Hill",
+"prob": 0.266,
+"mkt_prob": 0.266,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910205",
+"home": "LAC",
+"away": "PHI",
+"when": "2026-12-28T02:00Z"
+},
+"tier": 1
+}
+],
+"odds": 4.0,
+"prob": 0.266,
+"min_odds": 3.87,
+"status": "pending",
+"ev": 0.064,
+"warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
+"consensus": false
+},
+"fe2df467abdf": {
+"kind": "simple",
+"created": "2026-12-27T05:32+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "NHL",
+"event": "DAL @ MTL",
+"when": "2026-12-28T00:00Z",
+"market": "Hándicap",
+"pick": "DAL -1.5",
+"odds": 3.25,
+"book": "GTbets",
+"prob": 0.327,
+"mkt_prob": 0.328,
+"spec": {
+"t": "spread",
+"side": "away",
+"line": -1.5
+},
+"ids": {
+"sport": "NHL",
+"eid": "401893008",
+"home": "MTL",
+"away": "DAL",
+"when": "2026-12-28T00:00Z"
+},
+"tier": 1
+}
+],
+"odds": 3.25,
+"prob": 0.327,
+"min_odds": 3.15,
+"status": "pending",
+"ev": 0.061,
+"warning": null,
+"consensus": false
+},
+"c314cf9ed6c2": {
+"kind": "simple",
+"created": "2026-12-27T05:32+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Crystal Palace vs Arsenal",
+"league": "Premier League",
+"when": "2026-12-27T14:00:00-05:00",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"odds": 2.46,
+"book": "1xBet",
+"prob": 0.421,
+"mkt_prob": 0.408,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Crystal Palace",
+"away": "Arsenal",
+"when": "2026-12-27T14:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 2.46,
+"prob": 0.421,
+"min_odds": 2.45,
+"status": "pending",
+"ev": 0.035,
+"warning": null,
+"consensus": false
+},
+"d915528bf3d4": {
+"kind": "sugerida",
+"created": "2026-12-27T05:32+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "NFL",
+"event": "ARI @ NO",
+"when": "2026-12-27T18:00Z",
+"market": "Ganador",
+"pick": "ARI",
+"odds": 3.7,
+"book": "Tipico",
+"prob": 0.29,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NFL",
+"eid": "401873148",
+"home": "NO",
+"away": "ARI",
+"when": "2026-12-27T18:00Z"
+},
+"tier": 1
+},
+{
+"sport": "Fútbol",
+"event": "Crystal Palace vs Arsenal",
+"when": "2026-12-27T14:00:00-05:00",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"odds": 2.46,
+"book": "1xBet",
+"prob": 0.421,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Crystal Palace",
+"away": "Arsenal",
+"when": "2026-12-27T14:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 9.1,
+"prob": 0.122,
+"min_odds": 8.44,
+"status": "pending",
+"ev": 0.111
+},
+"556f9bf48991": {
+"kind": "dia_todos",
+"created": "2026-12-27T05:32+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Coventry vs Chelsea",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "X2 (Chelsea o empate)",
+"prob": 0.807,
+"spec": {
+"t": "res",
+"k": "X2"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T09:00:00-05:00",
+"div": "E0",
+"home": "Coventry",
+"away": "Chelsea"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/363.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Crystal Palace vs Arsenal",
+"when": "2026-12-27T14:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "12 (no empate)",
+"prob": 0.811,
+"spec": {
+"t": "res",
+"k": "12"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T14:00:00-05:00",
+"div": "E0",
+"home": "Crystal Palace",
+"away": "Arsenal"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
+]
+}
+],
+"odds": 1.57,
+"prob": 0.654,
+"min_odds": 1.57,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Coventry vs Chelsea",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "X2 (Chelsea o empate)",
+"prob": 0.807,
+"fair": 1.24,
+"min_odds": 1.28,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "X2"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T09:00:00-05:00",
+"div": "E0",
+"home": "Coventry",
+"away": "Chelsea"
+},
+"house": 1.22
+},
+{
+"sport": "Fútbol",
+"event": "Crystal Palace vs Arsenal",
+"when": "2026-12-27T14:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "12 (no empate)",
+"prob": 0.811,
+"fair": 1.23,
+"min_odds": 1.27,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "12"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T14:00:00-05:00",
+"div": "E0",
+"home": "Crystal Palace",
+"away": "Arsenal"
+},
+"house": 1.21
+}
+],
+"prob": 0.654,
+"fair": 1.53,
+"min_odds": 1.57,
+"house": {
+"name": "1xBet",
+"odds": 1.48,
+"at": "2026-12-27T05:32+00:00"
+}
+},
+"odds_assumed": true
+},
+"bb427303b8fe": {
+"kind": "dia_varios",
+"created": "2026-12-27T05:32+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Catanzaro vs Empoli",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Catanzaro",
+"prob": 0.841,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T09:00:00-05:00",
+"div": "I2",
+"home": "Catanzaro",
+"away": "Empoli"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/3257.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/2574.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Plymouth vs Milton Keynes Dons",
+"when": "2026-12-29T14:45:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.82,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-29T14:45:00-05:00",
+"div": "E2",
+"home": "Plymouth",
+"away": "Milton Keynes Dons"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/307.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/390.png"
+]
+}
+],
+"odds": 1.49,
+"prob": 0.69,
+"min_odds": 1.49,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Catanzaro vs Empoli",
+"when": "2026-12-27T09:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Catanzaro",
+"prob": 0.841,
+"fair": 1.19,
+"min_odds": 1.22,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T09:00:00-05:00",
+"div": "I2",
+"home": "Catanzaro",
+"away": "Empoli"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Plymouth vs Milton Keynes Dons",
+"when": "2026-12-29T14:45:00-05:00",
+"market": "Goles / resultado",
+"pick": "Menos de 4.5 goles",
+"prob": 0.82,
+"fair": 1.22,
+"min_odds": 1.26,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 4.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-29T14:45:00-05:00",
+"div": "E2",
+"home": "Plymouth",
+"away": "Milton Keynes Dons"
+}
+}
+],
+"prob": 0.69,
+"fair": 1.45,
+"min_odds": 1.49
+},
+"odds_assumed": true,
+"repeat": true
+},
+"097895f0c63f": {
+"kind": "simple_1x",
+"created": "2026-12-27T05:32+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Hearts vs Hibernian",
+"when": "2026-12-27T07:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Gana Hearts",
+"prob": 0.639,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T07:00:00-05:00",
+"div": "SC0",
+"home": "Hearts",
+"away": "Hibernian"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/262.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/258.png"
+]
+}
+],
+"odds": 1.57,
+"prob": 0.639,
+"min_odds": 1.61,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Hearts vs Hibernian",
+"when": "2026-12-27T07:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Gana Hearts",
+"prob": 0.639,
+"fair": 1.56,
+"min_odds": 1.61,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2026-12-27T07:00:00-05:00",
+"div": "SC0",
+"home": "Hearts",
+"away": "Hibernian"
+},
+"house": 1.57
+}
+],
+"prob": 0.639,
+"fair": 1.56,
+"min_odds": 1.61,
+"house": {
+"name": "1xBet",
+"odds": 1.57,
+"at": "2026-12-27T05:32+00:00"
+},
+"odds": 1.57
+},
+"odds_assumed": false
 }
 }
