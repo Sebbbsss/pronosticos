@@ -4871,16 +4871,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ari.png",
 "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/no.png"
-]
+],
+"score": [
+16,
+41
+],
+"result": "lost"
 }
 ],
 "odds": 3.7,
 "prob": 0.29,
 "min_odds": 3.55,
-"status": "pending",
+"status": "lost",
 "ev": 0.071,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-27T22:07+00:00"
 },
 "898c082b158c": {
 "kind": "simple",
@@ -5046,7 +5053,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ari.png",
 "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/no.png"
-]
+],
+"score": [
+16,
+41
+],
+"result": "lost"
 },
 {
 "sport": "Fútbol",
@@ -5086,8 +5098,10 @@
 "odds": 9.1,
 "prob": 0.122,
 "min_odds": 8.44,
-"status": "pending",
-"ev": 0.111
+"status": "lost",
+"ev": 0.111,
+"profit": -1.0,
+"settled": "2026-12-27T22:07+00:00"
 },
 "556f9bf48991": {
 "kind": "dia_todos",
