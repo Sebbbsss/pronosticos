@@ -5140,25 +5140,25 @@
 },
 "odds_assumed": true,
 "now": {
-"prob": 0.654,
-"fair": 1.53,
-"min_odds": 1.57,
+"prob": 0.662,
+"fair": 1.51,
+"min_odds": 1.56,
 "house": {
 "name": "1xBet",
-"odds": 1.48,
-"at": "2026-12-27T05:32+00:00"
+"odds": 1.44,
+"at": "2026-12-27T12:04+00:00"
 },
-"at": "2026-12-27T11:04+00:00",
+"at": "2026-12-27T12:04+00:00",
 "legs": [
 {
-"prob": 0.807,
-"fair": 1.24,
-"min_odds": 1.28,
-"house": 1.22
+"prob": 0.818,
+"fair": 1.22,
+"min_odds": 1.26,
+"house": 1.19
 },
 {
-"prob": 0.811,
-"fair": 1.23,
+"prob": 0.809,
+"fair": 1.24,
 "min_odds": 1.27,
 "house": 1.21
 }
@@ -5360,5 +5360,173 @@
 "odds": 1.57
 },
 "odds_assumed": false
+},
+"84c30ec19830": {
+"kind": "simple",
+"created": "2026-12-27T12:04+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "NBA",
+"event": "ATL @ SA",
+"when": "2026-12-28T00:00Z",
+"market": "Ganador",
+"pick": "ATL",
+"odds": 3.05,
+"book": "Unibet (SE)",
+"prob": 0.343,
+"mkt_prob": 0.343,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910202",
+"home": "SA",
+"away": "ATL",
+"when": "2026-12-28T00:00Z"
+},
+"tier": 1
+}
+],
+"odds": 3.05,
+"prob": 0.343,
+"min_odds": 3.0,
+"status": "pending",
+"ev": 0.046,
+"warning": null,
+"consensus": false
+},
+"4fd279a4e605": {
+"kind": "simple",
+"created": "2026-12-27T12:04+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "NBA",
+"event": "UTAH @ SAC",
+"when": "2026-12-27T23:00Z",
+"market": "Ganador",
+"pick": "SAC",
+"odds": 2.25,
+"book": "Everygame",
+"prob": 0.463,
+"mkt_prob": 0.463,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910200",
+"home": "SAC",
+"away": "UTAH",
+"when": "2026-12-27T23:00Z"
+},
+"tier": 1
+}
+],
+"odds": 2.25,
+"prob": 0.463,
+"min_odds": 2.22,
+"status": "pending",
+"ev": 0.042,
+"warning": null,
+"consensus": true
+},
+"47861aa53687": {
+"kind": "simple",
+"created": "2026-12-27T12:04+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Crystal Palace vs Arsenal",
+"league": "Premier League",
+"when": "2026-12-27T14:00:00-05:00",
+"market": "1X2",
+"pick": "2 Arsenal",
+"odds": 1.46,
+"book": "GTbets",
+"prob": 0.706,
+"mkt_prob": 0.715,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Crystal Palace",
+"away": "Arsenal",
+"when": "2026-12-27T14:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 1.46,
+"prob": 0.706,
+"min_odds": 1.46,
+"status": "pending",
+"ev": 0.031,
+"warning": null,
+"consensus": true
+},
+"f56e9218922f": {
+"kind": "sugerida",
+"created": "2026-12-27T12:04+00:00",
+"day": "2026-12-27",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Sampdoria vs Verona",
+"when": "2026-12-27T13:30:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.15,
+"book": "Unibet (SE)",
+"prob": 0.335,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I2",
+"home": "Sampdoria",
+"away": "Verona",
+"when": "2026-12-27T13:30:00-05:00"
+},
+"tier": 1
+},
+{
+"sport": "NBA",
+"event": "UTAH @ SAC",
+"when": "2026-12-27T23:00Z",
+"market": "Ganador",
+"pick": "SAC",
+"odds": 2.25,
+"book": "Everygame",
+"prob": 0.463,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910200",
+"home": "SAC",
+"away": "UTAH",
+"when": "2026-12-27T23:00Z"
+},
+"tier": 1
+}
+],
+"odds": 7.09,
+"prob": 0.155,
+"min_odds": 6.64,
+"status": "pending",
+"ev": 0.099
 }
 }
