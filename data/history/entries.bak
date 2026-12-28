@@ -6080,5 +6080,43 @@
 "odds": 1.5
 },
 "odds_assumed": false
+},
+"83962ac012e3": {
+"kind": "simple",
+"created": "2026-12-28T12:09+00:00",
+"day": "2026-12-28",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Burnley vs Lincoln",
+"league": "Championship",
+"when": "2026-12-29T14:45:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.55,
+"book": "LeoVegas (SE)",
+"prob": 0.294,
+"mkt_prob": 0.294,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E1",
+"home": "Burnley",
+"away": "Lincoln",
+"when": "2026-12-29T14:45:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.55,
+"prob": 0.294,
+"min_odds": 3.5,
+"status": "pending",
+"ev": 0.044,
+"warning": null,
+"consensus": false
 }
 }

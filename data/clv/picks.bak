@@ -465,7 +465,7 @@
 "when": "2026-12-28T13:45:00-05:00"
 },
 "mkt_close": 0.296,
-"close_seen": "2026-12-28T11:09+00:00",
+"close_seen": "2026-12-28T12:09+00:00",
 "odds_close": 3.35,
 "clv": 0.0064
 },
@@ -1296,8 +1296,35 @@
 "when": "2026-12-30T14:30:00-05:00"
 },
 "mkt_close": 0.453,
-"close_seen": "2026-12-28T11:09+00:00",
+"close_seen": "2026-12-28T12:09+00:00",
 "odds_close": 2.1,
 "clv": -0.0487
+},
+"Fútbol|Burnley vs Lincoln|2026-12-29|1X2|X": {
+"sport": "Fútbol",
+"event": "Burnley vs Lincoln",
+"market": "1X2",
+"pick": "X",
+"when": "2026-12-29T14:45:00-05:00",
+"seen": "2026-12-28T12:09+00:00",
+"odds": 3.55,
+"book": "LeoVegas (SE)",
+"prob": 0.294,
+"mkt_open": 0.294,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E1",
+"home": "Burnley",
+"away": "Lincoln",
+"when": "2026-12-29T14:45:00-05:00"
+},
+"mkt_close": 0.294,
+"close_seen": "2026-12-28T12:09+00:00",
+"odds_close": 3.55,
+"clv": 0.0437
 }
 }
