@@ -6108,7 +6108,11 @@
 "away": "Lincoln",
 "when": "2026-12-29T14:45:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/379.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/314.png"
+]
 }
 ],
 "odds": 3.55,
