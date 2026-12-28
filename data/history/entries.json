@@ -5543,16 +5543,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/utah.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/sac.png"
-]
+],
+"score": [
+122,
+117
+],
+"result": "lost"
 }
 ],
 "odds": 2.25,
 "prob": 0.463,
 "min_odds": 2.22,
-"status": "pending",
+"status": "lost",
 "ev": 0.042,
 "warning": null,
-"consensus": true
+"consensus": true,
+"profit": -1.0,
+"settled": "2026-12-28T02:02+00:00"
 },
 "47861aa53687": {
 "kind": "simple",
@@ -5663,7 +5670,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/utah.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/sac.png"
-]
+],
+"score": [
+122,
+117
+],
+"result": "lost"
 }
 ],
 "odds": 7.09,
