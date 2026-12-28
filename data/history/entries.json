@@ -5783,7 +5783,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/5327.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/19340.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "won"
 },
 {
 "sport": "Fútbol",
