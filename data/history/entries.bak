@@ -4961,16 +4961,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/dal.png",
 "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/mtl.png"
-]
+],
+"score": [
+2,
+3
+],
+"result": "lost"
 }
 ],
 "odds": 3.25,
 "prob": 0.327,
 "min_odds": 3.15,
-"status": "pending",
+"status": "lost",
 "ev": 0.061,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-28T03:05+00:00"
 },
 "c314cf9ed6c2": {
 "kind": "simple",
@@ -5502,16 +5509,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/sa.png"
-]
+],
+"score": [
+96,
+132
+],
+"result": "lost"
 }
 ],
 "odds": 3.05,
 "prob": 0.343,
 "min_odds": 3.0,
-"status": "pending",
+"status": "lost",
 "ev": 0.046,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-28T03:05+00:00"
 },
 "4fd279a4e605": {
 "kind": "simple",
