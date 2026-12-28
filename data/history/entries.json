@@ -2931,16 +2931,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/3699.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/15784.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "won"
 }
 ],
 "odds": 3.4,
 "prob": 0.304,
 "min_odds": 3.39,
-"status": "pending",
+"status": "won",
 "ev": 0.034,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": 2.4,
+"settled": "2026-12-28T21:09+00:00"
 },
 "db7d38339998": {
 "kind": "simple",
