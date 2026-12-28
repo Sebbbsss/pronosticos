@@ -5813,13 +5813,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/552.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/2994.png"
-]
+],
+"score": [
+0,
+2
+],
+"result": "won"
 }
 ],
 "odds": 1.5,
 "prob": 0.689,
 "min_odds": 1.5,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -5882,7 +5887,9 @@
 "odds": null
 }
 },
-"odds_assumed": true
+"odds_assumed": true,
+"profit": 0.5,
+"settled": "2026-12-28T20:09+00:00"
 },
 "d67773833383": {
 "kind": "dia_varios",
