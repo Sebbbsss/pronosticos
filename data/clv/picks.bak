@@ -465,7 +465,7 @@
 "when": "2026-12-28T13:45:00-05:00"
 },
 "mkt_close": 0.295,
-"close_seen": "2026-12-27T23:05+00:00",
+"close_seen": "2026-12-28T00:05+00:00",
 "odds_close": 3.35,
 "clv": 0.003
 },
@@ -1092,7 +1092,7 @@
 "when": "2026-12-28T02:00Z"
 },
 "mkt_close": 0.245,
-"close_seen": "2026-12-27T23:05+00:00",
+"close_seen": "2026-12-28T00:05+00:00",
 "odds_close": 4.25,
 "clv": -0.02
 },
@@ -1122,7 +1122,8 @@
 "mkt_close": 0.314,
 "close_seen": "2026-12-27T23:05+00:00",
 "odds_close": 3.3,
-"clv": 0.0205
+"clv": 0.0205,
+"closed": true
 },
 "Fútbol|Crystal Palace vs Arsenal|2026-12-27|Goles|Menos de 2.5": {
 "sport": "Fútbol",
@@ -1180,7 +1181,8 @@
 "mkt_close": 0.342,
 "close_seen": "2026-12-27T23:05+00:00",
 "odds_close": 2.9,
-"clv": 0.0431
+"clv": 0.0431,
+"closed": true
 },
 "NBA|UTAH @ SAC|2026-12-27|Ganador|SAC": {
 "sport": "NBA",
@@ -1293,7 +1295,7 @@
 "when": "2026-12-30T14:30:00-05:00"
 },
 "mkt_close": 0.453,
-"close_seen": "2026-12-27T23:05+00:00",
+"close_seen": "2026-12-28T00:05+00:00",
 "odds_close": 2.1,
 "clv": -0.0487
 }
