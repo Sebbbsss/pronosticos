@@ -5344,7 +5344,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/307.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/390.png"
-]
+],
+"score": [
+1,
+2
+],
+"result": "won"
 }
 ],
 "odds": 1.49,
@@ -5929,7 +5934,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/309.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/375.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "won"
 },
 {
 "sport": "Fútbol",
@@ -6133,16 +6143,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/379.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/314.png"
-]
+],
+"score": [
+1,
+0
+],
+"result": "lost"
 }
 ],
 "odds": 3.55,
 "prob": 0.294,
 "min_odds": 3.5,
-"status": "pending",
+"status": "lost",
 "ev": 0.044,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-29T22:17+00:00"
 },
 "b8205e41dfbe": {
 "kind": "simple",
@@ -6175,16 +6192,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/391.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/385.png"
-]
+],
+"score": [
+4,
+2
+],
+"result": "won"
 }
 ],
 "odds": 2.05,
 "prob": 0.505,
 "min_odds": 2.04,
-"status": "pending",
+"status": "won",
 "ev": 0.035,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": 1.05,
+"settled": "2026-12-29T22:17+00:00"
 },
 "6da5e5647703": {
 "kind": "simple",
@@ -6220,16 +6244,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "won"
 }
 ],
 "odds": 2.12,
 "prob": 0.487,
 "min_odds": 2.11,
-"status": "pending",
+"status": "won",
 "ev": 0.033,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": 1.12,
+"settled": "2026-12-29T22:17+00:00"
 },
 "f8aa182a8c49": {
 "kind": "simple",
@@ -6262,16 +6293,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "lost"
 }
 ],
 "odds": 2.38,
 "prob": 0.433,
 "min_odds": 2.38,
-"status": "pending",
+"status": "lost",
 "ev": 0.031,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-29T22:17+00:00"
 },
 "aedaee9f17ae": {
 "kind": "sugerida",
@@ -6302,7 +6340,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/391.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/385.png"
-]
+],
+"score": [
+4,
+2
+],
+"result": "won"
 },
 {
 "sport": "Fútbol",
@@ -6331,14 +6374,21 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "won"
 }
 ],
 "odds": 4.35,
 "prob": 0.246,
 "min_odds": 4.19,
-"status": "pending",
-"ev": 0.069
+"status": "won",
+"ev": 0.069,
+"profit": 3.35,
+"settled": "2026-12-29T22:17+00:00"
 },
 "03e5c6fee457": {
 "kind": "dia_todos",
@@ -6368,7 +6418,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/382.png"
-]
+],
+"score": [
+0,
+0
+],
+"result": "won"
 },
 {
 "sport": "NBA",
@@ -6511,7 +6566,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/381.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/372.png"
-]
+],
+"score": [
+1,
+0
+],
+"result": "won"
 },
 {
 "sport": "Fútbol",
@@ -6626,13 +6686,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/383.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/394.png"
-]
+],
+"score": [
+0,
+6
+],
+"result": "lost"
 }
 ],
 "odds": 1.42,
 "prob": 0.688,
 "min_odds": 1.5,
-"status": "pending",
+"status": "lost",
 "display": {
 "legs": [
 {
@@ -6670,7 +6735,9 @@
 },
 "odds": 1.42
 },
-"odds_assumed": false
+"odds_assumed": false,
+"profit": -1.0,
+"settled": "2026-12-29T22:17+00:00"
 },
 "4fe36d64ba3a": {
 "kind": "sugerida",
@@ -6729,13 +6796,20 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
-]
+],
+"score": [
+1,
+1
+],
+"result": "lost"
 }
 ],
 "odds": 5.0,
 "prob": 0.213,
 "min_odds": 4.83,
-"status": "pending",
-"ev": 0.065
+"status": "lost",
+"ev": 0.065,
+"profit": -1.0,
+"settled": "2026-12-29T22:17+00:00"
 }
 }
