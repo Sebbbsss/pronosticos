@@ -1297,7 +1297,7 @@
 "when": "2026-12-30T14:30:00-05:00"
 },
 "mkt_close": 0.463,
-"close_seen": "2026-12-29T04:12+00:00",
+"close_seen": "2026-12-29T06:59+00:00",
 "odds_close": 2.05,
 "clv": -0.0277
 },
@@ -1323,9 +1323,93 @@
 "away": "Lincoln",
 "when": "2026-12-29T14:45:00-05:00"
 },
-"mkt_close": 0.294,
-"close_seen": "2026-12-29T04:12+00:00",
-"odds_close": 3.55,
-"clv": 0.0437
+"mkt_close": 0.293,
+"close_seen": "2026-12-29T06:59+00:00",
+"odds_close": 3.51,
+"clv": 0.0401
+},
+"Fútbol|Millwall vs Portsmouth|2026-12-29|1X2|1 Millwall": {
+"sport": "Fútbol",
+"event": "Millwall vs Portsmouth",
+"market": "1X2",
+"pick": "1 Millwall",
+"when": "2026-12-29T14:45:00-05:00",
+"seen": "2026-12-29T06:59+00:00",
+"odds": 2.05,
+"book": "Codere (IT)",
+"prob": 0.505,
+"mkt_open": 0.505,
+"spec": {
+"t": "res",
+"k": "1"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E1",
+"home": "Millwall",
+"away": "Portsmouth",
+"when": "2026-12-29T14:45:00-05:00"
+},
+"mkt_close": 0.505,
+"close_seen": "2026-12-29T06:59+00:00",
+"odds_close": 2.05,
+"clv": 0.0353
+},
+"Fútbol|Tottenham vs Brighton|2026-12-29|Goles|Menos de 2.5": {
+"sport": "Fútbol",
+"event": "Tottenham vs Brighton",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"when": "2026-12-29T14:30:00-05:00",
+"seen": "2026-12-29T06:59+00:00",
+"odds": 2.12,
+"book": "Pinnacle",
+"prob": 0.487,
+"mkt_open": 0.458,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Tottenham",
+"away": "Brighton",
+"when": "2026-12-29T14:30:00-05:00"
+},
+"mkt_close": 0.458,
+"close_seen": "2026-12-29T06:59+00:00",
+"odds_close": 2.12,
+"clv": -0.029
+},
+"Fútbol|Tottenham vs Brighton|2026-12-29|1X2|2 Brighton": {
+"sport": "Fútbol",
+"event": "Tottenham vs Brighton",
+"market": "1X2",
+"pick": "2 Brighton",
+"when": "2026-12-29T14:30:00-05:00",
+"seen": "2026-12-29T06:59+00:00",
+"odds": 2.38,
+"book": "Unibet (SE)",
+"prob": 0.433,
+"mkt_open": 0.433,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Tottenham",
+"away": "Brighton",
+"when": "2026-12-29T14:30:00-05:00"
+},
+"mkt_close": 0.433,
+"close_seen": "2026-12-29T06:59+00:00",
+"odds_close": 2.38,
+"clv": 0.0305
 }
 }

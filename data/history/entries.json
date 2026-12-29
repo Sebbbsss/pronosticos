@@ -6171,7 +6171,11 @@
 "away": "Portsmouth",
 "when": "2026-12-29T14:45:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/391.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/385.png"
+]
 }
 ],
 "odds": 2.05,
@@ -6212,7 +6216,11 @@
 "away": "Brighton",
 "when": "2026-12-29T14:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+]
 }
 ],
 "odds": 2.12,
@@ -6250,7 +6258,11 @@
 "away": "Brighton",
 "when": "2026-12-29T14:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+]
 }
 ],
 "odds": 2.38,
@@ -6286,7 +6298,11 @@
 "away": "Portsmouth",
 "when": "2026-12-29T14:45:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/391.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/385.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -6311,7 +6327,11 @@
 "away": "Brighton",
 "when": "2026-12-29T14:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+]
 }
 ],
 "odds": 4.35,
@@ -6436,7 +6456,32 @@
 "at": "2026-12-29T06:59+00:00"
 }
 },
-"odds_assumed": true
+"odds_assumed": true,
+"now": {
+"prob": 0.685,
+"fair": 1.46,
+"min_odds": 1.5,
+"house": {
+"name": "1xBet",
+"odds": 1.38,
+"at": "2026-12-29T06:59+00:00"
+},
+"at": "2026-12-29T11:15+00:00",
+"legs": [
+{
+"prob": 0.823,
+"fair": 1.22,
+"min_odds": 1.25,
+"house": 1.19
+},
+{
+"prob": 0.832,
+"fair": 1.2,
+"min_odds": 1.24,
+"house": 1.16
+}
+]
+}
 },
 "1ac2973df4eb": {
 "kind": "dia_varios",
@@ -6626,5 +6671,63 @@
 "odds": 1.42
 },
 "odds_assumed": false
+},
+"4fe36d64ba3a": {
+"kind": "sugerida",
+"created": "2026-12-29T11:15+00:00",
+"day": "2026-12-29",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Fulham vs Arsenal",
+"when": "2026-12-30T14:30:00-05:00",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"odds": 2.1,
+"prob": 0.492,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Fulham",
+"away": "Arsenal",
+"when": "2026-12-30T14:30:00-05:00"
+},
+"tier": 1
+},
+{
+"sport": "Fútbol",
+"event": "Tottenham vs Brighton",
+"when": "2026-12-29T14:30:00-05:00",
+"market": "1X2",
+"pick": "2 Brighton",
+"odds": 2.38,
+"book": "Unibet (SE)",
+"prob": 0.433,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Tottenham",
+"away": "Brighton",
+"when": "2026-12-29T14:30:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 5.0,
+"prob": 0.213,
+"min_odds": 4.83,
+"status": "pending",
+"ev": 0.065
 }
 }
