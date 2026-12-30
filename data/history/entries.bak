@@ -7185,7 +7185,7 @@
 "odds": 1.41,
 "at": "2026-12-30T12:21+00:00"
 },
-"at": "2026-12-30T12:21+00:00",
+"at": "2026-12-30T13:22+00:00",
 "legs": [
 {
 "prob": 0.792,
@@ -7417,7 +7417,11 @@
 "away": "Chelsea",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/363.png"
+]
 }
 ],
 "odds": 1.89,
@@ -7455,7 +7459,11 @@
 "away": "Liverpool",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/364.png"
+]
 }
 ],
 "odds": 4.06,
@@ -7493,7 +7501,11 @@
 "away": "Bournemouth",
 "when": "2026-12-30T14:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/349.png"
+]
 }
 ],
 "odds": 3.9,
