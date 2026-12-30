@@ -1296,10 +1296,10 @@
 "away": "Arsenal",
 "when": "2026-12-30T14:30:00-05:00"
 },
-"mkt_close": 0.457,
-"close_seen": "2026-12-30T04:17+00:00",
-"odds_close": 2.1,
-"clv": -0.0403
+"mkt_close": 0.503,
+"close_seen": "2026-12-30T06:04+00:00",
+"odds_close": 2.02,
+"clv": 0.0563
 },
 "Fútbol|Burnley vs Lincoln|2026-12-29|1X2|X": {
 "sport": "Fútbol",
@@ -1415,5 +1415,116 @@
 "odds_close": 2.38,
 "clv": 0.0305,
 "closed": true
+},
+"NBA|WSH @ TOR|2026-12-31|Ganador|WSH": {
+"sport": "NBA",
+"event": "WSH @ TOR",
+"market": "Ganador",
+"pick": "WSH",
+"when": "2026-12-31T00:30Z",
+"seen": "2026-12-30T06:04+00:00",
+"odds": 3.75,
+"book": "Unibet (SE)",
+"prob": 0.28,
+"mkt_open": 0.28,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910221",
+"home": "TOR",
+"away": "WSH",
+"when": "2026-12-31T00:30Z"
+},
+"mkt_close": 0.28,
+"close_seen": "2026-12-30T06:04+00:00",
+"odds_close": 3.75,
+"clv": 0.05
+},
+"NBA|PHI @ PHX|2026-12-31|Ganador|PHI": {
+"sport": "NBA",
+"event": "PHI @ PHX",
+"market": "Ganador",
+"pick": "PHI",
+"when": "2026-12-31T02:00Z",
+"seen": "2026-12-30T06:04+00:00",
+"odds": 2.48,
+"book": "1xBet",
+"prob": 0.421,
+"mkt_open": 0.421,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910223",
+"home": "PHX",
+"away": "PHI",
+"when": "2026-12-31T02:00Z"
+},
+"mkt_close": 0.421,
+"close_seen": "2026-12-30T06:04+00:00",
+"odds_close": 2.48,
+"clv": 0.0441
+},
+"Fútbol|Aston Villa vs Liverpool|2026-12-30|Goles|Menos de 3.5": {
+"sport": "Fútbol",
+"event": "Aston Villa vs Liverpool",
+"market": "Goles",
+"pick": "Menos de 3.5",
+"when": "2026-12-30T15:15:00-05:00",
+"seen": "2026-12-30T06:04+00:00",
+"odds": 1.83,
+"book": "1xBet",
+"prob": 0.57,
+"mkt_open": 0.541,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 3.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Aston Villa",
+"away": "Liverpool",
+"when": "2026-12-30T15:15:00-05:00"
+},
+"mkt_close": 0.541,
+"close_seen": "2026-12-30T06:04+00:00",
+"odds_close": 1.83,
+"clv": -0.01
+},
+"Fútbol|Newcastle vs Nott'm Forest|2026-12-30|1X2|X": {
+"sport": "Fútbol",
+"event": "Newcastle vs Nott'm Forest",
+"market": "1X2",
+"pick": "X",
+"when": "2026-12-30T14:30:00-05:00",
+"seen": "2026-12-30T06:04+00:00",
+"odds": 3.69,
+"book": "1xBet",
+"prob": 0.28,
+"mkt_open": 0.281,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Newcastle",
+"away": "Nott'm Forest",
+"when": "2026-12-30T14:30:00-05:00"
+},
+"mkt_close": 0.281,
+"close_seen": "2026-12-30T06:04+00:00",
+"odds_close": 3.69,
+"clv": 0.0369
 }
 }
