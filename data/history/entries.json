@@ -6845,7 +6845,11 @@
 "away": "WSH",
 "when": "2026-12-31T00:30Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/wsh.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/tor.png"
+]
 }
 ],
 "odds": 3.75,
@@ -6882,7 +6886,11 @@
 "away": "PHI",
 "when": "2026-12-31T02:00Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/phx.png"
+]
 }
 ],
 "odds": 2.48,
@@ -6923,7 +6931,11 @@
 "away": "Liverpool",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/364.png"
+]
 }
 ],
 "odds": 1.83,
@@ -6961,7 +6973,11 @@
 "away": "Nott'm Forest",
 "when": "2026-12-30T14:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/393.png"
+]
 }
 ],
 "odds": 3.69,
@@ -6997,7 +7013,11 @@
 "away": "PHI",
 "when": "2026-12-31T02:00Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/phx.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -7022,7 +7042,11 @@
 "away": "Liverpool",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/364.png"
+]
 }
 ],
 "odds": 4.54,
@@ -7151,7 +7175,32 @@
 "at": "2026-12-30T06:04+00:00"
 }
 },
-"odds_assumed": true
+"odds_assumed": true,
+"now": {
+"prob": 0.685,
+"fair": 1.46,
+"min_odds": 1.5,
+"house": {
+"name": "1xBet",
+"odds": 1.41,
+"at": "2026-12-30T06:04+00:00"
+},
+"at": "2026-12-30T11:21+00:00",
+"legs": [
+{
+"prob": 0.793,
+"fair": 1.26,
+"min_odds": 1.3,
+"house": 1.24
+},
+{
+"prob": 0.864,
+"fair": 1.16,
+"min_odds": 1.19,
+"house": 1.14
+}
+]
+}
 },
 "88a587b8e3c0": {
 "kind": "dia_varios",
