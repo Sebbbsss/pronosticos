@@ -1296,10 +1296,10 @@
 "away": "Arsenal",
 "when": "2026-12-30T14:30:00-05:00"
 },
-"mkt_close": 0.503,
-"close_seen": "2026-12-30T17:21+00:00",
-"odds_close": 2.0,
-"clv": 0.0563
+"mkt_close": 0.524,
+"close_seen": "2026-12-30T18:20+00:00",
+"odds_close": 1.92,
+"clv": 0.1004
 },
 "Fútbol|Burnley vs Lincoln|2026-12-29|1X2|X": {
 "sport": "Fútbol",
@@ -1439,7 +1439,7 @@
 "when": "2026-12-31T00:30Z"
 },
 "mkt_close": 0.28,
-"close_seen": "2026-12-30T17:21+00:00",
+"close_seen": "2026-12-30T18:20+00:00",
 "odds_close": 3.75,
 "clv": 0.05
 },
@@ -1466,7 +1466,7 @@
 "when": "2026-12-31T02:00Z"
 },
 "mkt_close": 0.421,
-"close_seen": "2026-12-30T17:21+00:00",
+"close_seen": "2026-12-30T18:20+00:00",
 "odds_close": 2.48,
 "clv": 0.0441
 },
@@ -1495,10 +1495,10 @@
 "away": "Liverpool",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"mkt_close": 0.52,
-"close_seen": "2026-12-30T17:21+00:00",
+"mkt_close": 0.526,
+"close_seen": "2026-12-30T18:20+00:00",
 "odds_close": 1.9,
-"clv": -0.0484
+"clv": -0.0374
 },
 "Fútbol|Newcastle vs Nott'm Forest|2026-12-30|1X2|X": {
 "sport": "Fútbol",
@@ -1522,10 +1522,10 @@
 "away": "Nott'm Forest",
 "when": "2026-12-30T14:30:00-05:00"
 },
-"mkt_close": 0.272,
-"close_seen": "2026-12-30T17:21+00:00",
-"odds_close": 3.75,
-"clv": 0.0037
+"mkt_close": 0.266,
+"close_seen": "2026-12-30T18:20+00:00",
+"odds_close": 3.78,
+"clv": -0.0185
 },
 "Fútbol|Ipswich vs Chelsea|2026-12-30|Goles|Más de 2.5": {
 "sport": "Fútbol",
@@ -1552,10 +1552,10 @@
 "away": "Chelsea",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"mkt_close": 0.515,
-"close_seen": "2026-12-30T17:21+00:00",
-"odds_close": 1.89,
-"clv": -0.0267
+"mkt_close": 0.534,
+"close_seen": "2026-12-30T18:20+00:00",
+"odds_close": 1.88,
+"clv": 0.0093
 },
 "Fútbol|Aston Villa vs Liverpool|2026-12-30|1X2|X": {
 "sport": "Fútbol",
@@ -1579,10 +1579,10 @@
 "away": "Liverpool",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"mkt_close": 0.255,
-"close_seen": "2026-12-30T17:21+00:00",
+"mkt_close": 0.261,
+"close_seen": "2026-12-30T18:20+00:00",
 "odds_close": 4.06,
-"clv": 0.0353
+"clv": 0.0597
 },
 "Fútbol|Crystal Palace vs Bournemouth|2026-12-30|1X2|X": {
 "sport": "Fútbol",
@@ -1606,9 +1606,9 @@
 "away": "Bournemouth",
 "when": "2026-12-30T14:30:00-05:00"
 },
-"mkt_close": 0.267,
-"close_seen": "2026-12-30T17:21+00:00",
-"odds_close": 3.9,
-"clv": 0.0413
+"mkt_close": 0.279,
+"close_seen": "2026-12-30T18:20+00:00",
+"odds_close": 3.65,
+"clv": 0.0881
 }
 }
