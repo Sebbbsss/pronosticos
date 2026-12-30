@@ -1297,8 +1297,8 @@
 "when": "2026-12-30T14:30:00-05:00"
 },
 "mkt_close": 0.503,
-"close_seen": "2026-12-30T11:21+00:00",
-"odds_close": 2.02,
+"close_seen": "2026-12-30T12:21+00:00",
+"odds_close": 2.0,
 "clv": 0.0563
 },
 "Fútbol|Burnley vs Lincoln|2026-12-29|1X2|X": {
@@ -1439,7 +1439,7 @@
 "when": "2026-12-31T00:30Z"
 },
 "mkt_close": 0.28,
-"close_seen": "2026-12-30T11:21+00:00",
+"close_seen": "2026-12-30T12:21+00:00",
 "odds_close": 3.75,
 "clv": 0.05
 },
@@ -1466,7 +1466,7 @@
 "when": "2026-12-31T02:00Z"
 },
 "mkt_close": 0.421,
-"close_seen": "2026-12-30T11:21+00:00",
+"close_seen": "2026-12-30T12:21+00:00",
 "odds_close": 2.48,
 "clv": 0.0441
 },
@@ -1495,10 +1495,10 @@
 "away": "Liverpool",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"mkt_close": 0.541,
-"close_seen": "2026-12-30T11:21+00:00",
-"odds_close": 1.83,
-"clv": -0.01
+"mkt_close": 0.52,
+"close_seen": "2026-12-30T12:21+00:00",
+"odds_close": 1.9,
+"clv": -0.0484
 },
 "Fútbol|Newcastle vs Nott'm Forest|2026-12-30|1X2|X": {
 "sport": "Fútbol",
@@ -1522,9 +1522,93 @@
 "away": "Nott'm Forest",
 "when": "2026-12-30T14:30:00-05:00"
 },
-"mkt_close": 0.281,
-"close_seen": "2026-12-30T11:21+00:00",
-"odds_close": 3.69,
-"clv": 0.0369
+"mkt_close": 0.272,
+"close_seen": "2026-12-30T12:21+00:00",
+"odds_close": 3.75,
+"clv": 0.0037
+},
+"Fútbol|Ipswich vs Chelsea|2026-12-30|Goles|Más de 2.5": {
+"sport": "Fútbol",
+"event": "Ipswich vs Chelsea",
+"market": "Goles",
+"pick": "Más de 2.5",
+"when": "2026-12-30T15:15:00-05:00",
+"seen": "2026-12-30T12:21+00:00",
+"odds": 1.89,
+"book": "Pinnacle",
+"prob": 0.552,
+"mkt_open": 0.515,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Ipswich",
+"away": "Chelsea",
+"when": "2026-12-30T15:15:00-05:00"
+},
+"mkt_close": 0.515,
+"close_seen": "2026-12-30T12:21+00:00",
+"odds_close": 1.89,
+"clv": -0.0267
+},
+"Fútbol|Aston Villa vs Liverpool|2026-12-30|1X2|X": {
+"sport": "Fútbol",
+"event": "Aston Villa vs Liverpool",
+"market": "1X2",
+"pick": "X",
+"when": "2026-12-30T15:15:00-05:00",
+"seen": "2026-12-30T12:21+00:00",
+"odds": 4.06,
+"book": "1xBet",
+"prob": 0.256,
+"mkt_open": 0.255,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Aston Villa",
+"away": "Liverpool",
+"when": "2026-12-30T15:15:00-05:00"
+},
+"mkt_close": 0.255,
+"close_seen": "2026-12-30T12:21+00:00",
+"odds_close": 4.06,
+"clv": 0.0353
+},
+"Fútbol|Crystal Palace vs Bournemouth|2026-12-30|1X2|X": {
+"sport": "Fútbol",
+"event": "Crystal Palace vs Bournemouth",
+"market": "1X2",
+"pick": "X",
+"when": "2026-12-30T14:30:00-05:00",
+"seen": "2026-12-30T12:21+00:00",
+"odds": 3.9,
+"book": "Unibet (SE)",
+"prob": 0.266,
+"mkt_open": 0.267,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Crystal Palace",
+"away": "Bournemouth",
+"when": "2026-12-30T14:30:00-05:00"
+},
+"mkt_close": 0.267,
+"close_seen": "2026-12-30T12:21+00:00",
+"odds_close": 3.9,
+"clv": 0.0413
 }
 }
