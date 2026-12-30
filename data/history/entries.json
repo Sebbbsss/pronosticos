@@ -6446,13 +6446,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/mil.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/okc.png"
-]
+],
+"score": [
+104,
+116
+],
+"result": "won"
 }
 ],
 "odds": 1.5,
 "prob": 0.685,
 "min_odds": 1.5,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -6536,7 +6541,9 @@
 "house": 1.16
 }
 ]
-}
+},
+"profit": 0.5,
+"settled": "2026-12-30T04:17+00:00"
 },
 "1ac2973df4eb": {
 "kind": "dia_varios",
