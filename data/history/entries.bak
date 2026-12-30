@@ -7185,7 +7185,7 @@
 "odds": 1.4,
 "at": "2026-12-30T18:20+00:00"
 },
-"at": "2026-12-30T18:20+00:00",
+"at": "2026-12-30T18:22+00:00",
 "legs": [
 {
 "prob": 0.802,
@@ -7544,7 +7544,11 @@
 "away": "Chelsea",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/363.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -7566,7 +7570,11 @@
 "away": "Liverpool",
 "when": "2026-12-30T15:15:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/364.png"
+]
 }
 ],
 "odds": 7.63,
