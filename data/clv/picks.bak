@@ -1470,7 +1470,8 @@
 "mkt_close": 0.421,
 "close_seen": "2026-12-31T01:22+00:00",
 "odds_close": 2.48,
-"clv": 0.0441
+"clv": 0.0441,
+"closed": true
 },
 "Fútbol|Aston Villa vs Liverpool|2026-12-30|Goles|Menos de 3.5": {
 "sport": "Fútbol",
