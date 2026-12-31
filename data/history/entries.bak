@@ -7820,26 +7820,26 @@
 },
 "odds_assumed": true,
 "now": {
-"prob": 0.677,
-"fair": 1.48,
-"min_odds": 1.52,
+"prob": 0.665,
+"fair": 1.5,
+"min_odds": 1.55,
 "house": {
 "name": "1xBet",
 "odds": 1.38,
-"at": "2026-12-31T06:05+00:00"
+"at": "2026-12-31T12:27+00:00"
 },
-"at": "2026-12-31T11:27+00:00",
+"at": "2026-12-31T12:28+00:00",
 "legs": [
 {
-"prob": 0.808,
-"fair": 1.24,
-"min_odds": 1.27,
+"prob": 0.801,
+"fair": 1.25,
+"min_odds": 1.29,
 "house": 1.19
 },
 {
-"prob": 0.838,
-"fair": 1.19,
-"min_odds": 1.23,
+"prob": 0.83,
+"fair": 1.2,
+"min_odds": 1.24,
 "house": 1.16
 }
 ]
@@ -8029,5 +8029,136 @@
 "odds": 1.57
 },
 "odds_assumed": false
+},
+"bba27d6961e9": {
+"kind": "dia_cuotas",
+"created": "2026-12-31T12:28+00:00",
+"day": "2026-12-31",
+"legs": [
+{
+"sport": "NBA",
+"event": "LAC @ CLE",
+"when": "2026-12-31T20:00Z",
+"market": "Ganador",
+"pick": "CLE",
+"odds": 1.2,
+"book": "Pinnacle",
+"prob": 0.801,
+"mkt_prob": 0.801,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910228",
+"home": "CLE",
+"away": "LAC",
+"when": "2026-12-31T20:00Z"
+},
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/lac.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/cle.png"
+]
+},
+{
+"sport": "NBA",
+"event": "LAL @ NO",
+"when": "2027-01-01T01:00Z",
+"market": "Ganador",
+"pick": "LAL",
+"odds": 1.16,
+"book": "Winamax (FR)",
+"prob": 0.83,
+"mkt_prob": 0.83,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910232",
+"home": "NO",
+"away": "LAL",
+"when": "2027-01-01T01:00Z"
+},
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/lal.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/no.png"
+]
+}
+],
+"odds": 1.392,
+"prob": 0.665,
+"min_odds": 1.55,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "NBA",
+"event": "LAC @ CLE",
+"league": null,
+"when": "2026-12-31T20:00Z",
+"market": "Ganador",
+"pick": "CLE",
+"odds": 1.2,
+"book": "Pinnacle",
+"prob": 0.801,
+"prob_model": 0.806,
+"mkt_prob": 0.801,
+"fair": 1.25,
+"ev": -0.039,
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910228",
+"home": "CLE",
+"away": "LAC",
+"when": "2026-12-31T20:00Z"
+}
+},
+{
+"sport": "NBA",
+"event": "LAL @ NO",
+"league": null,
+"when": "2027-01-01T01:00Z",
+"market": "Ganador",
+"pick": "LAL",
+"odds": 1.16,
+"book": "Winamax (FR)",
+"prob": 0.83,
+"prob_model": 0.773,
+"mkt_prob": 0.83,
+"fair": 1.2,
+"ev": -0.037,
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"eid": "401910232",
+"home": "NO",
+"away": "LAL",
+"when": "2027-01-01T01:00Z"
+}
+}
+],
+"odds": 1.392,
+"prob": 0.665,
+"ev": -0.075,
+"fair": 1.5,
+"min_odds": 1.55,
+"same_book": false
+},
+"odds_assumed": false,
+"repeat": true
 }
 }
