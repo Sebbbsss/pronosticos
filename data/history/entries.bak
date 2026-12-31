@@ -6923,16 +6923,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/phx.png"
-]
+],
+"score": [
+117,
+123
+],
+"result": "lost"
 }
 ],
 "odds": 2.48,
 "prob": 0.421,
 "min_odds": 2.45,
-"status": "pending",
+"status": "lost",
 "ev": 0.044,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-31T06:05+00:00"
 },
 "8b59e2f5f794": {
 "kind": "simple",
@@ -7064,7 +7071,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/phx.png"
-]
+],
+"score": [
+117,
+123
+],
+"result": "lost"
 },
 {
 "sport": "Fútbol",
@@ -7414,13 +7426,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/utah.png"
-]
+],
+"score": [
+115,
+111
+],
+"result": "won"
 }
 ],
 "odds": 1.51,
 "prob": 0.658,
 "min_odds": 1.57,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -7456,7 +7473,9 @@
 },
 "odds": 1.51
 },
-"odds_assumed": false
+"odds_assumed": false,
+"profit": 0.51,
+"settled": "2026-12-31T06:05+00:00"
 },
 "28c74d3f3bca": {
 "kind": "simple",
@@ -7686,5 +7705,304 @@
 "ev": 0.126,
 "profit": -1.0,
 "settled": "2026-12-30T22:22+00:00"
+},
+"a7f959cb6a15": {
+"kind": "dia_todos",
+"created": "2026-12-31T06:05+00:00",
+"day": "2026-12-31",
+"legs": [
+{
+"sport": "NBA",
+"event": "LAC @ CLE",
+"when": "2026-12-31T20:00Z",
+"market": "Ganador",
+"pick": "Gana CLE",
+"prob": 0.808,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-31T20:00Z",
+"eid": "401910228"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/lac.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/cle.png"
+]
+},
+{
+"sport": "NBA",
+"event": "LAL @ NO",
+"when": "2027-01-01T01:00Z",
+"market": "Ganador",
+"pick": "Gana LAL",
+"prob": 0.838,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2027-01-01T01:00Z",
+"eid": "401910232"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/lal.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/no.png"
+]
+}
+],
+"odds": 1.52,
+"prob": 0.677,
+"min_odds": 1.52,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "NBA",
+"event": "LAC @ CLE",
+"when": "2026-12-31T20:00Z",
+"market": "Ganador",
+"pick": "Gana CLE",
+"prob": 0.808,
+"fair": 1.24,
+"min_odds": 1.27,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-31T20:00Z",
+"eid": "401910228"
+},
+"house": 1.19
+},
+{
+"sport": "NBA",
+"event": "LAL @ NO",
+"when": "2027-01-01T01:00Z",
+"market": "Ganador",
+"pick": "Gana LAL",
+"prob": 0.838,
+"fair": 1.19,
+"min_odds": 1.23,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2027-01-01T01:00Z",
+"eid": "401910232"
+},
+"house": 1.16
+}
+],
+"prob": 0.677,
+"fair": 1.48,
+"min_odds": 1.52,
+"house": {
+"name": "1xBet",
+"odds": 1.38,
+"at": "2026-12-31T06:05+00:00"
+}
+},
+"odds_assumed": true
+},
+"9f5ae3b61873": {
+"kind": "dia_varios",
+"created": "2026-12-31T06:05+00:00",
+"day": "2026-12-31",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Western Sydney Wanderers FC vs Macarthur FC",
+"when": "2027-01-01T03:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Western Sydney Wanderers FC",
+"prob": 0.883,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-01T03:00:00-05:00",
+"div": "aus.1",
+"home": "Western Sydney Wanderers FC",
+"away": "Macarthur FC"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/13696.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/19340.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Brentford vs Crystal Palace",
+"when": "2027-01-02T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "12 (no empate)",
+"prob": 0.781,
+"spec": {
+"t": "res",
+"k": "12"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-02T10:00:00-05:00",
+"div": "E0",
+"home": "Brentford",
+"away": "Crystal Palace"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/384.png"
+]
+}
+],
+"odds": 1.49,
+"prob": 0.69,
+"min_odds": 1.49,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Western Sydney Wanderers FC vs Macarthur FC",
+"when": "2027-01-01T03:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Marca el Western Sydney Wanderers FC",
+"prob": 0.883,
+"fair": 1.13,
+"min_odds": 1.17,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "score",
+"k": "home_scores"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-01T03:00:00-05:00",
+"div": "aus.1",
+"home": "Western Sydney Wanderers FC",
+"away": "Macarthur FC"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Brentford vs Crystal Palace",
+"when": "2027-01-02T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "12 (no empate)",
+"prob": 0.781,
+"fair": 1.28,
+"min_odds": 1.32,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "12"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-02T10:00:00-05:00",
+"div": "E0",
+"home": "Brentford",
+"away": "Crystal Palace"
+}
+}
+],
+"prob": 0.69,
+"fair": 1.45,
+"min_odds": 1.49
+},
+"odds_assumed": true
+},
+"ac309c582e60": {
+"kind": "simple_1x",
+"created": "2026-12-31T06:05+00:00",
+"day": "2026-12-31",
+"legs": [
+{
+"sport": "NBA",
+"event": "BKN @ SAC",
+"when": "2026-12-31T23:00Z",
+"market": "Ganador",
+"pick": "Gana BKN",
+"prob": 0.629,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-31T23:00Z",
+"eid": "401910231"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/bkn.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/sac.png"
+]
+}
+],
+"odds": 1.57,
+"prob": 0.629,
+"min_odds": 1.64,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "NBA",
+"event": "BKN @ SAC",
+"when": "2026-12-31T23:00Z",
+"market": "Ganador",
+"pick": "Gana BKN",
+"prob": 0.629,
+"fair": 1.59,
+"min_odds": 1.64,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2026-12-31T23:00Z",
+"eid": "401910231"
+},
+"house": 1.57
+}
+],
+"prob": 0.629,
+"fair": 1.59,
+"min_odds": 1.64,
+"house": {
+"name": "1xBet",
+"odds": 1.57,
+"at": "2026-12-31T06:05+00:00"
+},
+"odds": 1.57
+},
+"odds_assumed": false
 }
 }
