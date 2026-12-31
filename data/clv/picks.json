@@ -1618,5 +1618,146 @@
 "odds_close": 3.65,
 "clv": 0.0881,
 "closed": true
+},
+"Fútbol|Metz vs Nancy|2027-01-04|1X2|X": {
+"sport": "Fútbol",
+"event": "Metz vs Nancy",
+"market": "1X2",
+"pick": "X",
+"when": "2027-01-04T14:45:00-05:00",
+"seen": "2026-12-31T21:27+00:00",
+"odds": 3.4,
+"book": null,
+"prob": 0.316,
+"mkt_open": 0.316,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "F2",
+"home": "Metz",
+"away": "Nancy",
+"when": "2027-01-04T14:45:00-05:00"
+},
+"mkt_close": 0.316,
+"close_seen": "2026-12-31T21:27+00:00",
+"odds_close": 3.4,
+"clv": 0.0744
+},
+"Fútbol|Arsenal vs Ipswich|2027-01-02|Goles|Menos de 2.5": {
+"sport": "Fútbol",
+"event": "Arsenal vs Ipswich",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"when": "2027-01-02T10:00:00-05:00",
+"seen": "2026-12-31T21:27+00:00",
+"odds": 3.0,
+"book": null,
+"prob": 0.349,
+"mkt_open": 0.336,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Arsenal",
+"away": "Ipswich",
+"when": "2027-01-02T10:00:00-05:00"
+},
+"mkt_close": 0.336,
+"close_seen": "2026-12-31T21:27+00:00",
+"odds_close": 3.0,
+"clv": 0.008
+},
+"Fútbol|Man City vs Tottenham|2027-01-03|Goles|Menos de 2.5": {
+"sport": "Fútbol",
+"event": "Man City vs Tottenham",
+"market": "Goles",
+"pick": "Menos de 2.5",
+"when": "2027-01-03T11:30:00-05:00",
+"seen": "2026-12-31T21:27+00:00",
+"odds": 2.45,
+"book": null,
+"prob": 0.427,
+"mkt_open": 0.396,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 2.5,
+"over": false
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Man City",
+"away": "Tottenham",
+"when": "2027-01-03T11:30:00-05:00"
+},
+"mkt_close": 0.396,
+"close_seen": "2026-12-31T21:27+00:00",
+"odds_close": 2.45,
+"clv": -0.0298
+},
+"Fútbol|Espanol vs Barcelona|2027-01-02|1X2|2 Barcelona": {
+"sport": "Fútbol",
+"event": "Espanol vs Barcelona",
+"market": "1X2",
+"pick": "2 Barcelona",
+"when": "2027-01-02T15:00:00-05:00",
+"seen": "2026-12-31T21:27+00:00",
+"odds": 1.2,
+"book": null,
+"prob": 0.863,
+"mkt_open": 0.863,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "SP1",
+"home": "Espanol",
+"away": "Barcelona",
+"when": "2027-01-02T15:00:00-05:00"
+},
+"mkt_close": 0.863,
+"close_seen": "2026-12-31T21:27+00:00",
+"odds_close": 1.2,
+"clv": 0.0356
+},
+"Fútbol|Granada vs Almeria|2027-01-02|1X2|X": {
+"sport": "Fútbol",
+"event": "Granada vs Almeria",
+"market": "1X2",
+"pick": "X",
+"when": "2027-01-02T15:00:00-05:00",
+"seen": "2026-12-31T21:27+00:00",
+"odds": 3.3,
+"book": null,
+"prob": 0.314,
+"mkt_open": 0.314,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "SP2",
+"home": "Granada",
+"away": "Almeria",
+"when": "2027-01-02T15:00:00-05:00"
+},
+"mkt_close": 0.314,
+"close_seen": "2026-12-31T21:27+00:00",
+"odds_close": 3.3,
+"clv": 0.0362
 }
 }
