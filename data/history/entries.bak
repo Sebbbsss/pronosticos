@@ -6875,16 +6875,23 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/wsh.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/tor.png"
-]
+],
+"score": [
+100,
+113
+],
+"result": "lost"
 }
 ],
 "odds": 3.75,
 "prob": 0.28,
 "min_odds": 3.68,
-"status": "pending",
+"status": "lost",
 "ev": 0.05,
 "warning": "El modelo y el mercado discrepan mucho: revisa bajas o rotaciones",
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2026-12-31T03:23+00:00"
 },
 "12e034bb2a4f": {
 "kind": "simple",
