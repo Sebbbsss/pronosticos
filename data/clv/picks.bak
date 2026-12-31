@@ -1442,7 +1442,8 @@
 "mkt_close": 0.28,
 "close_seen": "2026-12-31T00:25+00:00",
 "odds_close": 3.75,
-"clv": 0.05
+"clv": 0.05,
+"closed": true
 },
 "NBA|PHI @ PHX|2026-12-31|Ganador|PHI": {
 "sport": "NBA",
@@ -1467,7 +1468,7 @@
 "when": "2026-12-31T02:00Z"
 },
 "mkt_close": 0.421,
-"close_seen": "2026-12-31T00:25+00:00",
+"close_seen": "2026-12-31T01:22+00:00",
 "odds_close": 2.48,
 "clv": 0.0441
 },
