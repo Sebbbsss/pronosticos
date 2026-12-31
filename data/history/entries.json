@@ -7732,7 +7732,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/lac.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/cle.png"
-]
+],
+"score": [
+123,
+135
+],
+"result": "won"
 },
 {
 "sport": "NBA",
@@ -8060,7 +8065,12 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/lac.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/cle.png"
-]
+],
+"score": [
+123,
+135
+],
+"result": "won"
 },
 {
 "sport": "NBA",
@@ -8187,7 +8197,11 @@
 "away": "Nancy",
 "when": "2027-01-04T14:45:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/177.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/3267.png"
+]
 }
 ],
 "odds": 3.4,
@@ -8227,7 +8241,11 @@
 "away": "Ipswich",
 "when": "2027-01-02T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/373.png"
+]
 }
 ],
 "odds": 3.0,
@@ -8267,7 +8285,11 @@
 "away": "Tottenham",
 "when": "2027-01-03T11:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/367.png"
+]
 }
 ],
 "odds": 2.45,
@@ -8304,7 +8326,11 @@
 "away": "Barcelona",
 "when": "2027-01-02T15:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/83.png"
+]
 }
 ],
 "odds": 1.2,
@@ -8341,7 +8367,11 @@
 "away": "Almeria",
 "when": "2027-01-02T15:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/3747.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/6832.png"
+]
 }
 ],
 "odds": 3.3,
@@ -8379,7 +8409,11 @@
 "away": "Ipswich",
 "when": "2027-01-02T10:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/373.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -8403,7 +8437,11 @@
 "away": "Tottenham",
 "when": "2027-01-03T11:30:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/367.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -8424,7 +8462,11 @@
 "away": "Barcelona",
 "when": "2027-01-02T15:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/83.png"
+]
 }
 ],
 "odds": 8.82,
