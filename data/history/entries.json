@@ -7760,13 +7760,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/lal.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/no.png"
-]
+],
+"score": [
+116,
+111
+],
+"result": "won"
 }
 ],
 "odds": 1.52,
 "prob": 0.677,
 "min_odds": 1.52,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -7848,7 +7853,9 @@
 "house": 1.16
 }
 ]
-}
+},
+"profit": 0.52,
+"settled": "2027-01-01T04:28+00:00"
 },
 "9f5ae3b61873": {
 "kind": "dia_varios",
@@ -8104,13 +8111,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/lal.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/no.png"
-]
+],
+"score": [
+116,
+111
+],
+"result": "won"
 }
 ],
 "odds": 1.392,
 "prob": 0.665,
 "min_odds": 1.55,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -8176,7 +8188,9 @@
 "same_book": false
 },
 "odds_assumed": false,
-"repeat": true
+"repeat": true,
+"profit": 0.392,
+"settled": "2027-01-01T04:28+00:00"
 },
 "ef119eee4595": {
 "kind": "simple",
