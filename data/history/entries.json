@@ -7338,13 +7338,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/soccer/500/22344.png",
 "https://a.espncdn.com/i/teamlogos/soccer/500/5321.png"
-]
+],
+"score": [
+1,
+2
+],
+"result": "won"
 }
 ],
 "odds": 1.49,
 "prob": 0.69,
 "min_odds": 1.49,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -7398,7 +7403,9 @@
 "fair": 1.45,
 "min_odds": 1.49
 },
-"odds_assumed": true
+"odds_assumed": true,
+"profit": 0.49,
+"settled": "2027-01-01T06:39+00:00"
 },
 "8ff19a621ef3": {
 "kind": "simple_1x",
@@ -8495,5 +8502,542 @@
 "min_odds": 8.01,
 "status": "pending",
 "ev": 0.134
+},
+"e756c7d3e97a": {
+"kind": "simple",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Sunderland vs Hull",
+"league": "Premier League",
+"when": "2027-01-02T10:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.52,
+"book": "1xBet",
+"prob": 0.299,
+"mkt_prob": 0.3,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Sunderland",
+"away": "Hull",
+"when": "2027-01-02T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.52,
+"prob": 0.299,
+"min_odds": 3.44,
+"status": "pending",
+"ev": 0.053,
+"warning": null,
+"consensus": false
+},
+"03850465dc70": {
+"kind": "simple",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Leeds vs Everton",
+"league": "Premier League",
+"when": "2027-01-01T15:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.7,
+"book": "Unibet (SE)",
+"prob": 0.283,
+"mkt_prob": 0.285,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Leeds",
+"away": "Everton",
+"when": "2027-01-01T15:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.7,
+"prob": 0.283,
+"min_odds": 3.64,
+"status": "pending",
+"ev": 0.047,
+"warning": null,
+"consensus": false
+},
+"fc43719ae936": {
+"kind": "simple",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Nott'm Forest vs Fulham",
+"league": "Premier League",
+"when": "2027-01-02T10:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.75,
+"book": "Winamax (DE)",
+"prob": 0.279,
+"mkt_prob": 0.279,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Nott'm Forest",
+"away": "Fulham",
+"when": "2027-01-02T10:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.75,
+"prob": 0.279,
+"min_odds": 3.69,
+"status": "pending",
+"ev": 0.046,
+"warning": null,
+"consensus": false
+},
+"bdcdbf2ec259": {
+"kind": "simple",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Torino vs Venezia",
+"league": "Serie A",
+"when": "2027-01-02T09:00:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.4,
+"book": "Unibet (SE)",
+"prob": 0.307,
+"mkt_prob": 0.307,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I1",
+"home": "Torino",
+"away": "Venezia",
+"when": "2027-01-02T09:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.4,
+"prob": 0.307,
+"min_odds": 3.36,
+"status": "pending",
+"ev": 0.044,
+"warning": null,
+"consensus": false
+},
+"a9d200fa60df": {
+"kind": "simple",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Fiorentina vs Lazio",
+"league": "Serie A",
+"when": "2027-01-02T09:00:00-05:00",
+"market": "1X2",
+"pick": "2 Lazio",
+"odds": 2.07,
+"book": "1xBet",
+"prob": 0.501,
+"mkt_prob": 0.501,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I1",
+"home": "Fiorentina",
+"away": "Lazio",
+"when": "2027-01-02T09:00:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 2.07,
+"prob": 0.501,
+"min_odds": 2.06,
+"status": "pending",
+"ev": 0.037,
+"warning": null,
+"consensus": true
+},
+"656005dd41f0": {
+"kind": "simple",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Cagliari vs Genoa",
+"league": "Serie A",
+"when": "2027-01-02T06:30:00-05:00",
+"market": "1X2",
+"pick": "X",
+"odds": 3.13,
+"book": "1xBet",
+"prob": 0.33,
+"mkt_prob": 0.33,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I1",
+"home": "Cagliari",
+"away": "Genoa",
+"when": "2027-01-02T06:30:00-05:00"
+},
+"tier": 1
+}
+],
+"odds": 3.13,
+"prob": 0.33,
+"min_odds": 3.12,
+"status": "pending",
+"ev": 0.033,
+"warning": null,
+"consensus": false
+},
+"cfc84c077b40": {
+"kind": "dia_todos",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Leeds vs Everton",
+"when": "2027-01-01T15:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "1X (Leeds o empate)",
+"prob": 0.814,
+"spec": {
+"t": "res",
+"k": "1X"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-01T15:00:00-05:00",
+"div": "E0",
+"home": "Leeds",
+"away": "Everton"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/368.png"
+]
+},
+{
+"sport": "NBA",
+"event": "PHI @ MIL",
+"when": "2027-01-02T01:00Z",
+"market": "Ganador",
+"pick": "Gana PHI",
+"prob": 0.83,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2027-01-02T01:00Z",
+"eid": "401910238"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/mil.png"
+]
+}
+],
+"odds": 1.52,
+"prob": 0.676,
+"min_odds": 1.52,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Leeds vs Everton",
+"when": "2027-01-01T15:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "1X (Leeds o empate)",
+"prob": 0.814,
+"fair": 1.23,
+"min_odds": 1.27,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "1X"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-01T15:00:00-05:00",
+"div": "E0",
+"home": "Leeds",
+"away": "Everton"
+},
+"house": 1.23
+},
+{
+"sport": "NBA",
+"event": "PHI @ MIL",
+"when": "2027-01-02T01:00Z",
+"market": "Ganador",
+"pick": "Gana PHI",
+"prob": 0.83,
+"fair": 1.2,
+"min_odds": 1.24,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "away"
+},
+"ids": {
+"sport": "NBA",
+"when": "2027-01-02T01:00Z",
+"eid": "401910238"
+},
+"house": 1.19
+}
+],
+"prob": 0.676,
+"fair": 1.48,
+"min_odds": 1.52,
+"house": {
+"name": "1xBet",
+"odds": 1.46,
+"at": "2027-01-01T06:39+00:00"
+}
+},
+"odds_assumed": true
+},
+"882642480c64": {
+"kind": "dia_varios",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Plymouth vs Luton",
+"when": "2027-01-02T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.821,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-02T10:00:00-05:00",
+"div": "E2",
+"home": "Plymouth",
+"away": "Luton"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/307.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/301.png"
+]
+},
+{
+"sport": "Fútbol",
+"event": "Roma vs Frosinone",
+"when": "2027-01-02T12:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "1X (Roma o empate)",
+"prob": 0.84,
+"spec": {
+"t": "res",
+"k": "1X"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-02T12:00:00-05:00",
+"div": "I1",
+"home": "Roma",
+"away": "Frosinone"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/104.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/4057.png"
+]
+}
+],
+"odds": 1.49,
+"prob": 0.69,
+"min_odds": 1.49,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "Fútbol",
+"event": "Plymouth vs Luton",
+"when": "2027-01-02T10:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "Más de 1.5 goles",
+"prob": 0.821,
+"fair": 1.22,
+"min_odds": 1.25,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ou",
+"stat": "goals",
+"side": "total",
+"line": 1.5,
+"over": true
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-02T10:00:00-05:00",
+"div": "E2",
+"home": "Plymouth",
+"away": "Luton"
+}
+},
+{
+"sport": "Fútbol",
+"event": "Roma vs Frosinone",
+"when": "2027-01-02T12:00:00-05:00",
+"market": "Goles / resultado",
+"pick": "1X (Roma o empate)",
+"prob": 0.84,
+"fair": 1.19,
+"min_odds": 1.23,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "res",
+"k": "1X"
+},
+"ids": {
+"sport": "Fútbol",
+"when": "2027-01-02T12:00:00-05:00",
+"div": "I1",
+"home": "Roma",
+"away": "Frosinone"
+}
+}
+],
+"prob": 0.69,
+"fair": 1.45,
+"min_odds": 1.49
+},
+"odds_assumed": true
+},
+"c70a27d0d7be": {
+"kind": "simple_1x",
+"created": "2027-01-01T06:39+00:00",
+"day": "2027-01-01",
+"legs": [
+{
+"sport": "NBA",
+"event": "ORL @ DET",
+"when": "2027-01-02T00:30Z",
+"market": "Ganador",
+"pick": "Gana DET",
+"prob": 0.684,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"when": "2027-01-02T00:30Z",
+"eid": "401910236"
+},
+"src": "mercado + modelo",
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/orl.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/det.png"
+]
+}
+],
+"odds": 1.39,
+"prob": 0.684,
+"min_odds": 1.51,
+"status": "pending",
+"display": {
+"legs": [
+{
+"sport": "NBA",
+"event": "ORL @ DET",
+"when": "2027-01-02T00:30Z",
+"market": "Ganador",
+"pick": "Gana DET",
+"prob": 0.684,
+"fair": 1.46,
+"min_odds": 1.51,
+"src": "mercado + modelo",
+"tier": 1,
+"spec": {
+"t": "ml",
+"side": "home"
+},
+"ids": {
+"sport": "NBA",
+"when": "2027-01-02T00:30Z",
+"eid": "401910236"
+},
+"house": 1.39
+}
+],
+"prob": 0.684,
+"fair": 1.46,
+"min_odds": 1.51,
+"house": {
+"name": "1xBet",
+"odds": 1.39,
+"at": "2027-01-01T06:39+00:00"
+},
+"odds": 1.39
+},
+"odds_assumed": false
 }
 }

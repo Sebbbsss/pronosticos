@@ -1642,7 +1642,7 @@
 "when": "2027-01-04T14:45:00-05:00"
 },
 "mkt_close": 0.316,
-"close_seen": "2027-01-01T04:28+00:00",
+"close_seen": "2027-01-01T06:39+00:00",
 "odds_close": 3.4,
 "clv": 0.0744
 },
@@ -1671,10 +1671,10 @@
 "away": "Ipswich",
 "when": "2027-01-02T10:00:00-05:00"
 },
-"mkt_close": 0.336,
-"close_seen": "2027-01-01T04:28+00:00",
-"odds_close": 3.0,
-"clv": 0.008
+"mkt_close": 0.327,
+"close_seen": "2027-01-01T06:39+00:00",
+"odds_close": 2.92,
+"clv": -0.019
 },
 "Fútbol|Man City vs Tottenham|2027-01-03|Goles|Menos de 2.5": {
 "sport": "Fútbol",
@@ -1702,7 +1702,7 @@
 "when": "2027-01-03T11:30:00-05:00"
 },
 "mkt_close": 0.396,
-"close_seen": "2027-01-01T04:28+00:00",
+"close_seen": "2027-01-01T06:39+00:00",
 "odds_close": 2.45,
 "clv": -0.0298
 },
@@ -1729,7 +1729,7 @@
 "when": "2027-01-02T15:00:00-05:00"
 },
 "mkt_close": 0.863,
-"close_seen": "2027-01-01T04:28+00:00",
+"close_seen": "2027-01-01T06:39+00:00",
 "odds_close": 1.2,
 "clv": 0.0356
 },
@@ -1756,8 +1756,170 @@
 "when": "2027-01-02T15:00:00-05:00"
 },
 "mkt_close": 0.314,
-"close_seen": "2027-01-01T04:28+00:00",
+"close_seen": "2027-01-01T06:39+00:00",
 "odds_close": 3.3,
 "clv": 0.0362
+},
+"Fútbol|Sunderland vs Hull|2027-01-02|1X2|X": {
+"sport": "Fútbol",
+"event": "Sunderland vs Hull",
+"market": "1X2",
+"pick": "X",
+"when": "2027-01-02T10:00:00-05:00",
+"seen": "2027-01-01T06:39+00:00",
+"odds": 3.52,
+"book": "1xBet",
+"prob": 0.299,
+"mkt_open": 0.3,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Sunderland",
+"away": "Hull",
+"when": "2027-01-02T10:00:00-05:00"
+},
+"mkt_close": 0.3,
+"close_seen": "2027-01-01T06:39+00:00",
+"odds_close": 3.52,
+"clv": 0.056
+},
+"Fútbol|Leeds vs Everton|2027-01-01|1X2|X": {
+"sport": "Fútbol",
+"event": "Leeds vs Everton",
+"market": "1X2",
+"pick": "X",
+"when": "2027-01-01T15:00:00-05:00",
+"seen": "2027-01-01T06:39+00:00",
+"odds": 3.7,
+"book": "Unibet (SE)",
+"prob": 0.283,
+"mkt_open": 0.285,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Leeds",
+"away": "Everton",
+"when": "2027-01-01T15:00:00-05:00"
+},
+"mkt_close": 0.285,
+"close_seen": "2027-01-01T06:39+00:00",
+"odds_close": 3.7,
+"clv": 0.0545
+},
+"Fútbol|Nott'm Forest vs Fulham|2027-01-02|1X2|X": {
+"sport": "Fútbol",
+"event": "Nott'm Forest vs Fulham",
+"market": "1X2",
+"pick": "X",
+"when": "2027-01-02T10:00:00-05:00",
+"seen": "2027-01-01T06:39+00:00",
+"odds": 3.75,
+"book": "Winamax (DE)",
+"prob": 0.279,
+"mkt_open": 0.279,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "E0",
+"home": "Nott'm Forest",
+"away": "Fulham",
+"when": "2027-01-02T10:00:00-05:00"
+},
+"mkt_close": 0.279,
+"close_seen": "2027-01-01T06:39+00:00",
+"odds_close": 3.75,
+"clv": 0.0463
+},
+"Fútbol|Torino vs Venezia|2027-01-02|1X2|X": {
+"sport": "Fútbol",
+"event": "Torino vs Venezia",
+"market": "1X2",
+"pick": "X",
+"when": "2027-01-02T09:00:00-05:00",
+"seen": "2027-01-01T06:39+00:00",
+"odds": 3.4,
+"book": "Unibet (SE)",
+"prob": 0.307,
+"mkt_open": 0.307,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I1",
+"home": "Torino",
+"away": "Venezia",
+"when": "2027-01-02T09:00:00-05:00"
+},
+"mkt_close": 0.307,
+"close_seen": "2027-01-01T06:39+00:00",
+"odds_close": 3.4,
+"clv": 0.0438
+},
+"Fútbol|Fiorentina vs Lazio|2027-01-02|1X2|2 Lazio": {
+"sport": "Fútbol",
+"event": "Fiorentina vs Lazio",
+"market": "1X2",
+"pick": "2 Lazio",
+"when": "2027-01-02T09:00:00-05:00",
+"seen": "2027-01-01T06:39+00:00",
+"odds": 2.07,
+"book": "1xBet",
+"prob": 0.501,
+"mkt_open": 0.501,
+"spec": {
+"t": "res",
+"k": "2"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I1",
+"home": "Fiorentina",
+"away": "Lazio",
+"when": "2027-01-02T09:00:00-05:00"
+},
+"mkt_close": 0.501,
+"close_seen": "2027-01-01T06:39+00:00",
+"odds_close": 2.07,
+"clv": 0.0371
+},
+"Fútbol|Cagliari vs Genoa|2027-01-02|1X2|X": {
+"sport": "Fútbol",
+"event": "Cagliari vs Genoa",
+"market": "1X2",
+"pick": "X",
+"when": "2027-01-02T06:30:00-05:00",
+"seen": "2027-01-01T06:39+00:00",
+"odds": 3.13,
+"book": "1xBet",
+"prob": 0.33,
+"mkt_open": 0.33,
+"spec": {
+"t": "res",
+"k": "X"
+},
+"ids": {
+"sport": "Fútbol",
+"div": "I1",
+"home": "Cagliari",
+"away": "Genoa",
+"when": "2027-01-02T06:30:00-05:00"
+},
+"mkt_close": 0.33,
+"close_seen": "2027-01-01T06:39+00:00",
+"odds_close": 3.13,
+"clv": 0.0329
 }
 }
