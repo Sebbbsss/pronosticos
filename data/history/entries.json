@@ -8886,7 +8886,7 @@
 "odds": 1.41,
 "at": "2027-01-01T18:30+00:00"
 },
-"at": "2027-01-01T18:30+00:00",
+"at": "2027-01-01T18:48+00:00",
 "legs": [
 {
 "prob": 0.81,
@@ -9293,7 +9293,11 @@
 "away": "ORL",
 "when": "2027-01-02T00:30Z"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/nba/500/orl.png",
+"https://a.espncdn.com/i/teamlogos/nba/500/det.png"
+]
 }
 ],
 "odds": 3.4,
