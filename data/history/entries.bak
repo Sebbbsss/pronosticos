@@ -8886,7 +8886,7 @@
 "odds": 1.46,
 "at": "2027-01-01T06:39+00:00"
 },
-"at": "2027-01-01T11:32+00:00",
+"at": "2027-01-01T12:32+00:00",
 "legs": [
 {
 "prob": 0.814,
@@ -9121,7 +9121,11 @@
 "away": "Auxerre",
 "when": "2027-01-02T15:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/273.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/172.png"
+]
 }
 ],
 "odds": 1.69,
@@ -9159,7 +9163,11 @@
 "away": "Angers",
 "when": "2027-01-02T15:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/179.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/7868.png"
+]
 }
 ],
 "odds": 1.55,
@@ -9194,7 +9202,11 @@
 "away": "Nancy",
 "when": "2027-01-04T14:45:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/177.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/3267.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -9216,7 +9228,11 @@
 "away": "Auxerre",
 "when": "2027-01-02T15:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/273.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/172.png"
+]
 },
 {
 "sport": "Fútbol",
@@ -9238,7 +9254,11 @@
 "away": "Angers",
 "when": "2027-01-02T15:00:00-05:00"
 },
-"tier": 1
+"tier": 1,
+"logos": [
+"https://a.espncdn.com/i/teamlogos/soccer/500/179.png",
+"https://a.espncdn.com/i/teamlogos/soccer/500/7868.png"
+]
 }
 ],
 "odds": 8.91,
