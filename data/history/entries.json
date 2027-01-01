@@ -7991,13 +7991,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/bkn.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/sac.png"
-]
+],
+"score": [
+129,
+105
+],
+"result": "won"
 }
 ],
 "odds": 1.57,
 "prob": 0.629,
 "min_odds": 1.64,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -8033,7 +8038,9 @@
 },
 "odds": 1.57
 },
-"odds_assumed": false
+"odds_assumed": false,
+"profit": 0.57,
+"settled": "2027-01-01T01:28+00:00"
 },
 "bba27d6961e9": {
 "kind": "dia_cuotas",
