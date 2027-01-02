@@ -8823,13 +8823,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/mil.png"
-]
+],
+"score": [
+113,
+101
+],
+"result": "won"
 }
 ],
 "odds": 1.52,
 "prob": 0.676,
 "min_odds": 1.52,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -8913,7 +8918,9 @@
 "house": 1.15
 }
 ]
-}
+},
+"profit": 0.52,
+"settled": "2027-01-02T03:33+00:00"
 },
 "882642480c64": {
 "kind": "dia_varios",
@@ -9062,13 +9069,18 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/orl.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/det.png"
-]
+],
+"score": [
+104,
+119
+],
+"result": "won"
 }
 ],
 "odds": 1.39,
 "prob": 0.684,
 "min_odds": 1.51,
-"status": "pending",
+"status": "won",
 "display": {
 "legs": [
 {
@@ -9104,7 +9116,9 @@
 },
 "odds": 1.39
 },
-"odds_assumed": false
+"odds_assumed": false,
+"profit": 0.39,
+"settled": "2027-01-02T03:33+00:00"
 },
 "54679a91e6a9": {
 "kind": "simple",
@@ -9309,15 +9323,22 @@
 "logos": [
 "https://a.espncdn.com/i/teamlogos/nba/500/orl.png",
 "https://a.espncdn.com/i/teamlogos/nba/500/det.png"
-]
+],
+"score": [
+104,
+119
+],
+"result": "lost"
 }
 ],
 "odds": 3.4,
 "prob": 0.305,
 "min_odds": 3.38,
-"status": "pending",
+"status": "lost",
 "ev": 0.037,
 "warning": null,
-"consensus": false
+"consensus": false,
+"profit": -1.0,
+"settled": "2027-01-02T03:33+00:00"
 }
 }
